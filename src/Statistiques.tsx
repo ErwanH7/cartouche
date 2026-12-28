@@ -4,17 +4,17 @@ import { duree, nomPrereglage, quand, type Etat, type Jeu } from "./pont";
 
 export function Statistiques({ etat, jeu, fermer }: { etat: Etat; jeu: Jeu; fermer: () => void }) {
   const l = etat.runs
-      .filter((r) => r.jeu === jeu.cle && r.options && r.temps > 0)
-      .sort((a, b) => (b.numero ?? 0) - (a.numero ?? 0)),
-    somme = l.reduce((s, r) => s + r.temps, 0),
-    longue = [...l].sort((a, b) => b.temps - a.temps)[0];
-  const limites = l.some((r) => r.limite),
-    chiffres: [string, string][] = [
-      [String(l.length), t("Tentatives jouées")],
-      [duree(somme), t("Temps total")],
-      [l.length ? duree(somme / l.length) : "–", t("Durée moyenne")],
-      [longue ? duree(longue.temps) : "–", t("La plus longue")],
-    ];
+    .filter((r) => r.jeu === jeu.cle && r.options && r.temps > 0)
+    .sort((a, b) => (b.numero ?? 0) - (a.numero ?? 0));
+  const somme = l.reduce((s, r) => s + r.temps, 0);
+  const longue = [...l].sort((a, b) => b.temps - a.temps)[0];
+  const limites = l.some((r) => r.limite);
+  const chiffres: [string, string][] = [
+    [String(l.length), t("Tentatives jouées")],
+    [duree(somme), t("Temps total")],
+    [l.length ? duree(somme / l.length) : "–", t("Durée moyenne")],
+    [longue ? duree(longue.temps) : "–", t("La plus longue")],
+  ];
   return (
     <section className="page">
       <h1>{t("Statistiques")}</h1>

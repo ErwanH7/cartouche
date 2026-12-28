@@ -10,10 +10,10 @@ const ARCHIVES = {
 };
 
 // ---- Petits outils -------------------------------------------------------
-const f32 = (b, i) => b.readFloatLE(i),
-  u32 = (b, i) => b.readUInt32LE(i),
-  u16 = (b, i) => b.readUInt16LE(i),
-  v3 = (b, i) => [f32(b, i), f32(b, i + 4), f32(b, i + 8)];
+const f32 = (b, i) => b.readFloatLE(i);
+const u32 = (b, i) => b.readUInt32LE(i);
+const u16 = (b, i) => b.readUInt16LE(i);
+const v3 = (b, i) => [f32(b, i), f32(b, i + 4), f32(b, i + 8)];
 const texte = (b, i, max = 256) => {
   let f = i;
   while (f < i + max && b[f]) f++;
@@ -31,13 +31,13 @@ function paquet(b) {
 }
 /** Commandes de la puce graphique : { registre: valeur }, et les constantes du programme de sommets. */
 function commandes(b, ou, n) {
-  const reg = {},
-    uni = {},
-    fixe = {};
-  let i = 0,
-    ui = 0,
-    reel = false,
-    fi = 0;
+  const reg = {};
+  const uni = {};
+  const fixe = {};
+  let i = 0;
+  let ui = 0;
+  let reel = false;
+  let fi = 0;
   const poser = (r, v) => {
     if (r === 0x2c0) {
       ui = (v & 0xff) * 4;
@@ -55,9 +55,9 @@ function commandes(b, ou, n) {
   };
   const mot = () => u32(b, ou + 4 * i++);
   while (i + 1 < n) {
-    const p = mot(),
-      c = mot(),
-      plus = (c >>> 20) & 0x7ff;
+    const p = mot();
+    const c = mot();
+    const plus = (c >>> 20) & 0x7ff;
     let r = c & 0xffff;
     poser(r, p);
     for (let k = 0; k < plus && i < n; k++) poser(c >>> 31 ? ++r : r, mot());
@@ -89,26 +89,26 @@ const point = (m, x, y, z) => [
   m[2] * x + m[5] * y + m[8] * z + m[11],
 ];
 function inverse(m) {
-  const [a, b, c, d, e, f, g, h, i] = m,
-    A = e * i - f * h,
-    B = f * g - d * i,
-    C = d * h - e * g,
-    k = 1 / (a * A + b * B + c * C || 1e-9);
+  const [a, b, c, d, e, f, g, h, i] = m;
+  const A = e * i - f * h;
+  const B = f * g - d * i;
+  const C = d * h - e * g;
+  const k = 1 / (a * A + b * B + c * C || 1e-9);
   const r = [
-      A * k,
-      (c * h - b * i) * k,
-      (b * f - c * e) * k,
-      B * k,
-      (a * i - c * g) * k,
-      (c * d - a * f) * k,
-      C * k,
-      (b * g - a * h) * k,
-      (a * e - b * d) * k,
-      0,
-      0,
-      0,
-    ],
-    t = point(r, -m[9], -m[10], -m[11]);
+    A * k,
+    (c * h - b * i) * k,
+    (b * f - c * e) * k,
+    B * k,
+    (a * i - c * g) * k,
+    (c * d - a * f) * k,
+    C * k,
+    (b * g - a * h) * k,
+    (a * e - b * d) * k,
+    0,
+    0,
+    0,
+  ];
+  const t = point(r, -m[9], -m[10], -m[11]);
   return [...r.slice(0, 9), ...t];
 }
 const tourner = ([x, y, z]) => {
@@ -132,10 +132,10 @@ const tourner = ([x, y, z]) => {
 const autourDe = (v) => {
   const n = Math.hypot(...v);
   if (!n) return UN;
-  const [x, y, z] = v.map((q) => q / n),
-    c = Math.cos(n * 2),
-    s = Math.sin(n * 2),
-    k = 1 - c;
+  const [x, y, z] = v.map((q) => q / n);
+  const c = Math.cos(n * 2);
+  const s = Math.sin(n * 2);
+  const k = 1 - c;
   return [
     k * x * x + c,
     k * x * y + s * z,
@@ -154,31 +154,31 @@ const autourDe = (v) => {
 
 // ---- Textures ------------------------------------------------------------
 const ETC = [
-    [2, 8],
-    [5, 17],
-    [9, 29],
-    [13, 42],
-    [18, 60],
-    [24, 80],
-    [33, 106],
-    [47, 183],
-  ],
-  BITS = [32, 24, 16, 16, 16, 16, 16, 8, 8, 8, 4, 4, 4, 8];
+  [2, 8],
+  [5, 17],
+  [9, 29],
+  [13, 42],
+  [18, 60],
+  [24, 80],
+  [33, 106],
+  [47, 183],
+];
+const BITS = [32, 24, 16, 16, 16, 16, 16, 8, 8, 8, 4, 4, 4, 8];
 const ORDRE = Array.from({ length: 64 }, (_, i) => [
   (i & 1) | ((i >> 1) & 2) | ((i >> 2) & 4),
   ((i >> 1) & 1) | ((i >> 2) & 2) | ((i >> 3) & 4),
 ]);
 /** Rend { l, h, px } en RVBA, première ligne en haut. */
 function image(b, l, h, format) {
-  const px = new Uint8Array(l * h * 4),
-    poser = (x, y, r, v, bl, a) => {
-      const o = (y * l + x) * 4;
-      px[o] = r;
-      px[o + 1] = v;
-      px[o + 2] = bl;
-      px[o + 3] = a;
-    },
-    borne = (x) => (x < 0 ? 0 : x > 255 ? 255 : x);
+  const px = new Uint8Array(l * h * 4);
+  const poser = (x, y, r, v, bl, a) => {
+    const o = (y * l + x) * 4;
+    px[o] = r;
+    px[o + 1] = v;
+    px[o + 2] = bl;
+    px[o + 3] = a;
+  };
+  const borne = (x) => (x < 0 ? 0 : x > 255 ? 255 : x);
   let i = 0;
   if (format >= 12) {
     for (let ty = 0; ty < h; ty += 8)
@@ -187,28 +187,28 @@ function image(b, l, h, format) {
           const al = format === 13 ? i : -1;
           if (format === 13) i += 8;
           if (i + 8 > b.length) return { l, h, px };
-          const bas = u16(b, i),
-            haut = u16(b, i + 2),
-            c = b[i + 4],
-            R = b[i + 7],
-            V = b[i + 6],
-            B = b[i + 5];
+          const bas = u16(b, i);
+          const haut = u16(b, i + 2);
+          const c = b[i + 4];
+          const R = b[i + 7];
+          const V = b[i + 6];
+          const B = b[i + 5];
           i += 8;
           const deux =
-              c & 2
-                ? (x) => {
-                    const p = x >> 3,
-                      s = p + (((x & 7) << 29) >> 29);
-                    return [(p << 3) | (p >> 2), ((s << 3) | (s >> 2)) & 255];
-                  }
-                : (x) => [(x >> 4) * 17, (x & 15) * 17],
-            [r, v, bl] = [deux(R), deux(V), deux(B)];
+            c & 2
+              ? (x) => {
+                  const p = x >> 3;
+                  const s = p + (((x & 7) << 29) >> 29);
+                  return [(p << 3) | (p >> 2), ((s << 3) | (s >> 2)) & 255];
+                }
+              : (x) => [(x >> 4) * 17, (x & 15) * 17];
+          const [r, v, bl] = [deux(R), deux(V), deux(B)];
           for (let x = 0; x < 4; x++)
             for (let y = 0; y < 4; y++) {
-              const k = x * 4 + y,
-                s = (c & 1 ? y : x) >> 1,
-                e = ETC[s ? (c >> 2) & 7 : c >> 5][(bas >> k) & 1] * ((haut >> k) & 1 ? -1 : 1),
-                a = al < 0 ? 255 : ((b[al + (k >> 1)] >> ((k & 1) * 4)) & 15) * 17;
+              const k = x * 4 + y;
+              const s = (c & 1 ? y : x) >> 1;
+              const e = ETC[s ? (c >> 2) & 7 : c >> 5][(bas >> k) & 1] * ((haut >> k) & 1 ? -1 : 1);
+              const a = al < 0 ? 255 : ((b[al + (k >> 1)] >> ((k & 1) * 4)) & 15) * 17;
               poser(
                 tx + (q & 1) * 4 + x,
                 ty + (q >> 1) * 4 + y,
@@ -221,16 +221,16 @@ function image(b, l, h, format) {
         }
     return { l, h, px };
   }
-  const c5 = (x) => (x << 3) | (x >> 2),
-    pas = BITS[format] / 8;
+  const c5 = (x) => (x << 3) | (x >> 2);
+  const pas = BITS[format] / 8;
   for (let ty = 0; ty < h; ty += 8)
     for (let tx = 0; tx < l; tx += 8)
       for (const [x, y] of ORDRE) {
         const o = Math.floor(i);
         if (o + Math.ceil(pas) > b.length) return { l, h, px };
-        const p = (...c) => poser(tx + x, ty + y, ...c),
-          d = pas === 2 ? u16(b, o) : b[o],
-          q = ((b[o] >> (i % 1 ? 4 : 0)) & 15) * 17;
+        const p = (...c) => poser(tx + x, ty + y, ...c);
+        const d = pas === 2 ? u16(b, o) : b[o];
+        const q = ((b[o] >> (i % 1 ? 4 : 0)) & 15) * 17;
         if (format === 0) p(b[o + 3], b[o + 2], b[o + 1], b[o]);
         else if (format === 1) p(b[o + 2], b[o + 1], b[o], 255);
         else if (format === 2) p(c5(d >> 11), c5((d >> 6) & 31), c5((d >> 1) & 31), (d & 1) * 255);
@@ -253,14 +253,14 @@ function image(b, l, h, format) {
 // ---- Maillages, communs aux deux générations -----------------------------
 /** Lit les sommets d'après les commandes graphiques. « echelles » : ce que vaut l'unité de chaque attribut. */
 function sommets(c, tampon, nb, echelles, decalage, kFixe = 1) {
-  const { reg, fixe } = c,
-    fmt = BigInt(reg[0x201] ?? 0) | (BigInt(reg[0x202] ?? 0) << 32n),
-    att = BigInt(reg[0x204] ?? 0) | (BigInt((reg[0x205] ?? 0) & 0xffff) << 32n),
-    perm = BigInt(reg[0x2bb] ?? 0) | (BigInt(reg[0x2bc] ?? 0) << 32n),
-    pas = ((reg[0x205] ?? 0) >>> 16) & 0xff,
-    q = (x, i) => Number((x >> BigInt(i * 4)) & 15n);
-  const total = (reg[0x242] & 15) + 1,
-    champs = {};
+  const { reg, fixe } = c;
+  const fmt = BigInt(reg[0x201] ?? 0) | (BigInt(reg[0x202] ?? 0) << 32n);
+  const att = BigInt(reg[0x204] ?? 0) | (BigInt((reg[0x205] ?? 0) & 0xffff) << 32n);
+  const perm = BigInt(reg[0x2bb] ?? 0) | (BigInt(reg[0x2bc] ?? 0) << 32n);
+  const pas = ((reg[0x205] ?? 0) >>> 16) & 0xff;
+  const q = (x, i) => Number((x >> BigInt(i * 4)) & 15n);
+  const total = (reg[0x242] & 15) + 1;
+  const champs = {};
   let o = 0;
   for (let i = 0; i < total; i++) {
     if ((fmt >> BigInt(48 + i)) & 1n) {
@@ -268,18 +268,18 @@ function sommets(c, tampon, nb, echelles, decalage, kFixe = 1) {
       if (fixe[i]) champs[n] = { fixe: vecteur24(fixe[i]).map((x) => x * (n === 3 ? kFixe : 1)) };
       continue;
     }
-    const p = q(att, i),
-      nom = q(perm, p),
-      f = q(fmt, p),
-      genre = f & 3,
-      n = (f >> 2) + 1;
+    const p = q(att, i);
+    const nom = q(perm, p);
+    const f = q(fmt, p);
+    const genre = f & 3;
+    const n = (f >> 2) + 1;
     if (genre > 1) o += o & 1;
     champs[nom] = { o, genre, n, k: echelles(nom, genre) };
     o += n * [1, 1, 2, 4][genre];
   }
   const lire = (nom, defaut) => {
-    const x = champs[nom],
-      r = new Float32Array(nb * 4);
+    const x = champs[nom];
+    const r = new Float32Array(nb * 4);
     for (let i = 0; i < nb; i++) {
       r.set(x?.fixe ?? defaut, i * 4);
       if (x && !x.fixe)
@@ -333,13 +333,13 @@ const etat = (reg) => ({
 
 // ---- Génération 6 : BCH --------------------------------------------------
 function bch(brut) {
-  const b = Buffer.from(brut),
-    neuf = b[4] >= 0x21,
-    a = [8, 12, 16, 20].map((i) => u32(b, i)),
-    ext = neuf ? u32(b, 24) : 0,
-    d = neuf ? 28 : 24,
-    rel = u32(b, d),
-    n = u32(b, d + (neuf ? 24 : 20));
+  const b = Buffer.from(brut);
+  const neuf = b[4] >= 0x21;
+  const a = [8, 12, 16, 20].map((i) => u32(b, i));
+  const ext = neuf ? u32(b, 24) : 0;
+  const d = neuf ? 28 : 24;
+  const rel = u32(b, d);
+  const n = u32(b, d + (neuf ? 24 : 20));
   const base = [
     a[0],
     a[1],
@@ -374,19 +374,19 @@ function textures6(brut) {
   if (brut?.toString("latin1", 0, 3) !== "BCH") return r;
   const { b, dict } = bch(brut);
   for (const o of dict(3)) {
-    const { reg } = commandes(b, u32(b, o), u32(b, o + 4)),
-      h = reg[0x82] & 0x7ff,
-      l = (reg[0x82] >>> 16) & 0x7ff,
-      f = b[o + 0x18];
+    const { reg } = commandes(b, u32(b, o), u32(b, o + 4));
+    const h = reg[0x82] & 0x7ff;
+    const l = (reg[0x82] >>> 16) & 0x7ff;
+    const f = b[o + 0x18];
     r[texte(b, u32(b, o + 0x1c))] = () =>
       image(b.subarray(reg[0x85], reg[0x85] + (l * h * BITS[f]) / 8), l, h, f);
   }
   return r;
 }
 function modele6(brut) {
-  const { b, neuf, dict } = bch(brut),
-    m = dict(0)[0],
-    t = (o) => (u32(b, o) ? texte(b, u32(b, o)) : "");
+  const { b, neuf, dict } = bch(brut);
+  const m = dict(0)[0];
+  const t = (o) => (u32(b, o) ? texte(b, u32(b, o)) : "");
   const os = Array.from({ length: u32(b, m + 0x74) }, (_, i) => {
     const o = u32(b, m + 0x70) + i * 0x64;
     return {
@@ -398,47 +398,47 @@ function modele6(brut) {
       t: v3(b, o + 32),
     };
   });
-  const pasM = neuf ? 0x2c : 0x58,
-    mats = Array.from({ length: u32(b, m + 0x38) }, (_, i) => {
-      const o = u32(b, m + 0x34) + i * pasM,
-        p = u32(b, o),
-        c = commandes(b, u32(b, p + 0xc8), u32(b, p + 0xcc)),
-        noms = o + (neuf ? 0x1c : 0x48),
-        map = neuf ? u32(b, o + 0x18) : o + 0x18;
-      return {
-        nom: t(noms + 12),
-        ...etages(c.reg),
-        ...etat(c.reg),
-        sources: c.uni[10] ?? [0, 0, 0, 0],
-        consts: Array.from({ length: 6 }, (_, k) => u32(b, p + 0x6c + k * 4)),
-        choix: Array.from({ length: 6 }, (_, k) => (u32(b, p + 0xc0) >>> (k * 4)) & 15),
-        tex: [0, 1, 2].map((k) => {
-          const q = p + 0xc + k * 24;
-          return {
-            nom: t(noms + k * 4),
-            genre: b[q + 2],
-            sx: f32(b, q + 4),
-            sy: f32(b, q + 8),
-            r: f32(b, q + 12),
-            tx: f32(b, q + 16),
-            ty: f32(b, q + 20),
-            u: b[map + k * 16 + 1],
-            v: b[map + k * 16 + 2],
-          };
-        }),
-      };
-    });
+  const pasM = neuf ? 0x2c : 0x58;
+  const mats = Array.from({ length: u32(b, m + 0x38) }, (_, i) => {
+    const o = u32(b, m + 0x34) + i * pasM;
+    const p = u32(b, o);
+    const c = commandes(b, u32(b, p + 0xc8), u32(b, p + 0xcc));
+    const noms = o + (neuf ? 0x1c : 0x48);
+    const map = neuf ? u32(b, o + 0x18) : o + 0x18;
+    return {
+      nom: t(noms + 12),
+      ...etages(c.reg),
+      ...etat(c.reg),
+      sources: c.uni[10] ?? [0, 0, 0, 0],
+      consts: Array.from({ length: 6 }, (_, k) => u32(b, p + 0x6c + k * 4)),
+      choix: Array.from({ length: 6 }, (_, k) => (u32(b, p + 0xc0) >>> (k * 4)) & 15),
+      tex: [0, 1, 2].map((k) => {
+        const q = p + 0xc + k * 24;
+        return {
+          nom: t(noms + k * 4),
+          genre: b[q + 2],
+          sx: f32(b, q + 4),
+          sy: f32(b, q + 8),
+          r: f32(b, q + 12),
+          tx: f32(b, q + 16),
+          ty: f32(b, q + 20),
+          u: b[map + k * 16 + 1],
+          v: b[map + k * 16 + 2],
+        };
+      }),
+    };
+  });
   const parties = [];
   for (let i = 0; i < u32(b, m + 0x44); i++) {
-    const o = u32(b, m + 0x40) + i * 0x38,
-      c = commandes(b, u32(b, o + 8), u32(b, o + 12)),
-      subs = [];
+    const o = u32(b, m + 0x40) + i * 0x38;
+    const c = commandes(b, u32(b, o + 8), u32(b, o + 12));
+    const subs = [];
     for (let j = 0; j < u32(b, o + 0x14); j++) {
-      const s = u32(b, o + 0x10) + j * 0x34,
-        r = commandes(b, u32(b, s + 0x2c), u32(b, s + 0x30)).reg,
-        x = r[0x227],
-        gros = x >>> 31,
-        a = x & 0x7fffffff;
+      const s = u32(b, o + 0x10) + j * 0x34;
+      const r = commandes(b, u32(b, s + 0x2c), u32(b, s + 0x30)).reg;
+      const x = r[0x227];
+      const gros = x >>> 31;
+      const a = x & 0x7fffffff;
       subs.push({
         rigide: b[s] !== 1,
         os: Array.from({ length: 20 }, (_, k) => u16(b, s + 4 + k * 2)).slice(0, u16(b, s + 2)),
@@ -446,9 +446,9 @@ function modele6(brut) {
         mode: (r[0x25e] >>> 8) & 3,
       });
     }
-    const nb = Math.max(...subs.map((s) => s.idx.reduce((p, q) => Math.max(p, q), 0))) + 1,
-      e7 = c.uni[7] ?? [1, 1, 1, 1],
-      e8 = c.uni[8] ?? [1, 1, 1, 1];
+    const nb = Math.max(...subs.map((s) => s.idx.reduce((p, q) => Math.max(p, q), 0))) + 1;
+    const e7 = c.uni[7] ?? [1, 1, 1, 1];
+    const e8 = c.uni[8] ?? [1, 1, 1, 1];
     parties.push({
       mat: mats[u16(b, o)],
       rang: (u16(b, o + 6) >> 8) & 3,
@@ -470,9 +470,9 @@ const CACHES = Symbol("caches");
 function pose6(b, i) {
   if (!b || b.length < 16 || i + 1 >= u32(b, 0)) return null;
   let o = u32(b, 4);
-  const n = b[o],
-    sq = [{ nom: "Origin", f: 0 }],
-    ou = u32(b, 8 + i * 4);
+  const n = b[o];
+  const sq = [{ nom: "Origin", f: 0 }];
+  const ou = u32(b, 8 + i * 4);
   if (!ou) return null;
   o += 2;
   for (let k = 1; k < n; k++, o += 3) sq.push({ f: b[o + 1] });
@@ -481,12 +481,12 @@ function pose6(b, i) {
     o += sq[k].nom.length + 1;
   }
   o = ou;
-  const nb = u16(b, o),
-    images = u16(b, o + 2),
-    oct = [];
+  const nb = u16(b, o);
+  const images = u16(b, o + 2);
+  const oct = [];
   o += 4;
-  let c = 0,
-    cles = 0;
+  let c = 0;
+  let cles = 0;
   for (let k = 0; k < nb; k++) {
     if (!(k & 7)) {
       c = b.readUIntLE(o, 3);
@@ -496,8 +496,8 @@ function pose6(b, i) {
     if ((c & 7) > 5) cles++;
     c >>= 3;
   }
-  const w = images > 255 ? 2 : 1,
-    tailles = [];
+  const w = images > 255 ? 2 : 1;
+  const tailles = [];
   if (w === 2) o += o & 1;
   for (let k = 0; k < cles; k++) {
     const x = w === 2 ? u16(b, o) : b[o];
@@ -506,8 +506,8 @@ function pose6(b, i) {
   }
   o = (o + 3) & ~3;
   const r = {};
-  let e = 0,
-    t = 0;
+  let e = 0;
+  let t = 0;
   for (let k = 2; k < nb; k++) {
     if (oct[k] === 1) {
       e += 3;
@@ -563,48 +563,48 @@ function programme7(b) {
 function modele7(b, programmes) {
   let o = 0x20;
   const saut = () => {
-      o = (o + 15) & ~15;
-    },
-    court = () => {
-      const n = b[o++],
-        s = texte(b, o, n);
-      o += n;
-      return s;
-    },
-    hache = () => {
-      o += 4;
-      return court();
-    },
-    table = () => {
-      const n = u32(b, o);
-      o += 4 + n * 0x44;
-      return n;
-    };
+    o = (o + 15) & ~15;
+  };
+  const court = () => {
+    const n = b[o++];
+    const s = texte(b, o, n);
+    o += n;
+    return s;
+  };
+  const hache = () => {
+    o += 4;
+    return court();
+  };
+  const table = () => {
+    const n = u32(b, o);
+    o += 4 + n * 0x44;
+    return n;
+  };
   table();
   table();
-  const nMat = table(),
-    nMail = table();
+  const nMat = table();
+  const nMail = table();
   o += 0x60;
   o += 16 + u32(b, o) + u32(b, o + 4);
-  const os = [],
-    n = u32(b, o);
+  const os = [];
+  const n = u32(b, o);
   o += 16;
   for (let i = 0; i < n; i++) {
-    const nom = court(),
-      p = court(),
-      f = b[o++];
+    const nom = court();
+    const p = court();
+    const f = b[o++];
     os.push({ nom, p, f, ssc: true, s: v3(b, o), r: v3(b, o + 12), t: v3(b, o + 24) });
     o += 36;
   }
   for (const x of os) x.parent = os.findIndex((y) => y.nom === x.p);
   saut();
-  const lut = u32(b, o),
-    tl = u32(b, o + 4);
+  const lut = u32(b, o);
+  const tl = u32(b, o + 4);
   o += 8;
   saut();
   o += lut * (tl + 16);
-  const mats = [],
-    parties = [];
+  const mats = [];
+  const parties = [];
   for (let i = 0; i < nMat; i++) {
     const fin = o + 16 + u32(b, o + 8);
     o += 16;
@@ -617,8 +617,8 @@ function modele7(b, programmes) {
     o += 8;
     const consts = Array.from({ length: 6 }, (_, k) => u32(b, o + k * 4));
     o += 48 + 12 + 4 + 16 + 8 + 36 + 4 + 16;
-    const nT = u32(b, o),
-      tex = [];
+    const nT = u32(b, o);
+    const tex = [];
     o += 4;
     for (let k = 0; k < nT; k++) {
       const nm = hache();
@@ -636,11 +636,11 @@ function modele7(b, programmes) {
       o += 42;
     }
     saut();
-    const nC = u32(b, o),
-      prio = b.readInt32LE(o + 4),
-      rang = b.readInt32LE(o + 12),
-      c = commandes(b, o + 32, nC >> 2),
-      pr = programmes.find((x) => x?.nom === frag);
+    const nC = u32(b, o);
+    const prio = b.readInt32LE(o + 4);
+    const rang = b.readInt32LE(o + 12);
+    const c = commandes(b, o + 32, nC >> 2);
+    const pr = programmes.find((x) => x?.nom === frag);
     mats.push({
       nom,
       frag,
@@ -657,8 +657,8 @@ function modele7(b, programmes) {
     o = fin;
   }
   for (let i = 0; i < nMail; i++) {
-    const fin = o + 16 + u32(b, o + 8),
-      nom = texte(b, o + 20, 64);
+    const fin = o + 16 + u32(b, o + 8);
+    const nom = texte(b, o + 20, 64);
     o += 16 + 4 + 0x40 + 4 + 32;
     const nS = u32(b, o);
     o += 8 + 16;
@@ -675,19 +675,19 @@ function modele7(b, programmes) {
       const l = u32(b, o);
       const nom = texte(b, o + 4, l);
       o += 4 + l;
-      const nb = b[o],
-        liste = [...b.subarray(o + 1, o + 1 + nb)];
+      const nb = b[o];
+      const liste = [...b.subarray(o + 1, o + 1 + nb)];
       o += 32;
       subs.push({ nom, liste, nb: u32(b, o), lv: u32(b, o + 8), li: u32(b, o + 12) });
       o += 16;
     }
     subs.forEach((s, k) => {
-      const c = commandes(b, ...cmd[k * 3]),
-        r = commandes(b, ...cmd[k * 3 + 2]).reg,
-        a = o + s.lv,
-        gros = r[0x227] >>> 31,
-        mat = mats.find((x) => x.nom === s.nom),
-        K = [1 / 127, 1 / 255, 1 / 32767, 1];
+      const c = commandes(b, ...cmd[k * 3]);
+      const r = commandes(b, ...cmd[k * 3 + 2]).reg;
+      const a = o + s.lv;
+      const gros = r[0x227] >>> 31;
+      const mat = mats.find((x) => x.nom === s.nom);
+      const K = [1 / 127, 1 / 255, 1 / 32767, 1];
       if (mat)
         parties.push({
           nom,
@@ -712,20 +712,20 @@ function modele7(b, programmes) {
 }
 function pose7(b) {
   if (!b || b.length < 32 || u32(b, 0) !== 0x60000) return null;
-  let sq = 0,
-    tete = 0,
-    vis = 0;
+  let sq = 0;
+  let tete = 0;
+  let vis = 0;
   for (let i = 0; i < u32(b, 4); i++) {
-    const g = u32(b, 8 + i * 12),
-      a = u32(b, 16 + i * 12);
+    const g = u32(b, 8 + i * 12);
+    const a = u32(b, 16 + i * 12);
     if (g === 1) sq = a;
     if (!g) tete = a;
     if (g === 6) vis = a;
   }
   if (!sq) return null;
-  const images = u32(b, tete),
-    n = u32(b, sq),
-    noms = [];
+  const images = u32(b, tete);
+  const n = u32(b, sq);
+  const noms = [];
   let o = sq + 8;
   const suite = o + u32(b, sq + 4);
   for (let i = 0; i < n; i++) {
@@ -762,8 +762,8 @@ function pose7(b) {
   }
   // Maillages cachés à la première image (effets, membres rentrés).
   if (vis) {
-    const k = u32(b, vis),
-      L = [];
+    const k = u32(b, vis);
+    const L = [];
     let q = vis + 8;
     for (let i = 0; i < k; i++) {
       L.push(texte(b, q + 1, b[q]));
@@ -778,34 +778,34 @@ function pose7(b) {
 // ---- Pose ----------------------------------------------------------------
 /** Place de chaque os dans le monde. */
 function squelette(os, pose) {
-  const r = [],
-    faire = (i) => {
-      if (r[i]) return r[i];
-      const x = os[i],
-        p = pose?.[x.nom],
-        v = (k) => x[k].map((d, j) => (k === "t" && p?.monde ? d : (p?.[k]?.[j] ?? d))),
-        s = v("s"),
-        t = v("t"),
-        rot = p?.axe && p.r ? autourDe(v("r")) : tourner(v("r")),
-        parent = x.parent >= 0 && x.parent !== i ? faire(x.parent) : null,
-        inv = parent && x.ssc ? parent.s.map((q) => 1 / (q || 1)) : [1, 1, 1];
-      let l = rot.map((q, j) => (j < 9 ? q * s[Math.floor(j / 3)] * inv[j % 3] : t[j - 9]));
-      return (r[i] = { m: parent ? mul(parent.m, l) : l, s });
-    };
+  const r = [];
+  const faire = (i) => {
+    if (r[i]) return r[i];
+    const x = os[i];
+    const p = pose?.[x.nom];
+    const v = (k) => x[k].map((d, j) => (k === "t" && p?.monde ? d : (p?.[k]?.[j] ?? d)));
+    const s = v("s");
+    const t = v("t");
+    const rot = p?.axe && p.r ? autourDe(v("r")) : tourner(v("r"));
+    const parent = x.parent >= 0 && x.parent !== i ? faire(x.parent) : null;
+    const inv = parent && x.ssc ? parent.s.map((q) => 1 / (q || 1)) : [1, 1, 1];
+    let l = rot.map((q, j) => (j < 9 ? q * s[Math.floor(j / 3)] * inv[j % 3] : t[j - 9]));
+    return (r[i] = { m: parent ? mul(parent.m, l) : l, s });
+  };
   return os.map((_, i) => faire(i).m);
 }
 /** Applique la pose : rend des triangles dans le monde, avec leurs attributs. */
 function poser({ os, parties }, pose) {
-  const repos = squelette(os).map(inverse),
-    monde = squelette(os, pose),
-    peau = monde.map((m, i) => mul(m, repos[i]));
+  const repos = squelette(os).map(inverse);
+  const monde = squelette(os, pose);
+  const peau = monde.map((m, i) => mul(m, repos[i]));
   return parties
     .filter((p) => !pose?.[CACHES]?.has(p.nom))
     .map(({ nom, mat, rang, prio, sommets: s, subs }) => {
-      const pos = new Float32Array(s.nb * 3),
-        norm = new Float32Array(s.nb * 3),
-        tri = [],
-        fait = new Uint8Array(s.nb);
+      const pos = new Float32Array(s.nb * 3);
+      const norm = new Float32Array(s.nb * 3);
+      const tri = [];
+      const fait = new Uint8Array(s.nb);
       for (const x of subs) {
         const mats = x.rigide ? monde : peau;
         for (const i of x.idx) {
@@ -821,12 +821,12 @@ function poser({ os, parties }, pose) {
               total += w;
               for (let j = 0; j < 12; j++) m[j] += o[j] * w;
             }
-          const M = total ? m.map((q) => q / total) : (mats[x.os[0]] ?? UN),
-            a = i * 4;
+          const M = total ? m.map((q) => q / total) : (mats[x.os[0]] ?? UN);
+          const a = i * 4;
           pos.set(point(M, s.pos[a], s.pos[a + 1], s.pos[a + 2]), i * 3);
           M[9] = M[10] = M[11] = 0;
-          const v = point([...M], s.norm[a], s.norm[a + 1], s.norm[a + 2]),
-            l = Math.hypot(...v) || 1;
+          const v = point([...M], s.norm[a], s.norm[a + 1], s.norm[a + 2]);
+          const l = Math.hypot(...v) || 1;
           norm.set(
             v.map((q) => q / l),
             i * 3,
@@ -846,12 +846,12 @@ function poser({ os, parties }, pose) {
 // ---- Choix des fichiers --------------------------------------------------
 /** Rang du modèle dans l'archive. La table donne, par espèce : premier modèle, nombre, puis 2 = la femelle a le sien, 4 = plusieurs formes. */
 function rang(table, especes, espece, forme, femelle) {
-  const o = (espece - 1) * 4,
-    n = table[o + 2],
-    f = table[o + 3];
+  const o = (espece - 1) * 4;
+  const n = table[o + 2];
+  const f = table[o + 3];
   if (espece < 1 || espece > especes || !n) return null;
-  const premier = u16(table, o),
-    genre = f & 2 ? 1 : 0;
+  const premier = u16(table, o);
+  const genre = f & 2 ? 1 : 0;
   const k = forme > 0 ? (f & 4 ? forme + genre : genre) : femelle ? genre : 0;
   return { base: premier, rang: premier + (k < n ? k : 0) };
 }
@@ -860,24 +860,24 @@ const nombre = (table, n, A) => (table.length - 2 * ((n - A.debut) / A.pas)) / 4
 function charger(rom, famille, { espece, forme = 0, femelle = false, brillant = false }) {
   const A = ARCHIVES[famille];
   if (!A) return null;
-  const g = rom.garc(A.garc),
-    table = g.fichier(0),
-    r = rang(table, nombre(table, g.n, A), espece, forme, femelle);
+  const g = rom.garc(A.garc);
+  const table = g.fichier(0);
+  const r = rang(table, nombre(table, g.n, A), espece, forme, femelle);
   if (!r) return null;
   // Une forme qui ne change que les couleurs reprend le maillage et l'animation de la forme de base.
   const lire = (k, ok) => {
-      for (const x of [r.rang, r.base]) {
-        const p = paquet(g.fichier(A.debut + x * A.pas + k));
-        if (ok(p)) return p;
-      }
-      return [];
-    },
-    sept = famille === "sm" || famille === "usum",
-    [T, C, P] = sept ? [1, 2, 4] : [2, 3, 5];
-  const modele = lire(0, (p) => p[0]?.length > 64),
-    tex = lire(brillant ? C : T, (p) => p.some((x) => x.length > 64)),
-    anim = lire(P, (p) => p[0]?.length > 64),
-    textures = Object.assign({}, ...tex.map(sept ? textures7 : textures6));
+    for (const x of [r.rang, r.base]) {
+      const p = paquet(g.fichier(A.debut + x * A.pas + k));
+      if (ok(p)) return p;
+    }
+    return [];
+  };
+  const sept = famille === "sm" || famille === "usum";
+  const [T, C, P] = sept ? [1, 2, 4] : [2, 3, 5];
+  const modele = lire(0, (p) => p[0]?.length > 64);
+  const tex = lire(brillant ? C : T, (p) => p.some((x) => x.length > 64));
+  const anim = lire(P, (p) => p[0]?.length > 64);
+  const textures = Object.assign({}, ...tex.map(sept ? textures7 : textures6));
   if (!modele.length) return null;
   const m = sept
     ? modele7(modele[0], [...paquet(modele[2]), ...paquet(modele[3])].map(programme7))

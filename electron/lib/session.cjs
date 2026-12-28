@@ -1,16 +1,16 @@
 // Lance l'émulateur d'une run et le pilote : Azahar pour la 3DS, melonDS pour la DS. Une seule partie à la fois.
-const fs = require("fs"),
-  path = require("path"),
-  { spawn, execFile } = require("child_process"),
-  { EventEmitter } = require("events");
-const rom = require("./rom.cjs"),
-  runs = require("./runs.cjs"),
-  qt = require("./qtconfig.cjs"),
-  cadre = require("./cadre.cjs"),
-  azahar = require("./azahar.cjs"),
-  melon = require("./melon.cjs");
-const { Souci, attendre, horodatage } = require("./util.cjs"),
-  { t } = require("./langue.cjs");
+const fs = require("fs");
+const path = require("path");
+const { spawn, execFile } = require("child_process");
+const { EventEmitter } = require("events");
+const rom = require("./rom.cjs");
+const runs = require("./runs.cjs");
+const qt = require("./qtconfig.cjs");
+const cadre = require("./cadre.cjs");
+const azahar = require("./azahar.cjs");
+const melon = require("./melon.cjs");
+const { Souci, attendre, horodatage } = require("./util.cjs");
+const { t } = require("./langue.cjs");
 
 const ev = new EventEmitter();
 let s = null; // { run, pilote, proc, pret, occupe, finVoulue, menu, image, dispo, inverse, attente }
@@ -22,8 +22,8 @@ const piloteDe = (run) => (rom.consoleDe(run.jeu) === "ds" ? melon : azahar);
 
 /** Relie le dossier de données de l'émulateur à la run : il ne voit alors qu'elle. */
 function brancher(run, pilote = piloteDe(run)) {
-  const lien = path.join(pilote.dossier(), pilote.lien),
-    cible = runs.dossierUser(run.id);
+  const lien = path.join(pilote.dossier(), pilote.lien);
+  const cible = runs.dossierUser(run.id);
   fs.mkdirSync(path.join(cible, "states"), { recursive: true });
   let st = null;
   try {
@@ -55,8 +55,8 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
       "Les fichiers randomisés de cette run ont été modifiés ou sont incomplets. Le jeu n'a pas été lancé, pour protéger tes sauvegardes.",
     );
   if (etat !== null) runs.verifierEtat(run, etat);
-  const jeu = pilote.rom(run, origine),
-    { son = true, volume = "moyen" } = choix;
+  const jeu = pilote.rom(run, origine);
+  const { son = true, volume = "moyen" } = choix;
   brancher(run, pilote);
   const prepare = pilote.preparer(run, jeu, { ...choix, etat });
   // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus vieille que la sauvegarde du jeu.
@@ -239,8 +239,8 @@ async function reprendre() {
 }
 /** Passe d'une disposition des écrans à la suivante. */
 function changerDisposition() {
-  const l = Object.keys(qt.DISPOSITIONS),
-    v = l[(l.indexOf(s.dispo) + 1) % l.length];
+  const l = Object.keys(qt.DISPOSITIONS);
+  const v = l[(l.indexOf(s.dispo) + 1) % l.length];
   envoyer("disposition");
   s.dispo = v;
   cadre.poser(true);
@@ -274,8 +274,8 @@ async function charger(n) {
 async function ecrireEtat(n) {
   return seul(async (moi) => {
     await refuserPause();
-    const f = runs.fichierEtat(moi.run, n),
-      prec = f + ".prec";
+    const f = runs.fichierEtat(moi.run, n);
+    const prec = f + ".prec";
     let png = null;
     // Juste après une autre sauvegarde, Azahar peut refuser la première demande.
     for (let i = 0; i < 3 && !png; i++) {
@@ -333,8 +333,8 @@ async function capturer(dossier) {
 
 /** Demande au pilote de l'émulateur ; pendant le menu, la demande attend la reprise. */
 const envoyer = (quoi, ...args) => {
-  const moi = s,
-    f = () => moi.pilote[quoi](moi, ...args);
+  const moi = s;
+  const f = () => moi.pilote[quoi](moi, ...args);
   if (moi.menu) return void moi.attente.push(f);
   if (f() === false) throw new Souci("La fenêtre du jeu est introuvable.");
 };

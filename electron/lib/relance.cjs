@@ -1,14 +1,14 @@
 // Relance rapide : la version suivante est préparée pendant que tu joues, et peut repartir d'une sauvegarde faite juste avant le starter.
-const fs = require("fs"),
-  path = require("path"),
-  os = require("os");
-const chemins = require("./chemins.cjs"),
-  runs = require("./runs.cjs"),
-  fvx = require("./fvx.cjs"),
-  { outils } = require("./outils.cjs"),
-  { Souci, lire, ecrire } = require("./util.cjs");
-const prete = path.join(chemins.base, "prete"),
-  info = path.join(prete, "prete.json");
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+const chemins = require("./chemins.cjs");
+const runs = require("./runs.cjs");
+const fvx = require("./fvx.cjs");
+const { outils } = require("./outils.cjs");
+const { Souci, lire, ecrire } = require("./util.cjs");
+const prete = path.join(chemins.base, "prete");
+const info = path.join(prete, "prete.json");
 const cleDe = (cle, options) => JSON.stringify([cle, options, outils.fvx.version]);
 /** Mémoire libre exigée : Java en prend jusqu'à 4,5 Go, et le jeu tourne en même temps. */
 const MEMOIRE = 6 * 2 ** 30;
@@ -132,8 +132,8 @@ const savDe = (dossier) => {
   }
 };
 function garderDepart(run, famille) {
-  const de = sauvegarde(run.id, run.titre),
-    sav = estDs(run.titre) && path.join(de, savDe(de) ?? "absent");
+  const de = sauvegarde(run.id, run.titre);
+  const sav = estDs(run.titre) && path.join(de, savDe(de) ?? "absent");
   if (sav && sauvegardeeDs(sav, famille)) {
     fs.rmSync(depart(run.jeu), { recursive: true, force: true });
     fs.mkdirSync(depart(run.jeu), { recursive: true });

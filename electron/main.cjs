@@ -10,42 +10,42 @@ const {
   protocol,
   net,
 } = require("electron");
-const path = require("path"),
-  fs = require("fs"),
-  { pathToFileURL } = require("url");
-const chemins = require("./lib/chemins.cjs"),
-  rom = require("./lib/rom.cjs"),
-  outils = require("./lib/outils.cjs"),
-  fvx = require("./lib/fvx.cjs");
-const options = require("./lib/options.cjs"),
-  runs = require("./lib/runs.cjs"),
-  session = require("./lib/session.cjs"),
-  premierPlan = require("./lib/premier-plan.cjs");
-const prereglages = require("./lib/prereglages.cjs"),
-  visuels = require("./lib/visuels.cjs"),
-  modeles = require("./lib/modeles.cjs"),
-  obs = require("./lib/obs.cjs"),
-  touches = require("./lib/touches.cjs"),
-  codes = require("./lib/codes.cjs"),
-  carte = require("./lib/carte.cjs"),
-  majs = require("./lib/maj.cjs"),
-  nouveautes = require("./lib/nouveautes.cjs"),
-  { BOSS, limites } = require("./lib/boss.cjs");
-const cadre = require("./lib/cadre.cjs"),
-  suivi = require("./lib/suivi.cjs"),
-  relance = require("./lib/relance.cjs"),
-  objets = require("./lib/objets.cjs"),
-  { generation, reglesDe: reglesJeu } = require("./lib/familles.cjs"),
-  REGLES = require("./lib/regles.json"),
-  favoris = require("./lib/favoris.cjs"),
-  dossiers = require("./lib/dossier.cjs");
-const { Souci, lire, ecrire } = require("./lib/util.cjs"),
-  langue = require("./lib/langue.cjs"),
-  { t } = langue;
+const path = require("path");
+const fs = require("fs");
+const { pathToFileURL } = require("url");
+const chemins = require("./lib/chemins.cjs");
+const rom = require("./lib/rom.cjs");
+const outils = require("./lib/outils.cjs");
+const fvx = require("./lib/fvx.cjs");
+const options = require("./lib/options.cjs");
+const runs = require("./lib/runs.cjs");
+const session = require("./lib/session.cjs");
+const premierPlan = require("./lib/premier-plan.cjs");
+const prereglages = require("./lib/prereglages.cjs");
+const visuels = require("./lib/visuels.cjs");
+const modeles = require("./lib/modeles.cjs");
+const obs = require("./lib/obs.cjs");
+const touches = require("./lib/touches.cjs");
+const codes = require("./lib/codes.cjs");
+const carte = require("./lib/carte.cjs");
+const majs = require("./lib/maj.cjs");
+const nouveautes = require("./lib/nouveautes.cjs");
+const { BOSS, limites } = require("./lib/boss.cjs");
+const cadre = require("./lib/cadre.cjs");
+const suivi = require("./lib/suivi.cjs");
+const relance = require("./lib/relance.cjs");
+const objets = require("./lib/objets.cjs");
+const { generation, reglesDe: reglesJeu } = require("./lib/familles.cjs");
+const REGLES = require("./lib/regles.json");
+const favoris = require("./lib/favoris.cjs");
+const dossiers = require("./lib/dossier.cjs");
+const { Souci, lire, ecrire } = require("./lib/util.cjs");
+const langue = require("./lib/langue.cjs");
+const { t } = langue;
 
-let fen,
-  tache = null,
-  enchaine = false;
+let fen;
+let tache = null;
+let enchaine = false;
 const fReglages = path.join(chemins.base, "reglages.json");
 const DEFAUTS = {
   son: true,
@@ -95,11 +95,11 @@ const maj = majs.creer({
   change: () => pousser(),
   quitter: () => app.quit(),
 });
-let manette = false,
-  laCarte = null; // une manette est-elle branchée ? (dit par la page)
+let manette = false;
+let laCarte = null; // une manette est-elle branchée ? (dit par la page)
 const choixJeu = async () => {
-  const r = reglages(),
-    vue = (laCarte ??= await carte.detecter());
+  const r = reglages();
+  const vue = (laCarte ??= await carte.detecter());
   return {
     touches: r.touches,
     nettete: r.nettete,
@@ -138,8 +138,8 @@ const lancerObs = () =>
   obs.regler(
     reglages().obs,
     () => {
-      const c = session.courante(),
-        x = c && runs.obtenir(c.run);
+      const c = session.courante();
+      const x = c && runs.obtenir(c.run);
       return {
         theme: reglages().theme,
         run: x && {
@@ -155,9 +155,9 @@ const lancerObs = () =>
 /** Prochain boss et niveau à ne pas dépasser, pour les runs qui jouent avec des limites. */
 function limiteDe(run) {
   if (!run.options?.limites || !run.niveaux?.length) return null;
-  const rang = run.boss ?? 0,
-    liste = BOSS[rom.famille(run.jeu)],
-    b = liste[rang];
+  const rang = run.boss ?? 0;
+  const liste = BOSS[rom.famille(run.jeu)];
+  const b = liste[rang];
   return {
     rang,
     total: liste.length,
@@ -170,37 +170,35 @@ function limiteDe(run) {
 function reglesDe(run) {
   const n = ["standard", "ultimate", "kaizo", "survie"].indexOf(run.options?.ironmon);
   if (n < 0) return null;
-  const f = rom.famille(run.jeu),
-    l = ["standard", "ultimate", "kaizo", "survie"]
-      .slice(0, n + 1)
-      .map((k) => ({
-        nom: options.IRONMON[k],
-        regles: [...REGLES[k], ...(REGLES.jeux[reglesJeu(f)][k] ?? [])].map((x) => t(x)),
-      }));
+  const f = rom.famille(run.jeu);
+  const l = ["standard", "ultimate", "kaizo", "survie"].slice(0, n + 1).map((k) => ({
+    nom: options.IRONMON[k],
+    regles: [...REGLES[k], ...(REGLES.jeux[reglesJeu(f)][k] ?? [])].map((x) => t(x)),
+  }));
   return l.reverse();
 }
 /** Le starter à prendre selon les règles d'IronMon, pour la partie en cours. Gardé en mémoire : la fiche de la run est un gros fichier. */
 let dernierTirage = { cle: "" };
 function tirageDe(c) {
   if (!c) return null;
-  const run = runs.obtenir(c.run),
-    miens = reglages().favoris,
-    cle = JSON.stringify([run.id, run.options?.ironmon, miens, langueVoulue()]);
+  const run = runs.obtenir(c.run);
+  const miens = reglages().favoris;
+  const cle = JSON.stringify([run.id, run.options?.ironmon, miens, langueVoulue()]);
   if (dernierTirage.cle === cle) return dernierTirage.v;
   let v = null;
   if (reglesDe(run)) {
-    const famille = rom.famille(run.jeu),
-      d = lire(path.join(runs.dossier(run.id), "fiche.json"), null),
-      x =
-        d &&
-        favoris.tirage({
-          id: run.id,
-          famille,
-          niveau: run.options.ironmon,
-          starters: d.starters,
-          especes: d.especes,
-          favoris: miens,
-        });
+    const famille = rom.famille(run.jeu);
+    const d = lire(path.join(runs.dossier(run.id), "fiche.json"), null);
+    const x =
+      d &&
+      favoris.tirage({
+        id: run.id,
+        famille,
+        niveau: run.options.ironmon,
+        starters: d.starters,
+        especes: d.especes,
+        favoris: miens,
+      });
     const nom = (n) => d.especes[n]?.n[langueVoulue() === "en" ? 1 : 0] ?? "";
     if (x)
       v = {
@@ -217,8 +215,8 @@ function tirageDe(c) {
 }
 /** Tous les Pokémon, pour choisir ses favoris : de préférence d'un jeu de la génération 7, qui les connaît tous. */
 async function especes() {
-  const l = jeux().filter((j) => fs.existsSync(j.chemin)),
-    j = l.find((x) => ["sm", "usum"].includes(rom.famille(x.cle))) ?? l[0];
+  const l = jeux().filter((j) => fs.existsSync(j.chemin));
+  const j = l.find((x) => ["sm", "usum"].includes(rom.famille(x.cle))) ?? l[0];
   if (!j) throw new Souci("Ajoute d'abord un jeu.");
   const f = path.join(chemins.commun, `fiche-${rom.famille(j.cle)}.json`);
   await fvx.ficheOrigine(j.chemin, rom.famille(j.cle), f);
@@ -235,10 +233,10 @@ const optionsDe = (r) =>
     : null;
 function etat() {
   // Un jeu sans sa ROM n'a pas de place dans le menu. Il revient avec ses runs dès que la ROM est là.
-  const liste = runs.lister(),
-    g = reglages(),
-    d = leDossier(),
-    la = (x) => fs.existsSync(x.chemin);
+  const liste = runs.lister();
+  const g = reglages();
+  const d = leDossier();
+  const la = (x) => fs.existsSync(x.chemin);
   return {
     reglages: { ...g, touches: touches.completer(g.touches) },
     langue: langueVoulue(),
@@ -271,8 +269,8 @@ function etat() {
       .filter(la)
       .sort((a, b) => rom.ordre(a.cle) - rom.ordre(b.cle))
       .map((j) => {
-        const choix = g.fonds?.[j.cle] ?? "auto",
-          f = visuels.fond(j.cle, choix, liste);
+        const choix = g.fonds?.[j.cle] ?? "auto";
+        const f = visuels.fond(j.cle, choix, liste);
         return {
           cle: j.cle,
           nom: t(j.nom),
@@ -311,7 +309,8 @@ const dire = (texte, genre = "info") => {
   if (fen && !fen.isDestroyed()) fen.webContents.send("message", { texte: t(texte), genre });
 };
 /** Petit message par-dessus le jeu, dans le style de l'appli. Il ne prend ni le clavier ni la souris. */
-let pastille, cachePastille;
+let pastille;
+let cachePastille;
 function direEnJeu(texte) {
   if (!pastille || pastille.isDestroyed()) {
     pastille = new BrowserWindow({
@@ -359,16 +358,16 @@ async function travail(texte, f) {
 }
 
 /** Le dossier de jeux choisi, les jeux des autres consoles qui s'y trouvent, et ceux que le joueur a retirés de sa liste. */
-const fDossier = path.join(chemins.base, "dossier.json"),
-  leDossier = () => ({ chemin: null, autres: [], retires: [], ...lire(fDossier, {}) });
+const fDossier = path.join(chemins.base, "dossier.json");
+const leDossier = () => ({ chemin: null, autres: [], retires: [], ...lire(fDossier, {}) });
 /** « seul » : au démarrage, sans rien afficher tant qu'il n'y a pas de nouveau jeu. */
 async function lireDossier(chemin, seul = false) {
   const vu = seul
     ? await dossiers.parcourir(chemin)
     : await travail(t("Recherche de tes jeux dans le dossier"), () => dossiers.parcourir(chemin));
-  const d = leDossier(),
-    retires = seul ? d.retires : [],
-    soucis = [...vu.soucis];
+  const d = leDossier();
+  const retires = seul ? d.retires : [];
+  const soucis = [...vu.soucis];
   for (const r of vu.roms) {
     const j = jeux().find((x) => x.cle === r.cle);
     if ((j && fs.existsSync(j.chemin)) || retires.includes(r.cle)) continue;
@@ -393,8 +392,8 @@ async function lireDossier(chemin, seul = false) {
   ecrire(fDossier, { chemin, autres: vu.autres, retires });
   vu.autres.forEach(visuels.faireLogos);
   pousser();
-  const la = new Set(jeux().map((j) => j.cle)),
-    noms = {};
+  const la = new Set(jeux().map((j) => j.cle));
+  const noms = {};
   for (const r of vu.roms) if (la.has(r.cle)) (noms[rom.consoleDe(r.cle)] ??= []).push(t(r.nom));
   for (const x of vu.autres) (noms[x.console] ??= []).push(t(x.nom));
   return {
@@ -453,11 +452,11 @@ async function randomiser(j, id, options, seed) {
 }
 async function nouvelleRun({ cle, options: choix, prereglage, normale }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
-  const j = jeu(cle),
-    famille = rom.famille(cle);
+  const j = jeu(cle);
+  const famille = rom.famille(cle);
   rom.controler(j);
-  const opts = normale ? null : options.valider(choix),
-    nomPrereglage = normale ? "Sans randomisation" : String(prereglage || "Personnalisé").slice(0, 30);
+  const opts = normale ? null : options.valider(choix);
+  const nomPrereglage = normale ? "Sans randomisation" : String(prereglage || "Personnalisé").slice(0, 30);
   if (opts) options.traduire(opts, famille); // refuse tout de suite une association impossible
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
     await outils.installer(avance, rom.consoleDe(cle));
@@ -466,9 +465,9 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale }) {
       avance({ texte: "Copie de sécurité de la run précédente", part: null });
       runs.copier(derniere);
     }
-    const n = runs.numeroSuivant(cle),
-      id = runs.nouvelId(cle, n),
-      d = runs.dossier(id);
+    const n = runs.numeroSuivant(cle);
+    const id = runs.nouvelId(cle, n);
+    const d = runs.dossier(id);
     let version = {};
     try {
       if (!normale) {
@@ -554,8 +553,8 @@ async function relancer() {
 let demandeRelance = 0;
 /** En jeu, la touche demande un second appui : sauf si la run est finie, une erreur coûterait trop cher. */
 async function relancerEnJeu() {
-  const r = runs.obtenir(session.courante().run),
-    maintenant = Date.now();
+  const r = runs.obtenir(session.courante().run);
+  const maintenant = Date.now();
   if (!r.options) throw new Souci("La relance rapide sert aux runs randomisées.");
   if (!r.finie && maintenant - demandeRelance > 4000) {
     demandeRelance = maintenant;
@@ -568,8 +567,8 @@ async function relancerEnJeu() {
 /* ---- Fiche du Pokémon à côté du jeu ---- */
 let lecture = null; // { pid, donnees, sur, m, dernier }
 async function donneesDe(run) {
-  const f = path.join(runs.dossier(run.id), "fiche.json"),
-    famille = rom.famille(run.jeu);
+  const f = path.join(runs.dossier(run.id), "fiche.json");
+  const famille = rom.famille(run.jeu);
   if (run.options && fs.existsSync(f)) return { donnees: lire(f, null), sur: true };
   const o = path.join(chemins.commun, `fiche-${famille}.json`);
   await fvx.ficheOrigine(jeu(run.jeu).chemin, famille, o);
@@ -580,8 +579,8 @@ const envoyerFiche = (v) => {
   if (fen && !fen.isDestroyed()) fen.webContents.send("fiche", v);
 };
 function montrerFiche(l) {
-  const vue = suivi.decrire(l.vu, l.donnees, l.sur, l.m, l),
-    cle = JSON.stringify(vue);
+  const vue = suivi.decrire(l.vu, l.donnees, l.sur, l.m, l);
+  const cle = JSON.stringify(vue);
   if (cle !== l.dernier) {
     l.dernier = cle;
     envoyerFiche(vue && { jeu: l.jeu, ...vue });
@@ -608,8 +607,8 @@ async function lireFiche() {
       return;
     }
     lecture.lecteur = m;
-    const l = lecture,
-      d = await donneesDe(run);
+    const l = lecture;
+    const d = await donneesDe(run);
     let o = null;
     try {
       o =
@@ -633,8 +632,8 @@ async function lireFiche() {
   const l = lecture;
   if (!l?.donnees) return;
   const equipe = await l.lecteur.equipe();
-  let combat = null,
-    sac = null;
+  let combat = null;
+  let sac = null;
   try {
     combat = await l.lecteur.combat(equipe, l.donnees);
   } catch {}
@@ -651,8 +650,8 @@ async function lireFiche() {
   if (l.sur && suivi.soigne(vu, l.donnees, l.m) && l.ironmon === "survie") direEnJeu(soins(run.id, 1));
   const tombes = suivi.tombes(vu, l.m, run.tombes ?? []);
   if (tombes.length) {
-    const total = (run.morts ?? 0) + tombes.length,
-      finie = suivi.fini(vu) && !!reglesDe(run);
+    const total = (run.morts ?? 0) + tombes.length;
+    const finie = suivi.fini(vu) && !!reglesDe(run);
     runs.modifier(run.id, {
       morts: total,
       tombes: [...(run.tombes ?? []), ...tombes.map((p) => p.pid)],
@@ -689,8 +688,8 @@ const soinsDe = (r) =>
       }
     : null;
 function soins(id, de) {
-  const r = runs.modifier(id, { soins: Math.max(0, (runs.obtenir(id).soins ?? 0) + (de > 0 ? 1 : -1)) }),
-    s = soinsDe(r) ?? { faits: r.soins, max: 10 };
+  const r = runs.modifier(id, { soins: Math.max(0, (runs.obtenir(id).soins ?? 0) + (de > 0 ? 1 : -1)) });
+  const s = soinsDe(r) ?? { faits: r.soins, max: 10 };
   pousser();
   return s.faits > s.max
     ? t`Soin ${s.faits} : la limite de ${s.max} est dépassée`
@@ -725,15 +724,15 @@ const charger = (n) => {
   return session.charger(n);
 };
 function morts(id, de) {
-  const r = runs.obtenir(id),
-    v = Math.max(0, (r.morts ?? 0) + (de > 0 ? 1 : -1));
+  const r = runs.obtenir(id);
+  const v = Math.max(0, (r.morts ?? 0) + (de > 0 ? 1 : -1));
   runs.modifier(id, { morts: v });
   pousser();
   return langue.compter(v, "mort");
 }
 function boss(id, de) {
-  const r = runs.obtenir(id),
-    l = limiteDe(r);
+  const r = runs.obtenir(id);
+  const l = limiteDe(r);
   if (!l) throw new Souci("Cette run n'a pas de limites de niveau.");
   runs.modifier(id, { boss: Math.min(l.total, Math.max(0, l.rang + (de > 0 ? 1 : -1))) });
   pousser();
@@ -744,17 +743,17 @@ const phraseLimite = (l) =>
 /** Issue de secours : même run, même seed, mais chaque porte retrouve son bâtiment. */
 async function batimentsOrigine(id) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
-  const run = runs.obtenir(id),
-    j = jeu(run.jeu),
-    opts = { ...optionsDe(run), portes: "origine" };
+  const run = runs.obtenir(id);
+  const j = jeu(run.jeu);
+  const opts = { ...optionsDe(run), portes: "origine" };
   if (!run.options || run.options.portes === "origine")
     throw new Souci("Les bâtiments de cette run ne sont pas mélangés.");
   rom.controler(j);
   await travail("Remise en place des bâtiments", async (avance) => {
     await outils.installer(avance, rom.consoleDe(run.jeu));
     await relance.attendre();
-    const mod = runs.dossierMod(id, j.titre),
-      ancien = mod + "-avant";
+    const mod = runs.dossierMod(id, j.titre);
+    const ancien = mod + "-avant";
     fs.rmSync(ancien, { recursive: true, force: true });
     fs.renameSync(mod, ancien);
     try {
@@ -879,11 +878,11 @@ const actions = {
   },
   coller: async () => String(await clipboard.readText()).slice(0, 5000),
   lireCode: (texte) => {
-    const c = codes.lireCode(texte),
-      fourni = Object.keys(options.PREREGLAGES).find((k) =>
-        options.TOUTES.every((d) => options.PREREGLAGES[k][d.id] === c.options[d.id]),
-      ),
-      id = fourni ?? prereglages.ajouter(c);
+    const c = codes.lireCode(texte);
+    const fourni = Object.keys(options.PREREGLAGES).find((k) =>
+      options.TOUTES.every((d) => options.PREREGLAGES[k][d.id] === c.options[d.id]),
+    );
+    const id = fourni ?? prereglages.ajouter(c);
     pousser();
     return { ...c, id };
   },
@@ -905,13 +904,13 @@ const actions = {
     jeu(cle);
     if (!FONDS.includes(choix)) throw new Souci("Ce réglage n'existe pas.");
     if (choix === "perso") {
-      const captures = dossierCaptures(),
-        r = await dialog.showOpenDialog(fen, {
-          title: t("Choisis une image"),
-          defaultPath: fs.existsSync(captures) ? captures : app.getPath("pictures"),
-          properties: ["openFile"],
-          filters: [{ name: "Image", extensions: ["png", "jpg", "jpeg", "webp"] }],
-        });
+      const captures = dossierCaptures();
+      const r = await dialog.showOpenDialog(fen, {
+        title: t("Choisis une image"),
+        defaultPath: fs.existsSync(captures) ? captures : app.getPath("pictures"),
+        properties: ["openFile"],
+        filters: [{ name: "Image", extensions: ["png", "jpg", "jpeg", "webp"] }],
+      });
       if (r.canceled) return null;
       visuels.choisirPerso(cle, r.filePaths[0]);
     }
@@ -927,8 +926,8 @@ const actions = {
   quitter: () => session.quitter(),
   vitesse: (v) => session.changerVitesse([1, 2, 3].includes(v) ? v : undefined),
   especes: async () => {
-    const { jeu: cle, l } = await especes(),
-      k = langueVoulue() === "en" ? 1 : 0;
+    const { jeu: cle, l } = await especes();
+    const k = langueVoulue() === "en" ? 1 : 0;
     return {
       jeu: cle,
       l: Object.entries(l)
@@ -1055,8 +1054,8 @@ const executer = async (nom) => {
 let raccourcisActifs = false;
 function surveiller() {
   cadre.poser();
-  const c = session.courante(),
-    voulu = !!c && premierPlan.pid() === c.pid;
+  const c = session.courante();
+  const voulu = !!c && premierPlan.pid() === c.pid;
   if (voulu === raccourcisActifs) return;
   raccourcisActifs = voulu;
   if (!voulu) return globalShortcut.unregisterAll();
@@ -1143,8 +1142,8 @@ else {
     app.setAppUserModelId(ID);
     // etat://image/<run>/<emplacement> : vignettes des sauvegardes. etat://visuel/<jeu>/<logo|fond> : images du jeu. etat://modele/<jeu>/<nom> : un Pokémon.
     protocol.handle("etat", async (req) => {
-      const u = new URL(req.url),
-        [a, b] = u.pathname.slice(1).split("/");
+      const u = new URL(req.url);
+      const [a, b] = u.pathname.slice(1).split("/");
       let f = null;
       try {
         if (u.host === "ecran") {
@@ -1158,12 +1157,12 @@ else {
           const j = jeux().find((x) => x.cle === a);
           if (j) f = await imageDe(j, b);
         } else {
-          const j = [...jeux(), ...leDossier().autres].find((x) => x.cle === a),
-            x = !j
-              ? null
-              : b === "logo"
-                ? { fichier: visuels.logoDe(a) }
-                : visuels.fond(a, reglages().fonds?.[a] ?? "auto");
+          const j = [...jeux(), ...leDossier().autres].find((x) => x.cle === a);
+          const x = !j
+            ? null
+            : b === "logo"
+              ? { fichier: visuels.logoDe(a) }
+              : visuels.fond(a, reglages().fonds?.[a] ?? "auto");
           f = x?.heros ? await imageDe(j, x.heros) : x?.fichier;
         }
       } catch {}

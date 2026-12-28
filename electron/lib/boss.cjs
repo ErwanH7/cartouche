@@ -1,9 +1,9 @@
 // Combats qui fixent la limite de niveau d'un Nuzlocke, dans l'ordre de l'histoire.
 // Les nombres sont les numéros de dresseur du jeu, repris des étiquettes d'UPR FVX (Gen4Constants à Gen7Constants) ;
 // « t » + position désigne un Pokémon dominant. Seul le plus haut niveau est lu, après la randomisation.
-const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui }),
-  epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui }),
-  ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
+const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui });
+const epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui });
+const ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
 const BOSS = {
   dp: [

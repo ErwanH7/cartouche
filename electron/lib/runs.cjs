@@ -1,9 +1,9 @@
 // Une run = un dossier complet et autonome : mod, sauvegardes du jeu, états, réglages, seed et journal.
-const fs = require("fs"),
-  path = require("path"),
-  crypto = require("crypto");
-const chemins = require("./chemins.cjs"),
-  { Souci, lire, ecrire, horodatage } = require("./util.cjs");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const chemins = require("./chemins.cjs");
+const { Souci, lire, ecrire, horodatage } = require("./util.cjs");
 
 const dossier = (id) => {
   if (!/^[a-z0-9-]+$/.test(id || "")) throw new Souci("Cette run n'existe pas.");
@@ -40,8 +40,8 @@ function lister() {
     .sort((a, b) => b.creee - a.creee);
 }
 function numeroSuivant(cleJeu) {
-  const f = path.join(chemins.base, "compteurs.json"),
-    c = lire(f, {});
+  const f = path.join(chemins.base, "compteurs.json");
+  const c = lire(f, {});
   c[cleJeu] = (c[cleJeu] || 0) + 1;
   ecrire(f, c);
   return c[cleJeu];
@@ -51,9 +51,9 @@ const nouvelId = (cleJeu, n) =>
 
 /** Empreinte du mod : liste, taille et contenu de chaque fichier. */
 function empreinteMod(id, titre) {
-  const racine = dossierMod(id, titre),
-    h = crypto.createHash("sha256"),
-    bloc = Buffer.allocUnsafe(1 << 20);
+  const racine = dossierMod(id, titre);
+  const h = crypto.createHash("sha256");
+  const bloc = Buffer.allocUnsafe(1 << 20);
   if (!fs.existsSync(racine)) return "origine";
   for (const f of fs
     .readdirSync(racine, { recursive: true, withFileTypes: true })
@@ -73,8 +73,8 @@ function empreinteMod(id, titre) {
 }
 
 /* ---- Emplacements ---- 0 = rapide, 1 à 9 = manuels, 10 = reprise automatique. */
-const RAPIDE = 0,
-  REPRISE = 10;
+const RAPIDE = 0;
+const REPRISE = 10;
 const metaEtat = (id, n) => path.join(dossierEtats(id), `${n}.json`);
 const imageEtat = (id, n) => path.join(dossierEtats(id), `${n}.png`);
 function emplacements(run) {
@@ -162,9 +162,9 @@ function aAlleger(cle, liste = lister()) {
 }
 /** Supprimer = déplacer la run entière dans les copies. Rien n'est effacé. */
 function supprimer(id) {
-  const run = obtenir(id),
-    nom = `${horodatage()}_${id}`,
-    vers = path.join(chemins.copies, nom);
+  const run = obtenir(id);
+  const nom = `${horodatage()}_${id}`;
+  const vers = path.join(chemins.copies, nom);
   fs.mkdirSync(chemins.copies, { recursive: true });
   try {
     fs.renameSync(dossier(id), vers);

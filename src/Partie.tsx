@@ -16,8 +16,8 @@ const EFFETS: Record<string, string> = { "0": "×0", "0.25": "×¼", "0.5": "×�
 
 /** Taille de la page : la fiche se place exactement dans le trou laissé par la fenêtre du jeu. */
 function useTaille() {
-  const lire = () => [innerWidth, innerHeight] as const,
-    [x, setX] = useState(lire);
+  const lire = () => [innerWidth, innerHeight] as const;
+  const [x, setX] = useState(lire);
   useEffect(() => {
     const f = () => setX(lire());
     addEventListener("resize", f);
@@ -36,13 +36,11 @@ export function Partie({
   demander: (q: Question) => void;
   dire: (x: string) => void;
 }) {
-  const s = etat.session!,
-    [fiche, setFiche] = useState<Fiche | null>(null),
-    [l, h] = useTaille(),
-    p =
-      s.console === "ds"
-        ? planDs(l, h, s.disposition, s.fiche, s.inverse)
-        : plan(l, h, s.disposition, s.fiche);
+  const s = etat.session!;
+  const [fiche, setFiche] = useState<Fiche | null>(null);
+  const [l, h] = useTaille();
+  const p =
+    s.console === "ds" ? planDs(l, h, s.disposition, s.fiche, s.inverse) : plan(l, h, s.disposition, s.fiche);
   useEffect(() => {
     window.cartouche.surFiche(setFiche);
   }, []);
@@ -159,9 +157,9 @@ function Modele({
   texte: string;
   style: Reglages["images"];
 }) {
-  const src = `etat://modele/${jeu}/${nom}${style === "2d" ? "-2d" : ""}`,
-    [vu, setVu] = useState<string | null>(null),
-    [petit, setPetit] = useState(false);
+  const src = `etat://modele/${jeu}/${nom}${style === "2d" ? "-2d" : ""}`;
+  const [vu, setVu] = useState<string | null>(null);
+  const [petit, setPetit] = useState(false);
   // Un dessin de la console se reconnaît à sa taille : il s'agrandit sans flou.
   useEffect(() => {
     let la = true;
@@ -198,8 +196,8 @@ const Niveau = ({ n, evolution }: { n: number; evolution: string[] }) => (
     )}
   </p>
 );
-const MARQUES = ["", "+", "–", "="],
-  NOMS_MARQUES = ["Sans note", "Forte", "Faible", "Moyenne"];
+const MARQUES = ["", "+", "–", "="];
+const NOMS_MARQUES = ["Sans note", "Forte", "Faible", "Moyenne"];
 function Adversaire({
   f,
   e,
@@ -277,8 +275,8 @@ function Starter({ x }: { x: Tirage }) {
   );
 }
 function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
-  const r = etat.runs.find((x) => x.id === etat.session?.run),
-    style = etat.reglages.images;
+  const r = etat.runs.find((x) => x.id === etat.session?.run);
+  const style = etat.reglages.images;
   const bas = (
     <p className="pied">
       <Chrono temps={etat.session?.temps ?? 0} />
@@ -509,14 +507,14 @@ function Menu({
   demander: (q: Question) => void;
   dire: (x: string) => void;
 }) {
-  const s = etat.session!,
-    r = etat.runs.find((x) => x.id === s.run),
-    j = etat.jeux.find((x) => x.cle === r?.jeu),
-    g = etat.reglages,
-    [n, setN] = useState(() => premierLibre(r?.emplacements ?? [])),
-    [parametres, setParametres] = useState(false),
-    [image] = useState(() => `etat://ecran/${Date.now()}`),
-    [vu, setVu] = useState(false);
+  const s = etat.session!;
+  const r = etat.runs.find((x) => x.id === s.run);
+  const j = etat.jeux.find((x) => x.cle === r?.jeu);
+  const g = etat.reglages;
+  const [n, setN] = useState(() => premierLibre(r?.emplacements ?? []));
+  const [parametres, setParametres] = useState(false);
+  const [image] = useState(() => `etat://ecran/${Date.now()}`);
+  const [vu, setVu] = useState(false);
   const enregistrer = async () => {
     if (await agir("sauver", n)) dire(t("Partie sauvegardée."));
   };
@@ -530,10 +528,10 @@ function Menu({
         })
       : enregistrer();
   const occupe = (x: number) => {
-      const e = r?.emplacements.find((y) => y.n === x);
-      return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : nomEtat(x);
-    },
-    plein = r?.emplacements.some((e) => e.n === n);
+    const e = r?.emplacements.find((y) => y.n === x);
+    return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : nomEtat(x);
+  };
+  const plein = r?.emplacements.some((e) => e.n === n);
   const relancer = () =>
     r?.finie
       ? agir("relancer")

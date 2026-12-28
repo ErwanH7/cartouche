@@ -1,7 +1,7 @@
 // Pilote la vraie appli par le protocole de débogage de Chromium. Usage : node scripts/essai-appli.cjs <scenario.cjs> [arguments]
-const { spawn } = require("child_process"),
-  fs = require("fs"),
-  path = require("path");
+const { spawn } = require("child_process");
+const fs = require("fs");
+const path = require("path");
 if (!process.env.CARTOUCHE_DATA_DIR) throw new Error("CARTOUCHE_DATA_DIR est obligatoire pour les essais.");
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {

@@ -6,8 +6,8 @@ const definir = (l) => {
   courante = l === "en" ? "en" : "fr";
 };
 function t(s, ...v) {
-  const cle = typeof s === "string" ? s : s.reduce((a, p, i) => `${a}{${i - 1}}${p}`),
-    m = courante === "en" && Object.hasOwn(EN, cle) ? EN[cle] : cle;
+  const cle = typeof s === "string" ? s : s.reduce((a, p, i) => `${a}{${i - 1}}${p}`);
+  const m = courante === "en" && Object.hasOwn(EN, cle) ? EN[cle] : cle;
   return v.length ? m.replace(/\{(\d)\}/g, (_, i) => v[i]) : m;
 }
 /** 0 mort, 1 mort, 2 morts ; mais 0 deaths, 1 death, 2 deaths. */

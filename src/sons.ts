@@ -2,12 +2,12 @@
 export type Son = "bouge" | "valide" | "retour" | "page" | "insere" | "erreur";
 const NIVEAUX = { faible: 0.08, moyen: 0.15, fort: 0.3 };
 let niveau = NIVEAUX.moyen;
-let ctx: AudioContext | null = null,
-  sortie: GainNode,
-  souffleur: AudioBuffer,
-  repos = 0,
-  actif = true,
-  theme = "nuit";
+let ctx: AudioContext | null = null;
+let sortie: GainNode;
+let souffleur: AudioBuffer;
+let repos = 0;
+let actif = true;
+let theme = "nuit";
 export const reglerSons = (a: boolean, t: string, v: keyof typeof NIVEAUX) => {
   actif = a;
   theme = t;
@@ -49,8 +49,8 @@ function onde(t: number, type: OscillatorType, f: number, force: number, duree: 
   o.stop(t + duree + 0.05);
 }
 function souffle(t: number, duree: number, de: number, a: number, force: number) {
-  const s = ctx!.createBufferSource(),
-    f = ctx!.createBiquadFilter();
+  const s = ctx!.createBufferSource();
+  const f = ctx!.createBiquadFilter();
   s.buffer = souffleur;
   f.type = "bandpass";
   f.Q.value = 1.4;

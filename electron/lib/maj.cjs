@@ -2,40 +2,40 @@
 //  - ce PC : cartouche/release/version.json, écrit par « npm run release » ;
 //  - GitHub : la dernière version publiée. La demande ne contient aucune donnée.
 // L'installateur fait le remplacement une fois l'appli fermée, puis la relance. Les parties ne bougent pas.
-const { spawn } = require("child_process"),
-  crypto = require("crypto"),
-  fs = require("fs"),
-  os = require("os"),
-  path = require("path");
-const chemins = require("./chemins.cjs"),
-  { Souci } = require("./util.cjs");
-const DEPOT = "Ismalav/cartouche",
-  DOSSIER = process.env.CARTOUCHE_MAJ_DIR || path.join(os.homedir(), "cartouche", "release"),
-  TRAVAIL = path.join(chemins.base, "maj");
+const { spawn } = require("child_process");
+const crypto = require("crypto");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const chemins = require("./chemins.cjs");
+const { Souci } = require("./util.cjs");
+const DEPOT = "Ismalav/cartouche";
+const DOSSIER = process.env.CARTOUCHE_MAJ_DIR || path.join(os.homedir(), "cartouche", "release");
+const TRAVAIL = path.join(chemins.base, "maj");
 const API = process.env.CARTOUCHE_MAJ_API || `https://api.github.com/repos/${DEPOT}/releases/latest`;
 
 function plusRecent(a, b) {
   const n = (v) =>
-      String(v)
-        .replace(/^v/, "")
-        .split(".")
-        .map((x) => parseInt(x, 10) || 0),
-    x = n(a),
-    y = n(b);
+    String(v)
+      .replace(/^v/, "")
+      .split(".")
+      .map((x) => parseInt(x, 10) || 0);
+  const x = n(a);
+  const y = n(b);
   for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 }
 function creer({ version, installee, quitter, change }) {
-  let etat = { version: null, notes: "", phase: "repos", part: 0, vuLe: 0 },
-    source = null;
+  let etat = { version: null, notes: "", phase: "repos", part: 0, vuLe: 0 };
+  let source = null;
   const poser = (o) => {
     etat = { ...etat, ...o };
     change();
   };
   const surCePc = () => {
     try {
-      const v = JSON.parse(fs.readFileSync(path.join(DOSSIER, "version.json"), "utf8")),
-        f = path.join(DOSSIER, `Installer-Cartouche-${v.version}.exe`);
+      const v = JSON.parse(fs.readFileSync(path.join(DOSSIER, "version.json"), "utf8"));
+      const f = path.join(DOSSIER, `Installer-Cartouche-${v.version}.exe`);
       return fs.existsSync(f) ? { version: v.version, notes: v.notes, fichier: f } : null;
     } catch {
       return null;
@@ -48,8 +48,8 @@ function creer({ version, installee, quitter, change }) {
         signal: AbortSignal.timeout(15000),
       });
       if (!r.ok) return null;
-      const j = await r.json(),
-        a = (j.assets ?? []).find((x) => /^Installer-Cartouche-.*\.exe$/i.test(x.name));
+      const j = await r.json();
+      const a = (j.assets ?? []).find((x) => /^Installer-Cartouche-.*\.exe$/i.test(x.name));
       return a
         ? {
             version: String(j.tag_name).replace(/^v/, ""),
@@ -75,10 +75,10 @@ function creer({ version, installee, quitter, change }) {
     } catch {}
     if (!r?.ok || !r.body)
       throw new Souci("Le téléchargement n'a pas démarré. Vérifie ta connexion, puis réessaie.");
-    const h = crypto.createHash("sha256"),
-      fd = fs.openSync(f, "w");
-    let recu = 0,
-      vu = 0;
+    const h = crypto.createHash("sha256");
+    const fd = fs.openSync(f, "w");
+    let recu = 0;
+    let vu = 0;
     try {
       for await (const c of r.body) {
         fs.writeSync(fd, c);

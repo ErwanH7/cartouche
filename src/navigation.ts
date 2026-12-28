@@ -24,25 +24,25 @@ export function premier() {
   (couche().querySelector<HTMLElement>("[data-premier]:not(:disabled)") ?? l[0])?.focus();
 }
 export function bouger(s: Sens) {
-  const a = document.activeElement as HTMLElement | null,
-    l = cibles();
+  const a = document.activeElement as HTMLElement | null;
+  const l = cibles();
   if (!a || !l.includes(a)) return premier();
   if (a instanceof HTMLInputElement && a.type === "range" && (s === "gauche" || s === "droite")) {
     s === "droite" ? a.stepUp() : a.stepDown();
     a.dispatchEvent(new Event("input", { bubbles: true }));
     return son("bouge");
   }
-  const r = a.getBoundingClientRect(),
-    x = r.x + r.width / 2,
-    y = r.y + r.height / 2,
-    h = s === "gauche" || s === "droite";
-  let mieux: HTMLElement | null = null,
-    note = Infinity;
+  const r = a.getBoundingClientRect();
+  const x = r.x + r.width / 2;
+  const y = r.y + r.height / 2;
+  const h = s === "gauche" || s === "droite";
+  let mieux: HTMLElement | null = null;
+  let note = Infinity;
   for (const e of l) {
     if (e === a) continue;
-    const b = e.getBoundingClientRect(),
-      dx = b.x + b.width / 2 - x,
-      dy = b.y + b.height / 2 - y;
+    const b = e.getBoundingClientRect();
+    const dx = b.x + b.width / 2 - x;
+    const dy = b.y + b.height / 2 - y;
     const devant =
       s === "droite"
         ? b.left - r.right
@@ -86,8 +86,8 @@ const TOUCHES: Record<string, () => void> = {
   ArrowRight: () => bouger("droite"),
   Escape: retour,
 };
-let attend: ((n: number) => void) | null = null,
-  presente = false;
+let attend: ((n: number) => void) | null = null;
+let presente = false;
 export const manettePresente = () => presente;
 let marque: Marque = "xbox";
 /** Nom d'un bouton tel qu'il est écrit sur la manette branchée. */
@@ -145,17 +145,17 @@ export function brancherNavigation(o: {
     12: "boss",
     15: "relancer",
   };
-  let avant: boolean[] = [],
-    repete = 0,
-    sensVu = "",
-    present: string | null = null,
-    tenus = 0,
-    combine = false,
-    relache = 0;
+  let avant: boolean[] = [];
+  let repete = 0;
+  let sensVu = "";
+  let present: string | null = null;
+  let tenus = 0;
+  let combine = false;
+  let relache = 0;
   /** Pour la DS, c'est la page qui transmet la manette. Select sert aux raccourcis : il ne part vers le jeu que relâché seul. */
   const tenir = (b: boolean[], axes: readonly number[]) => {
-    const c = o.enJeu() ? o.ds() : null,
-      t = performance.now();
+    const c = o.enJeu() ? o.ds() : null;
+    const t = performance.now();
     let m = 0;
     if (c) {
       if (b[8]) {
@@ -195,9 +195,9 @@ export function brancherNavigation(o: {
       avant = [];
       return;
     }
-    const b = g.buttons.map((x) => x.pressed),
-      neuf = (i: number) => b[i] && !avant[i],
-      t = performance.now();
+    const b = g.buttons.map((x) => x.pressed);
+    const neuf = (i: number) => b[i] && !avant[i];
+    const t = performance.now();
     if (b.some((x, i) => x && !avant[i])) o.surEntree("manette");
     tenir(b, g.axes);
     if (attend) {
@@ -209,17 +209,17 @@ export function brancherNavigation(o: {
     if (o.enJeu()) {
       if (b[8]) for (const [i, n] of Object.entries(COMBOS)) if (neuf(Number(i))) o.raccourci(n);
     } else if (document.hasFocus()) {
-      const [x, y] = g.axes,
-        s =
-          b[12] || y < -0.55
-            ? "haut"
-            : b[13] || y > 0.55
-              ? "bas"
-              : b[14] || x < -0.55
-                ? "gauche"
-                : b[15] || x > 0.55
-                  ? "droite"
-                  : "";
+      const [x, y] = g.axes;
+      const s =
+        b[12] || y < -0.55
+          ? "haut"
+          : b[13] || y > 0.55
+            ? "bas"
+            : b[14] || x < -0.55
+              ? "gauche"
+              : b[15] || x > 0.55
+                ? "droite"
+                : "";
       if (s && (s !== sensVu || t > repete)) {
         repete = t + (s !== sensVu ? 380 : 110);
         o.surEntree("manette");

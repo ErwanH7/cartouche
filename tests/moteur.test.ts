@@ -7,10 +7,10 @@ import { createRequire } from "node:module";
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "cartouche-"));
 process.env.CARTOUCHE_DATA_DIR = base;
 const req = createRequire(import.meta.url);
-const rom = req("../electron/lib/rom.cjs"),
-  runs = req("../electron/lib/runs.cjs"),
-  qt = req("../electron/lib/qtconfig.cjs"),
-  options = req("../electron/lib/options.cjs");
+const rom = req("../electron/lib/rom.cjs");
+const runs = req("../electron/lib/runs.cjs");
+const qt = req("../electron/lib/qtconfig.cjs");
+const options = req("../electron/lib/options.cjs");
 afterAll(() => fs.rmSync(base, { recursive: true, force: true }));
 
 /** Fausse ROM : seulement des en-têtes, aucun contenu de jeu. */
@@ -40,8 +40,8 @@ describe("ROM", () => {
     expect(() => rom.analyser(fausse("y.cia"))).toThrow(/cia/);
   });
   it("repère une ROM remplacée", () => {
-    const f = fausse("z.3ds"),
-      j = rom.analyser(f);
+    const f = fausse("z.3ds");
+    const j = rom.analyser(f);
     rom.controler(j);
     fausse("z.3ds", { titre: 0x00040000001b5100n });
     expect(() => rom.controler(j)).toThrow(/changé/);
@@ -69,7 +69,8 @@ describe("Isolation des runs", () => {
     fs.writeFileSync(f, "CST");
     runs.noterEtat(r, n, null);
   };
-  let a: any, b: any;
+  let a: any;
+  let b: any;
   beforeAll(() => {
     a = creer("run-a", "un");
     b = creer("run-b", "deux");
@@ -126,8 +127,8 @@ describe("Options", () => {
     expect(o.portes).toBe("origine");
   });
   it("n'envoie que ce qui existe dans le jeu", () => {
-    const o = options.valider({ TotemPokemonMod: "RANDOM", MoveTutorMovesMod: "RANDOM" }),
-      dit = (f: string, x: string) => options.traduire(o, f).fvx.some((a: string) => a.startsWith(x));
+    const o = options.valider({ TotemPokemonMod: "RANDOM", MoveTutorMovesMod: "RANDOM" });
+    const dit = (f: string, x: string) => options.traduire(o, f).fvx.some((a: string) => a.startsWith(x));
     expect(dit("usum", "TotemPokemonMod")).toBe(true);
     expect(dit("xy", "TotemPokemonMod")).toBe(false);
     expect(dit("xy", "MoveTutorMovesMod")).toBe(false);
@@ -146,8 +147,8 @@ describe("Options", () => {
 describe("Mes préréglages", () => {
   const mes = req("../electron/lib/prereglages.cjs");
   it("enregistre, renomme, ajoute et supprime", () => {
-    const o = { StartersMod: "RANDOM_BASIC" },
-      id = mes.garder({ nom: "Vidéo", options: o });
+    const o = { StartersMod: "RANDOM_BASIC" };
+    const id = mes.garder({ nom: "Vidéo", options: o });
     expect(() => mes.garder({ nom: "vidéo", options: {} })).toThrow(/déjà/);
     mes.garder({ id, nom: "Vidéo 1" });
     expect(mes.lister()[0]).toMatchObject({ nom: "Vidéo 1", options: o });
@@ -193,9 +194,9 @@ describe("Codes à partager", () => {
   });
 });
 describe("Touches", () => {
-  const t = req("../electron/lib/touches.cjs"),
-    dit = (mode: string, choix: any, k: string) =>
-      qt.commandes(mode, choix).find((x: string[]) => x[1] === `profiles\\1\\${k}`)[2];
+  const t = req("../electron/lib/touches.cjs");
+  const dit = (mode: string, choix: any, k: string) =>
+    qt.commandes(mode, choix).find((x: string[]) => x[1] === `profiles\\1\\${k}`)[2];
   it("part des bonnes touches", () => {
     expect(dit("clavier", undefined, "button_a")).toBe('"code:68,engine:keyboard"');
     expect(dit("manette", undefined, "button_l")).toContain("button:9,");
@@ -227,8 +228,8 @@ describe("Touches", () => {
   });
 });
 describe("Carte graphique", () => {
-  const { choisir } = req("../electron/lib/carte.cjs"),
-    v = (1 << 22) | (3 << 12);
+  const { choisir } = req("../electron/lib/carte.cjs");
+  const v = (1 << 22) | (3 << 12);
   it("préfère la vraie carte à la puce du processeur", () =>
     expect(
       choisir([
@@ -290,9 +291,9 @@ describe("IronMon", () => {
     ).toBe(false));
 });
 describe("Fiche", () => {
-  const s = req("../electron/lib/suivi.cjs"),
-    { trier } = req("../electron/lib/memoire.cjs"),
-    { plan } = req("../electron/lib/plan.cjs");
+  const s = req("../electron/lib/suivi.cjs");
+  const { trier } = req("../electron/lib/memoire.cjs");
+  const { plan } = req("../electron/lib/plan.cjs");
   const p = (x: any) => ({
     pid: 1,
     espece: 1,
@@ -324,19 +325,19 @@ describe("Fiche", () => {
     expect(s.fini({ equipe: [] })).toBe(false);
   });
   it("lit un combat, et s'arrête à la copie de la liste", () => {
-    const c = { pas: 580, boosts: 0xf8, attaques: 0x10a },
-      b = Buffer.alloc(580 * 5),
-      poser = (i: number, e: number) => {
-        const o = i * 580;
-        b.writeUInt16LE(e, o);
-        b.writeUInt16LE(20, o + 2);
-        b.writeUInt16LE(9, o + 4);
-        b[o + 12] = 5;
-        b.fill(6, o + 0xf8, o + 0xff);
-        b.writeUInt16LE(10, o + 0x10a);
-        b[o + 0x10c] = 34;
-        b[o + 0x10d] = 35;
-      };
+    const c = { pas: 580, boosts: 0xf8, attaques: 0x10a };
+    const b = Buffer.alloc(580 * 5);
+    const poser = (i: number, e: number) => {
+      const o = i * 580;
+      b.writeUInt16LE(e, o);
+      b.writeUInt16LE(20, o + 2);
+      b.writeUInt16LE(9, o + 4);
+      b[o + 12] = 5;
+      b.fill(6, o + 0xf8, o + 0xff);
+      b.writeUInt16LE(10, o + 0x10a);
+      b[o + 0x10c] = 34;
+      b[o + 0x10d] = 35;
+    };
     [1, 7, 1, 7].forEach((e, i) => poser(i, e));
     const r = trier(b, c, [p({})]);
     expect(r.eux.map((x: any) => x.espece)).toEqual([7]);
@@ -346,27 +347,27 @@ describe("Fiche", () => {
     expect(trier(b, c, [p({})])).toBe(null);
   });
   it("nomme l'image du Pokémon", () => {
-    const d = { especes: {}, attaques: {}, talents: {} },
-      vue = s.decrire(
-        { equipe: [p({ espece: 25, forme: 1, femelle: true })], combat: null },
-        d,
-        false,
-        s.nouvelle(),
-      );
+    const d = { especes: {}, attaques: {}, talents: {} };
+    const vue = s.decrire(
+      { equipe: [p({ espece: 25, forme: 1, femelle: true })], combat: null },
+      d,
+      false,
+      s.nouvelle(),
+    );
     expect(vue.moi.image).toBe("25-1-1-0");
     expect(vue.ennemi).toBe(null);
   });
   it("se souvient des adversaires et de leurs attaques", () => {
-    const m = s.nouvelle(),
-      r: any = {},
-      at = (id: number, pp: number) => ({ id, pp, ppMax: 15 }),
-      face = (espece: number, niveau: number, attaques: any[]) => ({
-        moi: [p({ pid: 1 })],
-        eux: [p({ pid: 9, espece, niveau, attaques })],
-      }),
-      fin = () => {
-        for (let i = 0; i < 3; i++) s.rencontrer(r, null, m);
-      };
+    const m = s.nouvelle();
+    const r: any = {};
+    const at = (id: number, pp: number) => ({ id, pp, ppMax: 15 });
+    const face = (espece: number, niveau: number, attaques: any[]) => ({
+      moi: [p({ pid: 1 })],
+      eux: [p({ pid: 9, espece, niveau, attaques })],
+    });
+    const fin = () => {
+      for (let i = 0; i < 3; i++) s.rencontrer(r, null, m);
+    };
     s.rencontrer(r, face(145, 21, [at(9, 15), at(8, 15)]), m);
     expect(r[145]).toMatchObject({ fois: 1, niveau: 21, avant: null, attaques: [] });
     expect(s.rencontrer(r, face(145, 21, [at(9, 14), at(8, 15)]), m)).toBe(true);
@@ -412,8 +413,8 @@ describe("Fiche", () => {
     ).toEqual({ pv: 160, objets: 4, etats: 1 });
   });
   it("refuse un nom d'image inventé", async () => {
-    const mo = req("../electron/lib/modeles.cjs"),
-      j = { cle: "y", chemin: "absent.3ds" };
+    const mo = req("../electron/lib/modeles.cjs");
+    const j = { cle: "y", chemin: "absent.3ds" };
     expect(await mo.image(base, j, "xy", "../../a")).toBe(null);
     expect(await mo.image(base, j, "xy", "25-0-0-0")).toBe(null);
     mo.arreter();
@@ -432,10 +433,10 @@ describe("Fiche", () => {
   });
 });
 describe("Préréglages et codes", () => {
-  const pr = req("../electron/lib/prereglages.cjs"),
-    codes = req("../electron/lib/codes.cjs"),
-    op = req("../electron/lib/options.cjs"),
-    fvx = req("../electron/lib/fvx.cjs");
+  const pr = req("../electron/lib/prereglages.cjs");
+  const codes = req("../electron/lib/codes.cjs");
+  const op = req("../electron/lib/options.cjs");
+  const fvx = req("../electron/lib/fvx.cjs");
   it("modifie un préréglage fourni, puis rend l'original", () => {
     const avant = pr.lister().length;
     expect(pr.garder({ id: "leger", options: op.PREREGLAGES.chaos })).toBe("leger");
@@ -454,16 +455,16 @@ describe("Préréglages et codes", () => {
     expect(() => pr.garder({ id: "toString", nom: "x" })).toThrow();
   });
   it("le même code donne les mêmes réglages, jamais le même hasard", () => {
-    const c = codes.ecrireCode({ nom: "Vidéo", options: op.PREREGLAGES.chaos }),
-      lu = codes.lireCode(c);
+    const c = codes.ecrireCode({ nom: "Vidéo", options: op.PREREGLAGES.chaos });
+    const lu = codes.lireCode(c);
     expect(codes.ecrireCode({ nom: "Vidéo", options: op.PREREGLAGES.chaos })).toBe(c);
     expect(Object.keys(lu).sort()).toEqual(["nom", "options"]);
     expect(new Set(Array.from({ length: 50 }, () => String(fvx.nouvelleSeed()))).size).toBe(50);
   });
 });
 describe("Langue", () => {
-  const l = req("../electron/lib/langue.cjs"),
-    { reglerLangue, OU } = req("../electron/lib/console.cjs");
+  const l = req("../electron/lib/langue.cjs");
+  const { reglerLangue, OU } = req("../electron/lib/console.cjs");
   it("a une traduction pour chaque texte", () =>
     expect(req("../scripts/textes.cjs").manquants()).toEqual([]));
   it("garde les mêmes trous", () => {
@@ -480,8 +481,8 @@ describe("Langue", () => {
     expect(l.t("Inconnu")).toBe("Inconnu");
   });
   it("règle la langue de la console sans toucher au reste", () => {
-    const d = path.join(base, "console"),
-      f = path.join(d, ...OU);
+    const d = path.join(base, "console");
+    const f = path.join(d, ...OU);
     reglerLangue(d, "fr");
     const b = fs.readFileSync(f);
     expect([b.length, b[8]]).toEqual([0x8000, 2]);
@@ -493,12 +494,12 @@ describe("Langue", () => {
   });
 });
 it("lit un ancien code qui contient une option retirée", () => {
-  const { ecrireCode, lireCode, h16 } = req("../electron/lib/codes.cjs"),
-    b = Buffer.from(ecrireCode({ nom: "a", options: options.valider({}) }).slice(10), "base64url").subarray(
-      0,
-      -3,
-    ),
-    ajout = Buffer.alloc(4);
+  const { ecrireCode, lireCode, h16 } = req("../electron/lib/codes.cjs");
+  const b = Buffer.from(
+    ecrireCode({ nom: "a", options: options.valider({}) }).slice(10),
+    "base64url",
+  ).subarray(0, -3);
+  const ajout = Buffer.alloc(4);
   ajout.writeUInt16LE(h16("bonbons"), 0);
   ajout.writeUInt16LE(1, 2);
   const x = Buffer.concat([b, ajout]);
@@ -510,19 +511,19 @@ it("lit un ancien code qui contient une option retirée", () => {
   ).toEqual(options.valider({}));
 });
 describe("Favoris d'IronMon", () => {
-  const { valider, tirage } = req("../electron/lib/favoris.cjs"),
-    e = (total: number, l = 0) => ({ s: [total, 0, 0, 0, 0, 0], l });
-  const especes: any = { 1: e(300), 2: e(500), 3: e(580, 1), 4: e(680, 1), 5: e(700), 6: e(590) },
-    x = (o: any) =>
-      tirage({
-        id: "run",
-        famille: "usum",
-        niveau: "standard",
-        starters: ["1", "2", "6"],
-        especes,
-        favoris: [],
-        ...o,
-      });
+  const { valider, tirage } = req("../electron/lib/favoris.cjs");
+  const e = (total: number, l = 0) => ({ s: [total, 0, 0, 0, 0, 0], l });
+  const especes: any = { 1: e(300), 2: e(500), 3: e(580, 1), 4: e(680, 1), 5: e(700), 6: e(590) };
+  const x = (o: any) =>
+    tirage({
+      id: "run",
+      famille: "usum",
+      niveau: "standard",
+      starters: ["1", "2", "6"],
+      especes,
+      favoris: [],
+      ...o,
+    });
   it("n'accepte qu'un légendaire et sept favoris au plus", () => {
     expect(valider([1, 1, 3, 4, 999, "2", 2], especes)).toEqual([1, 3, 2]);
     expect(
@@ -570,8 +571,8 @@ describe("Favoris d'IronMon", () => {
 describe("Dossier de jeux", () => {
   const { parcourir, deFichier } = req("../electron/lib/dossier.cjs");
   const poser = (f: string, pos: number, texte: string) => {
-    const b = Buffer.alloc(0x200),
-      p = path.join(base, "jeux", f);
+    const b = Buffer.alloc(0x200);
+    const p = path.join(base, "jeux", f);
     b.write(texte, pos, "latin1");
     if (f.endsWith(".nds")) {
       b.write("POKEMON", 0, "latin1");
@@ -610,8 +611,8 @@ describe("Dossier de jeux", () => {
   });
 });
 describe("Règles suivies pendant la partie", () => {
-  const { alerte } = req("../electron/lib/interdits.cjs"),
-    { soigne } = req("../electron/lib/suivi.cjs");
+  const { alerte } = req("../electron/lib/interdits.cjs");
+  const { soigne } = req("../electron/lib/suivi.cjs");
   const a = (o: any) =>
     alerte({ famille: "usum", niveau: "kaizo", talent: 1, nomTalent: "X", total: 400, evolue: false, ...o });
   it("prévient d'un talent interdit selon le jeu et le niveau", () => {
@@ -629,12 +630,12 @@ describe("Règles suivies pendant la partie", () => {
     expect(a({ famille: "xy", total: 601 })).toMatch(/600/);
   });
   it("compte un soin au Centre, pas une Potion", () => {
-    const d = { attaques: { 1: ["", "", "", "", 0, 0, 20] } },
-      p = (pv: number, pp: number, pid = 1) => ({
-        equipe: [{ pid, pv, stats: [30], attaques: [{ id: 1, pp, plus: 0 }] }],
-        combat: null,
-      }),
-      m: any = {};
+    const d = { attaques: { 1: ["", "", "", "", 0, 0, 20] } };
+    const p = (pv: number, pp: number, pid = 1) => ({
+      equipe: [{ pid, pv, stats: [30], attaques: [{ id: 1, pp, plus: 0 }] }],
+      combat: null,
+    });
+    const m: any = {};
     expect(soigne(p(30, 20), d, m)).toBe(false);
     expect(soigne(p(10, 15), d, m)).toBe(false);
     expect(soigne(p(30, 15), d, m)).toBe(false);
@@ -658,11 +659,11 @@ describe("Réglages automatiques", () => {
   });
 });
 describe("Jeux DS", () => {
-  const { planDs } = req("../electron/lib/plan.cjs"),
-    t = req("../electron/lib/touches.cjs"),
-    m = req("../electron/lib/memoire-ds.cjs"),
-    { ORDRES, chiffre } = req("../electron/lib/memoire.cjs"),
-    { consoleDe } = req("../electron/lib/familles.cjs");
+  const { planDs } = req("../electron/lib/plan.cjs");
+  const t = req("../electron/lib/touches.cjs");
+  const m = req("../electron/lib/memoire-ds.cjs");
+  const { ORDRES, chiffre } = req("../electron/lib/memoire.cjs");
+  const { consoleDe } = req("../electron/lib/familles.cjs");
   it("range chaque famille dans sa console", () => {
     expect(["dp", "pt", "hgss", "nb", "nb2"].map(consoleDe)).toEqual(Array(5).fill("ds"));
     expect(["xy", "usum"].map(consoleDe)).toEqual(["3ds", "3ds"]);
@@ -676,8 +677,8 @@ describe("Jeux DS", () => {
     ])
       for (const d of ["large", "cote", "hybride", "unique"])
         for (const f of [true, false]) {
-          const p = planDs(l, h, d, f),
-            z = [...p.ecrans, p.fiche].filter(Boolean);
+          const p = planDs(l, h, d, f);
+          const z = [...p.ecrans, p.fiche].filter(Boolean);
           expect(z.length).toBe((d === "unique" ? 1 : 2) + (f ? 1 : 0));
           for (const a of z) {
             expect(a.x >= 0 && a.y >= 0 && a.x + a.l <= l + 1 && a.y + a.h <= h + 1).toBe(true);
@@ -692,16 +693,16 @@ describe("Jeux DS", () => {
     expect(planDs(1920, 1080, "large", true, true).ecrans[1].l).toBe(1440);
   });
   it("traduit la manette en touches de la DS", () => {
-    const b = Array(16).fill(false),
-      n = (k: string) => 1 << t.DS.findIndex((x: any) => x.nom === k);
+    const b = Array(16).fill(false);
+    const n = (k: string) => 1 << t.DS.findIndex((x: any) => x.nom === k);
     b[1] = true;
     b[12] = true;
     expect(t.masqueDs(b, [0.9, 0, 0, 0], t.DEPART)).toBe(n("A") | n("Up") | n("Right"));
   });
   /** Un Pokémon chiffré comme dans la mémoire du jeu. */
   const creer = (pid: number, espece: number, taille: number) => {
-    const c = Buffer.alloc(taille),
-      r = Buffer.alloc(taille);
+    const c = Buffer.alloc(taille);
+    const r = Buffer.alloc(taille);
     c.writeUInt16LE(espece, 8);
     c.writeUInt16LE(33, 0x28);
     c[0x30] = 35;
@@ -725,9 +726,9 @@ describe("Jeux DS", () => {
       ["pt", 236],
       ["nb", 220],
     ] as const) {
-      const ram = Buffer.alloc(0x400000),
-        lire = (a: number, n: number) => ram.subarray(a & 0x3fffff, (a & 0x3fffff) + n),
-        p = creer(0x12345678, 387, taille);
+      const ram = Buffer.alloc(0x400000);
+      const lire = (a: number, n: number) => ram.subarray(a & 0x3fffff, (a & 0x3fffff) + n);
+      const p = creer(0x12345678, 387, taille);
       if (famille === "pt") {
         ram.writeUInt32LE(0x02100000, 0xb90);
         ram.writeUInt32LE(0x02200000, 0x100020);
@@ -738,8 +739,8 @@ describe("Jeux DS", () => {
         ram[0x234a04] = 1;
         p.copy(ram, 0x234a08);
       }
-      const j = m.creer(famille, lire),
-        e = j.equipe();
+      const j = m.creer(famille, lire);
+      const e = j.equipe();
       expect(e.length).toBe(1);
       expect(e[0]).toMatchObject({ espece: 387, niveau: 5, pv: 18, attaques: [{ id: 33, pp: 35 }] });
       expect(e[0].stats[0]).toBe(20);
@@ -747,8 +748,8 @@ describe("Jeux DS", () => {
     }
   });
   it("écrit des réglages sans micro ni raccourcis de melonDS", () => {
-    const { reglages, toml } = req("../electron/lib/melon.cjs"),
-      x = toml(reglages({ langue: "fr", nettete: 4 }, "C:\\run"));
+    const { reglages, toml } = req("../electron/lib/melon.cjs");
+    const x = toml(reglages({ langue: "fr", nettete: 4 }, "C:\\run"));
     expect(x).toContain('SaveFilePath = "C:/run/saves"');
     expect(x).toContain("TargetFPS = 60.0");
     expect(x).toContain("ScaleFactor = 4");

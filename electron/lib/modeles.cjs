@@ -1,17 +1,17 @@
 // Images des modèles : dessinées à la demande dans un fil à part, puis gardées dans le dossier du joueur.
-const fs = require("fs"),
-  path = require("path"),
-  { Worker, isMainThread, parentPort } = require("worker_threads");
+const fs = require("fs");
+const path = require("path");
+const { Worker, isMainThread, parentPort } = require("worker_threads");
 /** À augmenter si le dessin change : les anciennes images ne servent plus. */
-const VERSION = 1,
-  TAILLE = 420,
-  GRAND = 1300;
+const VERSION = 1;
+const TAILLE = 420;
+const GRAND = 1300;
 function dessinerVers(rom, famille, quoi, sortie) {
-  const { Rom } = require("./romfs.cjs"),
-    { charger } = require("./modele.cjs"),
-    { dessiner, png } = require("./rendu.cjs"),
-    { dessin } = require("./dessin.cjs"),
-    r = new Rom(rom);
+  const { Rom } = require("./romfs.cjs");
+  const { charger } = require("./modele.cjs");
+  const { dessiner, png } = require("./rendu.cjs");
+  const { dessin } = require("./dessin.cjs");
+  const r = new Rom(rom);
   try {
     const faire = () => {
       const m = charger(r, famille, quoi);
@@ -35,12 +35,12 @@ if (!isMainThread && parentPort)
       parentPort.postMessage({ n, bien: false, erreur: String(e?.message ?? e) });
     }
   });
-let fil = null,
-  compte = 0,
-  repos = null;
-const attentes = new Map(),
-  enCours = new Map(),
-  rates = new Set();
+let fil = null;
+let compte = 0;
+let repos = null;
+const attentes = new Map();
+const enCours = new Map();
+const rates = new Set();
 function arreter() {
   clearTimeout(repos);
   fil?.terminate();
@@ -94,8 +94,8 @@ async function image(dossier, jeu, famille, nom) {
 async function imageDs(dossier, jeu, nom, autres) {
   const m = /^(\d{1,4})-(\d{1,2})-([01])-([01])(-2d|-grand)?$/.exec(nom);
   if (!m) return null;
-  const [, e, forme, femelle, brillant, genre] = m,
-    d = path.join(dossier, "modeles", `v${VERSION}`, jeu.cle);
+  const [, e, forme, femelle, brillant, genre] = m;
+  const d = path.join(dossier, "modeles", `v${VERSION}`, jeu.cle);
   if (genre === "-grand") {
     for (const [j, famille] of autres) {
       const f = await image(dossier, j, famille, nom);

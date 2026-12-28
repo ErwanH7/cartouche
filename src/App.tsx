@@ -46,8 +46,8 @@ function couper(changer: () => void) {
   son("page");
   if (calme()) return changer();
   document.querySelector(".coupe")?.remove();
-  const r = document.activeElement?.getBoundingClientRect(),
-    c = document.createElement("div");
+  const r = document.activeElement?.getBoundingClientRect();
+  const c = document.createElement("div");
   c.className = "coupe";
   c.append(document.createElement("i"), document.createElement("i"));
   c.style.setProperty("--x", `${r?.width ? r.x + r.width / 2 : innerWidth / 2}px`);
@@ -64,10 +64,10 @@ export function App() {
   const [msg, setMsg] = useState<Message | null>(null);
   const [q, setQ] = useState<Question | null>(null);
   const [survol, setSurvol] = useState(false);
-  const [console_, setConsole] = useState<string>(localStorage.console ?? "3ds"),
-    [autre, setAutre] = useState(""),
-    [ajout, setAjout] = useState(false),
-    [bilan, setBilan] = useState<Bilan | null>(null);
+  const [console_, setConsole] = useState<string>(localStorage.console ?? "3ds");
+  const [autre, setAutre] = useState("");
+  const [ajout, setAjout] = useState(false);
+  const [bilan, setBilan] = useState<Bilan | null>(null);
   const [entree, setEntree] = useState<Entree>("clavier");
   const vivant = useRef<{ etat: Etat | null; cle: string; vue: Vue; console: string }>({
     etat: null,
@@ -76,9 +76,9 @@ export function App() {
     console: "3ds",
   });
   // Une console disparaît de l'accueil quand son dernier jeu n'est plus dans le dossier.
-  const lesConsoles = etat ? consolesDe(etat) : [],
-    laConsole = lesConsoles.find((c) => c.id === console_)?.id ?? lesConsoles[0]?.id ?? "3ds",
-    siens = etat ? jeuxDe(etat, laConsole) : [];
+  const lesConsoles = etat ? consolesDe(etat) : [];
+  const laConsole = lesConsoles.find((c) => c.id === console_)?.id ?? lesConsoles[0]?.id ?? "3ds";
+  const siens = etat ? jeuxDe(etat, laConsole) : [];
   const jeu = siens.find((j) => j.cle === cle) ?? siens[0];
   vivant.current = { etat, cle: jeu?.cle ?? "", vue, console: laConsole };
   const theme = etat?.reglages.theme ?? "nuit";
@@ -169,8 +169,8 @@ export function App() {
         texte: r.intacte ? t`${r.nom} est prêt.` : t`${r.nom} est ajouté, mais cette ROM a été modifiée.`,
       });
   };
-  const choisir = async () => recu(await agir("choisirRom")),
-    dossier = async () => recu(await agir("choisirDossier"));
+  const choisir = async () => recu(await agir("choisirRom"));
+  const dossier = async () => recu(await agir("choisirDossier"));
   const deposer = async (e: React.DragEvent) => {
     e.preventDefault();
     setSurvol(false);
@@ -362,9 +362,9 @@ export const adresseLogo = (j: { cle: string; logo?: string | null }) =>
   `etat://visuel/${j.cle}/logo?${j.logo}`;
 /** Image d'une tuile ou d'une cartouche : illustration du jeu, ou dessin avec le logo du jeu posé dessus. */
 export function Vignette({ jeu, theme, decor = jeu.cle }: { jeu: Affiche; theme: string; decor?: string }) {
-  const [src, setSrc] = useState(""),
-    f = fondDe(jeu),
-    illustre = !!f && f.genre !== "partie";
+  const [src, setSrc] = useState("");
+  const f = fondDe(jeu);
+  const illustre = !!f && f.genre !== "partie";
   useEffect(() => {
     let ici = true;
     vignette(decor, theme, f).then((s) => {
@@ -384,8 +384,8 @@ export function Vignette({ jeu, theme, decor = jeu.cle }: { jeu: Affiche; theme:
   );
 }
 function Decor({ lire }: { lire: Parameters<typeof animer>[1] }) {
-  const c = useRef<HTMLCanvasElement>(null),
-    l = useRef(lire);
+  const c = useRef<HTMLCanvasElement>(null);
+  const l = useRef(lire);
   l.current = lire;
   useEffect(() => animer(c.current!, () => l.current()), []);
   return <canvas ref={c} className="decor" aria-hidden="true" />;
@@ -435,8 +435,8 @@ function QuoiDeNeuf({ versions, fermer }: { versions: Nouveaute[]; fermer: () =>
   );
 }
 function BandeauMaj({ etat }: { etat: Etat }) {
-  const m = etat.maj,
-    [tard, setTard] = useState<string | null>(null);
+  const m = etat.maj;
+  const [tard, setTard] = useState<string | null>(null);
   if (!m.version || tard === m.version) return null;
   return (
     <div className="maj" role="status">
@@ -459,8 +459,8 @@ const Touche = ({ k, children }: { k: string; children: ReactNode }) => (
   </span>
 );
 function Aide({ entree, accueil }: { entree: Entree; accueil: boolean }) {
-  const m = entree === "manette",
-    noms = nomsMenu();
+  const m = entree === "manette";
+  const noms = nomsMenu();
   return (
     <footer>
       <Touche k={m ? noms.valider : t("Entrée")}>{t("Valider")}</Touche>
@@ -514,11 +514,11 @@ function Accueil({
   demander: (q: Question) => void;
   choisir: () => void;
 }) {
-  const runs = etat.runs.filter((r) => r.jeu === jeu.cle),
-    jouables = runs.filter((x) => !x.allegee),
-    r = [...jouables].sort((a, b) => (b.jouee ?? 0) - (a.jouee ?? 0))[0],
-    modele = runs.find((x) => x.options),
-    tentatives = Math.max(0, ...runs.map((x) => (x.options ? (x.numero ?? 0) : 0)));
+  const runs = etat.runs.filter((r) => r.jeu === jeu.cle);
+  const jouables = runs.filter((x) => !x.allegee);
+  const r = [...jouables].sort((a, b) => (b.jouee ?? 0) - (a.jouee ?? 0))[0];
+  const modele = runs.find((x) => x.options);
+  const tentatives = Math.max(0, ...runs.map((x) => (x.options ? (x.numero ?? 0) : 0)));
   const nouvelle = () =>
     modele
       ? demander({
@@ -596,8 +596,8 @@ function Accueil({
 
 /** La console virtuelle : la cartouche attend au-dessus du port pendant la préparation, puis s'insère au lancement. */
 function Machine({ etat, jeu, theme }: { etat: Etat; jeu?: Jeu; theme: string }) {
-  const s = etat.session,
-    sien = etat.jeux.find((j) => j.cle === etat.runs.find((x) => x.id === s?.run)?.jeu) ?? jeu;
+  const s = etat.session;
+  const sien = etat.jeux.find((j) => j.cle === etat.runs.find((x) => x.id === s?.run)?.jeu) ?? jeu;
   useEffect(() => {
     if (s && !s.fin) son("insere");
   }, [!!s]);
@@ -640,9 +640,9 @@ function Sauvegardes({
   fermer: () => void;
   demander: (q: Question) => void;
 }) {
-  const runs = etat.runs.filter((r) => r.jeu === jeu.cle && !r.allegee),
-    [id, setId] = useState(runs[0]?.id),
-    r = runs.find((x) => x.id === id) ?? runs[0];
+  const runs = etat.runs.filter((r) => r.jeu === jeu.cle && !r.allegee);
+  const [id, setId] = useState(runs[0]?.id);
+  const r = runs.find((x) => x.id === id) ?? runs[0];
   const [seed, setSeed] = useState<string | null>(null);
   useEffect(() => setSeed(null), [r?.id]);
   if (!r)
@@ -862,10 +862,10 @@ function OptionsPage({
   dossier: () => void;
   relire: () => void;
 }) {
-  const g = etat.reglages,
-    m = etat.maj,
-    [cherche, setCherche] = useState(false),
-    [historique, setHistorique] = useState<Nouveaute[] | null>(null);
+  const g = etat.reglages;
+  const m = etat.maj;
+  const [cherche, setCherche] = useState(false);
+  const [historique, setHistorique] = useState<Nouveaute[] | null>(null);
   return (
     <section className="page">
       <h1>{t("Options")}</h1>

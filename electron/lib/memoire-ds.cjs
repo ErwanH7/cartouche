@@ -1,13 +1,13 @@
 // Lit l'équipe, le combat et le sac des jeux DS dans la mémoire de melonDS. Rien n'y est écrit.
 // Places relevées dans NDS-Ironmon-Tracker (Brian0255, GPL-3.0) pour les cartouches américaines. Selon la langue, tout se décale : le décalage est mesuré ici.
-const processus = require("./processus.cjs"),
-  { ORDRES, chiffre } = require("./memoire.cjs"),
-  { generation } = require("./familles.cjs");
-const TAILLE = 0x400000,
-  TITRE = 0x3ffe00,
-  DEBUT = 8,
-  BLOC = 32,
-  FIN = DEBUT + 4 * BLOC;
+const processus = require("./processus.cjs");
+const { ORDRES, chiffre } = require("./memoire.cjs");
+const { generation } = require("./familles.cjs");
+const TAILLE = 0x400000;
+const TITRE = 0x3ffe00;
+const DEBUT = 8;
+const BLOC = 32;
+const FIN = DEBUT + 4 * BLOC;
 
 /** Trouve la mémoire de la DS dans celle de melonDS : la console y garde l'en-tête de la cartouche. */
 function ouvrir(pid, code) {
@@ -23,11 +23,11 @@ function ouvrir(pid, code) {
 }
 /** Déchiffre un Pokémon des générations 4 et 5. Rend null si l'emplacement est vide ou en cours d'écriture. */
 function dechiffrer(brut) {
-  const pid = brut.readUInt32LE(0),
-    somme = brut.readUInt16LE(6);
+  const pid = brut.readUInt32LE(0);
+  const somme = brut.readUInt16LE(6);
   if (!pid && !somme) return null;
-  const b = Buffer.from(brut),
-    r = Buffer.from(brut);
+  const b = Buffer.from(brut);
+  const r = Buffer.from(brut);
   chiffre(b, DEBUT, FIN, somme);
   chiffre(b, FIN, b.length, pid);
   b.copy(r, FIN, FIN);
@@ -36,14 +36,14 @@ function dechiffrer(brut) {
     b.copy(r, DEBUT + i * BLOC, DEBUT + o[i] * BLOC, DEBUT + (Number(o[i]) + 1) * BLOC);
   let s = 0;
   for (let i = DEBUT; i < FIN; i += 2) s = (s + r.readUInt16LE(i)) & 0xffff;
-  const espece = r.readUInt16LE(8),
-    niveau = r[0x8c];
+  const espece = r.readUInt16LE(8);
+  const niveau = r[0x8c];
   return s === somme && espece > 0 && espece < 650 && niveau > 0 && niveau <= 100 ? r : null;
 }
 function decrire(r, gen) {
-  const u16 = (i) => r.readUInt16LE(i),
-    pid = r.readUInt32LE(0),
-    dv = r.readUInt32LE(0x38);
+  const u16 = (i) => r.readUInt16LE(i);
+  const pid = r.readUInt32LE(0);
+  const dv = r.readUInt32LE(0x38);
   return {
     cle: pid,
     pid,
@@ -133,19 +133,19 @@ const QUATRE = {
     sacCombat: 0x46ad8,
   },
 };
-const POKE4 = 236,
-  STRUCT = 0xc0;
+const POKE4 = 236;
+const STRUCT = 0xc0;
 function quatre(j, lire) {
   let base = 0;
-  const u32 = (a) => lire(a, 4).readUInt32LE(0),
-    enRam = (a) => a >= 0x02000000 && a < 0x02400000;
+  const u32 = (a) => lire(a, 4).readUInt32LE(0);
+  const enRam = (a) => a >= 0x02000000 && a < 0x02400000;
   const nombre = (b) => {
     const n = u32(b + j.equipe - 4);
     return n >= 1 && n <= 6 ? n : 0;
   };
   const liste = (a, n) => {
-    const b = lire(a, POKE4 * n),
-      l = [];
+    const b = lire(a, POKE4 * n);
+    const l = [];
     for (let i = 0; i < n; i++) {
       const r = dechiffrer(b.subarray(i * POKE4, (i + 1) * POKE4));
       if (!r) break;
@@ -167,9 +167,9 @@ function quatre(j, lire) {
     return 0;
   }
   function terrain(k, donnees) {
-    const b = lire(base + j.terrain + k * STRUCT, STRUCT),
-      u16 = (i) => b.readUInt16LE(i),
-      s = [...b.subarray(0x18, 0x20)].map((x) => x - 6);
+    const b = lire(base + j.terrain + k * STRUCT, STRUCT);
+    const u16 = (i) => b.readUInt16LE(i);
+    const s = [...b.subarray(0x18, 0x20)].map((x) => x - 6);
     // Ordre du jeu : PV, attaque, défense, vitesse, att. spé., déf. spé., précision, esquive.
     const c = {
       pid: b.readUInt32LE(0x68),
@@ -194,17 +194,17 @@ function quatre(j, lire) {
     },
     combat(equipe, donnees) {
       if (!base) return null;
-      const moi = terrain(0, donnees),
-        eux = terrain(1, donnees);
+      const moi = terrain(0, donnees);
+      const eux = terrain(1, donnees);
       if (!moi || !eux) return null;
-      const miens = liste(base + j.miens, equipe.length).map((p) => enReserve(p, donnees)),
-        l = liste(base + j.eux, 6),
-        le = l.map((p) => enReserve(p, donnees)),
-        i = l.findIndex((p) => p.pid === eux.pid),
-        k = miens.findIndex((p) => p.pid === moi.pid);
+      const miens = liste(base + j.miens, equipe.length).map((p) => enReserve(p, donnees));
+      const l = liste(base + j.eux, 6);
+      const le = l.map((p) => enReserve(p, donnees));
+      const i = l.findIndex((p) => p.pid === eux.pid);
+      const k = miens.findIndex((p) => p.pid === moi.pid);
       if (i < 0 || k < 0) return null;
-      const { objet: _o, ...sur } = moi,
-        { objet: _p, ...sien } = eux;
+      const { objet: _o, ...sur } = moi;
+      const { objet: _p, ...sien } = eux;
       miens[k] = { ...miens[k], ...sur };
       le[i] = { ...le[i], ...sien };
       return monter(equipe, miens, le, moi.pid, i);
@@ -226,15 +226,15 @@ const CINQ = {
   nb: { equipe: 0x2349b4, combat: 0x269838, sac: 0x234784 },
   nb2: { pointeur: 0x24, equipe: 0x19728, combat: 0x526a8, sac: 0x194f8 },
 };
-const POKE5 = 220,
-  CASES = 48 + 64;
+const POKE5 = 220;
+const CASES = 48 + 64;
 function cinq(j, lire) {
   let ici = 0;
-  const ram = (a) => a >= 0x02000000 && a < 0x02400000,
-    u32 = (a) => lire(a, 4).readUInt32LE(0);
+  const ram = (a) => a >= 0x02000000 && a < 0x02400000;
+  const u32 = (a) => lire(a, 4).readUInt32LE(0);
   const liste = (a, n) => {
-    const b = lire(a, POKE5 * n),
-      l = [];
+    const b = lire(a, POKE5 * n);
+    const l = [];
     for (let i = 0; i < n; i++) {
       const r = dechiffrer(b.subarray(i * POKE5, (i + 1) * POKE5));
       if (!r) break;
@@ -243,8 +243,8 @@ function cinq(j, lire) {
     return l;
   };
   const valable = (a) => {
-    const b = lire(a - 8, 8),
-      n = b.readUInt32LE(4);
+    const b = lire(a - 8, 8);
+    const n = b.readUInt32LE(4);
     return b.readUInt32LE(0) === 6 && n >= 1 && n <= 6 && liste(a, 1).length === 1;
   };
   const attendue = () => {
@@ -274,22 +274,22 @@ function cinq(j, lire) {
   const vers = (a) => ici - j.equipe + a;
   function lireCombattant(a, donnees) {
     if (!ram(a)) return null;
-    const b = lire(a, 0x140),
-      u16 = (i) => b.readUInt16LE(i),
-      pk = b.readUInt32LE(0),
-      r = ram(pk) && dechiffrer(lire(pk, POKE5));
+    const b = lire(a, 0x140);
+    const u16 = (i) => b.readUInt16LE(i);
+    const pk = b.readUInt32LE(0);
+    const r = ram(pk) && dechiffrer(lire(pk, POKE5));
     if (!r) return null;
-    const p = decrire(r, 5),
-      c = {
-        ...enReserve(p, donnees),
-        pv: u16(0x10),
-        pvMax: u16(0x0e),
-        niveau: b[0x18],
-        boosts: [...b.subarray(0xfc, 0x103)].map((x) => x - 6),
-        attaques: [0, 1, 2, 3]
-          .map((i) => ({ id: u16(0x104 + i * 14), pp: b[0x106 + i * 14], ppMax: b[0x107 + i * 14] }))
-          .filter((x) => x.id),
-      };
+    const p = decrire(r, 5);
+    const c = {
+      ...enReserve(p, donnees),
+      pv: u16(0x10),
+      pvMax: u16(0x0e),
+      niveau: b[0x18],
+      boosts: [...b.subarray(0xfc, 0x103)].map((x) => x - 6),
+      attaques: [0, 1, 2, 3]
+        .map((i) => ({ id: u16(0x104 + i * 14), pp: b[0x106 + i * 14], ppMax: b[0x107 + i * 14] }))
+        .filter((x) => x.id),
+    };
     return plausible(c) && c.attaques.every((x) => x.pp <= x.ppMax && x.ppMax <= 64) ? c : null;
   }
   return {
@@ -299,14 +299,14 @@ function cinq(j, lire) {
     },
     combat(equipe, donnees) {
       if (!ici) return null;
-      const t = lire(vers(j.combat), 0x38),
-        l = (o) =>
-          Array.from({ length: 6 }, (_, i) => t.readUInt32LE(o + i * 4))
-            .filter(Boolean)
-            .map((a) => lireCombattant(a, donnees))
-            .filter(Boolean),
-        miens = l(0),
-        eux = l(0x1c);
+      const t = lire(vers(j.combat), 0x38);
+      const l = (o) =>
+        Array.from({ length: 6 }, (_, i) => t.readUInt32LE(o + i * 4))
+          .filter(Boolean)
+          .map((a) => lireCombattant(a, donnees))
+          .filter(Boolean);
+      const miens = l(0);
+      const eux = l(0x1c);
       return miens.length ? monter(equipe, miens, eux, miens[0].pid, 0) : null;
     },
     sac() {

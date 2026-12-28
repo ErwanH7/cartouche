@@ -23,17 +23,17 @@ export function Favoris({
   nomNiveau: string;
   fermer: () => void;
 }) {
-  const max = combien(jeu.famille),
-    d = useRef<HTMLDialogElement>(null),
-    [tout, setTout] = useState<{ jeu: string; l: Espece[] } | null>(null),
-    [v, setV] = useState("");
+  const max = combien(jeu.famille);
+  const d = useRef<HTMLDialogElement>(null);
+  const [tout, setTout] = useState<{ jeu: string; l: Espece[] } | null>(null);
+  const [v, setV] = useState("");
   useEffect(() => {
     d.current?.showModal();
     agir("especes").then((x) => (x?.l ? setTout(x) : d.current?.close()));
   }, []);
-  const par = new Map(tout?.l.map((e) => [e.id, e])),
-    leg = choisis.some((n) => par.get(n)?.legendaire),
-    plein = choisis.length >= max;
+  const par = new Map(tout?.l.map((e) => [e.id, e]));
+  const leg = choisis.some((n) => par.get(n)?.legendaire);
+  const plein = choisis.length >= max;
   const trouves =
     v.trim() && tout
       ? tout.l
@@ -44,8 +44,8 @@ export function Favoris({
           )
           .slice(0, 8)
       : [];
-  const poser = (l: number[]) => agir("reglerFavoris", l),
-    image = (e: Espece) => <img alt="" src={`etat://modele/${tout!.jeu}/${e.id}-0-0-0`} />;
+  const poser = (l: number[]) => agir("reglerFavoris", l);
+  const image = (e: Espece) => <img alt="" src={`etat://modele/${tout!.jeu}/${e.id}-0-0-0`} />;
   return (
     <dialog ref={d} onClose={fermer} className="favoris">
       <h2>{t("Mes favoris IronMon")}</h2>
@@ -65,8 +65,8 @@ export function Favoris({
         <>
           <ul className="choisis">
             {choisis.map((n, i) => {
-              const e = par.get(n),
-                non = e && refus(jeu.famille, niveau, i, e);
+              const e = par.get(n);
+              const non = e && refus(jeu.famille, niveau, i, e);
               return (
                 e && (
                   <li key={n}>

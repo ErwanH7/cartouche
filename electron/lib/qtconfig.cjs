@@ -1,6 +1,6 @@
 // Écrit nos réglages dans le qt-config.ini d'Azahar (format QSettings), sans toucher au reste.
-const fs = require("fs"),
-  path = require("path");
+const fs = require("fs");
+const path = require("path");
 
 const touches = require("./touches.cjs");
 /** Un appareil imbriqué dans un autre s'écrit avec $0 pour « : » et $1 pour « , » (param_package.cpp). */
@@ -25,13 +25,13 @@ const INERTES = {
   button_gpio14: 16777279,
 };
 function commandes(mode, choix) {
-  const t = touches.completer(choix),
-    r = Object.entries(INERTES).map(([k, v]) => [k, `"${clavier(v)}"`]),
-    c = t.clavier;
+  const t = touches.completer(choix);
+  const r = Object.entries(INERTES).map(([k, v]) => [k, `"${clavier(v)}"`]);
+  const c = t.clavier;
   if (mode === "manette") {
-    const croix = t.deplacer === "croix",
-      gauche = stick(0, 1),
-      droit = stick(2, 3);
+    const croix = t.deplacer === "croix";
+    const gauche = stick(0, 1);
+    const droit = stick(2, 3);
     for (const [k, n] of Object.entries(t.manette)) r.push([k, `"${bouton(n)}"`]);
     // La croix sert à marcher : la croix de la console passe alors sur le stick gauche.
     if (croix)
@@ -118,8 +118,8 @@ const echappe = (s) =>
 /** Volume du jeu (0 à 1) et nombre d'appuis sur la touche de volume d'Azahar pour y arriver depuis zéro : elle avance de 1 sous 6, de 2 sous 30, puis de 5. */
 const VOLUMES = { faible: [0.2, 13], moyen: [0.45, 21], fort: [1, 32] };
 // Numéros d'Azahar : enum TextureFilter et AntiAliasing (src/common/settings.h).
-const FILTRES = { aucun: 0, anime4k: 1, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 },
-  CONTOURS = { 0: 0, 2: 1, 4: 2, 8: 3 };
+const FILTRES = { aucun: 0, anime4k: 1, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 };
+const CONTOURS = { 0: 0, 2: 1, 4: 2, 8: 3 };
 function imposes({
   son = true,
   volume = "moyen",

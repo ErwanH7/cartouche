@@ -1,13 +1,13 @@
 // Essai réel : installe les outils, écrit des réglages FVX, puis lance et pilote Azahar avec un programme libre (.3dsx).
 // Usage : CARTOUCHE_DATA_DIR=<dossier d'essai> node scripts/essai-azahar.cjs <programme.3dsx> <titre>
-const fs = require("fs"),
-  path = require("path");
+const fs = require("fs");
+const path = require("path");
 if (!process.env.CARTOUCHE_DATA_DIR) throw new Error("CARTOUCHE_DATA_DIR est obligatoire pour les essais.");
-const { base } = require("../electron/lib/chemins.cjs"),
-  outils = require("../electron/lib/outils.cjs"),
-  session = require("../electron/lib/session.cjs"),
-  runs = require("../electron/lib/runs.cjs"),
-  rpc = require("../electron/lib/rpc.cjs");
+const { base } = require("../electron/lib/chemins.cjs");
+const outils = require("../electron/lib/outils.cjs");
+const session = require("../electron/lib/session.cjs");
+const runs = require("../electron/lib/runs.cjs");
+const rpc = require("../electron/lib/rpc.cjs");
 const { attendre } = require("../electron/lib/util.cjs");
 const attente = async (f, s) => {
   for (let i = 0; i < s * 5; i++) {

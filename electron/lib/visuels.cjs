@@ -1,13 +1,13 @@
 // Images d'un jeu : celles de la ROM du joueur, celles de ses parties, ou la sienne. Rien n'est livré avec l'appli.
-const fs = require("fs"),
-  path = require("path");
-const logo = require("./logo.cjs"),
-  langue = require("./langue.cjs"),
-  chemins = require("./chemins.cjs"),
-  runs = require("./runs.cjs"),
-  { Souci } = require("./util.cjs");
-const dossier = path.join(chemins.base, "visuels"),
-  TYPES = [".png", ".jpg", ".jpeg", ".webp"];
+const fs = require("fs");
+const path = require("path");
+const logo = require("./logo.cjs");
+const langue = require("./langue.cjs");
+const chemins = require("./chemins.cjs");
+const runs = require("./runs.cjs");
+const { Souci } = require("./util.cjs");
+const dossier = path.join(chemins.base, "visuels");
+const TYPES = [".png", ".jpg", ".jpeg", ".webp"];
 const siLa = (f) => (fs.existsSync(f) ? f : null);
 const deRom = (cle, genre) => siLa(path.join(dossier, `${cle}-${genre}.png`));
 const perso = (cle) => TYPES.map((t) => siLa(path.join(dossier, `${cle}-perso${t}`))).find(Boolean) ?? null;

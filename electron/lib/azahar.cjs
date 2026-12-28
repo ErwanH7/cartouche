@@ -1,18 +1,18 @@
 // Pilote d'Azahar, l'émulateur 3DS : par son interface de pilotage (rpc.cjs) et par des touches absentes des claviers.
-const fs = require("fs"),
-  path = require("path");
-const chemins = require("./chemins.cjs"),
-  { outils } = require("./outils.cjs"),
-  rpc = require("./rpc.cjs"),
-  runs = require("./runs.cjs"),
-  qt = require("./qtconfig.cjs"),
-  fenetre = require("./premier-plan.cjs"),
-  consoles = require("./console.cjs"),
-  memoire = require("./memoire.cjs"),
-  objets = require("./objets.cjs");
+const fs = require("fs");
+const path = require("path");
+const chemins = require("./chemins.cjs");
+const { outils } = require("./outils.cjs");
+const rpc = require("./rpc.cjs");
+const runs = require("./runs.cjs");
+const qt = require("./qtconfig.cjs");
+const fenetre = require("./premier-plan.cjs");
+const consoles = require("./console.cjs");
+const memoire = require("./memoire.cjs");
+const objets = require("./objets.cjs");
 const { attendre } = require("./util.cjs");
-const modele = () => path.join(chemins.commun, "qt-config.ini"),
-  confRun = (id) => path.join(runs.dossierUser(id), "config", "qt-config.ini");
+const modele = () => path.join(chemins.commun, "qt-config.ini");
+const confRun = (id) => path.join(runs.dossierUser(id), "config", "qt-config.ini");
 const touche = (moi, vk, fois) => fenetre.touche(moi.proc.pid, vk, fois);
 
 /** Attend que le fichier d'état soit entièrement écrit : taille stable. */
@@ -37,8 +37,8 @@ module.exports = {
   preparer(run, rom, { son = true, volume = "moyen", ...choix }) {
     const cible = runs.dossierUser(run.id);
     // Les shaders compilés ne dépendent pas de la run : les partager évite des saccades à chaque nouvelle run.
-    const shaders = path.join(cible, "shaders"),
-      communs = path.join(chemins.commun, "shaders");
+    const shaders = path.join(cible, "shaders");
+    const communs = path.join(chemins.commun, "shaders");
     fs.mkdirSync(communs, { recursive: true });
     if (!fs.existsSync(shaders)) fs.symlinkSync(communs, shaders, "junction");
     consoles.reglerLangue(cible, choix.langue);

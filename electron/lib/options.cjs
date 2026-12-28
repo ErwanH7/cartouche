@@ -1,9 +1,9 @@
 // Contrôle des options et traduction pour le moteur.
-const { Souci } = require("./util.cjs"),
-  { t: dire } = require("./langue.cjs"),
-  catalogue = require("./catalogue.cjs"),
-  ironmon = require("./ironmon.json"),
-  { consoleDe, reglesDe } = require("./familles.cjs");
+const { Souci } = require("./util.cjs");
+const { t: dire } = require("./langue.cjs");
+const catalogue = require("./catalogue.cjs");
+const ironmon = require("./ironmon.json");
+const { consoleDe, reglesDe } = require("./familles.cjs");
 const { TOUTES, active, conflits, completer, permis, remplie } = catalogue;
 
 function valider(o) {
@@ -17,9 +17,9 @@ function valider(o) {
 function traduire(o, famille) {
   const [souci] = conflits(o, famille);
   if (souci) throw new Souci(souci);
-  const f = [],
-    c = [],
-    ds = consoleDe(famille) === "ds";
+  const f = [];
+  const c = [];
+  const ds = consoleDe(famille) === "ds";
   for (const d of TOUTES) {
     if (!active(d, o, famille)) continue;
     const v = o[d.id];

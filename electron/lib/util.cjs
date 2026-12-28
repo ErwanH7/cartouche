@@ -1,6 +1,6 @@
-const fs = require("fs"),
-  path = require("path"),
-  { t } = require("./langue.cjs");
+const fs = require("fs");
+const path = require("path");
+const { t } = require("./langue.cjs");
 
 /** Erreur dont le message est destiné à l'utilisateur, dans sa langue. Un texte à trous se passe déjà traduit, avec t`…`. */
 class Souci extends Error {

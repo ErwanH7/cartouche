@@ -103,12 +103,12 @@ void main(){
 
 function preparer(c: HTMLCanvasElement) {
   const g = c.getContext("webgl", {
-      preserveDrawingBuffer: true,
-      antialias: false,
-      depth: false,
-      powerPreference: "low-power",
-    })!,
-    p = g.createProgram()!;
+    preserveDrawingBuffer: true,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  })!;
+  const p = g.createProgram()!;
   for (const [type, src] of [
     [g.VERTEX_SHADER, SOMMET],
     [g.FRAGMENT_SHADER, RENDU],
@@ -172,8 +172,8 @@ function preparer(c: HTMLCanvasElement) {
 }
 
 export type Fond = { jeu: string; genre: "image" | "partie" | "heros"; version: number } | null;
-const adresse = (f: NonNullable<Fond>) => `etat://visuel/${f.jeu}/fond?${f.version}`,
-  chargees = new Map<string, Promise<HTMLCanvasElement | null>>();
+const adresse = (f: NonNullable<Fond>) => `etat://visuel/${f.jeu}/fond?${f.version}`;
+const chargees = new Map<string, Promise<HTMLCanvasElement | null>>();
 /** Les illustrations des jeux font 220 à 400 pixels de large. Agrandies quatre fois puis lissées par zones (filtre de Kuwahara), elles ressemblent à une peinture au lieu de montrer leurs points. */
 const PEINTURE = `precision highp float; uniform sampler2D img; uniform vec2 taille;
 void main(){ vec2 u = vec2(gl_FragCoord.x, taille.y - gl_FragCoord.y) / taille; vec3 mieux = vec3(0.); float bas = 1e9;
@@ -195,8 +195,8 @@ function peindre(petite: HTMLCanvasElement) {
       const c = document.createElement("canvas");
       c.width = grand.width;
       c.height = grand.height;
-      const g = c.getContext("webgl", { preserveDrawingBuffer: true, antialias: false })!,
-        p = g.createProgram()!;
+      const g = c.getContext("webgl", { preserveDrawingBuffer: true, antialias: false })!;
+      const p = g.createProgram()!;
       for (const [type, src] of [
         [g.VERTEX_SHADER, SOMMET],
         [g.FRAGMENT_SHADER, PEINTURE],
@@ -244,9 +244,9 @@ function charger(f: NonNullable<Fond>, haut = 0) {
         i.crossOrigin = "anonymous";
         i.onerror = () => ok(null);
         i.onload = () => {
-          const w = f.genre === "partie" ? Math.min(i.width, Math.round((i.height * 5) / 3)) : i.width,
-            k = f.genre === "heros" ? Math.min(1, haut / Math.max(w, i.height)) : Math.min(1, 1600 / w),
-            c = document.createElement("canvas");
+          const w = f.genre === "partie" ? Math.min(i.width, Math.round((i.height * 5) / 3)) : i.width;
+          const k = f.genre === "heros" ? Math.min(1, haut / Math.max(w, i.height)) : Math.min(1, 1600 / w);
+          const c = document.createElement("canvas");
           c.width = Math.round(w * k);
           c.height = Math.round(i.height * k);
           const g = c.getContext("2d")!;
@@ -259,21 +259,21 @@ function charger(f: NonNullable<Fond>, haut = 0) {
     );
   return chargees.get(cle)!;
 }
-const NUIT = ["lune", "ultra-lune", "y"],
-  estNuit = (jeu: string) => (NUIT.includes(jeu) ? 1 : 0);
+const NUIT = ["lune", "ultra-lune", "y"];
+const estNuit = (jeu: string) => (NUIT.includes(jeu) ? 1 : 0);
 const images = new Map<string, Promise<string>>();
 /** Image fixe d'un jeu, pour sa tuile et sa cartouche. */
 export function vignette(jeu: string, theme: string, fond: Fond) {
   // Une image de partie change sans arrêt : la tuile garde alors le dessin, avec le logo par-dessus.
-  const f = fond && fond.genre !== "partie" ? fond : null,
-    cle = jeu + theme + (f ? f.genre + f.version : "");
+  const f = fond && fond.genre !== "partie" ? fond : null;
+  const cle = jeu + theme + (f ? f.genre + f.version : "");
   if (!images.has(cle))
     images.set(
       cle,
       (async () => {
-        const n = theme === "nuit",
-          image = f && (await charger(f, n ? 190 : 480)),
-          c = document.createElement("canvas");
+        const n = theme === "nuit";
+        const image = f && (await charger(f, n ? 190 : 480));
+        const c = document.createElement("canvas");
         c.width = c.height = n ? 190 : 480;
         try {
           preparer(c)({
@@ -307,35 +307,35 @@ export function animer(
   } catch {
     return () => {};
   }
-  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches,
-    debut = performance.now();
-  let fini = false,
-    dernier = 0,
-    lune = -1,
-    entree = calme ? 1 : 0,
-    touche = performance.now(),
-    signature = "",
-    voulue = "",
-    image: HTMLCanvasElement | null = null,
-    suivante: HTMLCanvasElement | null = null,
-    avec = 0,
-    legendaire = false,
-    prochain = false;
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const debut = performance.now();
+  let fini = false;
+  let dernier = 0;
+  let lune = -1;
+  let entree = calme ? 1 : 0;
+  let touche = performance.now();
+  let signature = "";
+  let voulue = "";
+  let image: HTMLCanvasElement | null = null;
+  let suivante: HTMLCanvasElement | null = null;
+  let avec = 0;
+  let legendaire = false;
+  let prochain = false;
   const tour = (m: number) => {
     if (fini) return;
     // Pas de requestAnimationFrame : sur un écran 300 Hz, il réveillerait la page 300 fois par seconde.
-    const lu = lire(),
-      repos = lu.fixe || !document.hasFocus() || m - touche > 60000;
+    const lu = lire();
+    const repos = lu.fixe || !document.hasFocus() || m - touche > 60000;
     setTimeout(() => tour(performance.now()), repos ? 400 : 42);
-    const dt = Math.min(0.1, (m - dernier) / 1000),
-      { jeu, theme, actif, fond } = lu;
+    const dt = Math.min(0.1, (m - dernier) / 1000);
+    const { jeu, theme, actif, fond } = lu;
     dernier = m;
     if (!actif || document.hidden || !c.clientHeight) return;
-    const pas = theme === "nuit" ? 2 : 1,
-      w = Math.max(1, Math.round(c.clientWidth / pas)),
-      h = Math.max(1, Math.round(c.clientHeight / pas)),
-      but = estNuit(jeu),
-      cle = fond ? adresse(fond) + fond.genre + theme : "";
+    const pas = theme === "nuit" ? 2 : 1;
+    const w = Math.max(1, Math.round(c.clientWidth / pas));
+    const h = Math.max(1, Math.round(c.clientHeight / pas));
+    const but = estNuit(jeu);
+    const cle = fond ? adresse(fond) + fond.genre + theme : "";
     if (c.width !== w || c.height !== h) {
       c.width = w;
       c.height = h;
@@ -370,8 +370,8 @@ export function animer(
         lune = but;
       }
     } else entree = Math.min(1, entree + dt * 1.1);
-    const e = 1 - (1 - entree) ** 3,
-      sig = `${theme}${lune}${w}${h}${voulue}${avec}`;
+    const e = 1 - (1 - entree) ** 3;
+    const sig = `${theme}${lune}${w}${h}${voulue}${avec}`;
     if ((calme || repos) && sig === signature && entree === 1 && avec % 1 === 0) return;
     signature = sig;
     dessiner({
@@ -385,9 +385,9 @@ export function animer(
     });
   };
   const bouge = () => {
-      touche = performance.now();
-    },
-    GENRES = ["pointermove", "keydown", "focusin", "focus"] as const;
+    touche = performance.now();
+  };
+  const GENRES = ["pointermove", "keydown", "focusin", "focus"] as const;
   GENRES.forEach((g) => addEventListener(g, bouge));
   tour(performance.now());
   return () => {

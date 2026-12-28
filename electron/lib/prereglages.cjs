@@ -1,10 +1,10 @@
 // Préréglages du joueur. Ils ne contiennent que des options : ils servent pour tous les jeux et toutes les versions.
-const path = require("path"),
-  crypto = require("crypto");
-const chemins = require("./chemins.cjs"),
-  options = require("./options.cjs"),
-  { Souci, lire, ecrire } = require("./util.cjs"),
-  { t } = require("./langue.cjs");
+const path = require("path");
+const crypto = require("crypto");
+const chemins = require("./chemins.cjs");
+const options = require("./options.cjs");
+const { Souci, lire, ecrire } = require("./util.cjs");
+const { t } = require("./langue.cjs");
 const F = path.join(chemins.base, "prereglages.json");
 const lister = () => lire(F, []).map((p) => ({ ...p, options: options.completer(p.options) }));
 const propre = (nom) => {
@@ -24,11 +24,11 @@ const FOURNIS = { leger: "Léger", nuzlocke: "Nuzlocke", hardcore: "Hardcore", c
 /** Sans id : en crée un. Avec id : change son nom ou ses options. Le nom reste unique, sinon on ne les distingue plus. */
 function garder({ id, nom, options: o }) {
   const neuf =
-      Object.hasOwn(FOURNIS, id ?? "") && !lister().some((x) => x.id === id)
-        ? [{ id, nom: t(FOURNIS[id]), options: options.PREREGLAGES[id] }]
-        : [],
-    liste = [...lister(), ...neuf],
-    avant = id ? (neuf[0] ?? obtenir(id)) : null;
+    Object.hasOwn(FOURNIS, id ?? "") && !lister().some((x) => x.id === id)
+      ? [{ id, nom: t(FOURNIS[id]), options: options.PREREGLAGES[id] }]
+      : [];
+  const liste = [...lister(), ...neuf];
+  const avant = id ? (neuf[0] ?? obtenir(id)) : null;
   const p = {
     id: id ?? crypto.randomBytes(4).toString("hex"),
     nom: nom === undefined && avant ? avant.nom : propre(nom),
@@ -46,14 +46,14 @@ const supprimer = (id) =>
   );
 /** Prend le premier nom libre : « Vidéo », « Vidéo 2 »… */
 function ajouter({ nom, options: o }) {
-  const l = lister(),
-    meme = l.find(
-      (x) =>
-        x.nom.toLowerCase() === nom.toLowerCase() && options.TOUTES.every((d) => x.options[d.id] === o[d.id]),
-    );
+  const l = lister();
+  const meme = l.find(
+    (x) =>
+      x.nom.toLowerCase() === nom.toLowerCase() && options.TOUTES.every((d) => x.options[d.id] === o[d.id]),
+  );
   if (meme) return meme.id;
-  const noms = new Set(l.map((x) => x.nom.toLowerCase())),
-    base = propre(nom).slice(0, 26);
+  const noms = new Set(l.map((x) => x.nom.toLowerCase()));
+  const base = propre(nom).slice(0, 26);
   let n = base;
   for (let i = 2; noms.has(n.toLowerCase()); i++) n = `${base} ${i}`;
   return garder({ nom: n, options: o });

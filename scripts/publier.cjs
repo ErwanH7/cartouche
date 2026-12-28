@@ -2,19 +2,19 @@
 // Les deux textes vont dans « Quoi de neuf » ; le français sert aussi de notes sur GitHub.
 // Cartouche installé sur ce PC propose alors « Mettre à jour ». Une fois essayé :  npm run release -- envoyer
 // met en ligne l'installateur sur GitHub, et l'appli de tout le monde le propose. Aucune ROM ni aucune partie n'est envoyée.
-const { execFileSync, execSync } = require("child_process"),
-  fs = require("fs"),
-  path = require("path");
-const R = path.join(__dirname, ".."),
-  sortie = path.join(R, "release"),
-  fiche = path.join(sortie, "version.json"),
-  { DEPOT } = require("../electron/lib/maj.cjs");
+const { execFileSync, execSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+const R = path.join(__dirname, "..");
+const sortie = path.join(R, "release");
+const fiche = path.join(sortie, "version.json");
+const { DEPOT } = require("../electron/lib/maj.cjs");
 // « \\n » dans le texte = nouvelle ligne : npm coupe les vraies.
 const [genre, texteFr, texteEn] = process.argv.slice(2);
 const lignes = (texte) => (texte ?? "").replaceAll("\\n", "\n").split("\n").filter(Boolean);
-const fr = lignes(texteFr),
-  en = lignes(texteEn),
-  notes = fr.join("\n");
+const fr = lignes(texteFr);
+const en = lignes(texteEn);
+const notes = fr.join("\n");
 const [a, b, c] = require("../package.json").version.split(".").map(Number);
 if (genre === "envoyer") {
   const v = JSON.parse(fs.readFileSync(fiche, "utf8"));

@@ -49,9 +49,9 @@ export function Randomiser({
   const [o, setO] = useState<Options>(
     () => etat.runs.find((r) => r.jeu === jeu.cle && r.options)?.options ?? PREREGLAGES.hardcore,
   );
-  const [base, setBase] = useState(""),
-    [cat, setCat] = useState("starters"),
-    [nommer, setNommer] = useState<{ id?: string; nom: string } | null>(null);
+  const [base, setBase] = useState("");
+  const [cat, setCat] = useState("starters");
+  const [nommer, setNommer] = useState<{ id?: string; nom: string } | null>(null);
   const cats = useMemo(() => pourJeu(jeu.famille), [jeu.famille]);
   const ironmon = useMemo(
     () => reglesIronmon(jeu.famille).map((p) => ({ ...p, aide: AIDES_IRONMON[p.niveau] })),
@@ -59,32 +59,32 @@ export function Randomiser({
   );
   // Une version à moi d'un préréglage fourni prend sa place dans la liste.
   const fournis = FOURNIS.map((p) => {
-      const a = etat.mesPrereglages.find((x) => x.id === p.id);
-      return a ? { ...a, aide: t("Ma version") } : p;
-    }),
-    estFourni = (id?: string) => FOURNIS.some((p) => p.id === id);
+    const a = etat.mesPrereglages.find((x) => x.id === p.id);
+    return a ? { ...a, aide: t("Ma version") } : p;
+  });
+  const estFourni = (id?: string) => FOURNIS.some((p) => p.id === id);
   const miens = etat.mesPrereglages
-      .filter((p) => !estFourni(p.id))
-      .map((p) => ({ ...p, aide: t("Mon préréglage") })),
-    tous = [...fournis, ...ironmon, ...miens];
-  const choisi = tous.find((p) => egales(p.options, o)),
-    mien = etat.mesPrereglages.find((p) => p.id === choisi?.id),
-    modifie = !choisi && [...fournis, ...etat.mesPrereglages].find((p) => p.id === base);
-  const soucis = conflits(o, jeu.famille),
-    c = cats.find((x) => x.id === cat) ?? cats[0];
+    .filter((p) => !estFourni(p.id))
+    .map((p) => ({ ...p, aide: t("Mon préréglage") }));
+  const tous = [...fournis, ...ironmon, ...miens];
+  const choisi = tous.find((p) => egales(p.options, o));
+  const mien = etat.mesPrereglages.find((p) => p.id === choisi?.id);
+  const modifie = !choisi && [...fournis, ...etat.mesPrereglages].find((p) => p.id === base);
+  const soucis = conflits(o, jeu.famille);
+  const c = cats.find((x) => x.id === cat) ?? cats[0];
   const changes = (x: typeof c) =>
-      x.options.filter((d) => active(d, o, jeu.famille) && o[d.id] !== defaut(d)).length,
-    n = changes(c);
+    x.options.filter((d) => active(d, o, jeu.famille) && o[d.id] !== defaut(d)).length;
+  const n = changes(c);
   const changer = (id: string, v: Options[string]) => setO({ ...o, [id]: v });
-  const [partage, setPartage] = useState<Partage | null>(null),
-    [entrer, setEntrer] = useState(false),
-    [favoris, setFavoris] = useState(false),
-    [detail, setDetail] = useState(false);
-  const niveau = ironmon.find((p) => p.niveau === o.ironmon),
-    prendre = (p: { id: string; options: Options }) => {
-      setO(p.options);
-      setBase(p.id);
-    };
+  const [partage, setPartage] = useState<Partage | null>(null);
+  const [entrer, setEntrer] = useState(false);
+  const [favoris, setFavoris] = useState(false);
+  const [detail, setDetail] = useState(false);
+  const niveau = ironmon.find((p) => p.niveau === o.ironmon);
+  const prendre = (p: { id: string; options: Options }) => {
+    setO(p.options);
+    setBase(p.id);
+  };
   const carte = (p: { id: string; nom: string; aide: string; options: Options }, genre: string, i = 1) => (
     <button
       key={p.id}
@@ -99,8 +99,8 @@ export function Randomiser({
     </button>
   );
   const partager = async () => {
-    const nom = choisi?.nom ?? t("Personnalisé"),
-      code = await agir("codePrereglage", { nom, options: o });
+    const nom = choisi?.nom ?? t("Personnalisé");
+    const code = await agir("codePrereglage", { nom, options: o });
     if (typeof code === "string")
       setPartage({
         titre: t`Partager « ${nom} »`,
@@ -355,8 +355,8 @@ function Nommer({
   valider: (nom: string) => void;
   fermer: () => void;
 }) {
-  const [v, setV] = useState(nom),
-    d = useRef<HTMLDialogElement>(null);
+  const [v, setV] = useState(nom);
+  const d = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     d.current?.showModal();
   }, []);

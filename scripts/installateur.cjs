@@ -1,12 +1,12 @@
 // Fabrique release/Installer-Cartouche-<version>.exe à partir de release/win-unpacked.
-const { execFileSync } = require("child_process"),
-  fs = require("fs"),
-  path = require("path");
-const racine = path.join(__dirname, ".."),
-  appli = path.join(racine, "release", "win-unpacked"),
-  tmp = path.join(racine, "release", "tmp");
-const { version } = require("../package.json"),
-  csc = path.join(process.env.WINDIR, "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
+const { execFileSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+const racine = path.join(__dirname, "..");
+const appli = path.join(racine, "release", "win-unpacked");
+const tmp = path.join(racine, "release", "tmp");
+const { version } = require("../package.json");
+const csc = path.join(process.env.WINDIR, "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
 if (!fs.existsSync(path.join(appli, "Cartouche.exe"))) throw new Error("Lance d'abord electron-builder.");
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(tmp, { recursive: true });

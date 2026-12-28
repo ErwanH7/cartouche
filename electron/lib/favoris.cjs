@@ -1,11 +1,11 @@
 // Favoris d'IronMon : le starter se prend au hasard, sauf si l'un d'eux est proposé. Utilisé aussi par la page.
 // Sources : gist valiant-code (« Favorites Clause », « No Legendaries », « No Uber Strong Mons », « Favorite Limits ») et gist UTDZac pour chaque jeu.
 const { generation } = require("./familles.cjs");
-const NIVEAUX = ["standard", "ultimate", "kaizo", "survie"],
-  six = (famille) => generation(famille) === 6;
+const NIVEAUX = ["standard", "ultimate", "kaizo", "survie"];
+const six = (famille) => generation(famille) === 6;
 /** Trois favoris jusqu'à la génération 3, puis un de plus par génération. */
-const combien = generation,
-  MAX = 7;
+const combien = generation;
+const MAX = 7;
 /** Plus haut total autorisé à partir de Kaizo, selon le jeu. */
 const plafond = (famille) => ({ 6: 600, 7: 655 })[generation(famille)] ?? 598;
 /** Starters d'origine : ils disent quelle place prendre, sans nommer celui qui s'y trouve vraiment. */
@@ -66,14 +66,14 @@ const des = (s) => {
 function tirage({ id, famille, niveau, starters, especes, favoris }) {
   if (!NIVEAUX.includes(niveau) || starters?.length !== 3) return null;
   const l = starters.map((cle, place) => {
-    const e = espece(especes, cle),
-      num = Number(String(cle).split("-")[0]),
-      rang = favoris.indexOf(num),
-      favori = rang >= 0 && !refus(famille, niveau, rang, e);
+    const e = espece(especes, cle);
+    const num = Number(String(cle).split("-")[0]);
+    const rang = favoris.indexOf(num);
+    const favori = rang >= 0 && !refus(famille, niveau, rang, e);
     return { place, num, favori, interdit: !favori && interdit(famille, niveau, e) };
   });
-  const permis = l.filter((x) => !x.interdit),
-    choix = permis.length ? permis : l;
+  const permis = l.filter((x) => !x.interdit);
+  const choix = permis.length ? permis : l;
   return {
     favoris: l.filter((x) => x.favori).map(({ place, num }) => ({ place, num })),
     hasard: choix[des(id) % choix.length].place,

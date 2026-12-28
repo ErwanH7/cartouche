@@ -1,9 +1,9 @@
 // Règles du catalogue d'options, partagées par le moteur et par l'interface. Aucune dépendance à Node ici.
 // Un identifiant sans « moteur » est le nom exact du réglage dans la classe Settings d'UPR FVX.
 // « pour » : familles de jeux concernées (familles.cjs). Sans « pour », l'option existe partout.
-const { categories, prereglages, conflits: CONFLITS } = require("./catalogue.json"),
-  { prereglages: officiels } = require("./ironmon.json"),
-  { generation, reglesDe } = require("./familles.cjs");
+const { categories, prereglages, conflits: CONFLITS } = require("./catalogue.json");
+const { prereglages: officiels } = require("./ironmon.json");
+const { generation, reglesDe } = require("./familles.cjs");
 const TOUTES = categories.flatMap((c) => c.options.map((o) => ({ ...o, pour: o.pour ?? c.pour })));
 const parId = new Map(TOUTES.map((o) => [o.id, o]));
 const defaut = (o) => (o.type === "choix" ? o.choix[0][0] : o.defaut);
@@ -54,8 +54,8 @@ const active = (d, o, famille) =>
   existe(d, famille) && (!d.si || remplie(d.si, o, famille)) && !d.sauf?.some((s) => remplie(s, o, famille));
 /** « Option » (activée) ou « Option=VALEUR ». */
 function remplie(si, o, famille) {
-  const [id, v] = si.split("="),
-    p = parId.get(id);
+  const [id, v] = si.split("=");
+  const p = parId.get(id);
   return active(p, o, famille) && (v ? o[id] === v : p.type === "oui" ? o[id] : o[id] !== defaut(p));
 }
 /** Associations que FVX ne supporte pas (il plante ou tourne sans fin) : l'appli les refuse avant de commencer. */

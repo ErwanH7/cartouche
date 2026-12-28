@@ -1,24 +1,24 @@
 // Volume d'un programme dans le mélangeur de Windows : melonDS n'a pas de touche pour couper le son.
-const koffi = require("koffi"),
-  ole = koffi.load("ole32.dll");
-const CoInitializeEx = ole.func("int __stdcall CoInitializeEx(void* r, uint32_t m)"),
-  CoCreateInstance = ole.func(
-    "int __stdcall CoCreateInstance(uint8_t* c, void* o, uint32_t ctx, uint8_t* i, _Out_ void** p)",
-  );
+const koffi = require("koffi");
+const ole = koffi.load("ole32.dll");
+const CoInitializeEx = ole.func("int __stdcall CoInitializeEx(void* r, uint32_t m)");
+const CoCreateInstance = ole.func(
+  "int __stdcall CoCreateInstance(uint8_t* c, void* o, uint32_t ctx, uint8_t* i, _Out_ void** p)",
+);
 const guid = (s) => {
-  const [a, b, c, d, e] = s.split("-"),
-    r = Buffer.alloc(16);
+  const [a, b, c, d, e] = s.split("-");
+  const r = Buffer.alloc(16);
   r.writeUInt32LE(parseInt(a, 16), 0);
   r.writeUInt16LE(parseInt(b, 16), 4);
   r.writeUInt16LE(parseInt(c, 16), 6);
   Buffer.from(d + e, "hex").copy(r, 8);
   return r;
 };
-const ENUM = guid("bcde0395-e52f-467c-8e3d-c4579291692e"),
-  I_ENUM = guid("a95664d2-9614-4f35-a746-de8db63617e6"),
-  I_GESTION = guid("77aa99a0-1bd6-484f-8bc7-2c654c9a9b6f"),
-  I_SESSION = guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d"),
-  I_VOLUME = guid("87ce5498-68d6-44e5-9215-6da47ef883d8");
+const ENUM = guid("bcde0395-e52f-467c-8e3d-c4579291692e");
+const I_ENUM = guid("a95664d2-9614-4f35-a746-de8db63617e6");
+const I_GESTION = guid("77aa99a0-1bd6-484f-8bc7-2c654c9a9b6f");
+const I_SESSION = guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d");
+const I_VOLUME = guid("87ce5498-68d6-44e5-9215-6da47ef883d8");
 const P = {
   un: koffi.proto("int __stdcall ComObjet(void* t, _Out_ void** r)"),
   demander: koffi.proto("int __stdcall ComDemander(void* t, uint8_t* i, _Out_ void** r)"),
@@ -35,8 +35,8 @@ const P = {
 };
 /** Appelle la fonction n° « i » d'un objet de Windows. */
 function appeler(o, i, proto, ...args) {
-  const table = koffi.decode(o, "void*"),
-    f = koffi.decode(table, i * 8, "void*");
+  const table = koffi.decode(o, "void*");
+  const f = koffi.decode(table, i * 8, "void*");
   return koffi.call(f, proto, o, ...args);
 }
 function sortie(o, i, proto, ...args) {
@@ -60,18 +60,18 @@ function regler(pid, v, muet) {
     if (CoCreateInstance(ENUM, null, 23, I_ENUM, r) < 0) return false;
     const enumerateur = garder(r[0]);
     const liste = garder(
-        sortie(
-          garder(sortie(garder(sortie(enumerateur, 4, P.sortie, 0, 0)), 3, P.activer, I_GESTION, 23, null)),
-          5,
-          P.un,
-        ),
+      sortie(
+        garder(sortie(garder(sortie(enumerateur, 4, P.sortie, 0, 0)), 3, P.activer, I_GESTION, 23, null)),
+        5,
+        P.un,
       ),
-      n = [0];
+    );
+    const n = [0];
     appeler(liste, 3, P.nombre, n);
     let vu = false;
     for (let i = 0; i < n[0]; i++) {
-      const s = garder(sortie(liste, 4, P.prendre, i)),
-        p = [0];
+      const s = garder(sortie(liste, 4, P.prendre, i));
+      const p = [0];
       appeler(garder(sortie(s, 0, P.demander, I_SESSION)), 14, P.pid, p);
       if (p[0] !== pid) continue;
       const vol = garder(sortie(s, 0, P.demander, I_VOLUME));

@@ -1,9 +1,9 @@
 // La fiche affichée à côté du jeu : relie ce qui est lu en mémoire aux données du jeu (types, attaques, évolutions).
 // De l'adversaire, elle ne montre que ce qu'un joueur peut savoir : espèce, niveau, types, et les attaques déjà utilisées.
-const { langue } = require("./langue.cjs"),
-  { compter } = require("./objets.cjs"),
-  { alerte } = require("./interdits.cjs"),
-  { generation } = require("./familles.cjs");
+const { langue } = require("./langue.cjs");
+const { compter } = require("./objets.cjs");
+const { alerte } = require("./interdits.cjs");
+const { generation } = require("./familles.cjs");
 const TYPES = [
   "NORMAL",
   "FIRE",
@@ -57,9 +57,9 @@ const efficaciteDe = (vieux) => (a, d) =>
   efficacite(a, d) * (vieux && (a === "GHOST" || a === "DARK") && d.includes("STEEL") ? 0.5 : 1);
 /** Nature : statistique montée puis baissée, dans l'ordre atk, def, vit, spa, spd du jeu ; rendu dans l'ordre de la fiche. */
 function nature(n) {
-  const o = [1, 2, 5, 3, 4],
-    h = o[Math.floor(n / 5)],
-    b = o[n % 5];
+  const o = [1, 2, 5, 3, 4];
+  const h = o[Math.floor(n / 5)];
+  const b = o[n % 5];
   return h === b ? null : { haut: h, bas: b };
 }
 
@@ -69,8 +69,8 @@ const nouvelle = () => ({ actifs: [0, 0], signes: [[], []], vus: new Set(), abse
 function surLeTerrain(m, camp, liste) {
   // Sur DS, le jeu dit lui-même qui est sur le terrain.
   if (liste.actif !== undefined) return (m.actifs[camp] = liste.actif);
-  const avant = m.signes[camp],
-    signes = liste.map((p) => JSON.stringify([p.pv, p.boosts, p.attaques]));
+  const avant = m.signes[camp];
+  const signes = liste.map((p) => JSON.stringify([p.pv, p.boosts, p.attaques]));
   if (avant.length === signes.length)
     signes.forEach((x, i) => {
       if (x !== avant[i]) m.actifs[camp] = i;
@@ -92,8 +92,8 @@ function rencontrer(r, combat, m) {
     return false;
   }
   m.absent = 0;
-  const i = surLeTerrain(m, 1, combat.eux),
-    e = combat.eux[i];
+  const i = surLeTerrain(m, 1, combat.eux);
+  const e = combat.eux[i];
   if (!e) return false;
   const f = (r[e.espece] ??= {
     fois: 0,
@@ -129,37 +129,37 @@ function decrire(
   m,
   { objets, rencontres = {}, famille, ironmon } = {},
 ) {
-  const l = langue() === "en" ? 1 : 0,
-    sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece],
-    nom = (p) => sp(p)?.n[l] ?? `n° ${p.espece}`;
-  const effet = efficaciteDe(ancienne(famille, ironmon)),
-    attaque = (a, contre) => {
-      const d = donnees.attaques[a.id];
-      return {
-        nom: d?.[l] ?? "?",
-        type: sur ? d?.[2] : null,
-        genre: sur ? d?.[3] : null,
-        puissance: sur ? (d?.[4] ?? 0) : 0,
-        precision: sur ? (d?.[5] ?? 0) : 0,
-        pp: a.pp,
-        ppMax: a.ppMax ?? (d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp),
-        effet: sur && contre && d && d[3] !== "STATUS" ? effet(d[2], contre) : null,
-      };
+  const l = langue() === "en" ? 1 : 0;
+  const sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece];
+  const nom = (p) => sp(p)?.n[l] ?? `n° ${p.espece}`;
+  const effet = efficaciteDe(ancienne(famille, ironmon));
+  const attaque = (a, contre) => {
+    const d = donnees.attaques[a.id];
+    return {
+      nom: d?.[l] ?? "?",
+      type: sur ? d?.[2] : null,
+      genre: sur ? d?.[3] : null,
+      puissance: sur ? (d?.[4] ?? 0) : 0,
+      precision: sur ? (d?.[5] ?? 0) : 0,
+      pp: a.pp,
+      ppMax: a.ppMax ?? (d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp),
+      effet: sur && contre && d && d[3] !== "STATUS" ? effet(d[2], contre) : null,
     };
+  };
   const image = (p) => `${p.espece}-${p.forme ?? 0}-${p.femelle ? 1 : 0}-${p.brillant ? 1 : 0}`;
   if (!combat) m.signes = [[], []];
   const i = combat
-      ? surLeTerrain(m, 0, combat.moi)
-      : Math.max(
-          0,
-          equipe.findIndex((p) => p.pv > 0 && !p.oeuf),
-        ),
-    p = equipe[i];
+    ? surLeTerrain(m, 0, combat.moi)
+    : Math.max(
+        0,
+        equipe.findIndex((p) => p.pv > 0 && !p.oeuf),
+      );
+  const p = equipe[i];
   if (!p) return null;
-  const c = combat?.moi[i],
-    e = combat?.eux[surLeTerrain(m, 1, combat.eux)],
-    f = sp(p),
-    fe = e && sp(e);
+  const c = combat?.moi[i];
+  const e = combat?.eux[surLeTerrain(m, 1, combat.eux)];
+  const f = sp(p);
+  const fe = e && sp(e);
   const apprend = (x, niveau) =>
     sur && x?.a
       ? {
@@ -171,15 +171,15 @@ function decrire(
               .sort((a, b) => a - b)[0] ?? null,
         }
       : { apprises: null, prochaine: null };
-  const evolue = (x) => (sur ? (x?.e ?? []).map(String).slice(0, 2) : []),
-    pvMax = c?.pvMax ?? p.stats[0],
-    objet = c?.objet ?? p.objet,
-    vu = e && rencontres[e.espece];
+  const evolue = (x) => (sur ? (x?.e ?? []).map(String).slice(0, 2) : []);
+  const pvMax = c?.pvMax ?? p.stats[0];
+  const objet = c?.objet ?? p.objet;
+  const vu = e && rencontres[e.espece];
   // Attaques de l'adversaire : celles de ce combat, puis celles vues lors des rencontres passées.
-  const servies = e ? e.attaques.filter((a) => a.pp < a.ppMax) : [],
-    anciennes = (vu?.debut ?? [])
-      .filter((id) => !servies.some((a) => a.id === id))
-      .slice(0, 4 - servies.length);
+  const servies = e ? e.attaques.filter((a) => a.pp < a.ppMax) : [];
+  const anciennes = (vu?.debut ?? [])
+    .filter((id) => !servies.some((a) => a.id === id))
+    .slice(0, 4 - servies.length);
   return {
     moi: {
       image: image(p),
@@ -268,14 +268,14 @@ function tombes({ equipe, combat }, m, deja) {
 /** Vrai quand toute l'équipe retrouve d'un coup tous ses PV et tous ses PP, hors combat : un Centre Pokémon, ou quelqu'un qui soigne pareil. Une Potion ne rend pas les PP. */
 function soigne({ equipe, combat }, donnees, m) {
   if (combat) return false; // l'équipe n'est remise à jour qu'à la fin du combat
-  const l = equipe.filter((p) => !p.oeuf),
-    pp = (a) => {
-      const d = donnees.attaques[a.id];
-      return d ? d[6] + Math.floor((d[6] * a.plus) / 5) : a.pp;
-    };
-  const plein = l.length > 0 && l.every((p) => p.pv === p.stats[0] && p.attaques.every((a) => a.pp >= pp(a))),
-    manque = l.some((p) => p.attaques.some((a) => a.pp < pp(a))),
-    qui = JSON.stringify(l.map((p) => [p.pid, p.attaques.map((a) => [a.id, a.plus])]));
+  const l = equipe.filter((p) => !p.oeuf);
+  const pp = (a) => {
+    const d = donnees.attaques[a.id];
+    return d ? d[6] + Math.floor((d[6] * a.plus) / 5) : a.pp;
+  };
+  const plein = l.length > 0 && l.every((p) => p.pv === p.stats[0] && p.attaques.every((a) => a.pp >= pp(a)));
+  const manque = l.some((p) => p.attaques.some((a) => a.pp < pp(a)));
+  const qui = JSON.stringify(l.map((p) => [p.pid, p.attaques.map((a) => [a.id, a.plus])]));
   const oui = plein && !!m.sante?.manque && m.sante.qui === qui;
   m.sante = { manque, qui };
   return oui;

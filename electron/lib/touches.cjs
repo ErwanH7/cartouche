@@ -146,10 +146,10 @@ function deplacerAvec(t, v) {
 /** Reprend ce qui est lisible, le reste revient aux touches de départ. */
 function completer(t) {
   const un = (mode) => {
-    const d = DEPART[mode],
-      m = Object.fromEntries(
-        Object.keys(d).map((k) => [k, permise(mode, t?.[mode]?.[k]) ? t[mode][k] : d[k]]),
-      );
+    const d = DEPART[mode];
+    const m = Object.fromEntries(
+      Object.keys(d).map((k) => [k, permise(mode, t?.[mode]?.[k]) ? t[mode][k] : d[k]]),
+    );
     return new Set(Object.values(m)).size === Object.keys(m).length ? m : d;
   };
   const r = {
@@ -176,10 +176,10 @@ const DS = [
 ].map(([nom, manette, clavier]) => ({ nom, manette, clavier: clavier ?? manette }));
 /** Ce que la manette tient appuyé, pour la DS. La croix et le stick choisi marchent tous les deux. */
 function masqueDs(appuis, axes, { manette, deplacer }) {
-  const d = deplacer === "droit" ? 2 : 0,
-    x = axes[d] ?? 0,
-    y = axes[d + 1] ?? 0,
-    stick = { Up: y < -0.5, Down: y > 0.5, Left: x < -0.5, Right: x > 0.5 };
+  const d = deplacer === "droit" ? 2 : 0;
+  const x = axes[d] ?? 0;
+  const y = axes[d + 1] ?? 0;
+  const stick = { Up: y < -0.5, Down: y > 0.5, Left: x < -0.5, Right: x > 0.5 };
   return DS.reduce((m, t, i) => (appuis[manette[t.manette]] || stick[t.nom] ? m | (1 << i) : m), 0);
 }
 /** Ces touches n'existent pas sur DS. */

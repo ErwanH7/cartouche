@@ -59,8 +59,8 @@ export function Reconnus({
   ajouter: () => void;
   options: () => void;
 }) {
-  const l = etat.autres.filter((x) => x.console === c),
-    x: Autre = l.find((y) => y.cle === cle) ?? l[0];
+  const l = etat.autres.filter((x) => x.console === c);
+  const x: Autre = l.find((y) => y.cle === cle) ?? l[0];
   return (
     <section className="accueil">
       <div className="titre" key={x.cle}>

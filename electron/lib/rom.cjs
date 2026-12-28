@@ -1,10 +1,10 @@
 // Lecture seule des en-têtes d'une ROM 3DS ou DS. La ROM n'est jamais ouverte en écriture.
-const fs = require("fs"),
-  path = require("path"),
-  crypto = require("crypto");
-const familles = require("./familles.cjs"),
-  { Souci } = require("./util.cjs"),
-  { t } = require("./langue.cjs");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const familles = require("./familles.cjs");
+const { Souci } = require("./util.cjs");
+const { t } = require("./langue.cjs");
 
 // « famille » : jeux jumeaux, qui partagent leurs fichiers et leurs options.
 const JEUX = {
@@ -29,8 +29,8 @@ const JEUX_DS = {
   IRE: { cle: "noir2", nom: "Pokémon Noir 2", famille: "nb2" },
   IRD: { cle: "blanc2", nom: "Pokémon Blanc 2", famille: "nb2" },
 };
-const TOUS = [...Object.values(JEUX), ...Object.values(JEUX_DS)],
-  ordre = (cle) => TOUS.findIndex((j) => j.cle === cle);
+const TOUS = [...Object.values(JEUX), ...Object.values(JEUX_DS)];
+const ordre = (cle) => TOUS.findIndex((j) => j.cle === cle);
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
 const consoleDe = (cle) => familles.consoleDe(famille(cle));
 const UNITE = 0x200;
@@ -58,8 +58,8 @@ function analyser(fichier) {
     );
   }
   try {
-    const st = fs.fstatSync(fd),
-      taille = st.size;
+    const st = fs.fstatSync(fd);
+    const taille = st.size;
     const lireA = (pos, n) => {
       const b = Buffer.alloc(n);
       fs.readSync(fd, b, 0, n, pos);
@@ -114,8 +114,8 @@ function deDs(fichier, tete, st) {
     tete.readUInt32LE(0x84) !== 0x4000
   )
     throw new Souci("Ce fichier n'a pas la structure d'un jeu DS. L'extraction a peut-être échoué.");
-  const code = tete.toString("latin1", 0x0c, 0x10),
-    jeu = JEUX_DS[code.slice(0, 3)];
+  const code = tete.toString("latin1", 0x0c, 0x10);
+  const jeu = JEUX_DS[code.slice(0, 3)];
   if (!jeu)
     throw Object.assign(
       new Souci(

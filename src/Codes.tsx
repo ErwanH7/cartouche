@@ -5,8 +5,8 @@ import { t } from "../electron/lib/langue.cjs";
 export type Partage = { titre: string; aide: string; code: string };
 /** Montre un code déjà copié. */
 export function MontrerCode({ titre, aide, code, fermer }: Partage & { fermer: () => void }) {
-  const d = useRef<HTMLDialogElement>(null),
-    [copie, setCopie] = useState(false);
+  const d = useRef<HTMLDialogElement>(null);
+  const [copie, setCopie] = useState(false);
   const copier = async () => {
     if (await agir("copier", code)) setCopie(true);
   };
@@ -39,9 +39,9 @@ export function EntrerCode({
   fermer: () => void;
   prereglage: (p: { id: string; nom: string; options: any }) => void;
 }) {
-  const d = useRef<HTMLDialogElement>(null),
-    [v, setV] = useState(""),
-    [souci, setSouci] = useState("");
+  const d = useRef<HTMLDialogElement>(null);
+  const [v, setV] = useState("");
+  const [souci, setSouci] = useState("");
   // Si un code vient d'être copié, il est déjà là.
   useEffect(() => {
     d.current?.showModal();

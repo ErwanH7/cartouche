@@ -199,8 +199,8 @@ export const duree = (ms: number) => {
 };
 /** 3:07:42, pour le chrono en direct. */
 export const chrono = (ms: number) => {
-  const s = Math.floor(ms / 1000),
-    d = (n: number) => String(n).padStart(2, "0");
+  const s = Math.floor(ms / 1000);
+  const d = (n: number) => String(n).padStart(2, "0");
   return `${Math.floor(s / 3600)}:${d(Math.floor(s / 60) % 60)}:${d(s % 60)}`;
 };
 export const pluriel = compter;

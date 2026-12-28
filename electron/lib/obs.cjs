@@ -1,11 +1,11 @@
 // Affichage pour OBS : une petite page servie sur ce PC seulement, à ajouter comme « source navigateur ».
-const http = require("http"),
-  fs = require("fs"),
-  path = require("path");
-const PORT = 47823,
-  ADRESSE = `http://127.0.0.1:${PORT}/`;
-let serveur = null,
-  panne = null;
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const PORT = 47823;
+const ADRESSE = `http://127.0.0.1:${PORT}/`;
+let serveur = null;
+let panne = null;
 function regler(actif, lire, surPanne) {
   if (!actif) {
     serveur?.close();

@@ -1,14 +1,14 @@
-const fs = require("fs"),
-  os = require("os"),
-  path = require("path"),
-  crypto = require("crypto"),
-  { execFile } = require("child_process");
-const { traduire } = require("./options.cjs"),
-  { consoleDe } = require("./familles.cjs");
-const { outils } = require("./outils.cjs"),
-  boss = require("./boss.cjs"),
-  { Souci } = require("./util.cjs"),
-  { t } = require("./langue.cjs");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const crypto = require("crypto");
+const { execFile } = require("child_process");
+const { traduire } = require("./options.cjs");
+const { consoleDe } = require("./familles.cjs");
+const { outils } = require("./outils.cjs");
+const boss = require("./boss.cjs");
+const { Souci } = require("./util.cjs");
+const { t } = require("./langue.cjs");
 
 // Dans l'appli installée, Java ne peut pas lire un jar rangé dans app.asar.
 const jarOutil = () =>
@@ -78,10 +78,10 @@ const nouvelleSeed = () => crypto.randomBytes(6).readUIntBE(0, 6);
 
 /** Randomise vers `dossierMod` : des fichiers qui remplacent ceux du jeu pour la 3DS, une ROM entière (jeu.nds) pour la DS. La ROM d'origine est seulement lue. Rend le plus haut niveau de chaque boss. */
 async function randomiser({ rom, titre, famille, options, seed, dossierRun, dossierMod, calme = false }) {
-  const args = traduire(options, famille),
-    reglages = path.join(dossierRun, "reglages.rnqs"),
-    ds = consoleDe(famille) === "ds",
-    sortie = path.join(dossierRun, ds ? "sortie.nds" : "sortie");
+  const args = traduire(options, famille);
+  const reglages = path.join(dossierRun, "reglages.rnqs");
+  const ds = consoleDe(famille) === "ds";
+  const sortie = path.join(dossierRun, ds ? "sortie.nds" : "sortie");
   const r = await outil("reglages", reglages, ...args.fvx);
   if (r.code || !champ(r.out, "REGLAGES"))
     throw new Souci(t("Impossible de préparer les réglages du randomizer.") + "\n" + r.err.slice(0, 300));
@@ -103,8 +103,8 @@ async function randomiser({ rom, titre, famille, options, seed, dossierRun, doss
   );
   fs.writeFileSync(path.join(dossierRun, "technique.log"), c.out + "\n" + c.err);
   // FVX range le mod dans un sous-dossier au nom du jeu.
-  const produit = ds ? sortie : path.join(sortie, titre),
-    temoin = ds ? sortie : path.join(produit, "romfs");
+  const produit = ds ? sortie : path.join(sortie, titre);
+  const temoin = ds ? sortie : path.join(produit, "romfs");
   const contradiction = CONTRADICTIONS.find(([m]) => c.err.includes(m));
   if (contradiction) throw new Souci(contradiction[1]);
   if (c.code || champ(c.out, "RANDOMISE") !== String(seed) || !fs.existsSync(temoin))

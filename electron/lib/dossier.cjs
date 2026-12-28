@@ -1,10 +1,10 @@
 // Le dossier de jeux : on le parcourt avec ses sous-dossiers et on range ce qu'on reconnaît par console. Lecture seule, rien n'est déplacé.
-const fs = require("fs"),
-  path = require("path"),
-  crypto = require("crypto");
-const rom = require("./rom.cjs"),
-  { Souci } = require("./util.cjs"),
-  { t } = require("./langue.cjs");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const rom = require("./rom.cjs");
+const { Souci } = require("./util.cjs");
+const { t } = require("./langue.cjs");
 const CONSOLES = [
   ["3ds", "3DS"],
   ["switch", "Switch"],
@@ -24,9 +24,9 @@ const EXTENSIONS = {
   ".nsp": "switch",
   ".xci": "switch",
 };
-const ARCHIVES = new Set([".zip", ".7z", ".rar"]),
-  MAX = 100000,
-  PROFONDEUR = 12;
+const ARCHIVES = new Set([".zip", ".7z", ".rar"]);
+const MAX = 100000;
+const PROFONDEUR = 12;
 /** Trois premières lettres du code du jeu, relevées dans UPR FVX. La quatrième est la langue. */
 const CODES = {
   gba: {
@@ -72,13 +72,13 @@ function nommer(fichier, console_) {
     return POKEMON.test(nom) && !/\b(update|dlc)\b|\[[0-9a-f]{13}(?!000)[0-9a-f]{3}\]/i.test(nom)
       ? { nom: deFichier(fichier), connu: false }
       : null;
-  const s = entete(fichier, 0x150),
-    code =
-      console_ === "ds"
-        ? s.slice(0x0c, 0x0f)
-        : console_ === "gba"
-          ? s.slice(0xac, 0xaf)
-          : s.slice(0x13f, 0x142);
+  const s = entete(fichier, 0x150);
+  const code =
+    console_ === "ds"
+      ? s.slice(0x0c, 0x0f)
+      : console_ === "gba"
+        ? s.slice(0xac, 0xaf)
+        : s.slice(0x13f, 0x142);
   const connu =
     CODES[console_]?.[code] ??
     (console_ === "gb" ? TITRES.find(([x]) => s.slice(0x134, 0x144).startsWith(x))?.[1] : undefined);
@@ -113,11 +113,11 @@ async function* fichiers(dossier) {
 }
 /** @returns {{ roms: object[], autres: { cle: string, console: string, nom: string, chemin: string }[], soucis: { fichier: string, texte: string }[], ignores: number, archives: number, doubles: number }} */
 async function parcourir(dossier) {
-  const r = { roms: [], autres: [], soucis: [], ignores: 0, archives: 0, doubles: 0 },
-    pris = new Set();
+  const r = { roms: [], autres: [], soucis: [], ignores: 0, archives: 0, doubles: 0 };
+  const pris = new Set();
   for await (const f of fichiers(dossier)) {
-    const ext = path.extname(f).toLowerCase(),
-      c = EXTENSIONS[ext];
+    const ext = path.extname(f).toLowerCase();
+    const c = EXTENSIONS[ext];
     if (ARCHIVES.has(ext)) {
       r.archives++;
       continue;
@@ -162,10 +162,10 @@ async function parcourir(dossier) {
     }
   }
   const rang = (x) => {
-      const i = ordre.indexOf(x.nom);
-      return i < 0 ? 999 : i;
-    },
-    k = (x) => CONSOLES.findIndex((y) => y[0] === x.console);
+    const i = ordre.indexOf(x.nom);
+    return i < 0 ? 999 : i;
+  };
+  const k = (x) => CONSOLES.findIndex((y) => y[0] === x.console);
   r.autres.sort((a, b) => k(a) - k(b) || rang(a) - rang(b) || a.nom.localeCompare(b.nom));
   return r;
 }

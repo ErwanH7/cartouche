@@ -1,14 +1,14 @@
 // Pose les fenêtres du jeu dans celle de Cartouche : sans bordure, à leur taille, et attachées à elle. Azahar en a une, melonDS une par écran.
 // Dans celle d'Azahar, un trou au-dessus du petit écran laisse voir la page, où se trouve la fiche du Pokémon.
 // Ici, seulement le calcul des places : les appels à Windows partent d'un autre fil (cadre-fil.cjs).
-const path = require("path"),
-  { Worker } = require("worker_threads"),
-  koffi = require("koffi"),
-  { screen } = require("electron"),
-  { plan, planDs } = require("./plan.cjs");
+const path = require("path");
+const { Worker } = require("worker_threads");
+const koffi = require("koffi");
+const { screen } = require("electron");
+const { plan, planDs } = require("./plan.cjs");
 
-let fil = null,
-  dernierN = 0;
+let fil = null;
+let dernierN = 0;
 const attentes = new Map();
 /** Les demandes sont faites dans l'ordre. La promesse se tient quand celle-ci est finie. */
 function demander(quoi, x) {
@@ -38,16 +38,16 @@ const actif = () => !!c;
 /** Remet les fenêtres du jeu à leur place si quelque chose a changé. Appelé souvent : ne fait rien quand tout est bon. */
 function poser(forcer) {
   if (!c || c.fen.isDestroyed() || c.fen.isMinimized()) return;
-  const b = c.fen.getContentBounds(),
-    ph = screen.dipToScreenRect(c.fen, b),
-    k = ph.width / b.width,
-    { disposition, fiche, ds, inverse } = c.voir(),
-    px = (v) => Math.round(v * k);
+  const b = c.fen.getContentBounds();
+  const ph = screen.dipToScreenRect(c.fen, b);
+  const k = ph.width / b.width;
+  const { disposition, fiche, ds, inverse } = c.voir();
+  const px = (v) => Math.round(v * k);
   const p = ds
-      ? planDs(b.width, b.height, disposition, fiche, inverse)
-      : plan(b.width, b.height, disposition, fiche),
-    zones = ds ? p.ecrans : [p.jeu],
-    f = p.trou ? p.fiche : null;
+    ? planDs(b.width, b.height, disposition, fiche, inverse)
+    : plan(b.width, b.height, disposition, fiche);
+  const zones = ds ? p.ecrans : [p.jeu];
+  const f = p.trou ? p.fiche : null;
   const jeux = c.jeux.map((x, i) => {
     const z = (x.z = zones[i]);
     return {

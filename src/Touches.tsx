@@ -22,18 +22,18 @@ const reserve = (k: string) =>
 
 /** Toutes les touches du jeu, au clavier et à la manette. Chaque changement est gardé tout de suite. */
 export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }) {
-  const ds = etat.jeux.length > 0 && etat.jeux.every((j) => j.console === "ds"),
-    c = etat.reglages.touches,
-    [mode, setMode] = useState<Mode>(() => (manettePresente() ? "manette" : "clavier")),
-    [attente, setAttente] = useState<{ id: string; nom: string } | null>(null);
-  const garder = (n: Touches) => agir("reglerTouches", n),
-    nom = (n: number) => (mode === "manette" ? nomBouton(n) : t(nomClavier(n))),
-    croix = mode === "manette" && c.deplacer === "croix";
+  const ds = etat.jeux.length > 0 && etat.jeux.every((j) => j.console === "ds");
+  const c = etat.reglages.touches;
+  const [mode, setMode] = useState<Mode>(() => (manettePresente() ? "manette" : "clavier"));
+  const [attente, setAttente] = useState<{ id: string; nom: string } | null>(null);
+  const garder = (n: Touches) => agir("reglerTouches", n);
+  const nom = (n: number) => (mode === "manette" ? nomBouton(n) : t(nomClavier(n)));
+  const croix = mode === "manette" && c.deplacer === "croix";
   const depart =
-      mode === "manette"
-        ? { ...c, manette: DEPART.manette, deplacer: DEPART.deplacer }
-        : { ...c, clavier: DEPART.clavier },
-    change = JSON.stringify(depart) !== JSON.stringify(c);
+    mode === "manette"
+      ? { ...c, manette: DEPART.manette, deplacer: DEPART.deplacer }
+      : { ...c, clavier: DEPART.clavier };
+  const change = JSON.stringify(depart) !== JSON.stringify(c);
   return (
     <section className="page">
       <h1>{t("Touches")}</h1>
@@ -145,10 +145,10 @@ function Attente({
   choisir: (v: number) => void;
   fermer: () => void;
 }) {
-  const d = useRef<HTMLDialogElement>(null),
-    [souci, setSouci] = useState(""),
-    [reste, setReste] = useState(10),
-    agit = useRef({ choisir, fermer });
+  const d = useRef<HTMLDialogElement>(null);
+  const [souci, setSouci] = useState("");
+  const [reste, setReste] = useState(10);
+  const agit = useRef({ choisir, fermer });
   agit.current = { choisir, fermer };
   useEffect(() => {
     if (reste <= 0) return agit.current.fermer();

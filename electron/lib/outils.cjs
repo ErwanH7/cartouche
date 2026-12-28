@@ -1,11 +1,11 @@
 // Téléchargement des outils depuis leurs dépôts officiels, versions et empreintes figées.
-const fs = require("fs"),
-  path = require("path"),
-  crypto = require("crypto"),
-  { execFile } = require("child_process");
-const chemins = require("./chemins.cjs"),
-  { Souci } = require("./util.cjs"),
-  { t } = require("./langue.cjs");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const { execFile } = require("child_process");
+const chemins = require("./chemins.cjs");
+const { Souci } = require("./util.cjs");
+const { t } = require("./langue.cjs");
 
 const outils = {
   azahar: {
@@ -57,9 +57,9 @@ async function telecharger(o, zip, avance) {
     throw new Souci(
       t`GitHub a refusé le téléchargement de ${o.nom} (code ${rep.status}). Réessaie dans quelques minutes.`,
     );
-  const total = Number(rep.headers.get("content-length")) || 0,
-    h = crypto.createHash("sha256"),
-    fd = fs.openSync(zip, "w");
+  const total = Number(rep.headers.get("content-length")) || 0;
+  const h = crypto.createHash("sha256");
+  const fd = fs.openSync(zip, "w");
   let recu = 0;
   try {
     for await (const bloc of rep.body) {
@@ -85,8 +85,8 @@ async function installer(avance, console_) {
   for (const [id, o] of Object.entries(outils)) {
     if (!utile(o, console_) || o.pret()) continue;
     fs.mkdirSync(chemins.outils, { recursive: true });
-    const zip = path.join(chemins.outils, `${id}.zip`),
-      tmp = path.join(chemins.outils, `${id}.tmp`);
+    const zip = path.join(chemins.outils, `${id}.zip`);
+    const tmp = path.join(chemins.outils, `${id}.tmp`);
     try {
       await telecharger(o, zip, (p) => avance({ texte: t`Téléchargement de ${o.nom}`, part: p }));
       avance({ texte: t`Installation de ${o.nom}`, part: null });

@@ -1,21 +1,21 @@
 // Liste les textes de l'appli qui n'ont pas de traduction anglaise. Utilisé par les tests ; à la main : node scripts/textes.cjs
-const fs = require("fs"),
-  path = require("path"),
-  racine = path.join(__dirname, "..");
-const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8"),
-  fichiers = (d, r) =>
-    fs
-      .readdirSync(path.join(racine, d))
-      .filter((f) => r.test(f))
-      .map((f) => `${d}/${f}`);
+const fs = require("fs");
+const path = require("path");
+const racine = path.join(__dirname, "..");
+const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8");
+const fichiers = (d, r) =>
+  fs
+    .readdirSync(path.join(racine, d))
+    .filter((f) => r.test(f))
+    .map((f) => `${d}/${f}`);
 /** Le code tient sur plusieurs lignes : on le remet à la suite pour y chercher les textes. */
 const aplatir = (s) => s.replace(/\s*\n\s*/g, " ").replace(/([([]) /g, "$1");
 /** Clé d'un gabarit t`…` : chaque ${…} devient {0}, {1}… Les gabarits imbriqués sont relevés à part. */
 function gabarits(s) {
   const cles = [];
   const un = (i) => {
-    let cle = "",
-      n = 0;
+    let cle = "";
+    let n = 0;
     for (; s[i] !== "`"; i++) {
       if (s[i] === "$" && s[i + 1] === "{") {
         cle += `{${n++}}`;
@@ -39,14 +39,14 @@ function gabarits(s) {
   }
   return cles;
 }
-const chaine = (x) => JSON.parse(`"${x}"`),
-  relever = (s, r) => [...s.matchAll(r)].map((m) => chaine(m[1])),
-  STR = '"((?:[^"\\\\]|\\\\.)*)"';
+const chaine = (x) => JSON.parse(`"${x}"`);
+const relever = (s, r) => [...s.matchAll(r)].map((m) => chaine(m[1]));
+const STR = '"((?:[^"\\\\]|\\\\.)*)"';
 function textes() {
-  const o = new Set(),
-    voir = (x) => {
-      if (x && /[A-Za-zÀ-ÿ]{2}/.test(x) && !/^(Texte|Texte \{0\}|clavier|manette)$/.test(x)) o.add(x);
-    };
+  const o = new Set();
+  const voir = (x) => {
+    if (x && /[A-Za-zÀ-ÿ]{2}/.test(x) && !/^(Texte|Texte \{0\}|clavier|manette)$/.test(x)) o.add(x);
+  };
   for (const f of [
     ...fichiers("src", /\.tsx?$/),
     ...fichiers("electron", /^main\.cjs$/),
@@ -79,8 +79,8 @@ function textes() {
     relever(m, new RegExp(STR, "g"))
       .filter((x) => /[a-zà-ÿ] /.test(x) && !/^(Could|available)/.test(x))
       .forEach(voir);
-  const app = lire("src/App.tsx"),
-    partie = lire("src/Partie.tsx");
+  const app = lire("src/App.tsx");
+  const partie = lire("src/Partie.tsx");
   for (const m of partie.match(/const (LISTE|TYPES|STATS|PLACES)\b[\s\S]*?;\n/g))
     relever(m, new RegExp(STR, "g"))
       .filter((x) => !/^(F\d+|Start|[A-Z]+)$/.test(x))

@@ -22,8 +22,8 @@ const MapVirtualKeyW = u.func("uint32_t __stdcall MapVirtualKeyW(uint32_t c, uin
 const GetWindowRect = u.func("bool __stdcall GetWindowRect(void* h, _Out_ int32_t* r)");
 const GetWindowTextW = u.func("int __stdcall GetWindowTextW(void* h, _Out_ uint8_t* b, int n)");
 const titre = (h) => {
-  const b = Buffer.alloc(512),
-    n = GetWindowTextW(h, b, 256);
+  const b = Buffer.alloc(512);
+  const n = GetWindowTextW(h, b, 256);
   return b.toString("utf16le", 0, n * 2);
 };
 const GetWindowLongW = u.func("int32_t __stdcall GetWindowLongW(void* h, int i)");
@@ -42,8 +42,8 @@ function toutes(cible) {
 }
 /** La plus grande fenêtre visible d'un programme : celle du jeu. */
 function principale(cible) {
-  let mieux = null,
-    aire = -1;
+  let mieux = null;
+  let aire = -1;
   EnumWindows((h) => {
     const p = [0];
     GetWindowThreadProcessId(h, p);
@@ -78,8 +78,8 @@ function presser(h, vk, bas) {
   const l = 1 | (MapVirtualKeyW(vk, 0) << 16) | (ETENDUES.has(vk) ? 1 << 24 : 0);
   return PostMessageW(h, bas ? 0x100 : 0x101, vk, bas ? l : l | 0xc0000000);
 }
-const keybd_event = u.func("void __stdcall keybd_event(uint8_t vk, uint8_t scan, uint32_t f, uintptr_t x)"),
-  VkKeyScanW = u.func("int16_t __stdcall VkKeyScanW(uint16_t c)");
+const keybd_event = u.func("void __stdcall keybd_event(uint8_t vk, uint8_t scan, uint32_t f, uintptr_t x)");
+const VkKeyScanW = u.func("int16_t __stdcall VkKeyScanW(uint16_t c)");
 /** Un vrai appui avec Maj, comme au clavier. Il va à la fenêtre au premier plan : rien ne part si ce n'est pas celle du jeu. */
 function avecMaj(cible, vk) {
   if (pid() !== cible) return false;
@@ -98,20 +98,20 @@ const codeDe = (c) => {
 };
 /** Demande la fermeture, comme la croix de la fenêtre. */
 const fermer = (cible) => {
-    const h = principale(cible);
-    return !!h && fermerFenetre(h);
-  },
-  fermerFenetre = (h) => PostMessageW(h, 0x10, 0, 0);
-const F4 = 0x73,
-  F17 = 0x80,
-  F18 = 0x81,
-  F19 = 0x82,
-  F20 = 0x83,
-  F21 = 0x84,
-  F22 = 0x85,
-  F23 = 0x86,
-  F24 = 0x87,
-  F7 = 0x76;
+  const h = principale(cible);
+  return !!h && fermerFenetre(h);
+};
+const fermerFenetre = (h) => PostMessageW(h, 0x10, 0, 0);
+const F4 = 0x73;
+const F17 = 0x80;
+const F18 = 0x81;
+const F19 = 0x82;
+const F20 = 0x83;
+const F21 = 0x84;
+const F22 = 0x85;
+const F23 = 0x86;
+const F24 = 0x87;
+const F7 = 0x76;
 module.exports = {
   aBordure,
   toutes,
