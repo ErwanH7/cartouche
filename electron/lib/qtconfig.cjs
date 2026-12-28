@@ -54,6 +54,8 @@ function imposes({ son = true, volume = "moyen", disposition = "large", fond = [
     // Vulkan : en plein écran, le rendu OpenGL d'Azahar décale l'image de 39 px sur carte AMD.
     ["Renderer", "graphics_api", carte.rendu === "opengl" ? "1" : "2"], ["Renderer", "physical_device", String(carte.numero)],
     ["Renderer", "resolution_factor", String(nettete)], ["Renderer", "texture_filter", String(FILTRES[filtre] ?? 0)], ["Renderer", "antialiasing", String(CONTOURS[contours] ?? 0)],
+    // Les effets se préparent en arrière-plan : sinon le jeu se fige jusqu'à 0,8 s à chaque nouvel effet, surtout au début d'un combat.
+    ["Renderer", "async_shader_compilation", "true"],
     ["Renderer", "frame_limit", "100"], ["Renderer", "turbo_limit", "200"],
     ["Layout", "layout_option", String(DISPOSITIONS[disposition] ?? 2)], ["Layout", "large_screen_proportion", "2.25"], ["Layout", "screen_gap", "4"],
     ["Layout", "layouts_to_cycle", "2, 3, 5, 1"],
