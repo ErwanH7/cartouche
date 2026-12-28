@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.13.3",
+    "fr": [
+      "Vitesse : x1 à x5 sur 3DS ; x1, x3 et x5 sur DS.",
+      "Raccourcis modifiables dans Options, au clavier et à la manette.",
+      "Mode fenêtré : F11, ou « Affichage » dans Options.",
+      "Un message prévient si Windows envoie le son dans la manette.",
+      "Le bouton Discord ouvre le serveur."
+    ],
+    "en": [
+      "Speed: x1 to x5 on 3DS; x1, x3 and x5 on DS.",
+      "Shortcuts can be changed in Options, on keyboard and controller.",
+      "Windowed mode: F11, or \"Display\" in Options.",
+      "A message warns you if Windows sends the sound to your controller.",
+      "The Discord button opens the server."
+    ]
+  },
+  {
     "version": "1.13.2",
     "fr": [
       "La manette Xbox marche tout de suite, dans les menus, sur DS et sur 3DS",
