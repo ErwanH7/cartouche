@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.13.2",
+    "fr": [
+      "La manette Xbox marche tout de suite, dans les menus, sur DS et sur 3DS",
+      "Les jeux DS se lancent même si le nom de la ROM a un accent",
+      "Le message « Crash du cache de shaders » ne bloque plus les jeux 3DS"
+    ],
+    "en": [
+      "Xbox controllers work right away, in the menus, on DS and on 3DS",
+      "DS games start even if the ROM name has an accent",
+      "The “Shader Cache Crash” message no longer blocks 3DS games"
+    ]
+  },
+  {
     "version": "1.13.1",
     "fr": [
       "Déplace tes jeux à la souris sur l'accueil ; le plus joué est en premier",

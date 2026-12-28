@@ -126,6 +126,8 @@ export type Etat = {
     temps: number;
     vitesse: number;
     menu: boolean;
+    /** La page transmet-elle la manette au jeu ? */
+    relais: boolean;
     fin: boolean;
     integre: boolean;
     fiche: boolean;
@@ -224,6 +226,7 @@ declare global {
       cheminDe(f: File): string;
       surEtat(f: (e: Etat) => void): void;
       surFiche(f: (x: Fiche | null) => void): void;
+      surManette(f: (m: ManetteXbox | null) => void): void;
       surMessage(f: (m: Message) => void): void;
     };
   }
@@ -290,4 +293,6 @@ export const remplacees = (runs: Run[], cle: string, options: Options) =>
 /** « nePlus » : ce que fait la case « Ne plus demander », si la question peut être passée. */
 export type Question = { titre: string; texte: string; oui: string; faire: () => void; nePlus?: () => void };
 
+/** Une manette Xbox lue par Windows, dans la disposition « standard » du navigateur. */
+export type ManetteXbox = { boutons: boolean[]; axes: number[] };
 export type Entree = "clavier" | "manette" | "souris";

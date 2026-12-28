@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld("cartouche", {
   surFiche: (f) => {
     ipcRenderer.on("fiche", (_e, v) => f(v));
   },
+  surManette: (f) => {
+    ipcRenderer.on("manette", (_e, v) => f(v));
+  },
   surMessage: (f) => {
     ipcRenderer.on("message", (_e, v) => f(v));
   },

@@ -99,6 +99,7 @@ Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 - Fonts: [Archivo](https://github.com/Omnibus-Type/Archivo), [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) and [Jersey 10](https://fonts.google.com/specimen/Jersey+10), OFL license.
 - Built with [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) and [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) by gdkchan made it possible to understand the games' 3D models.
+- [Simple Icons](https://github.com/simple-icons/simple-icons) provides the Discord logo.
 
 ## Build
 

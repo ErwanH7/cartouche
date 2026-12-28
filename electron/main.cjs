@@ -6,6 +6,8 @@ const carte = require("./lib/carte.cjs");
 const chemins = require("./lib/chemins.cjs");
 const langue = require("./lib/langue.cjs");
 const majs = require("./lib/maj.cjs");
+const session = require("./lib/session.cjs");
+const xinput = require("./lib/xinput.cjs");
 const { Souci } = require("./lib/util.cjs");
 const commun = require("./appli/commun.cjs");
 const images = require("./appli/images.cjs");
@@ -47,6 +49,19 @@ function surveillerMaj() {
   setInterval(() => commun.maj.verifier(), 4 * 3600 * 1000);
 }
 
+/** La page reçoit la manette Xbox à chaque changement. Ceux qui ne changent rien d'utile (stick au repos qui tremble) ne partent pas. */
+function lireManette() {
+  let dernier;
+  const envoyer = (m) => {
+    const cle = JSON.stringify(m && [m.boutons, m.axes.map((v) => Math.round(v * 20))]);
+    if (cle === dernier || !commun.fen || commun.fen.isDestroyed()) return;
+    dernier = cle;
+    commun.fen.webContents.send("manette", m);
+  };
+  commun.fen.webContents.on("did-finish-load", () => (dernier = undefined));
+  xinput.suivre(envoyer, () => !!session.courante() || !!commun.fen?.isFocused?.());
+}
+
 function demarrer() {
   app.setAppUserModelId(ID);
   images.servir();
@@ -55,6 +70,7 @@ function demarrer() {
   // Première installation : rien n'est nouveau pour ce joueur.
   if (!fs.existsSync(chemins.jeux)) marquerNouveautesLues();
   ouvrirFenetre();
+  lireManette();
   surveillerMaj();
   choisirCarte();
 }

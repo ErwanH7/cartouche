@@ -23,30 +23,6 @@ const PLEIN = F(24);
 const F8 = 0x77;
 const PLACE = 8;
 
-/** Code Windows d'une touche du clavier, connue par son code Qt. */
-const VERS_WINDOWS = {
-  16777235: 0x26,
-  16777237: 0x28,
-  16777234: 0x25,
-  16777236: 0x27,
-  16777220: 0x0d,
-  16777221: 0x0d,
-  16777219: 0x08,
-  16777248: 0x10,
-  16777249: 0x11,
-  16777252: 0x14,
-  16777222: 0x2d,
-  16777223: 0x2e,
-  16777232: 0x24,
-  16777233: 0x23,
-  16777238: 0x21,
-  16777239: 0x22,
-  32: 0x20,
-};
-
-const versWindows = (code) =>
-  VERS_WINDOWS[code] ?? fenetre.codeDe(code >= 65 && code <= 90 ? code + 32 : code);
-
 const LANGUES = { fr: 2, en: 1 };
 
 /** melonDS n'ouvre pas de micro, ne met pas en pause hors du premier plan et n'écrit rien par-dessus l'image. */
@@ -179,12 +155,30 @@ function composer(images) {
 
 const visible = (x) => !!x;
 
+/** melonDS ne retrouve pas un fichier dont le nom a un accent. On lui en donne un simple, dans la run : un lien vers la ROM, ou une copie si elle est sur un autre disque. */
+function nomSimple(rom, dossier) {
+  if (/^[\x20-\x7e]+$/.test(path.basename(rom))) return rom;
+  const f = path.join(dossier, "rom", "jeu.nds");
+  const de = fs.statSync(rom);
+  const la = fs.statSync(f, { throwIfNoEntry: false });
+  if (la && la.size === de.size && Math.abs(la.mtimeMs - de.mtimeMs) < 2000) return f;
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.rmSync(f, { force: true });
+  try {
+    fs.linkSync(rom, f);
+  } catch {
+    fs.copyFileSync(rom, f);
+  }
+  return f;
+}
+
 module.exports = {
   nom: "melonDS",
   exe: "melonDS.exe",
   dossier: () => outils.melonds.dossier(),
   lien: "portable",
   reglages,
+  nomSimple,
   toml,
   ds: true,
   preparer(run, rom, choix) {
@@ -199,14 +193,16 @@ module.exports = {
       fs.copyFileSync(runs.fichierEtat(run, choix.etat), f);
     else if (!fs.existsSync(f)) fs.writeFileSync(f, "");
     const t = touches.completer(choix.touches);
-    return { base, carte: touches.DS.map((x) => versWindows(t.clavier[x.clavier])), enfonces: 0 };
+    return { base, carte: touches.DS.map((x) => fenetre.versWindows(t.clavier[x.clavier])), enfonces: 0 };
   },
   /** melonDS lit une ROM entière : celle de la run si elle est randomisée, sinon celle du joueur. */
   rom: (run, origine) => {
     const f = path.join(runs.dossierMod(run.id, run.titre), "jeu.nds");
-    return fs.existsSync(f) ? f : origine;
+    return fs.existsSync(f) ? f : nomSimple(origine, runs.dossierUser(run.id));
   },
-  args: (rom) => [rom],
+  // Lancé depuis le dossier de la ROM, melonDS n'a besoin que de son nom : un accent dans le chemin ne gêne plus.
+  args: (rom) => [`.\\${path.basename(rom)}`],
+  depuis: (rom) => path.dirname(rom),
   /** Le son se règle dans le mélangeur de Windows, dès que melonDS y apparaît. */
   async demarrer(moi, vivant) {
     while (vivant() && !volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet)) await attendre(30);
@@ -295,12 +291,7 @@ module.exports = {
   /** « masque » : un bit par bouton de touches.DS. La page lit la manette, car melonDS numérote autrement les boutons de chaque modèle. */
   boutons(moi, masque) {
     const h = moi.fenetres?.[0];
-    if (!h) return;
-    moi.carte.forEach((vk, i) => {
-      const b = (masque >> i) & 1;
-      if (vk && b !== ((moi.enfonces >> i) & 1)) fenetre.presser(h, vk, !!b);
-    });
-    moi.enfonces = masque;
+    if (h) fenetre.tenir(h, moi, masque);
   },
   fermer: (moi) => (moi.fenetres ? fenetre.fermerFenetre(moi.fenetres[0]) : moi.proc.kill()),
   fini(run, moi) {

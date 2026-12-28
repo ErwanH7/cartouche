@@ -3,12 +3,14 @@ import { son } from "./sons";
 import {
   boutonsMenu,
   marqueManette,
+  masque3ds,
   masqueDs,
   nomManette,
   type Marque,
   type Touches,
 } from "../electron/lib/touches.cjs";
 import { t } from "../electron/lib/langue.cjs";
+import type { ManetteXbox } from "./pont";
 type Sens = "haut" | "bas" | "gauche" | "droite";
 
 const couche = (): ParentNode =>
@@ -198,10 +200,13 @@ export function attendreBouton(f: (n: number) => void) {
 /** « enJeu » : le menu ne réagit plus, seules les combinaisons Select + bouton sont lues. */
 export function brancherNavigation(o: {
   enJeu: () => boolean;
-  ds: () => Touches | null;
+  /** Les touches réglées et la console, quand c'est à la page de transmettre la manette au jeu. */
+  relais: () => { touches: Touches; ds: boolean } | null;
   tenir: (masque: number) => void;
   raccourci: (n: string) => void;
   surManette: (nom: string | null) => void;
+  /** La manette vient de servir pour la première fois, ou elle est partie. */
+  servie: (oui: boolean) => void;
   surEntree: (genre: "clavier" | "manette" | "souris") => void;
   basculerSon: () => void;
 }) {
@@ -251,9 +256,10 @@ export function brancherNavigation(o: {
   let tenus = 0;
   let combine = false;
   let relache = 0;
-  /** Pour la DS, c'est la page qui transmet la manette. Select sert aux raccourcis : il ne part vers le jeu que relâché seul. */
+  /** Pour la DS, et une 3DS lancée au clavier, c'est la page qui transmet la manette. Select sert aux raccourcis : il ne part vers le jeu que relâché seul. */
   const tenir = (b: boolean[], axes: readonly number[]) => {
-    const c = o.enJeu() ? o.ds() : null;
+    const c = o.enJeu() ? o.relais() : null;
+    const masque = c?.ds ? masqueDs : masque3ds;
     const t = performance.now();
     let m = 0;
     if (c) {
@@ -263,12 +269,12 @@ export function brancherNavigation(o: {
       } else {
         if (avant[8] && !combine) relache = t + 110;
         m =
-          masqueDs(b, axes, c) |
+          masque(b, axes, c.touches) |
           (t < relache
-            ? masqueDs(
+            ? masque(
                 b.map((_, i) => i === 8),
                 [],
-                c,
+                c.touches,
               )
             : 0);
       }
@@ -278,12 +284,29 @@ export function brancherNavigation(o: {
       o.tenir(m);
     }
   };
+  let xbox: ManetteXbox | null = null;
+  let utilisee = false;
+  /** Les manettes Xbox viennent de Windows, les autres du navigateur. S'il y en a plusieurs, celle qui sert l'emporte. */
+  const choisir = () => {
+    const l = navigator
+      .getGamepads()
+      .filter((x) => x?.connected && x.mapping === "standard" && !(xbox && /xinput/i.test(x.id)))
+      .map((x) => ({ id: x!.id, boutons: x!.buttons.map((y) => y.pressed), axes: x!.axes }));
+    const toutes = xbox ? [{ id: "Xbox", ...xbox }, ...l] : l;
+    return (
+      toutes.find((x) => x.boutons.includes(true)) ??
+      toutes.find((x) => x.id === present) ??
+      toutes[0] ??
+      null
+    );
+  };
   const lire = () => {
-    const g = navigator.getGamepads().find((x) => x?.connected && x.mapping === "standard") ?? null;
+    const g = choisir();
     if ((g?.id ?? null) !== present) {
       present = g?.id ?? null;
       presente = !!g;
       if (g) marque = marqueManette(g.id);
+      else if (utilisee) o.servie((utilisee = false));
       o.surManette(present);
     }
     if (!g) {
@@ -294,7 +317,8 @@ export function brancherNavigation(o: {
       avant = [];
       return;
     }
-    const b = g.buttons.map((x) => x.pressed);
+    const b = g.boutons;
+    if (!utilisee && (b.includes(true) || g.axes.some((v) => Math.abs(v) > 0.5))) o.servie((utilisee = true));
     const neuf = (i: number) => b[i] && !avant[i];
     const t = performance.now();
     if (b.some((x, i) => x && !avant[i])) o.surEntree("manette");
@@ -339,8 +363,13 @@ export function brancherNavigation(o: {
   // Sans manette, un regard par seconde suffit. Avec, on lit vite seulement quand quelqu'un peut s'en servir.
   const boucle = () => {
     lire();
-    setTimeout(boucle, !presente ? 1000 : o.enJeu() ? (o.ds() ? 8 : 33) : document.hasFocus() ? 16 : 500);
+    setTimeout(boucle, !presente ? 1000 : o.enJeu() ? (o.relais() ? 8 : 33) : document.hasFocus() ? 16 : 500);
   };
   addEventListener("gamepadconnected", lire);
+  window.cartouche.surManette((m) => {
+    const arrive = !xbox;
+    xbox = m;
+    if (arrive || !m) lire();
+  });
   boucle();
 }

@@ -205,6 +205,28 @@ describe("Touches", () => {
     const c = t.changer(t.DEPART.clavier, "button_a", 83);
     expect([c.button_a, c.button_b]).toEqual([83, 68]);
   });
+  it("lit une manette Xbox comme le navigateur", () => {
+    const b = Buffer.alloc(16);
+    b.writeUInt16LE(0x2000 | 0x0001, 4);
+    b[7] = 200;
+    b.writeInt16LE(32767, 8);
+    b.writeInt16LE(-32768, 10);
+    const m = req("../electron/lib/xinput.cjs").traduire(b);
+    expect(m.boutons.flatMap((x: boolean, i: number) => (x ? [i] : []))).toEqual([1, 7, 12]);
+    expect(m.axes.slice(0, 2)).toEqual([1, 1]);
+  });
+  it("transmet la manette à une 3DS lancée au clavier", () => {
+    const b = Array(16).fill(false);
+    const tenues = (axes: number[], c = t.DEPART) => {
+      const m = t.masque3ds(b, axes, c);
+      return t.TOUTES_3DS.filter((_: string, i: number) => (m >> i) & 1);
+    };
+    expect(tenues([0, 0, 0, 0])).toEqual([]);
+    b[1] = b[12] = true;
+    expect(tenues([0.9, 0, 0, -0.9])).toEqual(["pad_droite", "button_a", "button_up", "c_haut"]);
+    const croix = t.deplacerAvec(t.DEPART, "croix");
+    expect(tenues([0, 0.9, 0, 0], croix)).toEqual(["pad_haut", "button_a", "button_down"]);
+  });
   it("fait marcher avec la croix", () => {
     const c = t.deplacerAvec(t.DEPART, "croix");
     expect(dit("manette", c, "circle_pad")).toContain("up:api$0controller$1button$011");
@@ -986,6 +1008,41 @@ describe("place sur le disque", () => {
     for (const r of runs.lister()) fs.rmSync(runs.dossier(r.id), { recursive: true, force: true });
   });
 });
+describe("ROM au nom accentué", () => {
+  const { nomSimple } = req("../electron/lib/melon.cjs");
+  it("donne à melonDS un nom sans accent, sans toucher à la ROM", () => {
+    const d = path.join(base, "noms");
+    fs.mkdirSync(d, { recursive: true });
+    const [simple, accent] = ["Noir (France).nds", "Pokémon Noir.nds"].map((n) => path.join(d, n));
+    fs.writeFileSync(accent, "rom");
+    expect(nomSimple(simple, d)).toBe(simple);
+    const f = nomSimple(accent, d);
+    expect(path.basename(f)).toBe("jeu.nds");
+    expect(nomSimple(accent, d)).toBe(f);
+    fs.rmSync(f);
+    expect(fs.readFileSync(accent, "utf8")).toBe("rom");
+  });
+});
+
+describe("shaders d'Azahar", () => {
+  const { reparerShaders } = req("../electron/lib/azahar.cjs");
+  it("n'efface que ceux du jeu dont le chargement a été coupé", () => {
+    const d = path.join(base, "shaders");
+    const p = path.join(d, "vulkan", "pipeline");
+    const t = path.join(d, "vulkan", "transferable");
+    for (const x of [p, t]) fs.mkdirSync(x, { recursive: true });
+    const [soleil, rubis] = ["00040000001B5000", "000400000011C400"];
+    for (const j of [soleil, rubis]) {
+      fs.writeFileSync(path.join(p, `${j}-1.bin`), "x");
+      fs.writeFileSync(path.join(t, `${j}_fs.vkch`), "x");
+    }
+    expect(reparerShaders(d, soleil)).toBe(false);
+    fs.writeFileSync(path.join(p, `${soleil}-loading.flag`), "");
+    expect(reparerShaders(d, soleil)).toBe(true);
+    expect([...fs.readdirSync(p), ...fs.readdirSync(t)]).toEqual([`${rubis}-1.bin`, `${rubis}_fs.vkch`]);
+  });
+});
+
 describe("ordre des jeux", () => {
   const { trier, ranger } = req("../electron/lib/ordre.cjs");
   const jeux = ["y", "rubis-omega", "ultra-soleil", "platine"].map((cle) => ({ cle }));

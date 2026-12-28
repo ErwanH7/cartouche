@@ -20,3 +20,5 @@ export function completer(t: unknown): Touches;
 export const SEUL_3DS: string[];
 export const DS: { nom: string; manette: string; clavier: string }[];
 export function masqueDs(appuis: boolean[], axes: readonly number[], t: Touches): number;
+export const TOUTES_3DS: string[];
+export function masque3ds(appuis: boolean[], axes: readonly number[], t: Touches): number;

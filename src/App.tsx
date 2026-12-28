@@ -1,3 +1,4 @@
+import LIENS from "../electron/lib/liens.json";
 import { useEffect, useRef, useState } from "react";
 import {
   agir,
@@ -83,18 +84,18 @@ export function App() {
       .then((r) => (r.erreur ? setMsg({ texte: r.erreur, genre: "erreur" }) : setEtat(r.valeur)));
     brancherNavigation({
       enJeu: () => !!vivant.current.etat?.session?.pret && !document.hasFocus(),
-      ds: () => {
+      relais: () => {
         const e = vivant.current.etat;
-        return e?.session?.console === "ds" && !e.session.menu && e.reglages.commandes !== "clavier"
-          ? e.reglages.touches
+        return e?.session?.relais && !e.session.menu && e.reglages.commandes !== "clavier"
+          ? { touches: e.reglages.touches, ds: e.session.console === "ds" }
           : null;
       },
       tenir: (m) => agir("boutons", m),
       raccourci: (n) => agir("raccourci", n),
       surManette: (n) => {
-        agir("manette", !!n);
         if (n) setMsg({ genre: "info", texte: t("Manette branchée.") });
       },
+      servie: (oui) => agir("manette", oui),
       surEntree: setEntree,
       basculerSon: () => {
         const e = vivant.current.etat;
@@ -195,6 +196,18 @@ export function App() {
           )}
           <div className="outils">
             <Horloge />
+            <button
+              className="rond"
+              aria-label={t("Rejoindre le Discord")}
+              title={t("Rejoindre le Discord")}
+              onClick={() =>
+                LIENS.discord
+                  ? agir("ouvrirDiscord")
+                  : setMsg({ genre: "info", texte: t("Le Discord arrive bientôt.") })
+              }
+            >
+              <Icone n="discord" />
+            </button>
             <button
               className="rond"
               aria-label={etat.reglages.son ? t("Couper le son") : t("Remettre le son")}

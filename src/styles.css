@@ -64,6 +64,10 @@ button:disabled {
 .i-continuer {
   fill: currentColor;
 }
+.i-discord {
+  fill: currentColor;
+  stroke: none;
+}
 .decor {
   position: fixed;
   inset: 0;

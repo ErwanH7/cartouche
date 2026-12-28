@@ -11,6 +11,7 @@ const consoles = require("./console.cjs");
 const memoire = require("./memoire.cjs");
 const objets = require("./objets.cjs");
 const badges = require("./badges.cjs");
+const touches = require("./touches.cjs");
 const { attendre } = require("./util.cjs");
 const modele = () => path.join(chemins.commun, "qt-config.ini");
 const confRun = (id) => path.join(runs.dossierUser(id), "config", "qt-config.ini");
@@ -30,7 +31,21 @@ async function attendreFichier(f) {
   return false;
 }
 
+/** Azahar pose un témoin pendant qu'il charge les shaders gardés d'un jeu, et l'efface après. S'il est resté, le chargement a été coupé : Azahar bloquerait le jeu sur un message. On efface alors les shaders de ce jeu, il les refait en jouant. */
+function reparerShaders(dossier, titre) {
+  const vulkan = path.join(dossier, "vulkan");
+  const pipeline = path.join(vulkan, "pipeline");
+  const debut = titre.toLowerCase();
+  const temoin = path.join(pipeline, `${titre}-loading.flag`);
+  if (!fs.existsSync(temoin)) return false;
+  for (const d of [path.join(vulkan, "transferable"), pipeline])
+    for (const f of fs.existsSync(d) ? fs.readdirSync(d) : [])
+      if (f.toLowerCase().startsWith(debut)) fs.rmSync(path.join(d, f), { force: true });
+  return true;
+}
+
 module.exports = {
+  reparerShaders,
   nom: "Azahar",
   exe: "azahar.exe",
   dossier: () => outils.azahar.dossier(),
@@ -43,11 +58,20 @@ module.exports = {
     const communs = path.join(chemins.commun, "shaders");
     fs.mkdirSync(communs, { recursive: true });
     if (!fs.existsSync(shaders)) fs.symlinkSync(communs, shaders, "junction");
+    reparerShaders(communs, run.titre);
     consoles.reglerLangue(cible, choix.langue);
     qt.preparer(confRun(run.id), modele(), { son, volume, ...choix });
     // Avant la 1.7.0, une option ajoutait ici un code de Super Bonbons.
     fs.rmSync(path.join(cible, "cheats", `${run.titre}.txt`), { force: true });
-    return { volumeNul: !son };
+    // Lancé pour la manette, Azahar la lit seul, avec toute la finesse du stick. Lancé pour le clavier, il l'ignore : la page la lui transmet.
+    const relais = choix.commandes !== "manette";
+    const { clavier } = touches.completer(choix.touches);
+    return {
+      volumeNul: !son,
+      relais,
+      carte: touches.TOUTES_3DS.map((id) => fenetre.versWindows(clavier[id])),
+      enfonces: 0,
+    };
   },
   rom: (run, origine) => origine,
   args: (rom, hote) => [...(process.env.CARTOUCHE_FENETRE && !hote ? [] : ["-f"]), rom],
@@ -97,7 +121,10 @@ module.exports = {
   },
   disposition: (moi) => touche(moi, fenetre.F23),
   inverser: (moi) => touche(moi, fenetre.F7),
-  boutons() {},
+  boutons(moi, masque) {
+    const h = moi.relais && fenetre.principale(moi.proc.pid);
+    if (h) fenetre.tenir(h, moi, masque);
+  },
   fermer: (moi) => fenetre.fermer(moi.proc.pid),
   fini(run) {
     try {

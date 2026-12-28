@@ -99,6 +99,7 @@ Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à 
 - Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) et [Jersey 10](https://fonts.google.com/specimen/Jersey+10), licence OFL.
 - Construit avec [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) et [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.
+- [Simple Icons](https://github.com/simple-icons/simple-icons) fournit le logo Discord.
 
 ## Compiler
 

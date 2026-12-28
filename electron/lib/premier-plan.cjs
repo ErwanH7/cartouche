@@ -109,6 +109,38 @@ const codeDe = (c) => {
   return v === -1 ? null : v & 0xff;
 };
 
+/** Code Windows d'une touche du clavier, connue par son code Qt. */
+const VERS_WINDOWS = {
+  16777235: 0x26,
+  16777237: 0x28,
+  16777234: 0x25,
+  16777236: 0x27,
+  16777220: 0x0d,
+  16777221: 0x0d,
+  16777219: 0x08,
+  16777248: 0x10,
+  16777249: 0x11,
+  16777252: 0x14,
+  16777222: 0x2d,
+  16777223: 0x2e,
+  16777232: 0x24,
+  16777233: 0x23,
+  16777238: 0x21,
+  16777239: 0x22,
+  32: 0x20,
+};
+
+const versWindows = (code) => VERS_WINDOWS[code] ?? codeDe(code >= 65 && code <= 90 ? code + 32 : code);
+
+/** Appuie et relâche ce qu'il faut pour que les touches tenues soient celles du masque. « moi.carte » : le code Windows de chaque bit. */
+function tenir(h, moi, masque) {
+  moi.carte.forEach((vk, i) => {
+    const b = (masque >> i) & 1;
+    if (vk && b !== ((moi.enfonces >> i) & 1)) presser(h, vk, !!b);
+  });
+  moi.enfonces = masque;
+}
+
 /** Demande la fermeture, comme la croix de la fenêtre. */
 const fermer = (cible) => {
   const h = principale(cible);
@@ -134,6 +166,8 @@ module.exports = {
   presser,
   avecMaj,
   codeDe,
+  versWindows,
+  tenir,
   fermerFenetre,
   F7,
   pid,

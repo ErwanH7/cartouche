@@ -65,7 +65,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus vieille que la sauvegarde du jeu.
   run = runs.modifier(run.id, { jouee: Date.now(), reprise: false });
   const proc = spawn(path.join(pilote.dossier(), pilote.exe), pilote.args(jeu, !!hote), {
-    cwd: pilote.dossier(),
+    cwd: pilote.depuis?.(jeu) ?? pilote.dossier(),
     stdio: "ignore",
   });
   s = {
@@ -435,6 +435,7 @@ const courante = () =>
     disposition: s.dispo,
     inverse: s.inverse,
     console: s.pilote.ds ? "ds" : "3ds",
+    relais: !!(s.pilote.ds || s.relais),
   };
 
 const image = () => s?.image ?? null;

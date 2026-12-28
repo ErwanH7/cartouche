@@ -200,12 +200,38 @@ function masqueDs(appuis, axes, { manette, deplacer }) {
   return DS.reduce((m, t, i) => (appuis[manette[t.manette]] || stick[t.nom] ? m | (1 << i) : m), 0);
 }
 
+/** Les touches d'une 3DS, dans l'ordre du masque envoyé au jeu. */
+const TOUTES_3DS = GROUPES.flatMap((g) => g.touches.map(([id]) => id)).filter((id) => id !== "pad_lent");
+
+/** Ce que la manette tient appuyé, pour une 3DS lancée au clavier. Mêmes rôles que dans qtconfig.cjs. */
+function masque3ds(appuis, axes, { manette, deplacer }) {
+  const tenues = new Set(Object.keys(manette).filter((id) => appuis[manette[id]]));
+  const stick = (d, noms) => {
+    const x = axes[d] ?? 0;
+    const y = axes[d + 1] ?? 0;
+    [y < -0.5, y > 0.5, x < -0.5, x > 0.5].forEach((oui, i) => oui && tenues.add(noms[i]));
+  };
+  const pad = ["pad_haut", "pad_bas", "pad_gauche", "pad_droite"];
+  const c = ["c_haut", "c_bas", "c_gauche", "c_droite"];
+  if (deplacer === "croix") {
+    CROIX.forEach((id, i) => {
+      tenues.delete(id);
+      if (appuis[12 + i]) tenues.add(pad[i]);
+    });
+    stick(0, CROIX);
+  } else stick(deplacer === "droit" ? 2 : 0, pad);
+  stick(deplacer === "droit" ? 0 : 2, c);
+  return TOUTES_3DS.reduce((m, id, i) => (tenues.has(id) ? m | (1 << i) : m), 0);
+}
+
 /** Ces touches n'existent pas sur DS. */
 const SEUL_3DS = ["button_zl", "button_zr", "pad_lent"];
 
 module.exports = {
   DS,
   masqueDs,
+  TOUTES_3DS,
+  masque3ds,
   SEUL_3DS,
   NOMS,
   GROUPES,
