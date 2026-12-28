@@ -7,7 +7,8 @@ import { t } from "../electron/lib/langue.cjs";
 export const CONSOLES: [string, string][] = [["3ds", "3DS"], ["switch", "Switch"], ["ds", "DS"], ["gba", "GBA"], ["gb", "Game Boy"]];
 export const nomConsole = (c: string) => CONSOLES.find((x) => x[0] === c)?.[1] ?? c;
 /** Seulement les consoles qui ont au moins un jeu. */
-export const consolesDe = (e: Etat) => CONSOLES.map(([id, nom]) => ({ id, nom, n: id === "3ds" ? e.jeux.length : e.autres.filter((x) => x.console === id).length })).filter((x) => x.n);
+export const jeuxDe = (e: Etat, c: string) => e.jeux.filter((x) => x.console === c);
+export const consolesDe = (e: Etat) => CONSOLES.map(([id, nom]) => ({ id, nom, n: jeuxDe(e, id).length || e.autres.filter((x) => x.console === id).length })).filter((x) => x.n);
 
 export function Onglets({ etat, valeur, changer }: { etat: Etat; valeur: string; changer: (c: string) => void }) {
   const l = consolesDe(etat); if (l.length < 2) return null;

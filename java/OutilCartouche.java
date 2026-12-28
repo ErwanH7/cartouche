@@ -5,12 +5,15 @@
 //   reglages <sortie.rnqs> cle=valeur…  : écrire un fichier de réglages FVX
 //   randomiser <rom> <sortie> <reglages.rnqs> <seed> [portes=… dialogues=… boss=… famille=… fiche=…] : créer le mod LayeredFS et <sortie>.log
 //   fiche <rom> <famille> <sortie.json> : écrire les données d'origine pour la fiche du Pokémon
+//   dessins <rom> <dossier> <numero-forme> : écrire les dessins des Pokémon d'un jeu DS, et un grand pour l'accueil
 //   image <rom> <sortie.png> <garc> <fichier> <position> : tirer une image de la ROM
 import com.uprfvx.random.GameRandomizer;
 import com.uprfvx.random.Settings;
 import com.uprfvx.romio.MiscTweak;
 import com.uprfvx.romio.gamedata.BattleStyle;
 import com.uprfvx.romio.gamedata.ExpCurve;
+import com.uprfvx.romio.gamedata.Species;
+import com.uprfvx.romio.romhandlers.AbstractDSRomHandler.DSPokemonImageGetter;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romio.RomOpener;
 
@@ -32,6 +35,7 @@ public class OutilCartouche {
         else if (a.length >= 2 && a[0].equals("reglages")) reglages(a);
         else if (a.length >= 5 && a[0].equals("randomiser")) randomiser(a);
         else if (a.length == 4 && a[0].equals("fiche")) fiche(a[1], a[2], a[3]);
+        else if (a.length == 4 && a[0].equals("dessins")) dessins(a[1], new File(a[2]), a[3]);
         else if (a.length == 6 && a[0].equals("image")) image(a[1], a[2], a[3], Integer.parseInt(a[4]), Integer.parseInt(a[5]));
         else { System.out.println("ERREUR=USAGE"); System.exit(2); }
         System.exit(0);
@@ -55,12 +59,14 @@ public class OutilCartouche {
         String demande = s.toString();
         s.tweakForRom(r.getRomHandler());
         if (!demande.equals(s.toString())) System.out.println("AJUSTE=" + demande + " -> " + s);
+        // Un jeu 3DS donne un dossier de fichiers changés, un jeu DS une ROM entière. L'original n'est jamais touché.
+        boolean ds = r.getRomHandler().generationOfPokemon() < 6;
         // Avant FVX : il enregistre ensuite tout le monde avec ses propres changements.
-        String resume = Monde.portes(r.getRomHandler(), monde.getOrDefault("portes", "origine"), seed) + Monde.dialogues(r.getRomHandler(), monde.getOrDefault("dialogues", "origine"), seed);
+        String resume = ds ? "" : Monde.portes(r.getRomHandler(), monde.getOrDefault("portes", "origine"), seed) + Monde.dialogues(r.getRomHandler(), monde.getOrDefault("dialogues", "origine"), seed);
         RomHandler rh = r.getRomHandler();
         ResourceBundle textes = textes();
         try (PrintStream log = new PrintStream(new FileOutputStream(sortie + ".log"), false, "UTF-8")) {
-            GameRandomizer.Results res = new GameRandomizer(s, null, rh, textes, true).randomize(sortie, log, seed);
+            GameRandomizer.Results res = new GameRandomizer(s, null, rh, textes, !ds).randomize(sortie, log, seed);
             // FVX garde ses erreurs dans le résultat au lieu de les lever.
             if (!res.wasSaveSuccessful()) throw res.getException();
             if (!res.wasLogSuccessful()) throw res.getLogException();
@@ -140,6 +146,36 @@ public class OutilCartouche {
         return s;
     }
 
+    /** Le dessin de face de chaque Pokémon, sans les bords vides : espece-forme-femelle-brillant.png. Le Pokémon de l'accueil est aussi agrandi huit fois. */
+    private static void dessins(String rom, File dossier, String heros) throws Exception {
+        RomOpener.Results r = ouvrir(rom);
+        if (!r.wasOpeningSuccessful()) { System.out.println("ERREUR=" + r.getFailType()); return; }
+        RomHandler rh = r.getRomHandler(); dossier.mkdirs(); int n = 0;
+        for (Species s : rh.getSpecies()) {
+            if (s == null) continue;
+            DSPokemonImageGetter g = (DSPokemonImageGetter) rh.createPokemonImageGetter(s);
+            for (int forme = 0; forme < g.getGraphicalFormeAmount(); forme++) for (int f = 0; f < 2; f++) for (int b = 0; b < 2; b++) try {
+                g.setGraphicalForme(forme).setShiny(b == 1).setTransparentBackground(true);
+                if (f == 1 && !g.hasGenderedImages()) continue;
+                BufferedImage im = rogner(g.setGender(f == 1 ? DSPokemonImageGetter.FEMALE : DSPokemonImageGetter.MALE).get()); if (im == null) continue;
+                ImageIO.write(im, "png", new File(dossier, s.getNumber() + "-" + forme + "-" + f + "-" + b + ".png")); n++;
+                if (f + b == 0 && heros.equals(s.getNumber() + "-" + forme)) ImageIO.write(grandir(im, 8), "png", new File(dossier, heros + "-0-0-grand.png"));
+            } catch (RuntimeException e) { System.out.println("ABSENT=" + s.getNumber() + "-" + forme + " " + e); }
+        }
+        System.out.println("DESSINS=" + n);
+    }
+    private static BufferedImage grandir(BufferedImage im, int k) {
+        BufferedImage r = new BufferedImage(im.getWidth() * k, im.getHeight() * k, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < r.getHeight(); y++) for (int x = 0; x < r.getWidth(); x++) r.setRGB(x, y, im.getRGB(x / k, y / k));
+        return r;
+    }
+    /** Enlève les bords vides, ou rend null si l'image est vide. */
+    private static BufferedImage rogner(BufferedImage im) {
+        int x0 = im.getWidth(), y0 = im.getHeight(), x1 = -1, y1 = -1;
+        for (int y = 0; y < im.getHeight(); y++) for (int x = 0; x < im.getWidth(); x++) if ((im.getRGB(x, y) >>> 24) > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        return x1 < 0 ? null : im.getSubimage(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    }
+
     /** Image de la ROM du joueur, gardée sur son PC. Rien n'est livré avec l'appli. */
     private static void image(String rom, String sortie, String garc, int fichier, int pied) throws Exception {
         RomOpener.Results r = ouvrir(rom);
@@ -147,10 +183,8 @@ public class OutilCartouche {
         byte[] b = Monde.garc(r.getRomHandler(), garc, false).getFile(fichier);
         if (pied + 0x28 > b.length || (b[pied] != 'F' && b[pied] != 'C') || b[pied + 1] != 'L') { System.out.println("ERREUR=IMAGE"); return; }
         BufferedImage im = Texture.lire(b, pied);
-        int x0 = im.getWidth(), y0 = im.getHeight(), x1 = -1, y1 = -1;
-        for (int y = 0; y < im.getHeight(); y++) for (int x = 0; x < im.getWidth(); x++) if ((im.getRGB(x, y) >>> 24) > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-        if (x1 < 0) { System.out.println("ERREUR=IMAGE"); return; }
-        ImageIO.write(im.getSubimage(x0, y0, x1 - x0 + 1, y1 - y0 + 1), "png", new File(sortie));
+        im = rogner(im); if (im == null) { System.out.println("ERREUR=IMAGE"); return; }
+        ImageIO.write(im, "png", new File(sortie));
         System.out.println("IMAGE=" + sortie);
     }
 }

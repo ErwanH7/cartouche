@@ -154,6 +154,7 @@ describe("Fiche", () => {
     expect(s.rencontrer(r, face(145, 21, [at(9, 14), at(8, 15)]), m)).toBe(true); expect(s.rencontrer(r, face(145, 21, [at(9, 14), at(8, 15)]), m)).toBe(false); expect(r[145].attaques).toEqual([9]); expect(r[145].fois).toBe(1);
     s.rencontrer(r, null, m); s.rencontrer(r, face(145, 21, []), m); expect(r[145].fois).toBe(1);
     fin(); s.rencontrer(r, face(145, 48, [at(7, 14)]), m); expect(r[145]).toMatchObject({ fois: 2, niveau: 48, avant: 21, attaques: [7, 9], debut: [9] });
+    s.rencontrer(r, face(145, 48, [at(7, 14)]), s.nouvelle()); expect(r[145].fois).toBe(2); // reprise en plein combat
   });
   it("compte les soins du sac", () => { const { compter } = req("../electron/lib/objets.cjs"); expect(compter([{ id: 17, n: 3 }, { id: 23, n: 1 }, { id: 1, n: 9 }], { 17: [20, 0], 23: [255, 1] }, 100)).toEqual({ pv: 160, objets: 4, etats: 1 }); });
   it("refuse un nom d'image inventé", async () => { const mo = req("../electron/lib/modeles.cjs"), j = { cle: "y", chemin: "absent.3ds" }; expect(await mo.image(base, j, "xy", "../../a")).toBe(null); expect(await mo.image(base, j, "xy", "25-0-0-0")).toBe(null); mo.arreter(); });
@@ -201,12 +202,12 @@ describe("Favoris d'IronMon", () => {
 });
 describe("Dossier de jeux", () => {
   const { parcourir, deFichier } = req("../electron/lib/dossier.cjs");
-  const poser = (f: string, pos: number, texte: string) => { const b = Buffer.alloc(0x200), p = path.join(base, "jeux", f); b.write(texte, pos, "latin1"); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); };
+  const poser = (f: string, pos: number, texte: string) => { const b = Buffer.alloc(0x200), p = path.join(base, "jeux", f); b.write(texte, pos, "latin1"); if (f.endsWith(".nds")) { b.write("POKEMON", 0, "latin1"); b.writeUInt32LE(0x200, 0x80); b.writeUInt32LE(0x4000, 0x84); } fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); };
   it("fouille les sous-dossiers et range par console", async () => {
     poser("a/b/c/jeu.nds", 0x0c, "CPUF"); poser("GBA/x.GBA", 0xac, "BPEF"); poser("GBA/hack.gba", 0xac, "BPEF"); poser("r.gb", 0x134, "POKEMON RED"); poser("autre.nds", 0x0c, "AMCP"); poser("s/Pokemon_Violet [01008F6008C5E000][v0].nsp", 0, ""); poser("s/Pokemon Violet [01008F6008C5E800][v1].nsp", 0, ""); poser("t.zip", 0, ""); poser("Pokemon X.3ds", 0, ""); poser("notes.txt", 0, "");
     const r = await parcourir(path.join(base, "jeux"));
-    expect(r.autres.map((x: any) => [x.console, x.nom])).toEqual([["switch", "Pokémon Violet"], ["ds", "Pokémon Platine"], ["gba", "Pokémon Émeraude"], ["gba", "x"], ["gb", "Pokémon Rouge"]]);
-    expect([r.ignores, r.archives, r.roms.length]).toEqual([2, 1, 0]); expect(r.soucis.map((x: any) => x.fichier)).toEqual(["Pokemon X.3ds"]);
+    expect(r.autres.map((x: any) => [x.console, x.nom])).toEqual([["switch", "Pokémon Violet"], ["gba", "Pokémon Émeraude"], ["gba", "x"], ["gb", "Pokémon Rouge"]]);
+    expect([r.ignores, r.archives, r.roms.length]).toEqual([2, 1, 1]); expect(r.roms[0]).toMatchObject({ cle: "platine", famille: "pt", titre: "CPUF" }); expect(r.soucis.map((x: any) => x.fichier)).toEqual(["Pokemon X.3ds"]);
   });
   it("nettoie les noms de fichiers", () => expect(deFichier("C:/x/Pokemon_Noir (France) [b].nds")).toBe("Pokémon Noir"));
   it("refuse un dossier absent", async () => { await expect(parcourir(path.join(base, "rien"))).rejects.toThrow(/introuvable/); });
@@ -231,5 +232,35 @@ describe("Réglages automatiques", () => {
   it("garde les Méga attrapées et change l'introduction de X et Y", () => {
     const o = { RandomizeWildPokemon: true }; expect(f(o, "xy")).toContain("RandomizeIntroMon=true"); expect(f(o, "xy")).toContain("tweak:RETAIN_ALT_FORMES=true"); expect(f(o, "usum")).not.toContain("RandomizeIntroMon=true");
     const rien = f({}, "xy"); expect(rien).not.toContain("tweak:RETAIN_ALT_FORMES=true"); expect(rien).not.toContain("RandomizeIntroMon=true");
+  });
+});
+describe("Jeux DS", () => {
+  const { planDs } = req("../electron/lib/plan.cjs"), t = req("../electron/lib/touches.cjs"), m = req("../electron/lib/memoire-ds.cjs"), { ORDRES, chiffre } = req("../electron/lib/memoire.cjs"), { consoleDe } = req("../electron/lib/familles.cjs");
+  it("range chaque famille dans sa console", () => { expect(["dp", "pt", "hgss", "nb", "nb2"].map(consoleDe)).toEqual(Array(5).fill("ds")); expect(["xy", "usum"].map(consoleDe)).toEqual(["3ds", "3ds"]); });
+  it("place les deux écrans et la fiche sans qu'ils se touchent", () => {
+    for (const [l, h] of [[1920, 1080], [2560, 1440], [900, 600], [2560, 1080]]) for (const d of ["large", "cote", "hybride", "unique"]) for (const f of [true, false]) {
+      const p = planDs(l, h, d, f), z = [...p.ecrans, p.fiche].filter(Boolean); expect(z.length).toBe((d === "unique" ? 1 : 2) + (f ? 1 : 0));
+      for (const a of z) { expect(a.x >= 0 && a.y >= 0 && a.x + a.l <= l + 1 && a.y + a.h <= h + 1).toBe(true); for (const b of z) if (a !== b) expect(a.x + a.l <= b.x || b.x + b.l <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true); }
+    }
+    expect(planDs(1920, 1080, "large", true).ecrans[0].l).toBe(1440); expect(planDs(1920, 1080, "large", true, true).ecrans[1].l).toBe(1440);
+  });
+  it("traduit la manette en touches de la DS", () => { const b = Array(16).fill(false), n = (k: string) => 1 << t.DS.findIndex((x: any) => x.nom === k); b[1] = true; b[12] = true; expect(t.masqueDs(b, [0.9, 0, 0, 0], t.DEPART)).toBe(n("A") | n("Up") | n("Right")); });
+  /** Un Pokémon chiffré comme dans la mémoire du jeu. */
+  const creer = (pid: number, espece: number, taille: number) => {
+    const c = Buffer.alloc(taille), r = Buffer.alloc(taille); c.writeUInt16LE(espece, 8); c.writeUInt16LE(33, 0x28); c[0x30] = 35; c[0x41] = 3; c[0x8c] = 5; c.writeUInt16LE(18, 0x8e); c.writeUInt16LE(20, 0x90);
+    let s = 0; for (let i = 8; i < 136; i += 2) s = (s + c.readUInt16LE(i)) & 0xffff;
+    r.writeUInt32LE(pid, 0); r.writeUInt16LE(s, 6); const o = ORDRES[((pid >>> 13) & 31) % 24]; for (let i = 0; i < 4; i++) c.copy(r, 8 + Number(o[i]) * 32, 8 + i * 32, 40 + i * 32); c.copy(r, 136, 136);
+    chiffre(r, 8, 136, s); chiffre(r, 136, taille, pid); return r;
+  };
+  it("lit l'équipe, même quand la langue de la cartouche décale tout", () => {
+    for (const [famille, taille] of [["pt", 236], ["nb", 220]] as const) {
+      const ram = Buffer.alloc(0x400000), lire = (a: number, n: number) => ram.subarray(a & 0x3fffff, (a & 0x3fffff) + n), p = creer(0x12345678, 387, taille);
+      if (famille === "pt") { ram.writeUInt32LE(0x02100000, 0xb90); ram.writeUInt32LE(0x02200000, 0x100020); ram[0x2000b0] = 1; p.copy(ram, 0x2000b4); } else { ram[0x234a00] = 6; ram[0x234a04] = 1; p.copy(ram, 0x234a08); }
+      const j = m.creer(famille, lire), e = j.equipe(); expect(e.length).toBe(1); expect(e[0]).toMatchObject({ espece: 387, niveau: 5, pv: 18, attaques: [{ id: 33, pp: 35 }] }); expect(e[0].stats[0]).toBe(20); expect(j.combat(e, null)).toBe(null);
+    }
+  });
+  it("écrit des réglages sans micro ni raccourcis de melonDS", () => {
+    const { reglages, toml } = req("../electron/lib/melon.cjs"), x = toml(reglages({ langue: "fr", nettete: 4 }, "C:\\run"));
+    expect(x).toContain('SaveFilePath = "C:/run/saves"'); expect(x).toContain("TargetFPS = 60.0"); expect(x).toContain("ScaleFactor = 4"); expect(x).toMatch(/Language = 2/); expect(x).toContain("ScreenSizing = 5");
   });
 });

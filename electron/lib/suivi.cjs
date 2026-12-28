@@ -1,6 +1,6 @@
 // La fiche affichée à côté du jeu : relie ce qui est lu en mémoire aux données du jeu (types, attaques, évolutions).
 // De l'adversaire, elle ne montre que ce qu'un joueur peut savoir : espèce, niveau, types, et les attaques déjà utilisées.
-const { langue } = require("./langue.cjs"), { compter } = require("./objets.cjs"), { alerte } = require("./interdits.cjs");
+const { langue } = require("./langue.cjs"), { compter } = require("./objets.cjs"), { alerte } = require("./interdits.cjs"), { generation } = require("./familles.cjs");
 const TYPES = ["NORMAL", "FIRE", "WATER", "ELECTRIC", "GRASS", "ICE", "FIGHTING", "POISON", "GROUND", "FLYING", "PSYCHIC", "BUG", "ROCK", "GHOST", "DRAGON", "DARK", "STEEL", "FAIRY"];
 /** Efficacité depuis la génération 6. Une ligne par type d'attaque, dans l'ordre de TYPES : 1 normal, 2 double, 5 moitié, 0 nul. */
 const TABLE = [
@@ -9,6 +9,9 @@ const TABLE = [
 ];
 const efficacite = (attaque, defense) => defense.reduce((n, d) => n * ({ 0: 0, 1: 1, 2: 2, 5: 0.5 })[TABLE[TYPES.indexOf(attaque)]?.[TYPES.indexOf(d)] ?? 1], 1);
 const total = (s) => s.reduce((a, b) => a + b, 0);
+/** Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon mettent la table à jour. */
+const ancienne = (famille, ironmon) => generation(famille) < 6 && (!ironmon || ironmon === "non");
+const efficaciteDe = (vieux) => (a, d) => efficacite(a, d) * (vieux && (a === "GHOST" || a === "DARK") && d.includes("STEEL") ? 0.5 : 1);
 /** Nature : statistique montée puis baissée, dans l'ordre atk, def, vit, spa, spd du jeu ; rendu dans l'ordre de la fiche. */
 function nature(n) { const o = [1, 2, 5, 3, 4], h = o[Math.floor(n / 5)], b = o[n % 5]; return h === b ? null : { haut: h, bas: b }; }
 
@@ -16,6 +19,8 @@ function nature(n) { const o = [1, 2, 5, 3, 4], h = o[Math.floor(n / 5)], b = o[
 const nouvelle = () => ({ actifs: [0, 0], signes: [[], []], vus: new Set(), absent: 0, croises: new Set() });
 /** Le jeu ne range pas « qui est sur le terrain » au même endroit : c'est le dernier dont les PV, les PP ou les statistiques ont bougé, et jamais un Pokémon K.O. */
 function surLeTerrain(m, camp, liste) {
+  // Sur DS, le jeu dit lui-même qui est sur le terrain.
+  if (liste.actif !== undefined) return (m.actifs[camp] = liste.actif);
   const avant = m.signes[camp], signes = liste.map((p) => JSON.stringify([p.pv, p.boosts, p.attaques]));
   if (avant.length === signes.length) signes.forEach((x, i) => { if (x !== avant[i]) m.actifs[camp] = i; }); else m.actifs[camp] = 0;
   m.signes[camp] = signes;
@@ -28,14 +33,14 @@ function rencontrer(r, combat, m) {
   if (!combat) { if (++m.absent > 2) m.croises.clear(); return false; }
   m.absent = 0; const i = surLeTerrain(m, 1, combat.eux), e = combat.eux[i]; if (!e) return false;
   const f = (r[e.espece] ??= { fois: 0, niveau: null, avant: null, attaques: [], marques: [0, 0, 0, 0, 0, 0] }); let change = false;
-  if (!m.croises.has(i + ":" + e.espece)) { m.croises.add(i + ":" + e.espece); f.fois++; f.avant = f.niveau; f.niveau = e.niveau; f.debut = [...f.attaques]; change = true; }
+  if (!m.croises.has(i + ":" + e.espece)) { m.croises.add(i + ":" + e.espece); if (!e.pid || e.pid !== f.pid || e.niveau !== f.niveau) { f.fois++; f.avant = f.niveau; f.niveau = e.niveau; f.pid = e.pid; } f.debut = [...f.attaques]; change = true; }
   for (const a of e.attaques) if (a.pp < a.ppMax && !f.attaques.includes(a.id)) { f.attaques.unshift(a.id); change = true; }
   return change;
 }
 /** « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu d'origine. */
 function decrire({ equipe, combat, sac }, donnees, sur, m, { objets, rencontres = {}, famille, ironmon } = {}) {
   const l = langue() === "en" ? 1 : 0, sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece], nom = (p) => sp(p)?.n[l] ?? `n° ${p.espece}`;
-  const attaque = (a, contre) => { const d = donnees.attaques[a.id]; return { nom: d?.[l] ?? "?", type: sur ? d?.[2] : null, genre: sur ? d?.[3] : null, puissance: sur ? d?.[4] ?? 0 : 0, precision: sur ? d?.[5] ?? 0 : 0, pp: a.pp, ppMax: a.ppMax ?? (d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp), effet: sur && contre && d && d[3] !== "STATUS" ? efficacite(d[2], contre) : null }; };
+  const effet = efficaciteDe(ancienne(famille, ironmon)), attaque = (a, contre) => { const d = donnees.attaques[a.id]; return { nom: d?.[l] ?? "?", type: sur ? d?.[2] : null, genre: sur ? d?.[3] : null, puissance: sur ? d?.[4] ?? 0 : 0, precision: sur ? d?.[5] ?? 0 : 0, pp: a.pp, ppMax: a.ppMax ?? (d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp), effet: sur && contre && d && d[3] !== "STATUS" ? effet(d[2], contre) : null }; };
   const image = (p) => `${p.espece}-${p.forme ?? 0}-${p.femelle ? 1 : 0}-${p.brillant ? 1 : 0}`;
   if (!combat) m.signes = [[], []];
   const i = combat ? surLeTerrain(m, 0, combat.moi) : Math.max(0, equipe.findIndex((p) => p.pv > 0 && !p.oeuf)), p = equipe[i]; if (!p) return null;
@@ -75,4 +80,4 @@ function soigne({ equipe, combat }, donnees, m) {
   const oui = plein && !!m.sante?.manque && m.sante.qui === qui; m.sante = { manque, qui }; return oui;
 }
 const fini = ({ equipe, combat }) => { const l = equipe.filter((p) => !p.oeuf); return l.length > 0 && l.every((p) => (combat?.moi[equipe.indexOf(p)]?.pv ?? p.pv) === 0); };
-module.exports = { TYPES, TABLE, efficacite, nature, nouvelle, rencontrer, decrire, nomDe, tombes, soigne, fini };
+module.exports = { TYPES, TABLE, efficacite, efficaciteDe, ancienne, nature, nouvelle, rencontrer, decrire, nomDe, tombes, soigne, fini };

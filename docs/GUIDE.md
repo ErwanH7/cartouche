@@ -4,9 +4,9 @@
 
 1. Ouvre `Installer-Cartouche` et clique sur Installer. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée : clique sur « Informations complémentaires », puis « Exécuter quand même ».
 2. Lance Cartouche depuis le Bureau.
-3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur Azahar et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
+3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
 
-Il te faut l'image **déchiffrée** de ta propre cartouche, en `.3ds`, `.cci` ou `.cxi`. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
+Il te faut l'image de ta propre cartouche : un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
 
 ## Ton dossier de jeux
 
@@ -14,7 +14,7 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 
 - Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche, ou avec « Chercher maintenant » dans Options.
 - Un jeu dont la ROM a disparu quitte le menu. Il revient avec ses runs quand la ROM revient, même rangée ailleurs dans le dossier.
-- Les jeux DS, GBA, Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
+- Les jeux GBA, Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
 - Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
 
 ## Commencer une run
@@ -51,7 +51,7 @@ IronMon est un défi très dur : presque tout est au hasard, les adversaires son
 2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter. Un lien ouvre les règles officielles.
 3. Quand toute ton équipe est K.O., Cartouche le voit et te propose « Nouvelle tentative ». Tu peux aussi relancer à tout moment avec Maj + F1, deux fois.
 
-**Tes favoris.** Le starter se prend au hasard, sauf si l'un de tes favoris est proposé. Choisis-les avec « Mes favoris », à côté de la difficulté : 6 dans X, Y, Rubis Oméga et Saphir Alpha, 7 dans les jeux d'Alola, dont un seul légendaire. Kaizo et Survival en refusent certains, et la liste te dit lesquels. En jeu, tant que tu n'as pas de Pokémon, Cartouche indique la place à prendre. Il ne nomme un starter que si c'est un favori.
+**Tes favoris.** Le starter se prend au hasard, sauf si l'un de tes favoris est proposé. Choisis-les avec « Mes favoris », à côté de la difficulté : 4 dans Diamant, Perle, Platine, HeartGold et SoulSilver, 5 dans Noir, Blanc et leurs suites, 6 dans X, Y, Rubis Oméga et Saphir Alpha, 7 dans les jeux d'Alola, dont un seul légendaire. Kaizo et Survival en refusent certains, et la liste te dit lesquels. En jeu, tant que tu n'as pas de Pokémon, Cartouche indique la place à prendre. Il ne nomme un starter que si c'est un favori.
 
 **Les soins de Survival.** Cartouche compte tes passages au Centre Pokémon, sur 10. Le nombre se corrige dans le menu.
 
@@ -81,6 +81,10 @@ Dans Options, « Images des Pokémon » choisit entre la 3D et la 2D. En 3D, l'i
 
 Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 3D, l'illustration 2D du jeu, ta dernière partie, ton image, ou un simple paysage.
 
+## Les deux écrans
+
+F10 change leur disposition : un grand et un petit, côte à côte, l'un sur l'autre, ou un seul. F7 les inverse. Sur DS, clique dans l'écran du bas pour toucher.
+
 ## Embellir l'image
 
 Options, « Image du jeu » :
@@ -89,7 +93,7 @@ Options, « Image du jeu » :
 - **Lissage des dessins** : les visages, textes et décors dessinés. « Net » garde les détails, « Très lisse » en efface.
 - **Contours lisses** : enlève les marches d'escalier autour des personnages.
 
-Les changements s'appliquent au prochain lancement du jeu.
+Sur DS, seule la résolution compte, et seulement pour les décors en 3D. Les changements s'appliquent au prochain lancement du jeu.
 
 ## Changer la langue
 
@@ -125,7 +129,7 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 | Nouvelle tentative (deux fois) | Maj + F1 | Croix droite |
 | Retour à l'accueil | F1 | |
 | Inverser les écrans | F7 | |
-| Changer la disposition | F10 | |
+| Changer la disposition des écrans | F10 | |
 | Plein écran | F11 | |
 
 Les touches de la console se changent dans Options.
@@ -143,6 +147,6 @@ Les touches de la console se changent dans Options.
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
 - **Le jeu rame.** Dans Options, « Image du jeu », baisse la résolution, puis les contours lisses.
-- **Le disque se remplit.** Une run pèse environ 500 Mo. Supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
+- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
 Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.

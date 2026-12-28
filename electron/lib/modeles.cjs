@@ -24,4 +24,11 @@ async function image(dossier, jeu, famille, nom) {
   if (!enCours.has(f)) enCours.set(f, demander([jeu.chemin, famille, { espece: +m[1], forme: +m[2], femelle: m[3] === "1", brillant: m[4] === "1", genre: m[5] }, f]).finally(() => enCours.delete(f)));
   if (await enCours.get(f)) return f; rates.add(f); return null;
 }
-module.exports = { image, dessinerVers, arreter };
+/** Jeux DS : les dessins sont faits d'avance (fvx.cjs). En 3D, le modèle vient d'un jeu 3DS du joueur, s'il en a un ; sinon, le dessin du jeu. « autres » : [jeu 3DS, famille]. */
+async function imageDs(dossier, jeu, nom, autres) {
+  const m = /^(\d{1,4})-(\d{1,2})-([01])-([01])(-2d|-grand)?$/.exec(nom); if (!m) return null; const [, e, forme, femelle, brillant, genre] = m, d = path.join(dossier, "modeles", `v${VERSION}`, jeu.cle);
+  if (genre === "-grand") { for (const [j, famille] of autres) { const f = await image(dossier, j, famille, nom); if (f) return f; } const f = path.join(d, nom + ".png"); return fs.existsSync(f) ? f : null; }
+  if (!genre) for (const [j, famille] of autres) { const f = await image(dossier, j, famille, nom); if (f) return f; }
+  return [`${e}-${forme}-${femelle}-${brillant}`, `${e}-${forme}-0-${brillant}`, `${e}-0-${femelle}-${brillant}`, `${e}-0-0-${brillant}`].map((n) => path.join(d, n + ".png")).find((f) => fs.existsSync(f)) ?? null;
+}
+module.exports = { imageDs, image, dessinerVers, arreter };

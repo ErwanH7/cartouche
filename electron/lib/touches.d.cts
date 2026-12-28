@@ -9,3 +9,6 @@ export function nomManette(n: number): string;
 export function changer(carte: Record<string, number>, id: string, v: number): Record<string, number>;
 export function deplacerAvec(t: Touches, v: string): Touches;
 export function completer(t: unknown): Touches;
+export const SEUL_3DS: string[];
+export const DS: { nom: string; manette: string; clavier: string }[];
+export function masqueDs(appuis: boolean[], axes: readonly number[], t: Touches): number;

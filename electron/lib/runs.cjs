@@ -9,7 +9,8 @@ const dossier = (id) => {
 const fiche = (id) => path.join(dossier(id), "run.json");
 const dossierUser = (id) => path.join(dossier(id), "user");
 const dossierMod = (id, titre) => path.join(dossierUser(id), "load", "mods", titre);
-const fichierEtat = (run, n) => path.join(dossierUser(run.id), "states", `${run.titre}.${String(n).padStart(2, "0")}.cst`);
+/** Un état d'Azahar (.cst) ou de melonDS (.mln). Le titre d'un jeu DS est son code de quatre lettres. */
+const fichierEtat = (run, n) => path.join(dossierUser(run.id), "states", `${run.titre}.${String(n).padStart(2, "0")}.${run.titre.length === 4 ? "mln" : "cst"}`);
 const dossierEtats = (id) => path.join(dossier(id), "emplacements");
 
 function obtenir(id) {
@@ -84,7 +85,7 @@ const COPIES_GARDEES = 10;
 /** Copie les sauvegardes d'une run avant d'en commencer une autre. La run elle-même reste en place. */
 function copier(run) {
   const vers = path.join(chemins.copies, `${horodatage()}_${run.id}`);
-  for (const [de, a] of [[path.join(dossierUser(run.id), "sdmc"), "sdmc"], [path.join(dossierUser(run.id), "states"), "states"], [dossierEtats(run.id), "emplacements"], [fiche(run.id), "run.json"]])
+  for (const [de, a] of [[path.join(dossierUser(run.id), "sdmc"), "sdmc"], [path.join(dossierUser(run.id), "saves"), "saves"], [path.join(dossierUser(run.id), "states"), "states"], [dossierEtats(run.id), "emplacements"], [fiche(run.id), "run.json"]])
     if (fs.existsSync(de)) fs.cpSync(de, path.join(vers, a), { recursive: true });
   ecrire(path.join(vers, "copie.json"), { type: "sauvegardes", run: run.id, date: Date.now() });
   const auto = fs.readdirSync(chemins.copies).filter((d) => lire(path.join(chemins.copies, d, "copie.json"), {}).type === "sauvegardes").sort();

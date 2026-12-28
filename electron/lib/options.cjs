@@ -1,5 +1,5 @@
 // Contrôle des options et traduction pour le moteur.
-const { Souci } = require("./util.cjs"), { t: dire } = require("./langue.cjs"), catalogue = require("./catalogue.cjs"), ironmon = require("./ironmon.json");
+const { Souci } = require("./util.cjs"), { t: dire } = require("./langue.cjs"), catalogue = require("./catalogue.cjs"), ironmon = require("./ironmon.json"), { consoleDe, reglesDe } = require("./familles.cjs");
 const { TOUTES, active, conflits, completer, permis, remplie } = catalogue;
 
 function valider(o) {
@@ -11,7 +11,7 @@ function valider(o) {
 function traduire(o, famille) {
   const [souci] = conflits(o, famille);
   if (souci) throw new Souci(souci);
-  const f = [], c = [];
+  const f = [], c = [], ds = consoleDe(famille) === "ds";
   for (const d of TOUTES) {
     if (!active(d, o, famille)) continue;
     const v = o[d.id];
@@ -22,13 +22,15 @@ function traduire(o, famille) {
   }
   // FVX ne relie que des Pokémon de même courbe d'expérience : sans courbe commune, il ne trouve parfois aucune évolution.
   if (f.includes("EvolutionsMod=RANDOM")) f.push("StandardizeEXPCurves=true");
-  // Le Pokémon que le professeur montre au début suit les autres. FVX ne sait le changer que dans X et Y.
+  // Le Pokémon que le professeur montre au début suit les autres. FVX ne sait le changer que dans X, Y et les jeux DS.
   const hasard = ["RandomizeWildPokemon", "StartersMod"].some((k) => remplie(k, o, famille));
-  if (famille === "xy" && hasard) f.push("RandomizeIntroMon=true");
+  if ((famille === "xy" || ds) && hasard) f.push("RandomizeIntroMon=true");
   // Une Méga attrapée ou reçue garde sa forme au rechargement ; une Méga-Évolution faite en combat s'arrête toujours après le combat.
-  if (hasard || remplie("StaticPokemonMod", o, famille)) f.push("tweak:RETAIN_ALT_FORMES=true");
+  if (!ds && (hasard || remplie("StaticPokemonMod", o, famille))) f.push("tweak:RETAIN_ALT_FORMES=true");
+  // Sur DS, cette aide n'existe que pour certaines cartouches : FVX l'ignore pour les autres, l'appli ne la promet donc pas.
+  if (ds) f.push("tweak:FASTEST_TEXT=true");
   // Réglages officiels d'IronMon qui n'ont pas d'équivalent dans le catalogue.
-  if (o.ironmon !== "non") { const m = ironmon.moteur[famille === "usum" ? "sm" : famille]; for (const [k, v] of Object.entries({ ...m.tous, ...m[o.ironmon] })) f.push(`${k}=${v}`); }
+  if (o.ironmon !== "non") { const m = ironmon.moteur[reglesDe(famille)]; for (const [k, v] of Object.entries({ ...m.tous, ...m[o.ironmon] })) f.push(`${k}=${v}`); }
   return { fvx: f, cartouche: c };
 }
 module.exports = { ...catalogue, valider, traduire };

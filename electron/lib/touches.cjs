@@ -44,4 +44,14 @@ function completer(t) {
   const r = { clavier: un("clavier"), manette: un("manette"), deplacer: DEPLACER.some(([v]) => v === t?.deplacer) ? t.deplacer : "gauche" };
   return r.deplacer === "croix" ? deplacerAvec(r, "croix") : r;
 }
-module.exports = { NOMS, GROUPES, DEPLACER, DEPART, CROIX, codeClavier, nomClavier, nomManette, changer, deplacerAvec, completer };
+/** Les touches d'une DS : son nom dans melonDS, la touche du clavier et le bouton de manette réglés ici. Leur rang est leur bit dans le masque envoyé au jeu. */
+const DS = [["A", "button_a"], ["B", "button_b"], ["X", "button_x"], ["Y", "button_y"], ["L", "button_l"], ["R", "button_r"], ["Start", "button_start"], ["Select", "button_select"],
+  ["Up", "button_up", "pad_haut"], ["Down", "button_down", "pad_bas"], ["Left", "button_left", "pad_gauche"], ["Right", "button_right", "pad_droite"]].map(([nom, manette, clavier]) => ({ nom, manette, clavier: clavier ?? manette }));
+/** Ce que la manette tient appuyé, pour la DS. La croix et le stick choisi marchent tous les deux. */
+function masqueDs(appuis, axes, { manette, deplacer }) {
+  const d = deplacer === "droit" ? 2 : 0, x = axes[d] ?? 0, y = axes[d + 1] ?? 0, stick = { Up: y < -0.5, Down: y > 0.5, Left: x < -0.5, Right: x > 0.5 };
+  return DS.reduce((m, t, i) => (appuis[manette[t.manette]] || stick[t.nom] ? m | (1 << i) : m), 0);
+}
+/** Ces touches n'existent pas sur DS. */
+const SEUL_3DS = ["button_zl", "button_zr", "pad_lent"];
+module.exports = { DS, masqueDs, SEUL_3DS, NOMS, GROUPES, DEPLACER, DEPART, CROIX, codeClavier, nomClavier, nomManette, changer, deplacerAvec, completer };

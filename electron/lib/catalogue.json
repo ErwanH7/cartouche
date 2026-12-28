@@ -425,6 +425,13 @@
      "id": "MoveTutorMovesMod",
      "nom": "Attaques des donneurs",
      "type": "choix",
+     "pour": [
+      "oras",
+      "usum",
+      "pt",
+      "hgss",
+      "nb2"
+     ],
      "choix": [
       [
        "UNCHANGED",
@@ -434,27 +441,33 @@
        "RANDOM",
        "Au hasard"
       ]
-     ],
-     "pour": [
-      "oras",
-      "usum"
      ]
     },
     {
      "id": "BlockBrokenTutorMoves",
      "nom": "Donneurs : interdire les attaques qui cassent le jeu",
      "type": "oui",
-     "defaut": true,
-     "si": "MoveTutorMovesMod",
      "pour": [
       "oras",
-      "usum"
-     ]
+      "usum",
+      "pt",
+      "hgss",
+      "nb2"
+     ],
+     "defaut": true,
+     "si": "MoveTutorMovesMod"
     },
     {
      "id": "MoveTutorsCompatibilityMod",
      "nom": "Qui peut apprendre des donneurs",
      "type": "choix",
+     "pour": [
+      "oras",
+      "usum",
+      "pt",
+      "hgss",
+      "nb2"
+     ],
      "choix": [
       [
        "UNCHANGED",
@@ -472,10 +485,6 @@
        "FULL",
        "Tout le monde"
       ]
-     ],
-     "pour": [
-      "oras",
-      "usum"
      ]
     }
    ]
@@ -542,6 +551,14 @@
      "id": "RandomizeStartersHeldItems",
      "nom": "Objet tenu au hasard",
      "type": "oui",
+     "pour": [
+      "xy",
+      "oras",
+      "sm",
+      "usum",
+      "dp",
+      "pt"
+     ],
      "defaut": false
     },
     {
@@ -726,8 +743,16 @@
     {
      "id": "AllowWildAltFormes",
      "nom": "Méga et autres formes",
-     "aide": "Une Méga attrapée reste en Méga.",
      "type": "oui",
+     "pour": [
+      "xy",
+      "oras",
+      "sm",
+      "usum",
+      "nb",
+      "nb2"
+     ],
+     "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
      "si": "RandomizeWildPokemon"
     },
@@ -838,6 +863,16 @@
      "id": "AllowTrainerAlternateFormes",
      "nom": "Formes alternatives",
      "type": "oui",
+     "pour": [
+      "xy",
+      "oras",
+      "sm",
+      "usum",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2"
+     ],
      "defaut": false,
      "si": "TrainersMod"
     },
@@ -845,6 +880,12 @@
      "id": "SwapTrainerMegaEvos",
      "nom": "Garder des Méga-Évolutions",
      "type": "oui",
+     "pour": [
+      "xy",
+      "oras",
+      "sm",
+      "usum"
+     ],
      "defaut": false,
      "si": "TrainersMod=RANDOM",
      "sauf": [
@@ -1194,6 +1235,12 @@
      "id": "dialogues",
      "nom": "Dialogues",
      "type": "choix",
+     "pour": [
+      "xy",
+      "oras",
+      "sm",
+      "usum"
+     ],
      "choix": [
       [
        "origine",
@@ -1270,6 +1317,12 @@
      "id": "FASTEST_TEXT",
      "nom": "Texte instantané",
      "type": "oui",
+     "pour": [
+      "xy",
+      "oras",
+      "sm",
+      "usum"
+     ],
      "defaut": true,
      "moteur": "tweak"
     },
@@ -1287,15 +1340,20 @@
     {
      "id": "FAST_EGG_HATCHING",
      "nom": "Œufs presque immédiats",
-     "aide": "Moins de 256 pas.",
      "type": "oui",
-     "defaut": false,
-     "moteur": "tweak",
      "pour": [
       "xy",
       "sm",
-      "usum"
-     ]
+      "usum",
+      "dp",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2"
+     ],
+     "aide": "Moins de 256 pas.",
+     "defaut": false,
+     "moteur": "tweak"
     },
     {
      "id": "BAN_LUCKY_EGG",
@@ -1308,11 +1366,16 @@
      "id": "NATIONAL_DEX_AT_START",
      "nom": "Pokédex National dès le début",
      "type": "oui",
-     "defaut": false,
      "pour": [
       "xy",
-      "oras"
+      "oras",
+      "dp",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2"
      ],
+     "defaut": false,
      "moteur": "tweak"
     }
    ]

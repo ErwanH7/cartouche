@@ -66,4 +66,4 @@ async function combat(famille, equipe) {
   for (const a of c.listes) { const r = trier(await rpc.lireMemoire(a, c.pas * (c.rang ? c.tout : equipe.length + 6)), c, equipe); if (r) return r; }
   return null;
 }
-module.exports = { combat, trier, JEUX, dechiffrer, decrire, extraire, equipe };
+module.exports = { ORDRES, chiffre, combat, trier, JEUX, dechiffrer, decrire, extraire, equipe };

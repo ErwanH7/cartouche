@@ -1,5 +1,6 @@
 // Ce que la fiche du Pokémon affiche en jeu : tout vient de la ROM du joueur, après la randomisation.
 import com.uprfvx.romio.gamedata.Evolution;
+import com.uprfvx.romio.gamedata.Item;
 import com.uprfvx.romio.gamedata.Move;
 import com.uprfvx.romio.gamedata.MoveLearnt;
 import com.uprfvx.romio.gamedata.Species;
@@ -27,11 +28,31 @@ final class Fiche {
     }
     private static String type(Type t) { return t == null ? "null" : txt(t.name()); }
 
-    static void ecrire(RomHandler rh, String famille, String sortie) throws Exception {
-        Places p = PLACES.get(famille);
-        var en = Monde.garc(rh, p.anglais, true); var fr = Monde.garc(rh, p.francais, true);
-        List<List<String>> noms = new ArrayList<>();
+    /** Français puis anglais, pour les Pokémon, les talents et les attaques. */
+    private static List<List<String>> noms3ds(RomHandler rh, Places p) throws Exception {
+        var en = Monde.garc(rh, p.anglais, true); var fr = Monde.garc(rh, p.francais, true); List<List<String>> noms = new ArrayList<>();
         for (int place : new int[] {p.pokemon, p.talents, p.attaques}) for (var g : List.of(fr, en)) noms.add(N3DSTextHandler.readTexts(g.getFile(place), true, p.type));
+        return noms;
+    }
+    /** Une cartouche DS n'a qu'une langue : la même liste sert deux fois. */
+    private static List<List<String>> nomsDs(RomHandler rh) {
+        List<String> pokemon = new ArrayList<>(), talents = new ArrayList<>(), attaques = new ArrayList<>();
+        for (Species s : rh.getSpecies()) poser(pokemon, s == null ? 0 : s.getNumber(), s == null ? "" : minuscules(s.getName()));
+        for (int i = 0; i <= rh.highestAbilityIndex(); i++) talents.add(rh.abilityName(i));
+        for (Move m : rh.getMoves()) poser(attaques, m == null ? 0 : m.number, m == null ? "" : m.name);
+        return List.of(pokemon, pokemon, talents, talents, attaques, attaques);
+    }
+    /** Jusqu'à HeartGold, les noms sont tout en majuscules : TORTIPOUSS devient Tortipouss. */
+    private static String minuscules(String s) {
+        if (!s.equals(s.toUpperCase())) return s;
+        StringBuilder b = new StringBuilder(); boolean debut = true;
+        for (char c : s.toCharArray()) { b.append(debut ? c : Character.toLowerCase(c)); debut = !Character.isLetter(c) && c != '\''; }
+        return b.toString();
+    }
+    private static void poser(List<String> l, int i, String s) { while (l.size() <= i) l.add(""); l.set(i, s); }
+
+    static void ecrire(RomHandler rh, String famille, String sortie) throws Exception {
+        Places p = PLACES.get(famille); List<List<String>> noms = p == null ? nomsDs(rh) : noms3ds(rh, p);
         try (PrintStream o = new PrintStream(sortie, "UTF-8")) {
             o.print("{\"especes\":{");
             Map<Integer, List<MoveLearnt>> apprises = rh.getMovesLearnt(); boolean suite = false;
@@ -57,6 +78,7 @@ final class Fiche {
             // Les trois starters, dans l'ordre du jeu. L'appli ne les nomme que si ce sont des favoris.
             o.print("],\"starters\":["); suite = false;
             for (Species s : rh.getStarters()) { o.print((suite ? "," : "") + txt(s.getFormeNumber() == 0 ? "" + s.getBaseNumber() : s.getBaseNumber() + "-" + s.getFormeNumber())); suite = true; }
+            if (p == null) { o.print("],\"objets\":["); suite = false; for (Item i : rh.getItems()) { o.print((suite ? "," : "") + txt(i == null ? "" : i.getName())); suite = true; } }
             o.print("]}\n");
         }
     }

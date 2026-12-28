@@ -4,8 +4,8 @@ import type { Touches } from "../electron/lib/touches.cjs";
 export type { Options };
 export type Emplacement = { n: number; date: number; temps: number; image: boolean; nom?: string };
 export type Limite = { rang: number; total: number; niveau: number; nom: string | null; lieu: string };
-export type Run = { id: string; jeu: string; nom: string; numero?: number; prereglage?: string; nomPrereglage?: string; options: Options | null; strict?: boolean; strictLeve?: boolean; morts: number; limite: Limite | null; creee: number; jouee: number | null; temps: number; reprise: boolean; emplacements: Emplacement[]; regles: { nom: string; regles: string[] }[] | null; finie?: boolean; soins: { faits: number; max: number; plus: boolean } | null; meneur: { nom: string; niveau: number } | null };
-export type Jeu = { cle: string; nom: string; famille: string; intacte: boolean; depart: boolean; logo: string | null; choixFond: string; illustration: boolean; fond: { genre: "image" | "partie" | "heros"; version: number } | null };
+export type Run = { id: string; jeu: string; nom: string; numero?: number; prereglage?: string; nomPrereglage?: string; options: Options | null; strict?: boolean; strictLeve?: boolean; morts: number; limite: Limite | null; creee: number; jouee: number | null; temps: number; reprise: boolean; emplacements: Emplacement[]; regles: { nom: string; regles: string[] }[] | null; finie?: boolean; soins: { faits: number; max: number; plus: boolean; ligue: boolean | null } | null; meneur: { nom: string; niveau: number } | null };
+export type Jeu = { cle: string; nom: string; console: string; famille: string; intacte: boolean; depart: boolean; logo: string | null; choixFond: string; illustration: boolean; fond: { genre: "image" | "partie" | "heros"; version: number } | null };
 /** Jeu reconnu dans le dossier, d'une console que Cartouche ne lance pas encore. */
 export type Autre = { cle: string; console: string; nom: string; logo: string | null };
 export type Bilan = { trouves: { console: string; noms: string[] }[]; soucis: { fichier: string; texte: string }[]; doubles: number; ignores: number; archives: number };
@@ -15,7 +15,7 @@ export type Tirage = { favoris: { nom: string; place: number; origine: string }[
 export type Maj = { version: string | null; notes: string; phase: "repos" | "telechargement" | "installation"; part: number; vuLe: number };
 export type Etat = {
   reglages: Reglages; langue: "fr" | "en"; version: string; maj: Maj; carte: { rendu: string; nom: string | null } | null;
-  prets: boolean; tache: { texte: string; part: number | null; brasse?: boolean } | null; session: { run: string; pret: boolean; temps: number; vitesse: number; menu: boolean; fin: boolean; integre: boolean; disposition: string } | null; tirage: Tirage | null; enchaine: boolean;
+  prets: boolean; tache: { texte: string; part: number | null; brasse?: boolean } | null; session: { run: string; pret: boolean; temps: number; vitesse: number; menu: boolean; fin: boolean; integre: boolean; disposition: string; inverse: boolean; console: "3ds" | "ds" } | null; tirage: Tirage | null; enchaine: boolean;
   mesPrereglages: Prereglage[]; adresseObs: string; supprimees: { dossier: string; nom: string; jeu: string; date: number }[];
   outils: { nom: string; version: string; licence: string; depot: string }[]; jeux: Jeu[]; dossier: string | null; absents: string[]; autres: Autre[]; runs: Run[];
 };

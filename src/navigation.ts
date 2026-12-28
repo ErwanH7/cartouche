@@ -1,5 +1,6 @@
 // Une seule navigation pour le clavier, la manette et la souris : on déplace le focus vers l'élément le plus proche dans la direction voulue.
 import { son } from "./sons";
+import { masqueDs, type Touches } from "../electron/lib/touches.cjs";
 type Sens = "haut" | "bas" | "gauche" | "droite";
 const couche = (): ParentNode => document.querySelector("dialog[open]") ?? document.querySelector("[data-couche]") ?? document.querySelector("main") ?? document;
 const cibles = () => [...couche().querySelectorAll<HTMLElement>("button:not(:disabled), input, select")].filter((e) => e.getClientRects().length > 0 && !e.closest("[inert]"));
@@ -32,7 +33,7 @@ export const manettePresente = () => presente;
 /** Le prochain bouton de manette va à cette fonction, et à rien d'autre. Renvoie de quoi arrêter. */
 export function attendreBouton(f: (n: number) => void) { attend = f; return () => { attend = null; }; }
 /** « enJeu » : le menu ne réagit plus, seules les combinaisons Select + bouton sont lues. */
-export function brancherNavigation(o: { enJeu: () => boolean; raccourci: (n: string) => void; surManette: (nom: string | null) => void; surEntree: (genre: "clavier" | "manette" | "souris") => void; basculerSon: () => void }) {
+export function brancherNavigation(o: { enJeu: () => boolean; ds: () => Touches | null; tenir: (masque: number) => void; raccourci: (n: string) => void; surManette: (nom: string | null) => void; surEntree: (genre: "clavier" | "manette" | "souris") => void; basculerSon: () => void }) {
   addEventListener("keydown", (e) => {
     o.surEntree("clavier");
     if (e.key === "F3") { e.preventDefault(); return o.basculerSon(); }
@@ -44,13 +45,20 @@ export function brancherNavigation(o: { enJeu: () => boolean; raccourci: (n: str
   addEventListener("pointermove", () => o.surEntree("souris"));
   // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select, 9 Start.
   const COMBOS: Record<number, string> = { 5: "sauver", 4: "charger", 3: "vitesse", 2: "capture", 1: "son", 0: "pause", 9: "pauseMenu", 13: "mort", 12: "boss", 15: "relancer" };
-  let avant: boolean[] = [], repete = 0, sensVu = "", present: string | null = null;
+  let avant: boolean[] = [], repete = 0, sensVu = "", present: string | null = null, tenus = 0, combine = false, relache = 0;
+  /** Pour la DS, c'est la page qui transmet la manette. Select sert aux raccourcis : il ne part vers le jeu que relâché seul. */
+  const tenir = (b: boolean[], axes: readonly number[]) => {
+    const c = o.enJeu() ? o.ds() : null, t = performance.now(); let m = 0;
+    if (c) { if (b[8]) { if (!avant[8]) combine = false; if (b.some((x, i) => x && i !== 8)) combine = true; } else { if (avant[8] && !combine) relache = t + 110; m = masqueDs(b, axes, c) | (t < relache ? masqueDs(b.map((_, i) => i === 8), [], c) : 0); } }
+    if (m !== tenus) { tenus = m; o.tenir(m); }
+  };
   const lire = () => {
     const g = navigator.getGamepads().find((x) => x?.connected && x.mapping === "standard") ?? null;
     if ((g?.id ?? null) !== present) { present = g?.id ?? null; presente = !!g; o.surManette(present); }
-    if (!g) { avant = []; return; }
+    if (!g) { if (tenus) { tenus = 0; o.tenir(0); } avant = []; return; }
     const b = g.buttons.map((x) => x.pressed), neuf = (i: number) => b[i] && !avant[i], t = performance.now();
     if (b.some((x, i) => x && !avant[i])) o.surEntree("manette");
+    tenir(b, g.axes);
     if (attend) { const n = b.findIndex((_, i) => neuf(i)); avant = b; if (n >= 0) attend(n); return; }
     if (o.enJeu()) { if (b[8]) for (const [i, n] of Object.entries(COMBOS)) if (neuf(Number(i))) o.raccourci(n); }
     else if (document.hasFocus()) {
@@ -62,6 +70,6 @@ export function brancherNavigation(o: { enJeu: () => boolean; raccourci: (n: str
     avant = b;
   };
   // Sans manette, un regard par seconde suffit. Avec, on lit vite seulement quand quelqu'un peut s'en servir.
-  const boucle = () => { lire(); setTimeout(boucle, !presente ? 1000 : o.enJeu() ? 33 : document.hasFocus() ? 16 : 500); };
+  const boucle = () => { lire(); setTimeout(boucle, !presente ? 1000 : o.enJeu() ? (o.ds() ? 8 : 33) : document.hasFocus() ? 16 : 500); };
   addEventListener("gamepadconnected", lire); boucle();
 }

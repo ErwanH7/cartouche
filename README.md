@@ -2,7 +2,7 @@
 
 <h1 align="center">Cartouche</h1>
 
-<p align="center">Tes jeux Pokémon 3DS dans un menu de console, sur Windows.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
+<p align="center">Tes jeux Pokémon 3DS et DS dans un menu de console, sur Windows.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
 
 ![L'accueil de Cartouche, thème Nuit violette](docs/accueil.jpg)
 
@@ -18,7 +18,7 @@
 2. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». L'appli n'est pas signée.
 3. Choisis le dossier où tu ranges tes jeux. Le reste s'installe tout seul.
 
-Aucun jeu n'est fourni. Il faut l'image déchiffrée de ta propre cartouche (`.3ds`, `.cci` ou `.cxi`), et elle est seulement lue.
+Aucun jeu n'est fourni. Il faut l'image de ta propre cartouche, et elle est seulement lue : `.nds` pour la DS, `.3ds`, `.cci` ou `.cxi` déchiffrée pour la 3DS.
 
 ## Ce que fait Cartouche
 
@@ -45,7 +45,7 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | Survival | Kaizo, avec 10 soins au Centre Pokémon en tout |
 
 - **La fiche** montre ton Pokémon : nature, talent, objet, soins du sac, statistiques et attaques. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Elle se souvient de lui à la rencontre suivante.
-- **Tes favoris** : 6 ou 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
+- **Tes favoris** : 4 à 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
 - **Les règles suivies de près** : soins au Centre comptés en Survival, alerte si un talent ou un Pokémon est interdit, lien vers les règles officielles.
 - **Tes statistiques** : tentatives, temps de jeu, morts et plus longue run, dans une page à part.
 - **Une nouvelle tentative** en quelques secondes. La suivante se prépare pendant que tu joues.
@@ -56,9 +56,11 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 
 | Jeu | État |
 | --- | --- |
-| Soleil, Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
-| Lune, Ultra-Lune, X, Saphir Alpha | Pris en charge, jamais essayés |
-| DS, GBA, Game Boy, Switch | Reconnus et rangés dans le menu, pas encore jouables |
+| **3DS** : Soleil, Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
+| **3DS** : Lune, Ultra-Lune, X, Saphir Alpha | Pris en charge, jamais essayés |
+| **DS** : Platine, Noir, Noir 2 | Essayés avec de vraies cartouches |
+| **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2 | Pris en charge, jamais essayés |
+| GBA, Game Boy, Switch | Reconnus et rangés dans le menu, pas encore jouables |
 
 ## En savoir plus
 
@@ -71,7 +73,8 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 
 Téléchargés au premier lancement depuis leurs dépôts officiels, et vérifiés :
 
-- [Azahar](https://github.com/azahar-emu/azahar), émulateur, GPL-3.0
+- [Azahar](https://github.com/azahar-emu/azahar), émulateur 3DS, GPL-3.0
+- [melonDS](https://github.com/melonDS-emu/melonDS), émulateur DS, GPL-3.0
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
 
 Le mélange des bâtiments et des dialogues est propre à Cartouche.
@@ -80,6 +83,7 @@ Le mélange des bâtiments et des dialogues est propre à Cartouche.
 
 - IronMon est un défi créé par [iateyourpie](https://www.twitch.tv/iateyourpie). Règles : [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Réglages par jeu : [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) de kcblack42 a aidé à trouver où les jeux rangent l'équipe et les combats en mémoire.
+- [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS.
 - [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.
 
 ## Compiler

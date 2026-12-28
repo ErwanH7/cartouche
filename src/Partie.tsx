@@ -1,6 +1,6 @@
 // Pendant une partie : la fiche à côté du jeu, et le menu qui s'ouvre par-dessus avec Échap.
 import { useEffect, useState } from "react";
-import { plan } from "../electron/lib/plan.cjs";
+import { plan, planDs } from "../electron/lib/plan.cjs";
 import { IRONMON } from "../electron/lib/catalogue.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { nomEtat, type Question } from "./App";
@@ -19,7 +19,7 @@ function useTaille() {
   return x;
 }
 export function Partie({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
-  const s = etat.session!, [fiche, setFiche] = useState<Fiche | null>(null), [l, h] = useTaille(), p = plan(l, h, s.disposition, etat.reglages.fiche);
+  const s = etat.session!, [fiche, setFiche] = useState<Fiche | null>(null), [l, h] = useTaille(), p = s.console === "ds" ? planDs(l, h, s.disposition, etat.reglages.fiche, s.inverse) : plan(l, h, s.disposition, etat.reglages.fiche);
   useEffect(() => { window.cartouche.surFiche(setFiche); }, []);
   return (
     <div className="partie" data-couche>
@@ -49,9 +49,10 @@ function Chrono({ temps }: { temps: number }) {
 }
 /** Le Pokémon, en 3D ou en petit dessin. L'ancien reste affiché jusqu'à ce que le nouveau soit prêt ; rien ne s'affiche si le jeu ne le donne pas. */
 function Modele({ jeu, nom, texte, style }: { jeu: string; nom: string; texte: string; style: Reglages["images"] }) {
-  const src = `etat://modele/${jeu}/${nom}${style === "2d" ? "-2d" : ""}`, [vu, setVu] = useState<string | null>(null);
-  useEffect(() => { let la = true; const i = new Image(); i.onload = () => la && setVu(src); i.onerror = () => la && setVu(null); i.src = src; return () => { la = false; }; }, [src]);
-  return <div className="modele">{vu && <img src={vu} alt={texte} className={vu.endsWith("-2d") ? "dessin" : undefined} />}</div>;
+  const src = `etat://modele/${jeu}/${nom}${style === "2d" ? "-2d" : ""}`, [vu, setVu] = useState<string | null>(null), [petit, setPetit] = useState(false);
+  // Un dessin de la console se reconnaît à sa taille : il s'agrandit sans flou.
+  useEffect(() => { let la = true; const i = new Image(); i.onload = () => { if (la) { setVu(src); setPetit(i.naturalWidth <= 128); } }; i.onerror = () => la && setVu(null); i.src = src; return () => { la = false; }; }, [src]);
+  return <div className="modele">{vu && <img src={vu} alt={texte} className={petit ? "dessin" : undefined} />}</div>;
 }
 /** Réduit le texte juste ce qu'il faut quand une fiche chargée (équipe complète, noms longs) dépasse sa place. */
 function cadrer(d: HTMLDivElement | null) {
@@ -131,7 +132,7 @@ function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends
           {r?.limite && <div className="compteurs"><div><strong>{r.limite.nom ? t`Niveau ${r.limite.niveau}` : t("Terminé")}</strong><span>{r.limite.nom ? t`Maximum avant ${r.limite.nom}, ${r.limite.lieu.toLowerCase()}` : t("Dernier boss battu")}</span></div>
             <div className="commandes"><button aria-label={t("Revenir au boss précédent")} disabled={!r.limite.rang} onClick={() => agir("boss", s.run, -1)}>−1</button><button disabled={!r.limite.nom} onClick={() => agir("boss", s.run, 1)}>{t("Boss battu")}</button></div></div>}
           {r?.soins && <div className="compteurs"><div><strong>{r.soins.faits}/{r.soins.max}</strong><span>{t("Soins au Centre")}</span></div>
-            <div className="commandes"><button aria-label={t("Enlever un soin")} disabled={!r.soins.faits} onClick={() => agir("soins", s.run, -1)}>−1</button><button aria-label={t("Ajouter un soin")} onClick={() => agir("soins", s.run, 1)}>+1</button><button aria-pressed={r.soins.plus} onClick={() => agir("soinPlus", s.run)}>{t("8e badge")}</button></div></div>}
+            <div className="commandes"><button aria-label={t("Enlever un soin")} disabled={!r.soins.faits} onClick={() => agir("soins", s.run, -1)}>−1</button><button aria-label={t("Ajouter un soin")} onClick={() => agir("soins", s.run, 1)}>+1</button><button aria-pressed={r.soins.plus} onClick={() => agir("soinPlus", s.run)}>{t("8e badge")}</button>{r.soins.ligue !== null && <button aria-pressed={r.soins.ligue} onClick={() => agir("soinPlus", s.run, "ligue")}>{t("Ligue battue")}</button>}</div></div>}
           <div className="commandes">
             <button onClick={() => agir("vitesse")}>{t`Vitesse x${s.vitesse}`}</button>
             <button aria-pressed={!g.son} onClick={() => regler("son", !g.son)}>{g.son ? t("Couper le son") : t("Remettre le son")}</button>

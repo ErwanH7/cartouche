@@ -38,14 +38,20 @@ async function prendre(cle, options, dossier) {
 
 /* ---- Sauvegarde de départ : la sauvegarde du jeu lui-même, valable pour toutes les versions d'un même jeu. ---- */
 const depart = (cle) => path.join(chemins.base, "departs", cle);
-const sauvegarde = (id, titre) => path.join(runs.dossierUser(id), "sdmc", "Nintendo 3DS", "0".repeat(32), "0".repeat(32), "title", titre.slice(0, 8).toLowerCase(), titre.slice(8).toLowerCase(), "data");
-const aDepart = (cle) => fs.existsSync(path.join(depart(cle), "00000001", "main"));
+const estDs = (titre) => titre.length === 4;
+const sauvegarde = (id, titre) => estDs(titre) ? path.join(runs.dossierUser(id), "saves") : path.join(runs.dossierUser(id), "sdmc", "Nintendo 3DS", "0".repeat(32), "0".repeat(32), "title", titre.slice(0, 8).toLowerCase(), titre.slice(8).toLowerCase(), "data");
+const aDepart = (cle) => fs.existsSync(path.join(depart(cle), "00000001", "main")) || fs.existsSync(path.join(depart(cle), "jeu.sav"));
 /** Place du nom du joueur dans la sauvegarde. Le jeu crée le fichier dès le premier démarrage : sans nom, la partie n'a jamais été sauvegardée. */
 const NOM = { xy: 0x14048, oras: 0x14048, sm: 0x1238, usum: 0x1438 };
 function sauvegardee(f, famille) { try { return fs.readFileSync(f).readUInt16LE(NOM[famille]) !== 0; } catch { return false; } }
+/** Sauvegarde d'un jeu DS : ces jeux écrivent en deux endroits, tour à tour. Vide, la mémoire est remplie de 0xFF ou de zéros. */
+const NOM_DS = { dp: [0x64, 0x40064], pt: [0x68, 0x40068], hgss: [0x64, 0x40064], nb: [0x19404, 0x3d404], nb2: [0x19404, 0x3f404] };
+function sauvegardeeDs(f, famille) { try { const b = fs.readFileSync(f); return NOM_DS[famille].some((o) => { const v = b.readUInt16LE(o); return v !== 0 && v !== 0xffff; }); } catch { return false; } }
+const savDe = (dossier) => { try { return fs.readdirSync(dossier).find((x) => x.endsWith(".sav")); } catch { return undefined; } };
 function garderDepart(run, famille) {
-  const de = sauvegarde(run.id, run.titre);
-  if (!sauvegardee(path.join(de, "00000001", "main"), famille)) throw new Souci("Sauvegarde d'abord dans le jeu, juste avant de choisir ton starter.");
+  const de = sauvegarde(run.id, run.titre), sav = estDs(run.titre) && path.join(de, savDe(de) ?? "absent");
+  if (sav && sauvegardeeDs(sav, famille)) { fs.rmSync(depart(run.jeu), { recursive: true, force: true }); fs.mkdirSync(depart(run.jeu), { recursive: true }); fs.copyFileSync(sav, path.join(depart(run.jeu), "jeu.sav")); return; }
+  if (sav || !sauvegardee(path.join(de, "00000001", "main"), famille)) throw new Souci("Sauvegarde d'abord dans le jeu, juste avant de choisir ton starter.");
   fs.rmSync(depart(run.jeu), { recursive: true, force: true }); fs.cpSync(de, depart(run.jeu), { recursive: true });
 }
 const oublierDepart = (cle) => fs.rmSync(depart(cle), { recursive: true, force: true });

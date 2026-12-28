@@ -86,6 +86,71 @@
    "survie": [
     "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Amour Filial, Protéen, Toison Épaisse, Garde Magik."
    ]
+  },
+  "pt": {
+   "standard": [
+    "Tu peux changer l'heure du jeu pour un événement qui demande un jour précis.",
+    "Dans les Souterrains, on ne creuse qu'une seule fois."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer.",
+    "Pas de Baies cueillies sur les arbres."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Garde Magik."
+   ]
+  },
+  "hgss": {
+   "standard": [
+    "La run est gagnée quand Red est battu, au Mont Argenté.",
+    "Tu peux changer l'heure du jeu pour un événement qui demande un jour précis.",
+    "Éclate-Roc peut servir plusieurs fois sur un rocher pour trouver un Pokémon, mais on ne garde pas les objets en plus.",
+    "Le Léviator rouge ne se bat qu'une fois."
+   ],
+   "ultimate": [
+    "Les dresseurs du Phare se battent à la première visite seulement, pas en rapportant la Potion Secrète.",
+    "Tour Radio : chaque bâtiment compte à part. On peut se soigner entre les deux, et finir la tour plus tard.",
+    "Îles Écume : la grotte et l'arène sont deux donjons.",
+    "Le Centre Pokémon d'Oliville n'est pas un donjon."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer.",
+    "Flash dans les Ruines d'Alpha : seulement si ton Pokémon le connaît."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Garde Magik.",
+    "Ligue de Johto battue : 7 soins de plus pour Kanto."
+   ]
+  },
+  "nb": {
+   "standard": [
+    "N'active pas le C-Gear : le jeu pourrait se bloquer.",
+    "Tu peux changer l'heure du jeu, mais seulement après les deux premiers combats."
+   ],
+   "ultimate": [
+    "Tous les dresseurs de la Grotte Cyclopéenne se battent avant d'en sortir. On y revient ensuite avec Surf."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer.",
+    "Talents et attaques interdits sont permis dans les trois premiers combats, N compris.",
+    "Ni Zekrom ni Reshiram au combat : reviens tout de suite à ton Pokémon."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Garde Magik.",
+    "Les soins au Centre comptent après le dresseur qui suit N."
+   ]
+  },
+  "nb2": {
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Garde Magik."
+   ]
   }
  }
 }

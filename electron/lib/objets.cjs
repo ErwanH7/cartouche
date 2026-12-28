@@ -25,6 +25,11 @@ function lire(rom, famille) {
   }
   return { objets: nf.map((n, i) => [n, ne[i]]), natures: naf.slice(0, 25).map((n, i) => [n, nae[i]]), soins };
 }
+/** Jeux DS : les noms viennent avec la fiche de la run. Les natures et les effets des objets ne changent pas d'un jeu à l'autre. */
+const NATURES = [["Hardi", "Hardy"], ["Solo", "Lonely"], ["Brave", "Brave"], ["Rigide", "Adamant"], ["Mauvais", "Naughty"], ["Assuré", "Bold"], ["Docile", "Docile"], ["Relax", "Relaxed"], ["Malin", "Impish"], ["Lâche", "Lax"], ["Timide", "Timid"], ["Pressé", "Hasty"], ["Sérieux", "Serious"], ["Jovial", "Jolly"], ["Naïf", "Naive"], ["Modeste", "Modest"], ["Doux", "Mild"], ["Discret", "Quiet"], ["Pudique", "Bashful"], ["Foufou", "Rash"], ["Calme", "Calm"], ["Gentil", "Gentle"], ["Malpoli", "Sassy"], ["Prudent", "Careful"], ["Bizarre", "Quirky"]];
+const PV_DS = { 17: 20, 26: 50, 25: 200, 24: 255, 23: 255, 30: 50, 31: 60, 32: 80, 33: 100, 34: 50, 35: 200, 43: 20, 134: 20, 155: 10, 158: 253 }, ETATS_DS = [18, 19, 20, 21, 22, 23, 27, 36, 42, 54, 149, 150, 151, 152, 153, 157];
+const SOINS_DS = Object.fromEntries([...new Set([...Object.keys(PV_DS).map(Number), ...ETATS_DS])].map((i) => [i, [PV_DS[i] ?? 0, ETATS_DS.includes(i) ? 1 : 0]]));
+const deDs = (noms) => ({ objets: noms.map((n) => [n, n]), natures: NATURES, soins: SOINS_DS });
 function donnees(rom, famille, f) {
   try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch {}
   const { Rom } = require("./romfs.cjs"), r = new Rom(rom); try { const d = lire(r, famille); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d)); return d; } finally { r.fermer(); }
@@ -43,4 +48,4 @@ function compter(l, soins, pvMax) {
   for (const { id, n } of l) { const s = soins[id]; if (!s) continue; if (s[0]) { r.pv += n * Math.min(pvMax, s[0] === 255 ? pvMax : s[0] === 254 ? Math.floor(pvMax / 2) : s[0] === 253 ? Math.floor(pvMax / 4) : s[0]); r.objets += n; } if (s[1]) r.etats += n; }
   return r;
 }
-module.exports = { textes, lire, donnees, sac, compter };
+module.exports = { deDs, textes, lire, donnees, sac, compter };

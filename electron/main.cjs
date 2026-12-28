@@ -3,7 +3,7 @@ const path = require("path"), fs = require("fs"), { pathToFileURL } = require("u
 const chemins = require("./lib/chemins.cjs"), rom = require("./lib/rom.cjs"), outils = require("./lib/outils.cjs"), fvx = require("./lib/fvx.cjs");
 const options = require("./lib/options.cjs"), runs = require("./lib/runs.cjs"), session = require("./lib/session.cjs"), premierPlan = require("./lib/premier-plan.cjs");
 const prereglages = require("./lib/prereglages.cjs"), visuels = require("./lib/visuels.cjs"), modeles = require("./lib/modeles.cjs"), obs = require("./lib/obs.cjs"), touches = require("./lib/touches.cjs"), codes = require("./lib/codes.cjs"), carte = require("./lib/carte.cjs"), majs = require("./lib/maj.cjs"), { BOSS, limites } = require("./lib/boss.cjs");
-const cadre = require("./lib/cadre.cjs"), memoire = require("./lib/memoire.cjs"), suivi = require("./lib/suivi.cjs"), relance = require("./lib/relance.cjs"), objets = require("./lib/objets.cjs"), rpc = require("./lib/rpc.cjs"), REGLES = require("./lib/regles.json"), favoris = require("./lib/favoris.cjs"), dossiers = require("./lib/dossier.cjs");
+const cadre = require("./lib/cadre.cjs"), suivi = require("./lib/suivi.cjs"), relance = require("./lib/relance.cjs"), objets = require("./lib/objets.cjs"), { generation, reglesDe: reglesJeu } = require("./lib/familles.cjs"), REGLES = require("./lib/regles.json"), favoris = require("./lib/favoris.cjs"), dossiers = require("./lib/dossier.cjs");
 const { Souci, lire, ecrire } = require("./lib/util.cjs"), langue = require("./lib/langue.cjs"), { t } = langue;
 
 let fen, tache = null, enchaine = false;
@@ -41,7 +41,7 @@ function limiteDe(run) {
 /** Règles d'IronMon d'une run : chaque niveau reprend celles des précédents. */
 function reglesDe(run) {
   const n = ["standard", "ultimate", "kaizo", "survie"].indexOf(run.options?.ironmon); if (n < 0) return null;
-  const f = rom.famille(run.jeu), l = ["standard", "ultimate", "kaizo", "survie"].slice(0, n + 1).map((k) => ({ nom: options.IRONMON[k], regles: [...REGLES[k], ...(REGLES.jeux[f === "usum" ? "sm" : f][k] ?? [])].map((x) => t(x)) }));
+  const f = rom.famille(run.jeu), l = ["standard", "ultimate", "kaizo", "survie"].slice(0, n + 1).map((k) => ({ nom: options.IRONMON[k], regles: [...REGLES[k], ...(REGLES.jeux[reglesJeu(f)][k] ?? [])].map((x) => t(x)) }));
   return l.reverse();
 }
 /** Le starter à prendre selon les règles d'IronMon, pour la partie en cours. Gardé en mémoire : la fiche de la run est un gros fichier. */
@@ -71,17 +71,19 @@ function etat() {
   // Un jeu sans sa ROM n'a pas de place dans le menu. Il revient avec ses runs dès que la ROM est là.
   const liste = runs.lister(), g = reglages(), d = leDossier(), la = (x) => fs.existsSync(x.chemin);
   return {
-    reglages: { ...g, touches: touches.completer(g.touches) }, langue: langueVoulue(), version: app.getVersion(), maj: maj.etat(), carte: laCarte, prets: outils.prets(), tache: tache && { ...tache, texte: t(tache.texte) }, session: session.courante(), tirage: tirageDe(session.courante()), enchaine, mesPrereglages: prereglages.lister(), supprimees: runs.supprimees(), adresseObs: obs.ADRESSE,
+    reglages: { ...g, touches: touches.completer(g.touches) }, langue: langueVoulue(), version: app.getVersion(), maj: maj.etat(), carte: laCarte, prets: consolesUtiles().every((c) => outils.prets(c)), tache: tache && { ...tache, texte: t(tache.texte) }, session: session.courante(), tirage: tirageDe(session.courante()), enchaine, mesPrereglages: prereglages.lister(), supprimees: runs.supprimees(), adresseObs: obs.ADRESSE,
     outils: Object.values(outils.outils).map(({ nom, version, licence, depot }) => ({ nom, version, licence, depot })),
-    dossier: d.chemin, absents: jeux().filter((j) => !la(j)).map((j) => t(j.nom)), autres: d.autres.filter(la).map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom), logo: visuels.versionLogo(cle) })),
-    jeux: jeux().filter(la).map((j) => {
+    dossier: d.chemin, absents: jeux().filter((j) => !la(j)).map((j) => t(j.nom)), autres: d.autres.filter((x) => la(x) && !jeux().some((j) => j.chemin === x.chemin)).map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom), logo: visuels.versionLogo(cle) })),
+    jeux: jeux().filter(la).sort((a, b) => rom.ordre(a.cle) - rom.ordre(b.cle)).map((j) => {
       const choix = g.fonds?.[j.cle] ?? "auto", f = visuels.fond(j.cle, choix, liste);
-      return { cle: j.cle, nom: t(j.nom), famille: rom.famille(j.cle), intacte: j.intacte, depart: relance.aDepart(j.cle), logo: visuels.versionLogo(j.cle), choixFond: choix, illustration: !!visuels.deRom(j.cle, "fond"), fond: f && { genre: f.genre, version: f.version } };
+      return { cle: j.cle, nom: t(j.nom), console: rom.consoleDe(j.cle), famille: rom.famille(j.cle), intacte: j.intacte, depart: relance.aDepart(j.cle), logo: visuels.versionLogo(j.cle), choixFond: choix, illustration: !!visuels.deRom(j.cle, "fond"), fond: f && { genre: f.genre, version: f.version } };
     }),
     // La seed et le journal restent hors de l'interface tant que l'utilisateur ne les demande pas.
     runs: liste.map(({ seed, mod, niveaux, tombes, ...r }) => ({ ...r, options: optionsDe(r), morts: r.morts ?? 0, limite: limiteDe({ ...r, niveaux }), regles: reglesDe(r), soins: soinsDe(r), meneur: r.meneur ? { nom: r.meneur.n[langueVoulue() === "en" ? 1 : 0], niveau: r.meneur.niveau } : null, emplacements: runs.emplacements(r) })),
   };
 }
+/** Les consoles qui ont au moins un jeu : elles seules ont besoin de leur émulateur. */
+function consolesUtiles() { const l = [...new Set(jeux().map((j) => rom.consoleDe(j.cle)))]; return l.length ? l : ["3ds"]; }
 const pousser = () => { if (fen && !fen.isDestroyed()) fen.webContents.send("etat", etat()); };
 const dire = (texte, genre = "info") => { if (fen && !fen.isDestroyed()) fen.webContents.send("message", { texte: t(texte), genre }); };
 /** Petit message par-dessus le jeu, dans le style de l'appli. Il ne prend ni le clavier ni la souris. */
@@ -116,19 +118,21 @@ async function lireDossier(chemin, seul = false) {
     try { await ajouterRom(r.chemin); } catch (e) { soucis.push({ fichier: path.relative(chemin, r.chemin), texte: e instanceof Souci ? e.message : t("Impossible de lire ce fichier.") }); }
   }
   ecrire(fDossier, { chemin, autres: vu.autres, retires }); vu.autres.forEach(visuels.faireLogos); pousser();
-  const la = new Set(jeux().map((j) => j.cle)), noms = { "3ds": vu.roms.filter((r) => la.has(r.cle)).map((r) => t(r.nom)) };
+  const la = new Set(jeux().map((j) => j.cle)), noms = {};
+  for (const r of vu.roms) if (la.has(r.cle)) (noms[rom.consoleDe(r.cle)] ??= []).push(t(r.nom));
   for (const x of vu.autres) (noms[x.console] ??= []).push(t(x.nom));
   return { bilan: { trouves: dossiers.CONSOLES.filter(([c]) => noms[c]?.length).map(([c]) => ({ console: c, noms: noms[c] })), soucis, doubles: vu.doubles, ignores: vu.ignores, archives: vu.archives } };
 }
+const avecHeros = (j) => (rom.consoleDe(j.cle) === "ds" ? { ...j, heros: visuels.HEROS[j.cle] } : j);
 async function ajouterRom(fichier) {
   if (fs.statSync(fichier, { throwIfNoEntry: false })?.isDirectory()) return lireDossier(fichier);
   const r = rom.analyser(fichier);
   return travail(t`Vérification de ${t(r.nom)}`, async (avance) => {
-    await outils.installer(avance);
+    await outils.installer(avance, rom.consoleDe(r.cle));
     avance({ texte: t`Lecture complète de ${t(r.nom)}`, part: null });
     const v = await fvx.verifier(r.chemin);
     avance({ texte: t`Lecture des images de ${t(r.nom)}`, part: null });
-    await fvx.visuels(r, visuels.dossier); visuels.faireLogos(r);
+    await fvx.visuels(avecHeros(r), visuels.dossier); visuels.faireLogos({ ...r, console: rom.consoleDe(r.cle) });
     ecrire(chemins.jeux, [...jeux().filter((j) => j.cle !== r.cle), { ...r, ...v, ajoute: Date.now() }]);
     return { nom: t(r.nom), intacte: v.intacte };
   });
@@ -136,8 +140,8 @@ async function ajouterRom(fichier) {
 
 /** Au démarrage : images des jeux ajoutés par une ancienne version, puis nouveaux jeux du dossier. */
 async function rattraperVisuels() {
-  if ([...jeux(), ...leDossier().autres].map(visuels.faireLogos).some(Boolean)) pousser();
-  for (const j of jeux()) if (!visuels.faits(j.cle) && outils.prets() && fs.existsSync(j.chemin)) await travail(t`Lecture des images de ${t(j.nom)}`, () => fvx.visuels(j, visuels.dossier));
+  if ([...jeux().map((j) => ({ ...j, console: rom.consoleDe(j.cle) })), ...leDossier().autres].map(visuels.faireLogos).some(Boolean)) pousser();
+  for (const j of jeux()) if (!visuels.faits(j.cle) && outils.outils.fvx.pret() && fs.existsSync(j.chemin)) await travail(t`Lecture des images de ${t(j.nom)}`, () => fvx.visuels(avecHeros(j), visuels.dossier));
   const { chemin } = leDossier(); if (chemin && fs.existsSync(chemin) && !tache && !session.courante()) await lireDossier(chemin, true);
 }
 async function randomiser(j, id, options, seed) {
@@ -150,7 +154,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, depart })
   const opts = normale ? null : options.valider(choix), nomPrereglage = normale ? "Sans randomisation" : String(prereglage || "Personnalisé").slice(0, 30);
   if (opts) options.traduire(opts, famille); // refuse tout de suite une association impossible
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
-    await outils.installer(avance);
+    await outils.installer(avance, rom.consoleDe(cle));
     const derniere = runs.lister().find((r) => r.jeu === cle);
     if (derniere?.jouee) { avance({ texte: "Copie de sécurité de la run précédente", part: null }); runs.copier(derniere); }
     const n = runs.numeroSuivant(cle), id = runs.nouvelId(cle, n), d = runs.dossier(id); let version = {};
@@ -162,7 +166,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, depart })
       }
       fs.mkdirSync(d, { recursive: true });
       const r = runs.enregistrer({ id, jeu: cle, titre: j.titre, nom: normale ? t`Partie normale ${n}` : `Run ${n}`, numero: n, nomPrereglage, options: opts, strict: !!opts?.strict, morts: 0, seed: version.seed ?? null, niveaux: version.niveaux, boss: 0,
-        outils: { azahar: outils.outils.azahar.version, fvx: outils.outils.fvx.version }, mod: runs.empreinteMod(id, j.titre), creee: Date.now(), jouee: null, temps: 0, reprise: false });
+        outils: { ...(rom.consoleDe(cle) === "ds" ? { melonds: outils.outils.melonds.version } : { azahar: outils.outils.azahar.version }), fvx: outils.outils.fvx.version }, mod: runs.empreinteMod(id, j.titre), creee: Date.now(), jouee: null, temps: 0, reprise: false });
       if (depart) relance.poserDepart(r);
       return r;
     } catch (e) {
@@ -215,13 +219,14 @@ async function lireFiche() {
   const c = session.courante(); if (!c?.pret || c.menu || c.fin) return;
   if (lecture?.pid !== c.pid) {
     const run = runs.obtenir(c.run); lecture = { pid: c.pid, m: suivi.nouvelle(), jeu: run.jeu, famille: rom.famille(run.jeu), dernier: "" }; envoyerFiche(null);
-    if (!(await rpc.choisirProcessus(run.titre))) { lecture = null; return; }
-    const l = lecture, d = await donneesDe(run); let o = null; try { o = objets.donnees(jeu(run.jeu).chemin, l.famille, path.join(chemins.commun, `objets-${l.famille}.json`)); } catch (e) { console.error("Objets :", e.message); }
+    const m = await session.memoire(lecture.famille); if (!m) { lecture = null; return; } lecture.lecteur = m;
+    const l = lecture, d = await donneesDe(run); let o = null; try { o = generation(l.famille) < 6 ? objets.deDs(d.donnees.objets) : objets.donnees(jeu(run.jeu).chemin, l.famille, path.join(chemins.commun, `objets-${l.famille}.json`)); } catch (e) { console.error("Objets :", e.message); }
     Object.assign(l, d, { objets: o, ironmon: run.options?.ironmon, carnet: path.join(runs.dossier(run.id), "rencontres.json"), rencontres: lire(path.join(runs.dossier(run.id), "rencontres.json"), {}) });
   }
   const l = lecture; if (!l?.donnees) return;
-  const equipe = await memoire.equipe(l.famille), combat = await memoire.combat(l.famille, equipe).catch(() => null);
-  const sac = equipe.length ? await objets.sac(l.famille).catch(() => null) : null;
+  const equipe = await l.lecteur.equipe(); let combat = null, sac = null;
+  try { combat = await l.lecteur.combat(equipe, l.donnees); } catch {}
+  try { if (equipe.length) sac = await l.lecteur.sac(!!combat); } catch {}
   if (session.courante()?.pid !== l.pid) return;
   const vu = { equipe, combat, sac }; l.vu = vu;
   if (suivi.rencontrer(l.rencontres, combat, l.m)) ecrire(l.carnet, l.rencontres);
@@ -242,13 +247,13 @@ function noterMeneur(run, { equipe }, l) {
   const n = (l.donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? l.donnees.especes[p.espece])?.n; if (!n || (run.meneur?.niveau === p.niveau && run.meneur.n[0] === n[0])) return;
   runs.modifier(run.id, { meneur: { n, niveau: p.niveau } });
 }
-/** Survival : 10 soins au Centre Pokémon, un de plus après le 8e badge. */
-const soinsDe = (r) => (r.options?.ironmon === "survie" ? { faits: r.soins ?? 0, max: r.soinPlus ? 11 : 10, plus: !!r.soinPlus } : null);
+/** Survival : 10 soins au Centre Pokémon, un de plus après le 8e badge, et sept pour Kanto après la Ligue de Johto. */
+const soinsDe = (r) => (r.options?.ironmon === "survie" ? { faits: r.soins ?? 0, max: 10 + (r.soinPlus ? 1 : 0) + (r.soinLigue ? 7 : 0), plus: !!r.soinPlus, ligue: rom.famille(r.jeu) === "hgss" ? !!r.soinLigue : null } : null);
 function soins(id, de) {
   const r = runs.modifier(id, { soins: Math.max(0, (runs.obtenir(id).soins ?? 0) + (de > 0 ? 1 : -1)) }), s = soinsDe(r) ?? { faits: r.soins, max: 10 }; pousser();
   return s.faits > s.max ? t`Soin ${s.faits} : la limite de ${s.max} est dépassée` : t`Soin ${s.faits} sur ${s.max}`;
 }
-function soinPlus(id) { runs.modifier(id, { soinPlus: !runs.obtenir(id).soinPlus }); pousser(); }
+function soinPlus(id, quoi) { const k = quoi === "ligue" ? "soinLigue" : "soinPlus"; runs.modifier(id, { [k]: !runs.obtenir(id)[k] }); pousser(); }
 /** Une lecture par seconde, jamais deux à la fois. */
 async function tourFiche(pid) {
   while (session.courante()?.pid === pid) { try { await lireFiche(); } catch {} await new Promise((r) => setTimeout(r, 1000)); }
@@ -276,7 +281,7 @@ async function batimentsOrigine(id) {
   if (!run.options || run.options.portes === "origine") throw new Souci("Les bâtiments de cette run ne sont pas mélangés.");
   rom.controler(j);
   await travail("Remise en place des bâtiments", async (avance) => {
-    await outils.installer(avance); await relance.attendre();
+    await outils.installer(avance, rom.consoleDe(run.jeu)); await relance.attendre();
     const mod = runs.dossierMod(id, j.titre), ancien = mod + "-avant";
     fs.rmSync(ancien, { recursive: true, force: true }); fs.renameSync(mod, ancien);
     try { await randomiser(j, id, opts, run.seed); }
@@ -289,18 +294,18 @@ async function jouer(id, n) {
   const run = runs.obtenir(id), j = jeu(run.jeu);
   if (n !== undefined && !(n === runs.REPRISE && run.reprise)) refuserStrict(run);
   rom.controler(j);
-  if (!outils.prets()) await travail("Installation des outils", (a) => outils.installer(a));
+  const c = rom.consoleDe(run.jeu); if (!outils.prets(c)) await travail("Installation des outils", (a) => outils.installer(a, c));
   await session.lancer(run, j.chemin, { ...(await choixJeu()), etat: n ?? (run.reprise ? runs.REPRISE : null) });
 }
 
 const actions = {
   etat: () => etat(),
-  installer: () => travail("Installation des outils", (a) => outils.installer(a)),
+  installer: () => travail("Installation des outils", async (a) => { for (const c of consolesUtiles()) await outils.installer(a, c); }),
   choisirRom: async () => {
-    const r = await dialog.showOpenDialog(fen, { title: t("Choisis la ROM extraite de ta cartouche"), properties: ["openFile"], filters: [{ name: t("Jeu 3DS"), extensions: ["3ds", "cci", "cxi"] }] });
+    const r = await dialog.showOpenDialog(fen, { title: t("Choisis la ROM extraite de ta cartouche"), properties: ["openFile"], filters: [{ name: t("Jeu 3DS ou DS"), extensions: ["3ds", "cci", "cxi", "nds"] }] });
     return r.canceled ? null : ajouterRom(r.filePaths[0]);
   },
-  ajouterRom, nouvelleRun, jouer,
+  ajouterRom, nouvelleRun, jouer, boutons: (masque) => session.boutons(premierPlan.pid() === session.courante()?.pid ? masque & 0xfff : 0),
   choisirDossier: async () => {
     const r = await dialog.showOpenDialog(fen, { title: t("Choisis le dossier où tu ranges tes jeux"), defaultPath: leDossier().chemin ?? undefined, properties: ["openDirectory"] });
     return r.canceled ? null : lireDossier(r.filePaths[0]);
@@ -377,9 +382,10 @@ const EN_JEU = {
   pauseMenu: () => { session.ouvrirMenu().catch((e) => direEnJeu(e.message)); },
   relancer: () => relancerEnJeu(),
   disposition: () => { session.changerDisposition(); },
+  inverser: () => { session.inverser(); },
   pleinEcran: () => { fen.setFullScreen(!fen.isFullScreen()); },
 };
-const RACCOURCIS = { F2: "mort", "Shift+F2": "boss", F3: "son", F5: "sauver", F6: "vitesse", F8: "capture", F9: "charger", F1: "menu", "Shift+F1": "relancer", F10: "disposition", F11: "pleinEcran", Escape: "pauseMenu" };
+const RACCOURCIS = { F2: "mort", "Shift+F2": "boss", F3: "son", F5: "sauver", F6: "vitesse", F8: "capture", F9: "charger", F1: "menu", "Shift+F1": "relancer", F4: "pause", F7: "inverser", F10: "disposition", F11: "pleinEcran", Escape: "pauseMenu" };
 const executer = async (nom) => { try { const x = await EN_JEU[nom](); if (x) direEnJeu(x); } catch (e) { direEnJeu(e.message); } };
 let raccourcisActifs = false;
 function surveiller() {
@@ -412,6 +418,12 @@ session.ev.on("fin", (erreur) => {
   if (fen && !fen.isDestroyed()) { fen.show(); fen.focus(); }
 });
 
+/** Image d'un Pokémon. Pour un jeu DS, le modèle 3D vient d'un jeu 3DS du joueur, le plus récent d'abord. */
+function imageDe(j, nom) {
+  if (rom.consoleDe(j.cle) === "3ds") return modeles.image(visuels.dossier, j, rom.famille(j.cle), nom);
+  const autres = jeux().filter((x) => rom.consoleDe(x.cle) === "3ds" && fs.existsSync(x.chemin)).sort((a, b) => rom.ordre(b.cle) - rom.ordre(a.cle)).map((x) => [x, rom.famille(x.cle)]);
+  return modeles.imageDs(visuels.dossier, j, nom, autres);
+}
 // Le profil du navigateur suit le dossier de données, pour que les essais n'y touchent pas.
 app.setPath("userData", path.join(chemins.base, "profil"));
 // La page doit continuer à lire la manette quand le jeu la recouvre.
@@ -431,8 +443,8 @@ else {
       try {
         if (u.host === "ecran") { const i = session.image(); return i ? new Response(i, { headers: { "content-type": "image/png", "cache-control": "no-store" } }) : new Response(null, { status: 404 }); }
         if (u.host === "image") f = runs.imageEtat(a, Number(b));
-        else if (u.host === "modele") { const j = jeux().find((x) => x.cle === a); if (j) f = await modeles.image(visuels.dossier, j, rom.famille(a), b); }
-        else { const j = [...jeux(), ...leDossier().autres].find((x) => x.cle === a), x = !j ? null : b === "logo" ? { fichier: visuels.logoDe(a) } : visuels.fond(a, reglages().fonds?.[a] ?? "auto"); f = x?.heros ? await modeles.image(visuels.dossier, j, rom.famille(a), x.heros) : x?.fichier; }
+        else if (u.host === "modele") { const j = jeux().find((x) => x.cle === a); if (j) f = await imageDe(j, b); }
+        else { const j = [...jeux(), ...leDossier().autres].find((x) => x.cle === a), x = !j ? null : b === "logo" ? { fichier: visuels.logoDe(a) } : visuels.fond(a, reglages().fonds?.[a] ?? "auto"); f = x?.heros ? await imageDe(j, x.heros) : x?.fichier; }
       } catch {}
       if (!f || !fs.existsSync(f)) return new Response(null, { status: 404 });
       // La page dessine ces images dans une texture : sans cet en-tête, le navigateur l'interdit.

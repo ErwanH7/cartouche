@@ -1,5 +1,5 @@
 const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto"), { execFile } = require("child_process");
-const { traduire } = require("./options.cjs");
+const { traduire } = require("./options.cjs"), { consoleDe } = require("./familles.cjs");
 const { outils } = require("./outils.cjs"), boss = require("./boss.cjs"), { Souci } = require("./util.cjs"), { t } = require("./langue.cjs");
 
 // Dans l'appli installée, Java ne peut pas lire un jar rangé dans app.asar.
@@ -37,9 +37,9 @@ const CONTRADICTIONS = [
 /** 48 bits : la taille utile d'une seed Java, et un nombre exact en JavaScript. */
 const nouvelleSeed = () => crypto.randomBytes(6).readUIntBE(0, 6);
 
-/** Randomise vers `dossierMod` (LayeredFS). La ROM est seulement lue. Rend le plus haut niveau de chaque boss. */
+/** Randomise vers `dossierMod` : des fichiers qui remplacent ceux du jeu pour la 3DS, une ROM entière (jeu.nds) pour la DS. La ROM d'origine est seulement lue. Rend le plus haut niveau de chaque boss. */
 async function randomiser({ rom, titre, famille, options, seed, dossierRun, dossierMod, calme = false }) {
-  const args = traduire(options, famille), reglages = path.join(dossierRun, "reglages.rnqs"), sortie = path.join(dossierRun, "sortie");
+  const args = traduire(options, famille), reglages = path.join(dossierRun, "reglages.rnqs"), ds = consoleDe(famille) === "ds", sortie = path.join(dossierRun, ds ? "sortie.nds" : "sortie");
   const r = await outil("reglages", reglages, ...args.fvx);
   if (r.code || !champ(r.out, "REGLAGES")) throw new Souci(t("Impossible de préparer les réglages du randomizer.") + "\n" + r.err.slice(0, 300));
   fs.rmSync(sortie, { recursive: true, force: true });
@@ -48,13 +48,13 @@ async function randomiser({ rom, titre, famille, options, seed, dossierRun, doss
   const c = await lancer(calme, "randomiser", rom, sortie, reglages, String(seed), ...args.cartouche, `boss=${boss.demande(famille)}`, `famille=${famille}`, `fiche=${path.join(dossierRun, "fiche.json")}`);
   fs.writeFileSync(path.join(dossierRun, "technique.log"), c.out + "\n" + c.err);
   // FVX range le mod dans un sous-dossier au nom du jeu.
-  const produit = path.join(sortie, titre);
+  const produit = ds ? sortie : path.join(sortie, titre), temoin = ds ? sortie : path.join(produit, "romfs");
   const contradiction = CONTRADICTIONS.find(([m]) => c.err.includes(m));
   if (contradiction) throw new Souci(contradiction[1]);
-  if (c.code || champ(c.out, "RANDOMISE") !== String(seed) || !fs.existsSync(path.join(produit, "romfs")))
+  if (c.code || champ(c.out, "RANDOMISE") !== String(seed) || !fs.existsSync(temoin))
     throw new Souci("La randomisation a échoué. Les détails sont dans technique.log, dans le dossier de la run.");
-  fs.mkdirSync(path.dirname(dossierMod), { recursive: true });
-  fs.renameSync(produit, dossierMod);
+  fs.mkdirSync(ds ? dossierMod : path.dirname(dossierMod), { recursive: true });
+  fs.renameSync(produit, ds ? path.join(dossierMod, "jeu.nds") : dossierMod);
   fs.rmSync(sortie, { recursive: true, force: true });
   if (fs.existsSync(sortie + ".log")) fs.renameSync(sortie + ".log", path.join(dossierRun, "journal-spoilers.log"));
   return (champ(c.out, "NIVEAUX") ?? "").split(",").map(Number);
@@ -72,6 +72,8 @@ async function visuels(jeu, dossier) {
     const f = path.join(dossier, `${jeu.cle}-${genre}.png`);
     if (!fs.existsSync(f)) await outil("image", jeu.chemin, f, ...place.map(String));
   }
+  // Jeux DS : tous les dessins de Pokémon d'un coup, en quelques secondes.
+  if (jeu.heros) { const d = path.join(dossier, "modeles", "v1", jeu.cle); fs.mkdirSync(d, { recursive: true }); await outil("dessins", jeu.chemin, d, jeu.heros); }
   fs.writeFileSync(path.join(dossier, `${jeu.cle}.fait`), "");
 }
 /** Fiche des Pokémon du jeu d'origine : pour les parties normales, une seule par jeu. */

@@ -7,8 +7,8 @@ const { attendre } = require("../electron/lib/util.cjs");
 const attente = async (f, s) => { for (let i = 0; i < s * 5; i++) { if (await f()) return true; await attendre(200); } return false; };
 (async () => {
   let dernier = "";
-  await outils.installer((t) => { if (t.texte !== dernier) console.log("-", (dernier = t.texte)); });
-  console.log("outils prêts :", outils.prets());
+  await outils.installer((t) => { if (t.texte !== dernier) console.log("-", (dernier = t.texte)); }, "3ds");
+  console.log("outils prêts :", outils.prets("3ds"));
   const [rom, titre] = process.argv.slice(2);
   const id = "essai-" + Date.now().toString(36);
   let run = runs.enregistrer({ id, jeu: "essai", titre, nom: "Essai", mod: "origine", temps: 0, creee: Date.now() });

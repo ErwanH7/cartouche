@@ -1,12 +1,13 @@
 // Favoris d'IronMon : le starter se prend au hasard, sauf si l'un d'eux est proposé. Utilisé aussi par la page.
 // Sources : gist valiant-code (« Favorites Clause », « No Legendaries », « No Uber Strong Mons », « Favorite Limits ») et gist UTDZac pour chaque jeu.
-const NIVEAUX = ["standard", "ultimate", "kaizo", "survie"], six = (famille) => famille === "xy" || famille === "oras";
+const { generation } = require("./familles.cjs");
+const NIVEAUX = ["standard", "ultimate", "kaizo", "survie"], six = (famille) => generation(famille) === 6;
 /** Trois favoris jusqu'à la génération 3, puis un de plus par génération. */
-const combien = (famille) => (six(famille) ? 6 : 7), MAX = 7;
+const combien = generation, MAX = 7;
 /** Plus haut total autorisé à partir de Kaizo, selon le jeu. */
-const plafond = (famille) => (six(famille) ? 600 : 655);
+const plafond = (famille) => ({ 6: 600, 7: 655 })[generation(famille)] ?? 598;
 /** Starters d'origine : ils disent quelle place prendre, sans nommer celui qui s'y trouve vraiment. */
-const ORIGINE = { xy: [650, 653, 656], oras: [252, 255, 258], sm: [722, 725, 728], usum: [722, 725, 728] };
+const ORIGINE = { dp: [387, 390, 393], pt: [387, 390, 393], hgss: [152, 155, 158], nb: [495, 498, 501], nb2: [495, 498, 501], xy: [650, 653, 656], oras: [252, 255, 258], sm: [722, 725, 728], usum: [722, 725, 728] };
 /** Pourquoi un favori ne compte pas dans ce jeu et à ce niveau, ou null s'il compte. */
 function refus(famille, niveau, rang, { total, legendaire }) {
   const n = NIVEAUX.indexOf(niveau);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { changer, codeClavier, DEPART, DEPLACER, deplacerAvec, GROUPES, nomClavier, nomManette, type Touches } from "../electron/lib/touches.cjs";
+import { changer, SEUL_3DS, codeClavier, DEPART, DEPLACER, deplacerAvec, GROUPES, nomClavier, nomManette, type Touches } from "../electron/lib/touches.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { agir, type Etat } from "./pont";
 import { attendreBouton, manettePresente } from "./navigation";
@@ -9,7 +9,7 @@ const reserve = (k: string) => (/^F\d+$/.test(k) ? t("Les touches F1 à F12 serv
 
 /** Toutes les touches du jeu, au clavier et à la manette. Chaque changement est gardé tout de suite. */
 export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }) {
-  const c = etat.reglages.touches, [mode, setMode] = useState<Mode>(() => (manettePresente() ? "manette" : "clavier")), [attente, setAttente] = useState<{ id: string; nom: string } | null>(null);
+  const ds = etat.jeux.length > 0 && etat.jeux.every((j) => j.console === "ds"), c = etat.reglages.touches, [mode, setMode] = useState<Mode>(() => (manettePresente() ? "manette" : "clavier")), [attente, setAttente] = useState<{ id: string; nom: string } | null>(null);
   const garder = (n: Touches) => agir("reglerTouches", n), nom = (n: number) => t(mode === "manette" ? nomManette(n) : nomClavier(n)), croix = mode === "manette" && c.deplacer === "croix";
   const depart = mode === "manette" ? { ...c, manette: DEPART.manette, deplacer: DEPART.deplacer } : { ...c, clavier: DEPART.clavier }, change = JSON.stringify(depart) !== JSON.stringify(c);
   return (
@@ -19,8 +19,8 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
         <button disabled={!change} onClick={() => garder(depart)}>{t("Remettre d'origine")}</button></div>
       <p className="consigne">{t("Au prochain lancement du jeu.")}</p>
       {mode === "manette" && <div className="ligne"><div><strong>{t("Se déplacer avec")}</strong><p>{croix ? t("Le stick gauche remplace alors la croix de la console.") : t("L'autre stick sert de petit stick C.")}</p></div><div className="segments" role="radiogroup" aria-label={t("Se déplacer avec")}>{DEPLACER.map(([v, n]) => <button key={v} role="radio" aria-checked={c.deplacer === v} onClick={() => garder(deplacerAvec(c, v))}>{t(n)}</button>)}</div></div>}
-      <div className="groupes">{GROUPES.filter((g) => mode === "clavier" || (!g.clavierSeul && !(g.croix && croix))).map((g) => (
-        <div key={g.nom} className="groupe"><h2>{t(g.nom)}</h2><div className="touches">{g.touches.map(([id, n]) => <button key={id} aria-label={[t(g.nom), t(n), nom(c[mode][id])].join(", ")} onClick={() => setAttente({ id, nom: g.nom === "Boutons" ? t`le bouton ${n}` : [t(g.nom), t(n).toLowerCase()].join(", ") })}><span>{t(n)}</span><kbd>{nom(c[mode][id])}</kbd></button>)}</div></div>))}</div>
+      <div className="groupes">{GROUPES.filter((g) => !(ds && g.nom === "Petit stick C") && (!ds || !g.croix || mode === "manette")).filter((g) => mode === "clavier" || (!g.clavierSeul && !(g.croix && croix))).map((g) => (
+        <div key={g.nom} className="groupe"><h2>{t(g.nom)}</h2><div className="touches">{g.touches.filter(([id]) => !ds || !SEUL_3DS.includes(id)).map(([id, n]) => <button key={id} aria-label={[t(g.nom), t(n), nom(c[mode][id])].join(", ")} onClick={() => setAttente({ id, nom: g.nom === "Boutons" ? t`le bouton ${n}` : [t(g.nom), t(n).toLowerCase()].join(", ") })}><span>{t(n)}</span><kbd>{nom(c[mode][id])}</kbd></button>)}</div></div>))}</div>
       <div className="barre"><button data-retour onClick={fermer}>{t("Retour")}</button></div>
       {attente && <Attente mode={mode} nom={attente.nom} interdits={croix ? [12, 13, 14, 15] : []} fermer={() => setAttente(null)} choisir={(v) => { garder({ ...c, [mode]: changer(c[mode], attente.id, v) }); setAttente(null); }} />}
     </section>

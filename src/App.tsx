@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { agir, brancherErreurs, duree, nomPrereglage, pluriel, quand, type Etat, type Jeu, type Limite, type Message, type Reglages, type Run, type Bilan } from "./pont";
 import { Randomiser } from "./Randomiser";
 import { Statistiques } from "./Statistiques";
-import { AjouterJeux, BilanDossier, consolesDe, LigneDossier, Onglets, Reconnus } from "./Dossier";
+import { AjouterJeux, BilanDossier, consolesDe, jeuxDe, LigneDossier, Onglets, Reconnus } from "./Dossier";
 import { Partie, Raccourcis } from "./Partie";
 import { PageTouches } from "./Touches";
 import { definir, region, t } from "../electron/lib/langue.cjs";
@@ -37,8 +37,10 @@ export function App() {
   const [console_, setConsole] = useState<string>(localStorage.console ?? "3ds"), [autre, setAutre] = useState(""), [ajout, setAjout] = useState(false), [bilan, setBilan] = useState<Bilan | null>(null);
   const [entree, setEntree] = useState<Entree>("clavier");
   const vivant = useRef<{ etat: Etat | null; cle: string; vue: Vue; console: string }>({ etat: null, cle: "", vue: "accueil", console: "3ds" });
-  const jeu = etat?.jeux.find((j) => j.cle === cle) ?? etat?.jeux[0];
-  vivant.current = { etat, cle: jeu?.cle ?? "", vue, console: "3ds" };
+  // Une console disparaît de l'accueil quand son dernier jeu n'est plus dans le dossier.
+  const lesConsoles = etat ? consolesDe(etat) : [], laConsole = lesConsoles.find((c) => c.id === console_)?.id ?? lesConsoles[0]?.id ?? "3ds", siens = etat ? jeuxDe(etat, laConsole) : [];
+  const jeu = siens.find((j) => j.cle === cle) ?? siens[0];
+  vivant.current = { etat, cle: jeu?.cle ?? "", vue, console: laConsole };
   const theme = etat?.reglages.theme ?? "nuit";
   const rattrape = useRef(false);
   useEffect(() => { if (etat && !etat.tache && !etat.session && !rattrape.current) { rattrape.current = true; agir("rattraperVisuels"); } }, [etat]);
@@ -52,7 +54,8 @@ export function App() {
     window.cartouche.surEtat(setEtat); window.cartouche.surMessage(setMsg);
     window.cartouche.action("etat").then((r) => (r.erreur ? setMsg({ texte: r.erreur, genre: "erreur" }) : setEtat(r.valeur)));
     brancherNavigation({
-      enJeu: () => !!vivant.current.etat?.session?.pret && !document.hasFocus(), raccourci: (n) => agir("raccourci", n),
+      enJeu: () => !!vivant.current.etat?.session?.pret && !document.hasFocus(),
+      ds: () => { const e = vivant.current.etat; return e?.session?.console === "ds" && !e.session.menu && e.reglages.commandes !== "clavier" ? e.reglages.touches : null; }, tenir: (m) => agir("boutons", m), raccourci: (n) => agir("raccourci", n),
       surManette: (n) => { agir("manette", !!n); if (n) setMsg({ genre: "info", texte: t("Manette branchée.") }); },
       surEntree: setEntree, basculerSon: () => { const e = vivant.current.etat; if (e) regler("son", !e.reglages.son); },
     });
@@ -68,15 +71,12 @@ export function App() {
   const recu = (r: any) => { if (r?.bilan) setBilan(r.bilan); else if (r?.nom) setMsg({ genre: "info", texte: r.intacte ? t`${r.nom} est prêt.` : t`${r.nom} est ajouté, mais cette ROM a été modifiée.` }); };
   const choisir = async () => recu(await agir("choisirRom")), dossier = async () => recu(await agir("choisirDossier"));
   const deposer = async (e: React.DragEvent) => { e.preventDefault(); setSurvol(false); const f = e.dataTransfer.files[0]; if (f) recu(await agir("ajouterRom", window.cartouche.cheminDe(f))); };
-  // Une console disparaît de l'accueil quand son dernier jeu n'est plus dans le dossier.
-  const lesConsoles = consolesDe(etat), laConsole = lesConsoles.find((c) => c.id === console_)?.id ?? lesConsoles[0]?.id ?? "3ds";
-  vivant.current.console = laConsole;
   const occupe = !!etat.tache || !!etat.session || etat.enchaine;
 
   return (
     <main data-depot={t("Dépose ta ROM ou ton dossier ici")} onDragOver={(e) => { e.preventDefault(); setSurvol(true); }} onDragLeave={(e) => { if (!e.relatedTarget) setSurvol(false); }} onDrop={deposer} className={`vue-${vue}${survol ? " survol" : ""}`}
       onClickCapture={(e) => { const b = (e.target as HTMLElement).closest("button"); if (b && !b.disabled) son(b.dataset.retour !== undefined ? "retour" : "valide"); }}>
-      <Decor lire={() => ({ jeu: vivant.current.cle, theme: vivant.current.etat?.reglages.theme ?? "nuit", actif: !vivant.current.etat?.session?.pret, fixe: vivant.current.vue !== "accueil", fond: vivant.current.console === "3ds" ? fondDe(vivant.current.etat?.jeux.find((j) => j.cle === vivant.current.cle)) : null })} />
+      <Decor lire={() => ({ jeu: vivant.current.cle, theme: vivant.current.etat?.reglages.theme ?? "nuit", actif: !vivant.current.etat?.session?.pret, fixe: vivant.current.vue !== "accueil", fond: fondDe(vivant.current.etat?.jeux.find((j) => j.cle === vivant.current.cle)) })} />
       <div className="contenu" inert={occupe}>
         <header>
           <span className="marque">Cartouche</span>
@@ -89,7 +89,7 @@ export function App() {
           </div>
         </header>
         <BandeauMaj etat={etat} />
-        {vue === "accueil" && (laConsole !== "3ds" ? <Reconnus etat={etat} console={laConsole} cle={autre} setCle={setAutre} ajouter={() => setAjout(true)} options={() => aller("options")} /> : jeu ? <Accueil etat={etat} jeu={jeu} setCle={setCle} aller={aller} demander={setQ} choisir={() => setAjout(true)} />
+        {vue === "accueil" && (lesConsoles.length > 0 && !jeu ? <Reconnus etat={etat} console={laConsole} cle={autre} setCle={setAutre} ajouter={() => setAjout(true)} options={() => aller("options")} /> : jeu ? <Accueil etat={etat} jeu={jeu} setCle={setCle} aller={aller} demander={setQ} choisir={() => setAjout(true)} />
           : <section className="vide"><h1>{t("Insère ton premier jeu")}</h1><p>{t("Choisis ton dossier de ROM, ou dépose-le ici.")}</p><div className="barre"><button data-premier className="fort" onClick={dossier}>{t("Choisir un dossier")}</button><button onClick={choisir}>{t("Choisir un seul fichier")}</button></div></section>)}
         {vue === "randomiser" && jeu && <Randomiser key={jeu.cle} etat={etat} jeu={jeu} demander={setQ} fermer={accueil} lancer={(prereglage, options) => { setVue("accueil"); agir("nouvelleRun", { cle: jeu.cle, options, prereglage }); }} />}
         {vue === "sauvegardes" && jeu && <Sauvegardes etat={etat} jeu={jeu} fermer={accueil} demander={setQ} statistiques={() => aller("statistiques")} />}
@@ -164,7 +164,7 @@ function Accueil({ etat, jeu, setCle, aller, demander, choisir }: { etat: Etat; 
     <section className="accueil">
       <div className="titre" key={jeu.cle}><h1 className={jeu.logo ? "avec-logo" : undefined}>{jeu.logo && <img alt="" src={adresseLogo(jeu)} />}<span>{court(jeu)}</span></h1><p>{r ? t`${r.nom}, ${nomPrereglage(r)}, ${duree(r.temps)} de jeu, ${pluriel(r.morts, "mort")}` : t("Aucune partie pour le moment")}</p>{tentatives > 1 && <p>{t`${tentatives} tentatives sur ce jeu`}</p>}</div>
       <div className="tuiles">
-        {etat.jeux.map((j) => <button key={j.cle} className="tuile" aria-current={j.cle === jeu.cle} aria-label={j.nom} onFocus={() => setCle(j.cle)} onClick={() => { setCle(j.cle); document.querySelector<HTMLElement>("[data-premier]")?.focus(); }}><Vignette jeu={j} theme={etat.reglages.theme} /></button>)}
+        {jeuxDe(etat, jeu.console).map((j) => <button key={j.cle} className="tuile" aria-current={j.cle === jeu.cle} aria-label={j.nom} onFocus={() => setCle(j.cle)} onClick={() => { setCle(j.cle); document.querySelector<HTMLElement>("[data-premier]")?.focus(); }}><Vignette jeu={j} theme={etat.reglages.theme} /></button>)}
         <button className="tuile ajout" onClick={choisir}><Icone n="nouvelle" /><span>{t("Ajouter des jeux")}</span></button>
       </div>
       <div className="actions">{actions.map(([id, nom, ok, faire], i) => <button key={id} className={"action a-" + id} disabled={!ok} data-premier={i === premierActif ? "" : undefined} onClick={faire}><i><Icone n={id} /></i><span>{nom}</span></button>)}</div>
@@ -245,7 +245,7 @@ function OptionsPage({ etat, jeu, fermer, demander, regler, touches, dossier, re
       <Choix nom={t("Langue")} valeur={g.langue} choix={[["auto", t("Automatique")], ["fr", "Français"], ["en", "English"]]} changer={(v) => regler("langue", v)} />
       <Choix nom={t("Son")} valeur={g.son} choix={[[true, t("Activé")], [false, t("Coupé")]]} changer={(v) => regler("son", v)} />
       <Choix nom={t("Volume")} valeur={g.volume} choix={[["faible", t("Faible")], ["moyen", t("Moyen")], ["fort", t("Fort")]]} changer={(v) => regler("volume", v)} />
-      <Choix nom={t("Écrans du jeu")} valeur={g.disposition} choix={[["large", t("Grand et petit")], ["cote", t("Côte à côte")], ["hybride", t("Hybride")], ["unique", t("Un seul")]]} changer={(v) => regler("disposition", v)} />
+      <Choix nom={t("Écrans du jeu")} valeur={g.disposition} choix={[["large", t("Grand et petit")], ["cote", t("Côte à côte")], ["hybride", jeu?.console === "ds" ? t("L'un sur l'autre") : t("Hybride")], ["unique", t("Un seul")]]} changer={(v) => regler("disposition", v)} />
       <Choix nom={t("Fiche du Pokémon")} valeur={g.fiche} choix={[[true, t("Affichée")], [false, t("Cachée")]]} changer={(v) => regler("fiche", v)} />
       <Choix nom={t("Images des Pokémon")} valeur={g.images} choix={[["3d", "3D"], ["2d", "2D"]]} changer={(v) => regler("images", v)} />
       <Choix nom={t("Commandes en jeu")} valeur={g.commandes} choix={[["auto", t("Automatique")], ["clavier", t("Clavier")], ["manette", t("Manette")]]} changer={(v) => regler("commandes", v)} />

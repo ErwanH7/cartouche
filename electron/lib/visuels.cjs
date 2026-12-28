@@ -11,7 +11,8 @@ function partie(cle, liste = runs.lister(), tempsMin = 0) {
   return l.sort((a, b) => b.date - a.date)[0]?.f ?? null;
 }
 /** Le légendaire de chaque jeu, dessiné en grand depuis la ROM : espece-forme. */
-const HEROS = { x: "716-0", y: "717-0", "rubis-omega": "383-1", "saphir-alpha": "382-1", soleil: "791-0", lune: "792-0", "ultra-soleil": "800-1", "ultra-lune": "800-2" };
+const HEROS = { x: "716-0", y: "717-0", "rubis-omega": "383-1", "saphir-alpha": "382-1", soleil: "791-0", lune: "792-0", "ultra-soleil": "800-1", "ultra-lune": "800-2",
+  diamant: "483-0", perle: "484-0", platine: "487-1", heartgold: "250-0", soulsilver: "249-0", noir: "643-0", blanc: "644-0", noir2: "646-2", blanc2: "646-1" };
 /** « auto » : le légendaire du jeu. « image » : l'illustration de la ROM, s'il y en a une. */
 function fond(cle, choix, liste) {
   if (HEROS[cle] && (choix === "auto" || (choix === "image" && !deRom(cle, "fond")))) return { fichier: null, heros: HEROS[cle] + "-0-0-grand", genre: "heros", version: 1 };
@@ -40,4 +41,4 @@ function faireLogos({ cle, chemin, console: c = "3ds" }) {
   for (const l of c === "ds" ? ["fr"] : ["fr", "en"]) { try { const p = c === "ds" ? logo.deDs(chemin) : logo.de3ds(chemin, l); if (p) fs.writeFileSync(path.join(dossier, `${cle}-logo-${l}.png`), p); } catch {} }
   fs.writeFileSync(fait, ""); return true;
 }
-module.exports = { logoDe, versionLogo, faireLogos, dossier, deRom, perso, fond, choisirPerso, faits };
+module.exports = { HEROS, logoDe, versionLogo, faireLogos, dossier, deRom, perso, fond, choisirPerso, faits };

@@ -4,10 +4,16 @@ const chemins = require("./chemins.cjs"), { Souci } = require("./util.cjs"), { t
 
 const outils = {
   azahar: {
-    nom: "Azahar", version: "2127.1.1", licence: "GPL-3.0", depot: "https://github.com/azahar-emu/azahar",
+    nom: "Azahar", version: "2127.1.1", licence: "GPL-3.0", depot: "https://github.com/azahar-emu/azahar", pour: "3ds",
     url: "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-windows-msvc-2127.1.1.zip",
     sha256: "8112649fa70d582d3df3659991b369b50278c37782cd2881d52cc462fbad22d1",
     racine: "azahar-windows-msvc-2127.1.1", temoin: "azahar.exe",
+  },
+  melonds: {
+    nom: "melonDS", version: "1.1", licence: "GPL-3.0", depot: "https://github.com/melonDS-emu/melonDS", pour: "ds",
+    url: "https://github.com/melonDS-emu/melonDS/releases/download/1.1/melonDS-1.1-windows-x86_64.zip",
+    sha256: "9f3f8a244103be20b5b657af5b0ed1b2a66bb20a7181476a6d294c9a53d4f8c8",
+    racine: "", temoin: "melonDS.exe",
   },
   fvx: {
     nom: "UPR FVX", version: "1.6.3", licence: "GPL-3.0", depot: "https://github.com/upr-fvx/universal-pokemon-randomizer-fvx",
@@ -35,9 +41,11 @@ async function telecharger(o, zip, avance) {
   if (h.digest("hex") !== o.sha256) throw new Souci(t`Le fichier reçu pour ${o.nom} n'est pas celui attendu. Il a été supprimé par sécurité.`);
 }
 
-async function installer(avance) {
+/** « console » : 3ds ou ds. Un émulateur n'est téléchargé que si un jeu en a besoin. */
+const utile = (o, console_) => !o.pour || o.pour === console_;
+async function installer(avance, console_) {
   for (const [id, o] of Object.entries(outils)) {
-    if (o.pret()) continue;
+    if (!utile(o, console_) || o.pret()) continue;
     fs.mkdirSync(chemins.outils, { recursive: true });
     const zip = path.join(chemins.outils, `${id}.zip`), tmp = path.join(chemins.outils, `${id}.tmp`);
     try {
@@ -51,4 +59,4 @@ async function installer(avance) {
     } finally { fs.rmSync(zip, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); }
   }
 }
-module.exports = { outils, installer, prets: () => Object.values(outils).every((o) => o.pret()) };
+module.exports = { outils, installer, prets: (console_) => Object.values(outils).every((o) => !utile(o, console_) || o.pret()) };

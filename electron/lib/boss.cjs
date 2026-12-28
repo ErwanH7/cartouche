@@ -1,9 +1,14 @@
 // Combats qui fixent la limite de niveau d'un Nuzlocke, dans l'ordre de l'histoire.
-// Les nombres sont les numéros de dresseur du jeu, repris des étiquettes d'UPR FVX (Gen6Constants, Gen7Constants) ;
+// Les nombres sont les numéros de dresseur du jeu, repris des étiquettes d'UPR FVX (Gen4Constants à Gen7Constants) ;
 // « t » + position désigne un Pokémon dominant. Seul le plus haut niveau est lu, après la randomisation.
 const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui }), epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui }), ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
 const BOSS = {
+  dp: [arene(1, "Pierrick", 0xf6), arene(2, "Flo", 0x13b), arene(3, "Mélina", 0x13d), arene(4, "Lovis", 0x13c), arene(5, "Kiméra", 0x13e), arene(6, "Charles", 0xfa), arene(7, "Gladys", 0x13f), arene(8, "Tanguy", 0x140), ligue("Cynthia", 0x105, 0x106, 0x107, 0x108, 0x10b)],
+  pt: [arene(1, "Pierrick", 0xf6), arene(2, "Flo", 0x13b), arene(3, "Kiméra", 0x13e), arene(4, "Mélina", 0x13d), arene(5, "Lovis", 0x13c), arene(6, "Charles", 0xfa), arene(7, "Gladys", 0x13f), arene(8, "Tanguy", 0x140), ligue("Cynthia", 0x105, 0x106, 0x107, 0x108, 0x10b)],
+  hgss: [arene(1, "Albert", 0x14), arene(2, "Hector", 0x15), arene(3, "Blanche", 0x1e), arene(4, "Mortimer", 0x1f), arene(5, "Chuck", 0x22), arene(6, "Jasmine", 0x21), arene(7, "Frédo", 0x20), arene(8, "Sandra", 0x23), ligue("Peter", 0xf5, 0xf7, 0x1a2, 0xf6, 0xf4), { lieu: ["Kanto"], nom: "Blue", qui: [0xfd, 0xfe, 0xff, 0x100, 0x101, 0x102, 0x103, 0x105] }, { lieu: ["Mont Argenté"], nom: "Red", qui: [0x104] }],
+  nb: [arene(1, "Rachid, Armando ou Noa", 0x0c, 0x0b, 0x0d), arene(2, "Aloé", 0x15), arene(3, "Artie", 0x16), arene(4, "Inezia", 0x17), arene(5, "Bardane", 0x18), arene(6, "Carolina", 0x19), arene(7, "Zhu", 0x83), arene(8, "Watson ou Iris", 0x84, 0x85), ligue("Ghetis", 0xe4, 0xe6, 0xe7, 0xe5, 0x24a, 0x24b, 0xe8)],
+  nb2: [arene(1, "Tcheren", 0x9c), arene(2, "Strykna", 0x9d), arene(3, "Artie", 0x9a), arene(4, "Inezia", 0x99), arene(5, "Bardane", 0x9e), arene(6, "Carolina", 0x9b), arene(7, "Watson", 0x9f), arene(8, "Amana", 0xa0), ligue("Iris", 0x26, 0x28, 0x29, 0x27, 0x155)],
   xy: [arene(1, "Violette", 6), arene(2, "Lino", 76), arene(3, "Cornélia", 21), arene(4, "Amaro", 22), arene(5, "Lem", 23), arene(6, "Valériane", 24), arene(7, "Astera", 25), arene(8, "Urup", 26), ligue("Dianthéa", 269, 271, 187, 270, 276)],
   oras: [arene(1, "Roxanne", 561), arene(2, "Bastien", 563), arene(3, "Voltère", 567), arene(4, "Adriane", 569), arene(5, "Norman", 570), arene(6, "Alizée", 571), arene(7, "Lévy et Tatia", 552), arene(8, "Marc", 572), ligue("Pierre Rochard", 553, 554, 555, 556, 557)],
   sm: [epreuve("Althéo", "t1", "t2"), ile("Pectorius", 23), epreuve("Néphie", "t3"), epreuve("Kiawe", "t4"), epreuve("Barbara", "t5"), ile("Alyxia", 90), epreuve("Chrys", "t6"), epreuve("Margie", "t7"), ile("Danh", 154), ile("Paulie", 155), epreuve("Canyon de Poni", "t8"), ligue("Euphorbe", 152, 153, 149, 156, 477, 478, 479)],
