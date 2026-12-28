@@ -4,10 +4,10 @@ import type { Touches } from "../electron/lib/touches.cjs";
 export type { Options };
 export type Emplacement = { n: number; date: number; temps: number; image: boolean; nom?: string };
 export type Limite = { rang: number; total: number; niveau: number; nom: string | null; lieu: string };
-export type Run = { id: string; jeu: string; nom: string; numero?: number; prereglage?: string; nomPrereglage?: string; options: Options | null; strict?: boolean; strictLeve?: boolean; morts: number; limite: Limite | null; creee: number; jouee: number | null; temps: number; reprise: boolean; emplacements: Emplacement[]; regles: { nom: string; regles: string[] }[] | null; finie?: boolean };
-export type Jeu = { cle: string; nom: string; famille: string; intacte: boolean; depart: boolean; logo: boolean; choixFond: string; illustration: boolean; fond: { genre: "image" | "partie" | "heros"; version: number } | null };
+export type Run = { id: string; jeu: string; nom: string; numero?: number; prereglage?: string; nomPrereglage?: string; options: Options | null; strict?: boolean; strictLeve?: boolean; morts: number; limite: Limite | null; creee: number; jouee: number | null; temps: number; reprise: boolean; emplacements: Emplacement[]; regles: { nom: string; regles: string[] }[] | null; finie?: boolean; soins: { faits: number; max: number; plus: boolean } | null; meneur: { nom: string; niveau: number } | null };
+export type Jeu = { cle: string; nom: string; famille: string; intacte: boolean; depart: boolean; logo: string | null; choixFond: string; illustration: boolean; fond: { genre: "image" | "partie" | "heros"; version: number } | null };
 /** Jeu reconnu dans le dossier, d'une console que Cartouche ne lance pas encore. */
-export type Autre = { cle: string; console: string; nom: string };
+export type Autre = { cle: string; console: string; nom: string; logo: string | null };
 export type Bilan = { trouves: { console: string; noms: string[] }[]; soucis: { fichier: string; texte: string }[]; doubles: number; ignores: number; archives: number };
 export type Prereglage = { id: string; nom: string; options: Options };
 export type Reglages = { son: boolean; volume: "faible" | "moyen" | "fort"; theme: "nuit" | "console"; disposition: string; commandes: string; obs: boolean; rendu: string; nettete: number; filtre: string; contours: number; fiche: boolean; images: "3d" | "2d"; langue: "auto" | "fr" | "en"; touches: Touches; favoris: number[] };
@@ -22,7 +22,7 @@ export type Etat = {
 export type Attaque = { nom: string; type: string | null; genre: string | null; puissance: number; precision: number; pp: number; ppMax: number; effet: number | null; ancienne?: boolean };
 export type Fiche = {
   jeu: string;
-  moi: { image: string; nom: string; niveau: number; pv: number; pvMax: number; types: string[]; talent: string; stats: number[]; total: number | null; nature: { haut: number; bas: number } | null; boosts: number[] | null; attaques: Attaque[]; evolution: string[]; prochaine: number | null; apprises: [number, number] | null; objet: string | null; natureNom: string | null; soins: { pv: number; objets: number; etats: number } | null };
+  moi: { image: string; nom: string; niveau: number; pv: number; pvMax: number; types: string[]; talent: string; alerte: string | null; stats: number[]; total: number | null; nature: { haut: number; bas: number } | null; boosts: number[] | null; attaques: Attaque[]; evolution: string[]; prochaine: number | null; apprises: [number, number] | null; objet: string | null; natureNom: string | null; soins: { pv: number; objets: number; etats: number } | null };
   equipe: { nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
   ennemi: { image: string; nom: string; niveau: number; types: string[]; total: number | null; boosts: number[]; attaques: Attaque[]; espece: number; evolution: string[]; prochaine: number | null; apprises: [number, number] | null; fois: number; avant: number | null; marques: number[] } | null;
 };

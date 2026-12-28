@@ -1,6 +1,7 @@
 // Pendant une partie : la fiche à côté du jeu, et le menu qui s'ouvre par-dessus avec Échap.
 import { useEffect, useState } from "react";
 import { plan } from "../electron/lib/plan.cjs";
+import { IRONMON } from "../electron/lib/catalogue.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { nomEtat, type Question } from "./App";
 import { agir, chrono, type Attaque, type Etat, type Fiche, type Tirage, type Reglages } from "./pont";
@@ -64,25 +65,24 @@ function Adversaire({ f, e, style }: { f: Fiche; e: NonNullable<Fiche["ennemi"]>
     <div className="carte">
       <div><Modele jeu={f.jeu} nom={e.image} texte={e.nom} style={style} /><Types l={e.types} /></div>
       <div><h3>{e.nom}</h3><Niveau n={e.niveau} evolution={e.evolution} />
-        <p className="carnet">{t`Total vu : ${e.fois}`}</p><p className="carnet">{e.avant ? t`Dernier niveau : ${e.avant}` : t("Première rencontre")}</p>
+        <p className="carnet">{e.avant ? t`Vu ${e.fois} fois, dernier N. ${e.avant}` : t("Première rencontre")}</p>
         {!!(e.boosts[5] || e.boosts[6]) && <p className="ligne-infos"><span>{t("Préc.")} <b>{signe(e.boosts[5])}</b></span><span>{t("Esq.")} <b>{signe(e.boosts[6])}</b></span></p>}</div>
       <dl>{STATS.map((s, i) => <div key={s}><dt>{t(s)}</dt><dd>{i > 0 && <Boost n={e.boosts[i - 1]} />}<button className={"note m" + e.marques[i]} aria-label={`${t(s)} : ${t(NOMS_MARQUES[e.marques[i]])}`} onClick={() => agir("marquer", e.espece, i)}>{MARQUES[e.marques[i]]}</button></dd></div>)}<div className="total"><dt>{t("Total")}</dt><dd>{e.total ?? "–"}</dd></div></dl>
     </div>
     <Attaques l={e.attaques} apprises={e.apprises} prochaine={e.prochaine} />
-    {!e.attaques.length ? <p className="ligne-infos">{t("Aucune attaque vue pour le moment.")}</p> : e.attaques.some((a) => a.ancienne) && <p className="ligne-infos renvoi">{t("* vue lors d'une rencontre passée")}</p>}
+    {e.attaques.some((a) => a.ancienne) && <p className="ligne-infos renvoi">{t("* déjà vue avant")}</p>}
   </section>;
 }
 const PLACES = ["à gauche", "au milieu", "à droite"];
 /** Quel starter prendre d'après les règles, sans dire lequel c'est. */
 function Starter({ x }: { x: Tirage }) {
-  return <div className="starter"><h3>{t("Ton starter")}</h3>
-    {x.favoris.map((f) => <p key={f.place}>{t`Favori proposé : ${f.nom}, ${t(PLACES[f.place])} (normalement ${f.origine}). Tu peux le choisir.`}</p>)}
-    <p>{x.favoris.length ? t`Sinon, le hasard a choisi celui ${t(PLACES[x.hasard.place])}.` : t`Pas de favori cette fois. Le hasard a choisi celui ${t(PLACES[x.hasard.place])} (normalement ${x.hasard.origine}).`}</p></div>;
+  return <div className="starter">{x.favoris.map((f) => <p key={f.place}>{t`Favori : ${f.nom}, ${t(PLACES[f.place])}`}</p>)}
+    <p>{x.favoris.length ? t`Sinon : ${t(PLACES[x.hasard.place])}` : t`Starter : ${t(PLACES[x.hasard.place])}`}</p></div>;
 }
 function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
   const r = etat.runs.find((x) => x.id === etat.session?.run), style = etat.reglages.images;
   const bas = <p className="pied"><Chrono temps={etat.session?.temps ?? 0} /><span>{r?.numero && r.options ? t`Tentative ${r.numero}` : r?.nom}</span>{r?.limite?.nom && <span>{t`Niveau max ${r.limite.niveau}`}</span>}<span><kbd>{t("Échap")}</kbd> {t("Menu")}</span></p>;
-  if (!f) return <div className="fiche"><p className="attend">{t("La fiche arrive avec ton premier Pokémon.")}</p>{etat.tirage && <Starter x={etat.tirage} />}{bas}</div>;
+  if (!f) return <div className="fiche"><h3>{r?.options && r.options.ironmon !== "non" ? `IronMon ${IRONMON[r.options.ironmon as string]}` : r?.nom}</h3>{etat.tirage && <Starter x={etat.tirage} />}{bas}</div>;
   // En combat, l'adversaire prend toute la place : mes PV et mes PP sont déjà à l'écran du jeu.
   if (f.ennemi) return <div key="ennemi" className="fiche" ref={(d) => cadrer(d)}><Adversaire f={f} e={f.ennemi} style={style} />{bas}</div>;
   const m = f.moi;
@@ -94,10 +94,11 @@ function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
           <div><h3>{m.nom}</h3><Niveau n={m.niveau} evolution={m.evolution} />
             <div className="vie"><i style={{ width: `${(100 * m.pv) / m.pvMax}%` }} className={m.pv * 5 <= m.pvMax ? "bas" : undefined} /></div>
             <p className="pv"><b>{m.pv}/{m.pvMax}</b>{t("PV")}</p>
-            <p className="objet">{m.objet ?? t("Sans objet")}</p><p>{m.talent}</p><p>{m.natureNom}</p></div>
+            <p className="objet">{m.objet ?? t("Sans objet")}</p><p className={m.alerte ? "interdit" : undefined}>{m.talent}</p><p>{m.natureNom}</p></div>
           <dl>{m.stats.map((v, i) => <div key={i}><dt>{t(STATS[i])}</dt><dd className={m.nature?.haut === i ? "haut" : m.nature?.bas === i ? "bas" : undefined}>{v}</dd></div>)}<div className="total"><dt>{t("Total")}</dt><dd>{m.total ?? "–"}</dd></div></dl>
         </div>
-        {m.soins && <p className="ligne-infos soins"><span>{t("Soins")} <b>{t`${m.soins.pv} PV (${m.soins.objets})`}</b></span><span>{t("Contre les statuts")} <b>{m.soins.etats}</b></span></p>}
+        {m.alerte && <p className="alerte" role="alert">{m.alerte}</p>}
+        {(m.soins || r?.soins) && <p className="ligne-infos soins">{m.soins && <><span>{t("Soins")} <b>{t`${m.soins.pv} PV (${m.soins.objets})`}</b></span><span>{t("Contre les statuts")} <b>{m.soins.etats}</b></span></>}{r?.soins && <span className={r.soins.faits > r.soins.max ? "interdit" : undefined}>{t("Centre")} <b>{r.soins.faits}/{r.soins.max}</b></span>}</p>}
         <Attaques l={m.attaques} apprises={m.apprises} prochaine={m.prochaine} />
         {f.equipe.length > 1 && <p className="equipe">{f.equipe.map((x, i) => <span key={i} className={x.pv ? (x.actif ? "actif" : undefined) : "ko"}>{x.nom} {x.niveau}</span>)}</p>}
       </section>
@@ -106,11 +107,13 @@ function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
   );
 }
 
+/** Les pages des créateurs du défi, en anglais : tout y est, avec les cas particuliers. */
+export const LiensRegles = () => <p className="liens">{t("Règles complètes :")} <button className="lien" onClick={() => agir("ouvrirRegles", 0)}>{t("générales")}</button> <button className="lien" onClick={() => agir("ouvrirRegles", 1)}>{t("propres à chaque jeu")}</button></p>;
 /** Le menu de pause : l'image figée du jeu derrière, Échap ou B pour reprendre. */
 function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
   const s = etat.session!, r = etat.runs.find((x) => x.id === s.run), j = etat.jeux.find((x) => x.cle === r?.jeu), g = etat.reglages, [n, setN] = useState(1), [image] = useState(() => `etat://ecran/${Date.now()}`), [vu, setVu] = useState(false);
   const occupe = (x: number) => { const e = r?.emplacements.find((y) => y.n === x); return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : t`${nomEtat(x)} (occupé)`; }, plein = r?.emplacements.some((e) => e.n === n);
-  const relancer = () => (r?.finie ? agir("relancer") : demander({ titre: t("Lancer une nouvelle tentative ?"), texte: t("Mêmes réglages, nouveau jeu. Cette run reste dans Sauvegardes, avec une reprise à cet endroit."), oui: t("Nouvelle tentative"), faire: () => agir("relancer") }));
+  const relancer = () => (r?.finie ? agir("relancer") : demander({ titre: t("Lancer une nouvelle tentative ?"), texte: t("Cette run est gardée dans Sauvegardes."), oui: t("Nouvelle tentative"), faire: () => agir("relancer") }));
   return (
     <div className="pause">
       <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: vu ? undefined : 0 }} />
@@ -127,6 +130,8 @@ function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends
             <div className="commandes"><button aria-label={t("Enlever une mort")} disabled={!r?.morts} onClick={() => agir("morts", s.run, -1)}>−1</button><button aria-label={t("Ajouter une mort")} onClick={() => agir("morts", s.run, 1)}>{t("+1 mort")}</button></div></div>
           {r?.limite && <div className="compteurs"><div><strong>{r.limite.nom ? t`Niveau ${r.limite.niveau}` : t("Terminé")}</strong><span>{r.limite.nom ? t`Maximum avant ${r.limite.nom}, ${r.limite.lieu.toLowerCase()}` : t("Dernier boss battu")}</span></div>
             <div className="commandes"><button aria-label={t("Revenir au boss précédent")} disabled={!r.limite.rang} onClick={() => agir("boss", s.run, -1)}>−1</button><button disabled={!r.limite.nom} onClick={() => agir("boss", s.run, 1)}>{t("Boss battu")}</button></div></div>}
+          {r?.soins && <div className="compteurs"><div><strong>{r.soins.faits}/{r.soins.max}</strong><span>{t("Soins au Centre")}</span></div>
+            <div className="commandes"><button aria-label={t("Enlever un soin")} disabled={!r.soins.faits} onClick={() => agir("soins", s.run, -1)}>−1</button><button aria-label={t("Ajouter un soin")} onClick={() => agir("soins", s.run, 1)}>+1</button><button aria-pressed={r.soins.plus} onClick={() => agir("soinPlus", s.run)}>{t("8e badge")}</button></div></div>}
           <div className="commandes">
             <button onClick={() => agir("vitesse")}>{t`Vitesse x${s.vitesse}`}</button>
             <button aria-pressed={!g.son} onClick={() => regler("son", !g.son)}>{g.son ? t("Couper le son") : t("Remettre le son")}</button>
@@ -136,12 +141,12 @@ function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends
             <select aria-label={t("Emplacement")} value={n} onChange={(e) => setN(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => <option key={x} value={x}>{occupe(x)}</option>)}</select>
             <button onClick={async () => { if (await agir("sauver", n)) dire(t("Partie sauvegardée.")); }}>{t("Sauvegarder")}</button><button disabled={!plein || r?.strict} onClick={() => agir("charger", n)}>{t("Charger")}</button>
           </div>
-          {r?.strict && <p>{t("Mode strict : le chargement est bloqué.")}</p>}
-          {r?.options && <div className="depart"><p>{j?.depart ? t("Tes nouvelles tentatives partent de ta sauvegarde de départ.") : t("Pour sauter l'introduction : sauvegarde dans le jeu juste avant le starter, puis garde ce départ.")}</p>
-            <div className="commandes"><button onClick={async () => { if (await agir("garderDepart")) dire(t("Départ gardé. Les prochaines tentatives commenceront ici.")); }}>{j?.depart ? t("Remplacer le départ") : t("Garder ce départ")}</button>{j?.depart && <button onClick={() => agir("oublierDepart", j.cle)}>{t("Oublier")}</button>}</div></div>}
+          {r?.strict && <p>{t("Mode strict")}</p>}
+          {r?.options && <div className="depart"><p>{j?.depart ? t("Départ gardé") : t("Sauter l'intro : sauvegarde dans le jeu avant le starter.")}</p>
+            <div className="commandes"><button onClick={async () => { if (await agir("garderDepart")) dire(t("Départ gardé.")); }}>{j?.depart ? t("Remplacer le départ") : t("Garder ce départ")}</button>{j?.depart && <button onClick={() => agir("oublierDepart", j.cle)}>{t("Oublier")}</button>}</div></div>}
           {!r?.regles && <Raccourcis />}
         </div>
-        {r?.regles && <div className="regles">{etat.tirage && <Starter x={etat.tirage} />}{r.regles.map((x) => <section key={x.nom}><h3>{t`Règles ${x.nom}`}</h3><ul>{x.regles.map((y) => <li key={y}>{y}</li>)}</ul></section>)}</div>}
+        {r?.regles && <div className="regles">{etat.tirage && <Starter x={etat.tirage} />}<LiensRegles />{r.regles.map((x) => <section key={x.nom}><h3>{t`Règles ${x.nom}`}</h3><ul>{x.regles.map((y) => <li key={y}>{y}</li>)}</ul></section>)}</div>}
       </div>
     </div>
   );

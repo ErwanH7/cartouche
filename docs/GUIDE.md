@@ -48,10 +48,16 @@ Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon domina
 IronMon est un défi très dur : presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. On perd souvent, et on recommence.
 
 1. Dans Randomiser, prends IronMon, puis une difficulté : Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
-2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter.
+2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter. Un lien ouvre les règles officielles.
 3. Quand toute ton équipe est K.O., Cartouche le voit et te propose « Nouvelle tentative ». Tu peux aussi relancer à tout moment avec Maj + F1, deux fois.
 
 **Tes favoris.** Le starter se prend au hasard, sauf si l'un de tes favoris est proposé. Choisis-les avec « Mes favoris », à côté de la difficulté : 6 dans X, Y, Rubis Oméga et Saphir Alpha, 7 dans les jeux d'Alola, dont un seul légendaire. Kaizo et Survival en refusent certains, et la liste te dit lesquels. En jeu, tant que tu n'as pas de Pokémon, Cartouche indique la place à prendre. Il ne nomme un starter que si c'est un favori.
+
+**Les soins de Survival.** Cartouche compte tes passages au Centre Pokémon, sur 10. Le nombre se corrige dans le menu.
+
+**Pokémon interdit.** Si le talent ou l'espèce de ton Pokémon n'est pas permis à ton niveau de difficulté, la fiche te prévient.
+
+**Statistiques.** Dans Sauvegardes, « Statistiques » montre tes tentatives, ton temps de jeu et tes morts.
 
 **Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Garder ce départ ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
 
@@ -67,7 +73,7 @@ Cartouche se souvient de chaque espèce croisée pendant la run : combien de foi
 
 Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
 
-Pour la cacher : Échap, « Cacher la fiche ». Dans Soleil et Lune, elle ne montre pas l'adversaire. Une run créée avant la version 1.3.0 affiche une fiche réduite.
+Pour la cacher : Échap, « Cacher la fiche ». Une run créée avant la version 1.3.0 affiche une fiche réduite.
 
 Dans Options, « Images des Pokémon » choisit entre la 3D et la 2D. En 3D, l'image du Pokémon est son vrai modèle, tiré de ta cartouche : sexe, forme et couleurs chromatiques compris. La première fois, elle met environ une seconde à apparaître. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
 

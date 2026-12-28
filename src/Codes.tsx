@@ -20,7 +20,7 @@ export function EntrerCode({ fermer, prereglage }: { fermer: () => void; preregl
   };
   return (
     <dialog ref={d} onClose={fermer}><form onSubmit={(e) => { e.preventDefault(); if (v.trim()) lire(); }}>
-      <h2>{t("Entrer un code")}</h2><p>{t("Colle le code reçu. Tu auras les mêmes réglages, mais ta propre run : le hasard reste différent.")}</p>
+      <h2>{t("Entrer un code")}</h2><p>{t("Mêmes réglages, autre hasard.")}</p>
       <input type="text" className="champ" aria-label={t("Code")} placeholder="CARTOUCHE-…" value={v} spellCheck={false} autoFocus onChange={(e) => { setV(e.target.value); setSouci(""); }} />
       {souci && <p role="alert" className="souci">{souci}</p>}
       <div className="barre"><button className="fort" disabled={!v.trim()}>{t("Utiliser ce code")}</button><button type="button" onClick={async () => { const x = await agir("coller"); if (typeof x === "string") { setV(x.trim()); setSouci(""); } }}>{t("Coller")}</button><button type="button" data-retour onClick={() => d.current?.close()}>{t("Annuler")}</button></div>

@@ -46,6 +46,8 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 
 - **La fiche** montre ton Pokémon : nature, talent, objet, soins du sac, statistiques et attaques. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Elle se souvient de lui à la rencontre suivante.
 - **Tes favoris** : 6 ou 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
+- **Les règles suivies de près** : soins au Centre comptés en Survival, alerte si un talent ou un Pokémon est interdit, lien vers les règles officielles.
+- **Tes statistiques** : tentatives, temps de jeu, morts et plus longue run, dans une page à part.
 - **Une nouvelle tentative** en quelques secondes. La suivante se prépare pendant que tu joues.
 
 ![Le choix des favoris](docs/favoris.jpg)
@@ -54,9 +56,8 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 
 | Jeu | État |
 | --- | --- |
-| Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
-| Ultra-Lune, X, Saphir Alpha | Pris en charge, jamais essayés |
-| Soleil, Lune | Pris en charge, jamais essayés, sans mélange des bâtiments ni fiche de l'adversaire |
+| Soleil, Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
+| Lune, Ultra-Lune, X, Saphir Alpha | Pris en charge, jamais essayés |
 | DS, GBA, Game Boy, Switch | Reconnus et rangés dans le menu, pas encore jouables |
 
 ## En savoir plus

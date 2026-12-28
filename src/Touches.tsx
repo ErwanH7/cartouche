@@ -17,7 +17,7 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
       <h1>{t("Touches")}</h1>
       <div className="entete"><div className="segments gauche" role="radiogroup" aria-label={t("Appareil")}>{(["clavier", "manette"] as const).map((m) => <button key={m} role="radio" aria-checked={mode === m} data-premier={mode === m ? "" : undefined} onClick={() => setMode(m)}>{m === "clavier" ? t("Clavier") : t("Manette")}</button>)}</div>
         <button disabled={!change} onClick={() => garder(depart)}>{t("Remettre d'origine")}</button></div>
-      <p className="consigne">{t("Choisis une action, puis appuie sur la touche que tu veux. Si elle servait déjà, les deux s'échangent. Pris en compte au prochain lancement du jeu.")}</p>
+      <p className="consigne">{t("Au prochain lancement du jeu.")}</p>
       {mode === "manette" && <div className="ligne"><div><strong>{t("Se déplacer avec")}</strong><p>{croix ? t("Le stick gauche remplace alors la croix de la console.") : t("L'autre stick sert de petit stick C.")}</p></div><div className="segments" role="radiogroup" aria-label={t("Se déplacer avec")}>{DEPLACER.map(([v, n]) => <button key={v} role="radio" aria-checked={c.deplacer === v} onClick={() => garder(deplacerAvec(c, v))}>{t(n)}</button>)}</div></div>}
       <div className="groupes">{GROUPES.filter((g) => mode === "clavier" || (!g.clavierSeul && !(g.croix && croix))).map((g) => (
         <div key={g.nom} className="groupe"><h2>{t(g.nom)}</h2><div className="touches">{g.touches.map(([id, n]) => <button key={id} aria-label={[t(g.nom), t(n), nom(c[mode][id])].join(", ")} onClick={() => setAttente({ id, nom: g.nom === "Boutons" ? t`le bouton ${n}` : [t(g.nom), t(n).toLowerCase()].join(", ") })}><span>{t(n)}</span><kbd>{nom(c[mode][id])}</kbd></button>)}</div></div>))}</div>
@@ -44,5 +44,5 @@ function Attente({ mode, nom, interdits, choisir, fermer }: { mode: Mode; nom: s
     return () => { removeEventListener("keydown", ecoute, true); removeEventListener("keyup", ecoute, true); lacher(); };
   }, []);
   const absente = mode === "manette" && !manettePresente();
-  return <dialog ref={d} className="attente-touche" tabIndex={-1} onCancel={(e) => e.preventDefault()}><h2>{mode === "manette" ? t("Appuie sur un bouton") : t("Appuie sur une touche")}</h2><p>{t`Pour ${nom}.`}</p>{(souci || absente) && <p role="alert"><strong>{souci || t("Aucune manette reconnue. Branche-la, puis appuie sur un bouton.")}</strong></p>}<div className="barre"><button data-retour onClick={fermer}>{t("Annuler")}</button><span>{t`Abandon dans ${reste} s`}</span></div></dialog>;
+  return <dialog ref={d} className="attente-touche" tabIndex={-1} onCancel={(e) => e.preventDefault()}><h2>{mode === "manette" ? t("Appuie sur un bouton") : t("Appuie sur une touche")}</h2><p>{t`Pour ${nom}.`}</p>{(souci || absente) && <p role="alert"><strong>{souci || t("Aucune manette reconnue.")}</strong></p>}<div className="barre"><button data-retour onClick={fermer}>{t("Annuler")}</button><span>{t`Abandon dans ${reste} s`}</span></div></dialog>;
 }

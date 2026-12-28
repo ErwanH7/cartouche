@@ -26,7 +26,6 @@
     "StartersNoLegendaries": false,
     "StaticPokemonMod": "COMPLETELY_RANDOM",
     "InGameTradesMod": "RANDOMIZE_GIVEN",
-    "RandomizeIntroMon": true,
     "RandomizeWildPokemon": true,
     "SimilarStrengthEncounters": false,
     "BlockWildLegendaries": false,
@@ -46,7 +45,6 @@
     "BanOPShopItems": false,
     "GuaranteeEvolutionItems": false,
     "PickupItemsMod": "RANDOM",
-    "RETAIN_ALT_FORMES": true,
     "BAN_LUCKY_EGG": true,
     "NATIONAL_DEX_AT_START": true
    },
@@ -118,7 +116,6 @@
     "BanOPShopItems": false,
     "GuaranteeEvolutionItems": false,
     "PickupItemsMod": "RANDOM",
-    "RETAIN_ALT_FORMES": true,
     "BAN_LUCKY_EGG": true,
     "NATIONAL_DEX_AT_START": true
    },
@@ -194,7 +191,6 @@
     "BanOPShopItems": false,
     "GuaranteeEvolutionItems": false,
     "PickupItemsMod": "RANDOM",
-    "RETAIN_ALT_FORMES": true,
     "BAN_LUCKY_EGG": true
    },
    "standard": {

@@ -1,6 +1,6 @@
 // Contrôle des options et traduction pour le moteur.
 const { Souci } = require("./util.cjs"), { t: dire } = require("./langue.cjs"), catalogue = require("./catalogue.cjs"), ironmon = require("./ironmon.json");
-const { TOUTES, active, conflits, completer, permis } = catalogue;
+const { TOUTES, active, conflits, completer, permis, remplie } = catalogue;
 
 function valider(o) {
   if (!o || typeof o !== "object" || Array.isArray(o)) throw new Souci("Ce préréglage est illisible.");
@@ -22,6 +22,11 @@ function traduire(o, famille) {
   }
   // FVX ne relie que des Pokémon de même courbe d'expérience : sans courbe commune, il ne trouve parfois aucune évolution.
   if (f.includes("EvolutionsMod=RANDOM")) f.push("StandardizeEXPCurves=true");
+  // Le Pokémon que le professeur montre au début suit les autres. FVX ne sait le changer que dans X et Y.
+  const hasard = ["RandomizeWildPokemon", "StartersMod"].some((k) => remplie(k, o, famille));
+  if (famille === "xy" && hasard) f.push("RandomizeIntroMon=true");
+  // Une Méga attrapée ou reçue garde sa forme au rechargement ; une Méga-Évolution faite en combat s'arrête toujours après le combat.
+  if (hasard || remplie("StaticPokemonMod", o, famille)) f.push("tweak:RETAIN_ALT_FORMES=true");
   // Réglages officiels d'IronMon qui n'ont pas d'équivalent dans le catalogue.
   if (o.ironmon !== "non") { const m = ironmon.moteur[famille === "usum" ? "sm" : famille]; for (const [k, v] of Object.entries({ ...m.tous, ...m[o.ironmon] })) f.push(`${k}=${v}`); }
   return { fvx: f, cartouche: c };

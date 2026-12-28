@@ -3,7 +3,6 @@
   {
    "id": "pokemon",
    "nom": "Pokémon",
-   "aide": "Types, statistiques et talents de chaque espèce.",
    "options": [
     {
      "id": "SpeciesTypesMod",
@@ -22,8 +21,7 @@
        "COMPLETELY_RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "Par famille : une évolution garde le type de son Pokémon de base."
+     ]
     },
     {
      "id": "BaseStatisticsMod",
@@ -43,14 +41,13 @@
        "Au hasard"
       ]
      ],
-     "aide": "Le total ne change pas : un Pokémon rapide peut devenir solide."
+     "aide": "Le total ne change pas."
     },
     {
      "id": "BaseStatsFollowEvolutions",
      "nom": "Statistiques par famille",
      "type": "oui",
      "defaut": true,
-     "aide": "Les évolutions gardent la répartition de leur base. Impossible si les totaux ou les évolutions changent.",
      "si": "BaseStatisticsMod",
      "sauf": [
       "BSTMod",
@@ -78,8 +75,7 @@
        "RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "Ajustée : un peu plus ou un peu moins. Échangée : les totaux passent d'une espèce à l'autre."
+     ]
     },
     {
      "id": "BSTBuffNerfMaxPercentage",
@@ -112,7 +108,6 @@
      "nom": "Talents par famille",
      "type": "oui",
      "defaut": true,
-     "aide": "Une évolution garde le talent de sa base.",
      "si": "AbilitiesMod"
     },
     {
@@ -120,7 +115,6 @@
      "nom": "Autoriser Garde Mystik",
      "type": "oui",
      "defaut": false,
-     "aide": "Certains Pokémon deviennent presque invincibles.",
      "si": "AbilitiesMod"
     },
     {
@@ -151,7 +145,6 @@
      "nom": "Même vitesse de niveau pour tous",
      "type": "oui",
      "defaut": false,
-     "aide": "Les légendaires gardent la leur.",
      "sauf": [
       "EvolutionsMod"
      ]
@@ -161,7 +154,6 @@
   {
    "id": "evolutions",
    "nom": "Évolutions",
-   "aide": "En quoi et quand les Pokémon évoluent.",
    "options": [
     {
      "id": "EvolutionsMod",
@@ -176,8 +168,7 @@
        "RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "Tous les Pokémon gagnent alors leurs niveaux à la même vitesse : sans cela, le randomizer échoue souvent."
+     ]
     },
     {
      "id": "EvosSimilarStrength",
@@ -211,15 +202,13 @@
      "id": "ChangeImpossibleEvolutions",
      "nom": "Évolutions par échange possibles seul",
      "type": "oui",
-     "defaut": true,
-     "aide": "Remplacées par un niveau ou un objet."
+     "defaut": true
     },
     {
      "id": "MakeEvolutionsEasier",
      "nom": "Évoluer plus tôt",
      "type": "oui",
-     "defaut": false,
-     "aide": "Les évolutions très tardives arrivent plus bas."
+     "defaut": false
     },
     {
      "id": "MakeEvolutionsEasierLvl",
@@ -236,29 +225,25 @@
      "id": "RemoveTimeBasedEvolutions",
      "nom": "Ignorer l'heure de la journée",
      "type": "oui",
-     "defaut": false,
-     "aide": "Pour les évolutions de jour ou de nuit."
+     "defaut": false
     }
    ]
   },
   {
    "id": "attaques",
    "nom": "Attaques",
-   "aide": "Les attaques elles-mêmes : type, puissance, précision.",
    "options": [
     {
      "id": "RandomizeMoveTypes",
      "nom": "Types au hasard",
      "type": "oui",
-     "defaut": false,
-     "aide": "Lance-Flammes peut devenir de type Eau."
+     "defaut": false
     },
     {
      "id": "RandomizeMovePowers",
      "nom": "Puissances au hasard",
      "type": "oui",
-     "defaut": false,
-     "aide": "En général entre 20 et 150."
+     "defaut": false
     },
     {
      "id": "RandomizeMoveAccuracies",
@@ -270,8 +255,7 @@
      "id": "RandomizeMovePPs",
      "nom": "PP au hasard",
      "type": "oui",
-     "defaut": false,
-     "aide": "Entre 5 et 40."
+     "defaut": false
     },
     {
      "id": "RandomizeMoveCategory",
@@ -304,8 +288,7 @@
        "INVERSE",
        "Inversée"
       ]
-     ],
-     "aide": "Qui est fort contre qui. Inversée : les résistances deviennent des faiblesses."
+     ]
     },
     {
      "id": "InverseTypesRandomImmunities",
@@ -319,7 +302,6 @@
   {
    "id": "apprises",
    "nom": "Attaques apprises",
-   "aide": "Ce que chaque Pokémon peut apprendre, par niveau, CT ou donneur.",
    "options": [
     {
      "id": "MovesetsMod",
@@ -501,7 +483,6 @@
   {
    "id": "starters",
    "nom": "Starters et cadeaux",
-   "aide": "Les trois starters, les Pokémon offerts, les échanges.",
    "options": [
     {
      "id": "StartersMod",
@@ -524,8 +505,7 @@
        "COMPLETELY_RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "Trois stades : ils évoluent deux fois, comme les vrais."
+     ]
     },
     {
      "id": "StartersTypeMod",
@@ -585,8 +565,7 @@
        "COMPLETELY_RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "Entre égaux : un légendaire est remplacé par un légendaire."
+     ]
     },
     {
      "id": "SwapStaticMegaEvos",
@@ -642,23 +621,12 @@
      "type": "oui",
      "defaut": false,
      "si": "InGameTradesMod"
-    },
-    {
-     "id": "RandomizeIntroMon",
-     "nom": "Pokémon de l'introduction",
-     "type": "oui",
-     "defaut": false,
-     "pour": [
-      "xy"
-     ],
-     "aide": "Celui que le professeur montre au début."
     }
    ]
   },
   {
    "id": "sauvages",
    "nom": "Pokémon sauvages",
-   "aide": "Ce qui sort des hautes herbes, de l'eau et des grottes.",
    "options": [
     {
      "id": "RandomizeWildPokemon",
@@ -692,7 +660,6 @@
        "À chaque fois"
       ]
      ],
-     "aide": "Plus la zone est petite, plus il y a de variété.",
      "si": "RandomizeWildPokemon"
     },
     {
@@ -758,7 +725,8 @@
     },
     {
      "id": "AllowWildAltFormes",
-     "nom": "Formes alternatives",
+     "nom": "Méga et autres formes",
+     "aide": "Une Méga attrapée reste en Méga.",
      "type": "oui",
      "defaut": false,
      "si": "RandomizeWildPokemon"
@@ -803,7 +771,6 @@
   {
    "id": "dresseurs",
    "nom": "Dresseurs",
-   "aide": "Équipes, niveaux et noms des dresseurs.",
    "options": [
     {
      "id": "TrainersMod",
@@ -830,8 +797,7 @@
        "KEEP_THEMED",
        "Thèmes gardés"
       ]
-     ],
-     "aide": "Variées : toutes les espèces reviennent autant. Thèmes gardés : un spécialiste Eau reste Eau."
+     ]
     },
     {
      "id": "TrainersUsePokemonOfSimilarStrength",
@@ -881,7 +847,6 @@
      "type": "oui",
      "defaut": false,
      "si": "TrainersMod=RANDOM",
-     "aide": "Un dresseur qui méga-évolue le fait encore, avec un autre Pokémon.",
      "sauf": [
       "TrainersUseLocalPokemon"
      ]
@@ -910,8 +875,7 @@
        "RANDOM:SINGLE_BATTLE",
        "Au hasard"
       ]
-     ],
-     "aide": "En duo : deux Pokémon contre deux, partout."
+     ]
     },
     {
      "id": "TrainersLevelModifier",
@@ -1002,21 +966,20 @@
      "nom": "Noms au hasard",
      "type": "oui",
      "defaut": false,
-     "aide": "Noms choisis dans une liste en anglais."
+     "aide": "En anglais."
     },
     {
      "id": "RandomizeTrainerClassNames",
      "nom": "Métiers au hasard",
      "type": "oui",
      "defaut": false,
-     "aide": "Choisis dans une liste en anglais."
+     "aide": "En anglais."
     }
    ]
   },
   {
    "id": "dominants",
    "nom": "Pokémon dominants",
-   "aide": "Les boss des épreuves et leurs renforts.",
    "options": [
     {
      "id": "TotemPokemonMod",
@@ -1073,8 +1036,7 @@
        "RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "La statistique augmentée au début du combat."
+     ]
     },
     {
      "id": "RandomizeTotemHeldItems",
@@ -1109,7 +1071,6 @@
   {
    "id": "objets",
    "nom": "Objets et boutiques",
-   "aide": "Objets au sol, magasins et ramassage.",
    "options": [
     {
      "id": "FieldItemsMod",
@@ -1132,8 +1093,7 @@
        "RANDOM_EVEN",
        "Variés"
       ]
-     ],
-     "aide": "Mélangés : les mêmes objets, à d'autres endroits."
+     ]
     },
     {
      "id": "BanBadRandomFieldItems",
@@ -1159,8 +1119,7 @@
        "RANDOM",
        "Au hasard"
       ]
-     ],
-     "aide": "Les boutiques ordinaires ne changent pas."
+     ]
     },
     {
      "id": "BanBadRandomShopItems",
@@ -1203,7 +1162,6 @@
   {
    "id": "monde",
    "nom": "Monde et dialogues",
-   "aide": "Les bâtiments et ce que disent les personnages.",
    "options": [
     {
      "id": "portes",
@@ -1224,7 +1182,7 @@
        "Mélangés partout"
       ]
      ],
-     "aide": "Tu entres dans une maison et tu arrives dans une autre. En ressortant, tu reviens là où tu étais. Plus le mélange est large, plus un bâtiment important risque d'être hors d'atteinte.",
+     "aide": "Plus le mélange est large, plus tu risques d'être bloqué.",
      "moteur": "cartouche",
      "pour": [
       "xy",
@@ -1250,7 +1208,6 @@
        "Mélangés partout"
       ]
      ],
-     "aide": "Les répliques passent d'un personnage à l'autre. Les consignes de l'histoire deviennent fausses.",
      "moteur": "cartouche"
     }
    ]
@@ -1258,7 +1215,6 @@
   {
    "id": "regles",
    "nom": "Règles de la run",
-   "aide": "Pour les défis et les Nuzlockes. Les tentatives, le temps et les morts sont toujours comptés.",
    "options": [
     {
      "id": "ironmon",
@@ -1286,8 +1242,7 @@
        "Survival"
       ]
      ],
-     "moteur": "regle",
-     "aide": "Ajoute les réglages officiels du défi et affiche ses règles pendant la partie. Pour tout avoir d'un coup, prends un préréglage IronMon."
+     "moteur": "regle"
     },
     {
      "id": "strict",
@@ -1295,7 +1250,7 @@
      "type": "oui",
      "defaut": false,
      "moteur": "regle",
-     "aide": "Aucun retour en arrière : charger une sauvegarde instantanée est bloqué. Quitter et reprendre reste possible."
+     "aide": "Pas de chargement en jeu."
     },
     {
      "id": "limites",
@@ -1303,14 +1258,13 @@
      "type": "oui",
      "defaut": false,
      "moteur": "regle",
-     "aide": "Cartouche affiche le niveau à ne pas dépasser avant chaque boss : celui de son Pokémon le plus fort dans ta run. À toi de le respecter, le jeu ne bloque rien."
+     "aide": "Affichées, pas imposées."
     }
    ]
   },
   {
    "id": "confort",
    "nom": "Confort",
-   "aide": "Sans effet sur le hasard.",
    "options": [
     {
      "id": "FASTEST_TEXT",
@@ -1332,7 +1286,8 @@
     },
     {
      "id": "FAST_EGG_HATCHING",
-     "nom": "Œufs qui éclosent vite",
+     "nom": "Œufs presque immédiats",
+     "aide": "Moins de 256 pas.",
      "type": "oui",
      "defaut": false,
      "moteur": "tweak",
@@ -1341,13 +1296,6 @@
       "sm",
       "usum"
      ]
-    },
-    {
-     "id": "RETAIN_ALT_FORMES",
-     "nom": "Garder les Méga-Évolutions au rechargement",
-     "type": "oui",
-     "defaut": false,
-     "moteur": "tweak"
     },
     {
      "id": "BAN_LUCKY_EGG",

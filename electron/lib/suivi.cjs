@@ -1,6 +1,6 @@
 // La fiche affichée à côté du jeu : relie ce qui est lu en mémoire aux données du jeu (types, attaques, évolutions).
 // De l'adversaire, elle ne montre que ce qu'un joueur peut savoir : espèce, niveau, types, et les attaques déjà utilisées.
-const { langue } = require("./langue.cjs"), { compter } = require("./objets.cjs");
+const { langue } = require("./langue.cjs"), { compter } = require("./objets.cjs"), { alerte } = require("./interdits.cjs");
 const TYPES = ["NORMAL", "FIRE", "WATER", "ELECTRIC", "GRASS", "ICE", "FIGHTING", "POISON", "GROUND", "FLYING", "PSYCHIC", "BUG", "ROCK", "GHOST", "DRAGON", "DARK", "STEEL", "FAIRY"];
 /** Efficacité depuis la génération 6. Une ligne par type d'attaque, dans l'ordre de TYPES : 1 normal, 2 double, 5 moitié, 0 nul. */
 const TABLE = [
@@ -33,7 +33,7 @@ function rencontrer(r, combat, m) {
   return change;
 }
 /** « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu d'origine. */
-function decrire({ equipe, combat, sac }, donnees, sur, m, { objets, rencontres = {} } = {}) {
+function decrire({ equipe, combat, sac }, donnees, sur, m, { objets, rencontres = {}, famille, ironmon } = {}) {
   const l = langue() === "en" ? 1 : 0, sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece], nom = (p) => sp(p)?.n[l] ?? `n° ${p.espece}`;
   const attaque = (a, contre) => { const d = donnees.attaques[a.id]; return { nom: d?.[l] ?? "?", type: sur ? d?.[2] : null, genre: sur ? d?.[3] : null, puissance: sur ? d?.[4] ?? 0 : 0, precision: sur ? d?.[5] ?? 0 : 0, pp: a.pp, ppMax: a.ppMax ?? (d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp), effet: sur && contre && d && d[3] !== "STATUS" ? efficacite(d[2], contre) : null }; };
   const image = (p) => `${p.espece}-${p.forme ?? 0}-${p.femelle ? 1 : 0}-${p.brillant ? 1 : 0}`;
@@ -48,6 +48,7 @@ function decrire({ equipe, combat, sac }, donnees, sur, m, { objets, rencontres 
     moi: {
       image: image(p), nom: nom(p), niveau: c?.niveau ?? p.niveau, pv: c?.pv ?? p.pv, pvMax: c?.pvMax ?? p.stats[0], types: sur ? f?.t ?? [] : [], talent: donnees.talents[c?.talent ?? p.talent]?.[l] ?? "", stats: p.stats, base: sur && f ? f.s : null, total: sur && f ? total(f.s) : null, nature: nature(p.nature), boosts: c?.boosts ?? null,
       attaques: (c?.attaques ?? p.attaques).map((a) => attaque(a, fe?.t)), evolution: evolue(f), ...apprend(f, c?.niveau ?? p.niveau),
+      alerte: sur && f ? alerte({ famille, niveau: ironmon, talent: c?.talent ?? p.talent, nomTalent: donnees.talents[c?.talent ?? p.talent]?.[l] ?? "", total: total(f.s), evolue: !!f.e?.length }) : null,
       objet: objet ? objets?.objets[objet]?.[l] ?? null : null, natureNom: objets?.natures[p.nature]?.[l] ?? null, soins: sac && objets ? compter(sac, objets.soins, pvMax) : null,
     },
     equipe: equipe.map((x, k) => ({ nom: nom(x), niveau: x.niveau, pv: combat?.moi[k]?.pv ?? x.pv, pvMax: combat?.moi[k]?.pvMax ?? x.stats[0], actif: k === i })),
@@ -66,5 +67,12 @@ function tombes({ equipe, combat }, m, deja) {
   });
   return r;
 }
+/** Vrai quand toute l'équipe retrouve d'un coup tous ses PV et tous ses PP, hors combat : un Centre Pokémon, ou quelqu'un qui soigne pareil. Une Potion ne rend pas les PP. */
+function soigne({ equipe, combat }, donnees, m) {
+  if (combat) return false; // l'équipe n'est remise à jour qu'à la fin du combat
+  const l = equipe.filter((p) => !p.oeuf), pp = (a) => { const d = donnees.attaques[a.id]; return d ? d[6] + Math.floor((d[6] * a.plus) / 5) : a.pp; };
+  const plein = l.length > 0 && l.every((p) => p.pv === p.stats[0] && p.attaques.every((a) => a.pp >= pp(a))), manque = l.some((p) => p.attaques.some((a) => a.pp < pp(a))), qui = JSON.stringify(l.map((p) => [p.pid, p.attaques.map((a) => [a.id, a.plus])]));
+  const oui = plein && !!m.sante?.manque && m.sante.qui === qui; m.sante = { manque, qui }; return oui;
+}
 const fini = ({ equipe, combat }) => { const l = equipe.filter((p) => !p.oeuf); return l.length > 0 && l.every((p) => (combat?.moi[equipe.indexOf(p)]?.pv ?? p.pv) === 0); };
-module.exports = { TYPES, TABLE, efficacite, nature, nouvelle, rencontrer, decrire, nomDe, tombes, fini };
+module.exports = { TYPES, TABLE, efficacite, nature, nouvelle, rencontrer, decrire, nomDe, tombes, soigne, fini };

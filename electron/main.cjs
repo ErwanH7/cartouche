@@ -73,13 +73,13 @@ function etat() {
   return {
     reglages: { ...g, touches: touches.completer(g.touches) }, langue: langueVoulue(), version: app.getVersion(), maj: maj.etat(), carte: laCarte, prets: outils.prets(), tache: tache && { ...tache, texte: t(tache.texte) }, session: session.courante(), tirage: tirageDe(session.courante()), enchaine, mesPrereglages: prereglages.lister(), supprimees: runs.supprimees(), adresseObs: obs.ADRESSE,
     outils: Object.values(outils.outils).map(({ nom, version, licence, depot }) => ({ nom, version, licence, depot })),
-    dossier: d.chemin, absents: jeux().filter((j) => !la(j)).map((j) => t(j.nom)), autres: d.autres.filter(la).map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom) })),
+    dossier: d.chemin, absents: jeux().filter((j) => !la(j)).map((j) => t(j.nom)), autres: d.autres.filter(la).map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom), logo: visuels.versionLogo(cle) })),
     jeux: jeux().filter(la).map((j) => {
       const choix = g.fonds?.[j.cle] ?? "auto", f = visuels.fond(j.cle, choix, liste);
-      return { cle: j.cle, nom: t(j.nom), famille: rom.famille(j.cle), intacte: j.intacte, depart: relance.aDepart(j.cle), logo: !!visuels.deRom(j.cle, "logo"), choixFond: choix, illustration: !!visuels.deRom(j.cle, "fond"), fond: f && { genre: f.genre, version: f.version } };
+      return { cle: j.cle, nom: t(j.nom), famille: rom.famille(j.cle), intacte: j.intacte, depart: relance.aDepart(j.cle), logo: visuels.versionLogo(j.cle), choixFond: choix, illustration: !!visuels.deRom(j.cle, "fond"), fond: f && { genre: f.genre, version: f.version } };
     }),
     // La seed et le journal restent hors de l'interface tant que l'utilisateur ne les demande pas.
-    runs: liste.map(({ seed, mod, niveaux, tombes, ...r }) => ({ ...r, options: optionsDe(r), morts: r.morts ?? 0, limite: limiteDe({ ...r, niveaux }), regles: reglesDe(r), emplacements: runs.emplacements(r) })),
+    runs: liste.map(({ seed, mod, niveaux, tombes, ...r }) => ({ ...r, options: optionsDe(r), morts: r.morts ?? 0, limite: limiteDe({ ...r, niveaux }), regles: reglesDe(r), soins: soinsDe(r), meneur: r.meneur ? { nom: r.meneur.n[langueVoulue() === "en" ? 1 : 0], niveau: r.meneur.niveau } : null, emplacements: runs.emplacements(r) })),
   };
 }
 const pousser = () => { if (fen && !fen.isDestroyed()) fen.webContents.send("etat", etat()); };
@@ -115,7 +115,7 @@ async function lireDossier(chemin, seul = false) {
     if (j?.empreinte === r.empreinte && j.taille === r.taille) { ecrire(chemins.jeux, jeux().map((x) => (x.cle === r.cle ? { ...x, chemin: r.chemin, modifie: r.modifie } : x))); pousser(); continue; }
     try { await ajouterRom(r.chemin); } catch (e) { soucis.push({ fichier: path.relative(chemin, r.chemin), texte: e instanceof Souci ? e.message : t("Impossible de lire ce fichier.") }); }
   }
-  ecrire(fDossier, { chemin, autres: vu.autres, retires }); pousser();
+  ecrire(fDossier, { chemin, autres: vu.autres, retires }); vu.autres.forEach(visuels.faireLogos); pousser();
   const la = new Set(jeux().map((j) => j.cle)), noms = { "3ds": vu.roms.filter((r) => la.has(r.cle)).map((r) => t(r.nom)) };
   for (const x of vu.autres) (noms[x.console] ??= []).push(t(x.nom));
   return { bilan: { trouves: dossiers.CONSOLES.filter(([c]) => noms[c]?.length).map(([c]) => ({ console: c, noms: noms[c] })), soucis, doubles: vu.doubles, ignores: vu.ignores, archives: vu.archives } };
@@ -128,7 +128,7 @@ async function ajouterRom(fichier) {
     avance({ texte: t`Lecture complète de ${t(r.nom)}`, part: null });
     const v = await fvx.verifier(r.chemin);
     avance({ texte: t`Lecture des images de ${t(r.nom)}`, part: null });
-    await fvx.visuels(r, visuels.dossier);
+    await fvx.visuels(r, visuels.dossier); visuels.faireLogos(r);
     ecrire(chemins.jeux, [...jeux().filter((j) => j.cle !== r.cle), { ...r, ...v, ajoute: Date.now() }]);
     return { nom: t(r.nom), intacte: v.intacte };
   });
@@ -136,6 +136,7 @@ async function ajouterRom(fichier) {
 
 /** Au démarrage : images des jeux ajoutés par une ancienne version, puis nouveaux jeux du dossier. */
 async function rattraperVisuels() {
+  if ([...jeux(), ...leDossier().autres].map(visuels.faireLogos).some(Boolean)) pousser();
   for (const j of jeux()) if (!visuels.faits(j.cle) && outils.prets() && fs.existsSync(j.chemin)) await travail(t`Lecture des images de ${t(j.nom)}`, () => fvx.visuels(j, visuels.dossier));
   const { chemin } = leDossier(); if (chemin && fs.existsSync(chemin) && !tache && !session.courante()) await lireDossier(chemin, true);
 }
@@ -216,7 +217,7 @@ async function lireFiche() {
     const run = runs.obtenir(c.run); lecture = { pid: c.pid, m: suivi.nouvelle(), jeu: run.jeu, famille: rom.famille(run.jeu), dernier: "" }; envoyerFiche(null);
     if (!(await rpc.choisirProcessus(run.titre))) { lecture = null; return; }
     const l = lecture, d = await donneesDe(run); let o = null; try { o = objets.donnees(jeu(run.jeu).chemin, l.famille, path.join(chemins.commun, `objets-${l.famille}.json`)); } catch (e) { console.error("Objets :", e.message); }
-    Object.assign(l, d, { objets: o, carnet: path.join(runs.dossier(run.id), "rencontres.json"), rencontres: lire(path.join(runs.dossier(run.id), "rencontres.json"), {}) });
+    Object.assign(l, d, { objets: o, ironmon: run.options?.ironmon, carnet: path.join(runs.dossier(run.id), "rencontres.json"), rencontres: lire(path.join(runs.dossier(run.id), "rencontres.json"), {}) });
   }
   const l = lecture; if (!l?.donnees) return;
   const equipe = await memoire.equipe(l.famille), combat = await memoire.combat(l.famille, equipe).catch(() => null);
@@ -225,7 +226,9 @@ async function lireFiche() {
   const vu = { equipe, combat, sac }; l.vu = vu;
   if (suivi.rencontrer(l.rencontres, combat, l.m)) ecrire(l.carnet, l.rencontres);
   montrerFiche(l);
-  const run = runs.obtenir(c.run), tombes = suivi.tombes(vu, l.m, run.tombes ?? []);
+  const run = runs.obtenir(c.run); noterMeneur(run, vu, l);
+  if (l.sur && suivi.soigne(vu, l.donnees, l.m) && l.ironmon === "survie") direEnJeu(soins(run.id, 1));
+  const tombes = suivi.tombes(vu, l.m, run.tombes ?? []);
   if (tombes.length) {
     const total = (run.morts ?? 0) + tombes.length, finie = suivi.fini(vu) && !!reglesDe(run);
     runs.modifier(run.id, { morts: total, tombes: [...(run.tombes ?? []), ...tombes.map((p) => p.pid)], ...(finie ? { finie: true } : {}) }); pousser();
@@ -233,6 +236,19 @@ async function lireFiche() {
     if (finie) setTimeout(() => { if (session.courante()?.pid === l.pid) session.ouvrirMenu().catch(() => {}); }, 3500);
   }
 }
+/** Pour les statistiques : le Pokémon de tête et son niveau, notés seulement quand ils changent. */
+function noterMeneur(run, { equipe }, l) {
+  const p = equipe.find((x) => x.pv > 0 && !x.oeuf); if (!p || !run.options) return;
+  const n = (l.donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? l.donnees.especes[p.espece])?.n; if (!n || (run.meneur?.niveau === p.niveau && run.meneur.n[0] === n[0])) return;
+  runs.modifier(run.id, { meneur: { n, niveau: p.niveau } });
+}
+/** Survival : 10 soins au Centre Pokémon, un de plus après le 8e badge. */
+const soinsDe = (r) => (r.options?.ironmon === "survie" ? { faits: r.soins ?? 0, max: r.soinPlus ? 11 : 10, plus: !!r.soinPlus } : null);
+function soins(id, de) {
+  const r = runs.modifier(id, { soins: Math.max(0, (runs.obtenir(id).soins ?? 0) + (de > 0 ? 1 : -1)) }), s = soinsDe(r) ?? { faits: r.soins, max: 10 }; pousser();
+  return s.faits > s.max ? t`Soin ${s.faits} : la limite de ${s.max} est dépassée` : t`Soin ${s.faits} sur ${s.max}`;
+}
+function soinPlus(id) { runs.modifier(id, { soinPlus: !runs.obtenir(id).soinPlus }); pousser(); }
 /** Une lecture par seconde, jamais deux à la fois. */
 async function tourFiche(pid) {
   while (session.courante()?.pid === pid) { try { await lireFiche(); } catch {} await new Promise((r) => setTimeout(r, 1000)); }
@@ -293,7 +309,8 @@ const actions = {
   retirerJeu: (cle) => { const d = leDossier(); if (d.chemin) ecrire(fDossier, { ...d, retires: [...new Set([...d.retires, cle])] }); ecrire(chemins.jeux, jeux().filter((j) => j.cle !== cle)); pousser(); },
   renommer: (id, nom) => { nom = String(nom).trim().slice(0, 40); if (!nom) throw new Souci("Donne un nom à la run."); runs.modifier(id, { nom }); pousser(); },
   sauver: async (n) => { if (!Number.isInteger(n) || n < 0 || n > 9) throw new Souci("Emplacement invalide."); await session.sauver(n); },
-  charger, morts, boss, batimentsOrigine, relancer, marquer,
+  charger, morts, boss, batimentsOrigine, relancer, marquer, soins, soinPlus,
+  ouvrirRegles: (i) => shell.openExternal([REGLES.source, REGLES.jeux.source][i ? 1 : 0]),
   reprendre: () => session.reprendre(),
   garderDepart: () => { const c = session.courante(); if (!c) throw new Souci("Le jeu n'est pas encore prêt."); const r = runs.obtenir(c.run); relance.garderDepart(r, rom.famille(r.jeu)); pousser(); },
   oublierDepart: (cle) => { jeu(cle); relance.oublierDepart(cle); pousser(); },
@@ -415,7 +432,7 @@ else {
         if (u.host === "ecran") { const i = session.image(); return i ? new Response(i, { headers: { "content-type": "image/png", "cache-control": "no-store" } }) : new Response(null, { status: 404 }); }
         if (u.host === "image") f = runs.imageEtat(a, Number(b));
         else if (u.host === "modele") { const j = jeux().find((x) => x.cle === a); if (j) f = await modeles.image(visuels.dossier, j, rom.famille(a), b); }
-        else { const j = jeux().find((x) => x.cle === a), x = !j ? null : b === "logo" ? { fichier: visuels.deRom(a, "logo") } : visuels.fond(a, reglages().fonds?.[a] ?? "auto"); f = x?.heros ? await modeles.image(visuels.dossier, j, rom.famille(a), x.heros) : x?.fichier; }
+        else { const j = [...jeux(), ...leDossier().autres].find((x) => x.cle === a), x = !j ? null : b === "logo" ? { fichier: visuels.logoDe(a) } : visuels.fond(a, reglages().fonds?.[a] ?? "auto"); f = x?.heros ? await modeles.image(visuels.dossier, j, rom.famille(a), x.heros) : x?.fichier; }
       } catch {}
       if (!f || !fs.existsSync(f)) return new Response(null, { status: 404 });
       // La page dessine ces images dans une texture : sans cet en-tête, le navigateur l'interdit.

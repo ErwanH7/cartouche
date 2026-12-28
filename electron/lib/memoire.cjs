@@ -34,7 +34,7 @@ function decrire(r) {
 const SIX = { pas: 580, tout: 24, boosts: 0xf8, attaques: 0x10a }, SEPT = { pas: 0x330, tout: 18, boosts: 0x1de, attaques: 0x1f0, rang: 12 };
 const JEUX = {
   xy: { equipe: 0x8ce1ce8, combat: { ...SIX, listes: [0x8203ed4, 0x82059e4] } }, oras: { equipe: 0x8cf727c, combat: { ...SIX, listes: [0x8204200, 0x8205d10] } },
-  sm: { equipe: 0x34195e10 }, usum: { equipe: 0x33f7fa44, combat: { ...SEPT, listes: [0x3000975c] } },
+  sm: { equipe: 0x34195e10, combat: { ...SEPT, listes: [0x3000975c] } }, usum: { equipe: 0x33f7fa44, combat: { ...SEPT, listes: [0x3000975c] } },
 };
 // En mémoire, 112 octets propres au jeu séparent le Pokémon de ses statistiques d'équipe.
 const STATS = PK + 112;

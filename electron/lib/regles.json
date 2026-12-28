@@ -50,6 +50,7 @@
   "À la Ligue : pas d'objet de boost, et une seule attaque de boost par combat."
  ],
  "jeux": {
+  "source": "https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621",
   "xy": {
    "ultimate": [
     "La Cave Connecterre n'est pas un donjon. L'Hôtel Désolation en est un seul, la Route Victoire aussi : une fois entré, on va jusqu'à la Ligue."

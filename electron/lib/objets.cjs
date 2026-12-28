@@ -30,7 +30,7 @@ function donnees(rom, famille, f) {
   const { Rom } = require("./romfs.cjs"), r = new Rom(rom); try { const d = lire(r, famille); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d)); return d; } finally { r.fermer(); }
 }
 /** Poche des soins, suivie de celle des baies. « garde » (génération 7) : cette adresse doit contenir celle de la poche, sinon le sac n'est pas prêt. */
-const SACS = { xy: { ou: 0x8c67ebc, n: 64 + 72 }, oras: { ou: 0x8c6b5f0, n: 64 + 72 }, usum: { ou: 0x330124a8, n: 60 + 67, garde: 0x3301275c } };
+const SACS = { xy: { ou: 0x8c67ebc, n: 64 + 72 }, oras: { ou: 0x8c6b5f0, n: 64 + 72 }, sm: { ou: 0x330d647c, n: 64 + 67, garde: 0x330d6714 }, usum: { ou: 0x330124a8, n: 60 + 67, garde: 0x3301275c } };
 async function sac(famille) {
   const s = SACS[famille]; if (!s) return null;
   if (s.garde && (await rpc.lireMemoire(s.garde, 4)).readUInt32LE() !== s.ou) return null;

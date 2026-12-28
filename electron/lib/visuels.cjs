@@ -1,6 +1,6 @@
 // Images d'un jeu : celles de la ROM du joueur, celles de ses parties, ou la sienne. Rien n'est livré avec l'appli.
 const fs = require("fs"), path = require("path");
-const chemins = require("./chemins.cjs"), runs = require("./runs.cjs"), { Souci } = require("./util.cjs");
+const logo = require("./logo.cjs"), langue = require("./langue.cjs"), chemins = require("./chemins.cjs"), runs = require("./runs.cjs"), { Souci } = require("./util.cjs");
 const dossier = path.join(chemins.base, "visuels"), TYPES = [".png", ".jpg", ".jpeg", ".webp"];
 const siLa = (f) => (fs.existsSync(f) ? f : null);
 const deRom = (cle, genre) => siLa(path.join(dossier, `${cle}-${genre}.png`));
@@ -28,4 +28,16 @@ function choisirPerso(cle, source) {
   fs.copyFileSync(source, path.join(dossier, `${cle}-perso${ext}`));
 }
 const faits = (cle) => fs.existsSync(path.join(dossier, `${cle}.fait`));
-module.exports = { dossier, deRom, perso, fond, choisirPerso, faits };
+/** Logo du jeu dans la langue de l'appli. « logo » tout court : version française plus fine d'Ultra-Soleil et Ultra-Lune. */
+const logoDe = (cle) => (langue.langue() === "en" ? ["logo-en", "logo-fr", "logo"] : ["logo", "logo-fr", "logo-en"]).map((g) => deRom(cle, g)).find(Boolean) ?? null;
+/** Une adresse différente par image, sinon la page garderait l'ancienne en changeant de langue. */
+const versionLogo = (cle) => { const f = logoDe(cle); return f ? `${path.basename(f, ".png")}-${Math.trunc(fs.statSync(f).mtimeMs)}` : null; };
+/** Tire les logos de la ROM, une seule fois par jeu. Sans gravité si ça échoue : le nom du jeu reste écrit. @returns {boolean} vrai s'il y a du nouveau */
+function faireLogos({ cle, chemin, console: c = "3ds" }) {
+  const fait = path.join(dossier, `${cle}.logos`);
+  if ((c !== "3ds" && c !== "ds") || fs.existsSync(fait) || !fs.existsSync(chemin)) return false;
+  fs.mkdirSync(dossier, { recursive: true });
+  for (const l of c === "ds" ? ["fr"] : ["fr", "en"]) { try { const p = c === "ds" ? logo.deDs(chemin) : logo.de3ds(chemin, l); if (p) fs.writeFileSync(path.join(dossier, `${cle}-logo-${l}.png`), p); } catch {} }
+  fs.writeFileSync(fait, ""); return true;
+}
+module.exports = { logoDe, versionLogo, faireLogos, dossier, deRom, perso, fond, choisirPerso, faits };

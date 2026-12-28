@@ -220,4 +220,4 @@ function charger(rom, famille, { espece, forme = 0, femelle = false, brillant = 
   const m = sept ? modele7(modele[0], [...paquet(modele[2]), ...paquet(modele[3])].map(programme7)) : modele6(modele[0]);
   return { parties: poser(m, sept ? pose7(anim[0]) : pose6(anim[0], 0)), textures, os: m.os };
 }
-module.exports = { charger, ARCHIVES, nombre, paquet, rang };
+module.exports = { charger, image, ARCHIVES, nombre, paquet, rang };

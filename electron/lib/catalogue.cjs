@@ -26,4 +26,4 @@ function remplie(si, o, famille) {
 }
 /** Associations que FVX ne supporte pas (il plante ou tourne sans fin) : l'appli les refuse avant de commencer. */
 const conflits = (o, famille) => CONFLITS.filter((c) => c.si.every((s) => remplie(s, o, famille))).map((c) => c.texte);
-module.exports = { IRONMON, reglesIronmon, TOUTES, DEFAUTS, PREREGLAGES, defaut, pourJeu, permis, completer, active, conflits };
+module.exports = { IRONMON, reglesIronmon, TOUTES, DEFAUTS, PREREGLAGES, defaut, pourJeu, permis, completer, active, remplie, conflits };

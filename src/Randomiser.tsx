@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LiensRegles } from "./Partie";
 import { active, conflits, defaut, DEFAUTS, IRONMON, pourJeu, PREREGLAGES, reglesIronmon, TOUTES, type Option } from "../electron/lib/catalogue.cjs";
 import { agir, pluriel, type Etat, type Jeu, type Options } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
@@ -8,16 +9,16 @@ import { combien } from "../electron/lib/favoris.cjs";
 import { EntrerCode, MontrerCode, type Partage } from "./Codes";
 
 const FOURNIS = [
-  { id: "leger", nom: "Léger", aide: "De nouvelles rencontres, une difficulté normale." },
-  { id: "nuzlocke", nom: "Nuzlocke", aide: "Rencontres et dresseurs au hasard, limites de niveau, pas de retour en arrière." },
-  { id: "hardcore", nom: "Hardcore", aide: "Presque tout change mais reste juste. Adversaires 30 % plus hauts." },
-  { id: "chaos", nom: "Chaos", aide: "Aucune règle : types, attaques, bâtiments et dialogues compris." },
+  { id: "leger", nom: "Léger", aide: "Rencontres au hasard" },
+  { id: "nuzlocke", nom: "Nuzlocke", aide: "Limites de niveau, mode strict" },
+  { id: "hardcore", nom: "Hardcore", aide: "Dresseurs +30 %" },
+  { id: "chaos", nom: "Chaos", aide: "Tout au hasard" },
 ].map((p) => ({ ...p, options: PREREGLAGES[p.id] }));
 const AIDES_IRONMON: Record<string, string> = {
-  standard: "Une capture par route, la mort est définitive, adversaires bien plus forts.",
-  ultimate: "Standard, avec 6 Pokémon pour toute la run et des arènes sans retour.",
-  kaizo: "Un seul Pokémon à la fois, aucun K.O. sauvage. Très dur.",
-  survie: "Kaizo, avec 10 soins au Centre Pokémon en tout.",
+  standard: "Une capture par route, mort définitive.",
+  ultimate: "6 Pokémon pour toute la run.",
+  kaizo: "Un seul Pokémon à la fois.",
+  survie: "Kaizo avec 10 soins.",
 };
 const egales = (a: Options, b: Options) => TOUTES.every((d) => a[d.id] === b[d.id]);
 
@@ -36,33 +37,33 @@ export function Randomiser({ etat, jeu, lancer, fermer, demander }: { etat: Etat
   const [partage, setPartage] = useState<Partage | null>(null), [entrer, setEntrer] = useState(false), [favoris, setFavoris] = useState(false), [detail, setDetail] = useState(false);
   const niveau = ironmon.find((p) => p.niveau === o.ironmon), prendre = (p: { id: string; options: Options }) => { setO(p.options); setBase(p.id); };
   const carte = (p: { id: string; nom: string; aide: string; options: Options }, genre: string, i = 1) => <button key={p.id} role="radio" aria-checked={p === choisi} data-premier={(choisi ? p === choisi : !i) ? "" : undefined} className={"preset p-" + genre} onClick={() => prendre(p)}><strong>{t(p.nom)}</strong><span>{t(p.aide)}</span></button>;
-  const partager = async () => { const nom = choisi?.nom ?? t("Personnalisé"), code = await agir("codePrereglage", { nom, options: o }); if (typeof code === "string") setPartage({ titre: t`Partager « ${nom} »`, aide: t("Ton ami ouvre Randomiser, « Entrer un code », et retrouve les mêmes réglages, qu'il peut changer. Le hasard reste différent : pas les mêmes starters, ni les mêmes Pokémon."), code }); };
+  const partager = async () => { const nom = choisi?.nom ?? t("Personnalisé"), code = await agir("codePrereglage", { nom, options: o }); if (typeof code === "string") setPartage({ titre: t`Partager « ${nom} »`, aide: t("À coller dans Randomiser, « Entrer un code ». Mêmes réglages, autre hasard."), code }); };
 
   return (
     <section className="page large">
       <h1>{t("Randomiser")}</h1>
       <div className="presets" role="radiogroup" aria-label={t("Préréglage")}>
         {fournis.map((p, i) => carte(p, p.id, i))}
-        <button role="radio" aria-checked={!!niveau && !miens.includes(choisi as any)} data-premier={niveau && niveau === choisi ? "" : undefined} className="preset p-ironmon" onClick={() => { if (!niveau || !ironmon.includes(choisi as any)) prendre(niveau ?? ironmon[0]); }}><strong>IronMon</strong><span>{t("Le défi le plus dur, avec ses règles officielles. Quatre difficultés.")}</span></button>
+        <button role="radio" aria-checked={!!niveau && !miens.includes(choisi as any)} data-premier={niveau && niveau === choisi ? "" : undefined} className="preset p-ironmon" onClick={() => { if (!niveau || !ironmon.includes(choisi as any)) prendre(niveau ?? ironmon[0]); }}><strong>IronMon</strong><span>{t("Quatre difficultés")}</span></button>
         {miens.map((p) => carte(p, "mien"))}
-        <button className="preset p-mien" onClick={() => setNommer({ nom: "" })}><strong>{t("Créer le mien")}</strong><span>{t("Part des réglages affichés. Tu les changes ensuite.")}</span></button>
+        <button className="preset p-mien" onClick={() => setNommer({ nom: "" })}><strong>{t("Créer le mien")}</strong><span>{t("À partir des réglages affichés")}</span></button>
       </div>
       {niveau && <div className="difficulte">
-        <div><h2>{t("Difficulté")}</h2><p>{t(niveau.aide)}</p></div>
+        <div><h2>{t("Difficulté")}</h2><p>{t(niveau.aide)}</p><LiensRegles /></div>
         <div className="barre"><div className="segments gauche" role="radiogroup" aria-label={t("Difficulté")}>{ironmon.map((p) => <button key={p.id} role="radio" aria-checked={p === niveau} onClick={() => prendre(p)}>{IRONMON[p.niveau]}</button>)}</div>
           <button onClick={() => setFavoris(true)}>{t`Mes favoris (${Math.min(etat.reglages.favoris.length, combien(jeu.famille))} sur ${combien(jeu.famille)})`}</button></div>
       </div>}
       <div className="barre fine">
         {modifie && <button onClick={() => agir("garderPrereglage", { id: modifie.id, options: o })}>{t`Enregistrer dans « ${t(modifie.nom)} »`}</button>}
         {!choisi && <button onClick={() => setNommer({ nom: "" })}>{t("Garder comme nouveau")}</button>}
-        {mien && <><button onClick={() => setNommer({ id: mien.id, nom: mien.nom })}>{t("Renommer")}</button>{estFourni(mien.id) ? <button onClick={() => { agir("supprimerPrereglage", mien.id); setO(PREREGLAGES[mien.id]); }}>{t("Rendre l'original")}</button> : <button onClick={() => demander({ titre: t`Supprimer « ${mien.nom} » ?`, texte: t("Tes runs créées avec ce préréglage ne changent pas."), oui: t("Supprimer"), faire: () => agir("supprimerPrereglage", mien.id) })}>{t("Supprimer")}</button>}</>}
+        {mien && <><button onClick={() => setNommer({ id: mien.id, nom: mien.nom })}>{t("Renommer")}</button>{estFourni(mien.id) ? <button onClick={() => { agir("supprimerPrereglage", mien.id); setO(PREREGLAGES[mien.id]); }}>{t("Rendre l'original")}</button> : <button onClick={() => demander({ titre: t`Supprimer « ${mien.nom} » ?`, texte: t("Tes runs ne changent pas."), oui: t("Supprimer"), faire: () => agir("supprimerPrereglage", mien.id) })}>{t("Supprimer")}</button>}</>}
         <button aria-expanded={detail} onClick={() => { setDetail(!detail); if (!detail) requestAnimationFrame(() => document.querySelector(".cats")?.scrollIntoView({ block: "start", behavior: "smooth" })); }}>{detail ? t("Cacher les réglages") : t("Régler en détail")}</button><button onClick={partager}>{t("Partager un code")}</button><button onClick={() => setEntrer(true)}>{t("Entrer un code")}</button>
-        {!choisi && <span>{t("Réglages personnalisés, pas encore gardés.")}</span>}
+        {!choisi && <span>{t("Pas encore gardés.")}</span>}
       </div>
       {detail && <div className="deux cats">
         <ul className="runs">{cats.map((x) => { const k = changes(x); return <li key={x.id}><button aria-current={x.id === c.id} onFocus={() => setCat(x.id)} onClick={() => setCat(x.id)}><strong>{t(x.nom)}</strong>{!!k && <span aria-label={pluriel(k, "changement")}>{k}</span>}</button></li>; })}</ul>
         <div className="reglages" key={c.id}>
-          <div className="entete"><div><h2>{t(c.nom)}</h2><p>{t(c.aide)}</p></div><button disabled={!n} onClick={() => setO({ ...o, ...Object.fromEntries(c.options.map((d) => [d.id, DEFAUTS[d.id]])) })}>{t("Remettre d'origine")}</button></div>
+          <div className="entete"><div><h2>{t(c.nom)}</h2>{c.aide && <p>{t(c.aide)}</p>}</div><button disabled={!n} onClick={() => setO({ ...o, ...Object.fromEntries(c.options.map((d) => [d.id, DEFAUTS[d.id]])) })}>{t("Remettre d'origine")}</button></div>
           {c.options.filter((d) => active(d, o, jeu.famille)).map((d) => <Ligne key={d.id} d={d} v={o[d.id]} changer={(v) => changer(d.id, v)} />)}
         </div>
       </div>}
@@ -94,7 +95,7 @@ function Nommer({ id, nom, valider, fermer }: { id?: string; nom: string; valide
   return (
     <dialog ref={d} onClose={fermer}>
       <form onSubmit={(e) => { e.preventDefault(); if (v.trim()) valider(v); }}>
-        <h2>{id ? t("Renommer le préréglage") : t("Garder ces réglages")}</h2><p>{t("Tu le retrouveras ici pour tous tes jeux.")}</p>
+        <h2>{id ? t("Renommer le préréglage") : t("Garder ces réglages")}</h2>
         <input type="text" className="champ" aria-label={t("Nom du préréglage")} placeholder={t("Exemple : Run vidéo")} value={v} maxLength={30} autoFocus onChange={(e) => setV(e.target.value)} />
         <div className="barre"><button className="fort" disabled={!v.trim()}>{t("Garder")}</button><button type="button" data-retour onClick={() => d.current?.close()}>{t("Annuler")}</button></div>
       </form>

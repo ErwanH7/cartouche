@@ -20,6 +20,7 @@ import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Method;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -57,7 +58,7 @@ public class OutilCartouche {
         // Avant FVX : il enregistre ensuite tout le monde avec ses propres changements.
         String resume = Monde.portes(r.getRomHandler(), monde.getOrDefault("portes", "origine"), seed) + Monde.dialogues(r.getRomHandler(), monde.getOrDefault("dialogues", "origine"), seed);
         RomHandler rh = r.getRomHandler();
-        ResourceBundle textes = ResourceBundle.getBundle("com/uprfvx/random/gui/Bundle");
+        ResourceBundle textes = textes();
         try (PrintStream log = new PrintStream(new FileOutputStream(sortie + ".log"), false, "UTF-8")) {
             GameRandomizer.Results res = new GameRandomizer(s, null, rh, textes, true).randomize(sortie, log, seed);
             // FVX garde ses erreurs dans le résultat au lieu de les lever.
@@ -68,6 +69,16 @@ public class OutilCartouche {
         if (monde.containsKey("famille")) Fiche.ecrire(r.getRomHandler(), monde.get("famille"), monde.get("fiche"));
         if (monde.containsKey("boss")) System.out.println("NIVEAUX=" + Nuzlocke.niveaux(r.getRomHandler(), monde.get("boss")));
         System.out.println("RANDOMISE=" + seed);
+    }
+
+    /** Les textes de FVX, avec un nom pour EvolutionType.NONE : il manque dans FVX 1.6.3, et le journal de Soleil s'arrête dessus. */
+    private static ResourceBundle textes() {
+        ResourceBundle fvx = ResourceBundle.getBundle("com/uprfvx/random/gui/Bundle");
+        return new ResourceBundle() {
+            { setParent(fvx); }
+            @Override protected Object handleGetObject(String cle) { return cle.equals("Log.pe.NONE") ? "None" : null; }
+            @Override public Enumeration<String> getKeys() { return fvx.getKeys(); }
+        };
     }
 
     private static void verifier(String chemin) {

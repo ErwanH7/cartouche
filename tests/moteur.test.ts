@@ -211,3 +211,25 @@ describe("Dossier de jeux", () => {
   it("nettoie les noms de fichiers", () => expect(deFichier("C:/x/Pokemon_Noir (France) [b].nds")).toBe("Pokémon Noir"));
   it("refuse un dossier absent", async () => { await expect(parcourir(path.join(base, "rien"))).rejects.toThrow(/introuvable/); });
 });
+describe("Règles suivies pendant la partie", () => {
+  const { alerte } = req("../electron/lib/interdits.cjs"), { soigne } = req("../electron/lib/suivi.cjs");
+  const a = (o: any) => alerte({ famille: "usum", niveau: "kaizo", talent: 1, nomTalent: "X", total: 400, evolue: false, ...o });
+  it("prévient d'un talent interdit selon le jeu et le niveau", () => {
+    expect(a({ talent: 37 })).toMatch(/physique/); expect(a({ talent: 37, evolue: true })).toBe(null); expect(a({ talent: 37, total: 399 })).toBe(null); expect(a({ talent: 98 })).toBe(null);
+    expect(a({ talent: 98, niveau: "survie" })).toMatch(/interdit/); expect(a({ talent: 37, niveau: "standard" })).toBe(null);
+    expect(a({ famille: "xy", talent: 37, total: 450 })).toBe(null); expect(a({ famille: "xy", talent: 37, total: 451 })).toMatch(/interdit/); expect(a({ famille: "oras", talent: 168, total: 525 })).toBe(null);
+    expect(a({ total: 655 })).toBe(null); expect(a({ total: 656 })).toMatch(/655/); expect(a({ famille: "xy", total: 601 })).toMatch(/600/);
+  });
+  it("compte un soin au Centre, pas une Potion", () => {
+    const d = { attaques: { 1: ["", "", "", "", 0, 0, 20] } }, p = (pv: number, pp: number, pid = 1) => ({ equipe: [{ pid, pv, stats: [30], attaques: [{ id: 1, pp, plus: 0 }] }], combat: null }), m: any = {};
+    expect(soigne(p(30, 20), d, m)).toBe(false); expect(soigne(p(10, 15), d, m)).toBe(false); expect(soigne(p(30, 15), d, m)).toBe(false); expect(soigne(p(30, 20), d, m)).toBe(true); expect(soigne(p(30, 20), d, m)).toBe(false);
+    soigne(p(10, 15), d, m); expect(soigne({ ...p(30, 20), combat: {} }, d, m)).toBe(false); expect(soigne(p(30, 20, 2), d, m)).toBe(false);
+  });
+});
+describe("Réglages automatiques", () => {
+  const f = (o: any, j: string) => options.traduire(options.valider(o), j).fvx;
+  it("garde les Méga attrapées et change l'introduction de X et Y", () => {
+    const o = { RandomizeWildPokemon: true }; expect(f(o, "xy")).toContain("RandomizeIntroMon=true"); expect(f(o, "xy")).toContain("tweak:RETAIN_ALT_FORMES=true"); expect(f(o, "usum")).not.toContain("RandomizeIntroMon=true");
+    const rien = f({}, "xy"); expect(rien).not.toContain("tweak:RETAIN_ALT_FORMES=true"); expect(rien).not.toContain("RandomizeIntroMon=true");
+  });
+});
