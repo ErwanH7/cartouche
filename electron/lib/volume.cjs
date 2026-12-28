@@ -1,4 +1,5 @@
 // Volume d'un programme dans le mélangeur de Windows : melonDS n'a pas de touche pour couper le son.
+const { execFile } = require("child_process");
 const koffi = require("koffi");
 const ole = koffi.load("ole32.dll");
 const CoInitializeEx = ole.func("int __stdcall CoInitializeEx(void* r, uint32_t m)");
@@ -6,6 +7,8 @@ const CoInitializeEx = ole.func("int __stdcall CoInitializeEx(void* r, uint32_t 
 const CoCreateInstance = ole.func(
   "int __stdcall CoCreateInstance(uint8_t* c, void* o, uint32_t ctx, uint8_t* i, _Out_ void** p)",
 );
+
+const CoTaskMemFree = ole.func("void __stdcall CoTaskMemFree(void* p)");
 
 const guid = (s) => {
   const [a, b, c, d, e] = s.split("-");
@@ -99,4 +102,37 @@ function regler(pid, v, muet) {
   }
 }
 
-module.exports = { regler };
+/** Le nom de l'appareil qui joue le son de Windows, ou une chaîne vide. */
+function nomSortie() {
+  const pile = [];
+  let id = "";
+  try {
+    CoInitializeEx(null, 2);
+    const r = [null];
+    if (CoCreateInstance(ENUM, null, 23, I_ENUM, r) < 0) return Promise.resolve("");
+    pile.push(r[0]);
+    pile.push(sortie(r[0], 4, P.sortie, 0, 0));
+    const texte = sortie(pile[1], 5, P.un);
+    id = koffi.decode(texte, "char16_t", 55).split(".").pop();
+    CoTaskMemFree(texte);
+  } catch (e) {
+    console.error(e.message);
+  } finally {
+    pile.reverse().forEach(rendre);
+  }
+  if (!/^\{[0-9a-f-]{36}\}$/i.test(id)) return Promise.resolve("");
+  const cle = `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render\\${id}\\Properties`;
+  return new Promise((ok) =>
+    execFile(
+      "reg",
+      ["query", cle, "/v", "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"],
+      { windowsHide: true },
+      (e, out) => ok(e ? "" : (/REG_SZ\s+(.*\S)/.exec(out)?.[1] ?? "")),
+    ),
+  );
+}
+
+/** Branchée, une manette PlayStation devient souvent la sortie de son de Windows : le jeu paraît alors muet. */
+const surManette = async () => /dualsense|dualshock|wireless controller/i.test(await nomSortie());
+
+module.exports = { regler, nomSortie, surManette };

@@ -10,6 +10,7 @@ const { PERMIS, fReglages, DEFAUTS, langueVoulue, reglages } = require("./reglag
 const { pousser } = require("./etat.cjs");
 const { limiteDe } = require("./defi.cjs");
 const { dire } = require("./messages.cjs");
+const commun = require("./commun.cjs");
 
 function regler(k, v) {
   if (!PERMIS[k]?.includes(v)) throw new Souci("Ce réglage n'existe pas.");
@@ -18,10 +19,13 @@ function regler(k, v) {
   if (k === "volume") session.mettreVolume(v);
   if (k === "disposition") session.choisirDisposition(v);
   if (k === "fiche") cadre.poser(true);
+  if (k === "fenetre") commun.fen.setFullScreen(!v);
   if (k === "obs") lancerObs();
   if (k === "langue") langue.definir(langueVoulue());
   pousser();
 }
+
+const basculerPleinEcran = () => regler("fenetre", commun.fen.isFullScreen());
 
 const lancerObs = () =>
   obs.regler(
@@ -42,4 +46,4 @@ const lancerObs = () =>
     (x) => dire(x, "erreur"),
   );
 
-module.exports = { lancerObs, regler };
+module.exports = { basculerPleinEcran, lancerObs, regler };

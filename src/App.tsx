@@ -1,4 +1,3 @@
-import LIENS from "../electron/lib/liens.json";
 import { useEffect, useRef, useState } from "react";
 import {
   agir,
@@ -91,6 +90,7 @@ export function App() {
           : null;
       },
       tenir: (m) => agir("boutons", m),
+      combinaisons: () => vivant.current.etat?.reglages.raccourcis.manette ?? {},
       raccourci: (n) => agir("raccourci", n),
       surManette: (n) => {
         if (n) setMsg({ genre: "info", texte: t("Manette branchée.") });
@@ -200,11 +200,7 @@ export function App() {
               className="rond"
               aria-label={t("Rejoindre le Discord")}
               title={t("Rejoindre le Discord")}
-              onClick={() =>
-                LIENS.discord
-                  ? agir("ouvrirDiscord")
-                  : setMsg({ genre: "info", texte: t("Le Discord arrive bientôt.") })
-              }
+              onClick={() => agir("ouvrirDiscord")}
             >
               <Icone n="discord" />
             </button>

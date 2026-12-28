@@ -1,6 +1,7 @@
 import { compter, region, t } from "../electron/lib/langue.cjs";
 import type { Options } from "../electron/lib/catalogue.cjs";
 import type { Touches } from "../electron/lib/touches.cjs";
+import type { Combinaisons } from "../electron/lib/combinaisons.cjs";
 export type { Options };
 export type Emplacement = { n: number; date: number; temps: number; image: boolean; nom?: string };
 export type Limite = { rang: number; total: number; niveau: number; nom: string | null; lieu: string };
@@ -64,6 +65,8 @@ export type Prereglage = { id: string; nom: string; options: Options };
 
 export type Reglages = {
   son: boolean;
+  /** Dans une fenêtre, au lieu du plein écran. */
+  fenetre: boolean;
   volume: "faible" | "moyen" | "fort";
   theme: "nuit" | "console" | "pixel";
   disposition: string;
@@ -74,6 +77,7 @@ export type Reglages = {
   images: "3d" | "2d";
   langue: "auto" | "fr" | "en";
   touches: Touches;
+  raccourcis: Combinaisons;
   favoris: number[];
   /** Ordre des jeux choisi à la main. Vide : le plus joué en premier. */
   ordre: string[];
@@ -125,6 +129,8 @@ export type Etat = {
     pret: boolean;
     temps: number;
     vitesse: number;
+    /** Celles que l'émulateur sait tenir. */
+    vitesses: number[];
     menu: boolean;
     /** La page transmet-elle la manette au jeu ? */
     relais: boolean;

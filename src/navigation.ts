@@ -203,6 +203,8 @@ export function brancherNavigation(o: {
   /** Les touches réglées et la console, quand c'est à la page de transmettre la manette au jeu. */
   relais: () => { touches: Touches; ds: boolean } | null;
   tenir: (masque: number) => void;
+  /** Bouton à tenir avec Select, par action. */
+  combinaisons: () => Record<string, number | null>;
   raccourci: (n: string) => void;
   surManette: (nom: string | null) => void;
   /** La manette vient de servir pour la première fois, ou elle est partie. */
@@ -237,18 +239,6 @@ export function brancherNavigation(o: {
   });
   addEventListener("pointermove", () => o.surEntree("souris"));
   // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select, 9 Start.
-  const COMBOS: Record<number, string> = {
-    5: "sauver",
-    4: "charger",
-    3: "vitesse",
-    2: "capture",
-    1: "son",
-    0: "pause",
-    9: "pauseMenu",
-    13: "mort",
-    12: "boss",
-    15: "relancer",
-  };
   let avant: boolean[] = [];
   let repete = 0;
   let sensVu = "";
@@ -330,7 +320,8 @@ export function brancherNavigation(o: {
       return;
     }
     if (o.enJeu()) {
-      if (b[8]) for (const [i, n] of Object.entries(COMBOS)) if (neuf(Number(i))) o.raccourci(n);
+      if (b[8])
+        for (const [n, i] of Object.entries(o.combinaisons())) if (i !== null && neuf(i)) o.raccourci(n);
     } else if (document.hasFocus()) {
       const [x, y] = g.axes;
       const s =

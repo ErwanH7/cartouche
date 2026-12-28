@@ -9,6 +9,7 @@ const fReglages = path.join(chemins.base, "reglages.json");
 
 const DEFAUTS = {
   son: true,
+  fenetre: false,
   volume: "moyen",
   theme: "nuit",
   disposition: "large",
@@ -39,6 +40,7 @@ const DEFAUTS = {
 
 const PERMIS = {
   son: [true, false],
+  fenetre: [true, false],
   fiche: [true, false],
   images: ["3d", "2d"],
   volume: ["faible", "moyen", "fort"],

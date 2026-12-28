@@ -470,6 +470,22 @@ td:first-child,
 th:first-child {
   width: 44%;
 }
+.raccourcis td:not(:first-child) {
+  padding: 3px 12px 3px 0;
+}
+.raccourcis button.combinaison {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  min-width: 44px;
+  padding: 4px 6px;
+  margin-left: -6px;
+  font-size: inherit;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
 .voile {
   position: fixed;
   inset: 0;

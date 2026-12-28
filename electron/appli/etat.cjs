@@ -3,6 +3,7 @@ const fs = require("fs");
 const { app } = require("electron");
 const runs = require("../lib/runs.cjs");
 const touches = require("../lib/touches.cjs");
+const combinaisons = require("../lib/combinaisons.cjs");
 const outils = require("../lib/outils.cjs");
 const session = require("../lib/session.cjs");
 const prereglages = require("../lib/prereglages.cjs");
@@ -22,10 +23,15 @@ function etat() {
   // Un jeu sans sa ROM n'a pas de place dans le menu. Il revient avec ses runs dès que la ROM est là.
   const liste = runs.lister();
   const g = reglages();
+  const lesTouches = touches.completer(g.touches);
   const d = leDossier();
   const la = (x) => fs.existsSync(x.chemin);
   return {
-    reglages: { ...g, touches: touches.completer(g.touches) },
+    reglages: {
+      ...g,
+      touches: lesTouches,
+      raccourcis: combinaisons.completer(g.raccourcis, lesTouches.clavier),
+    },
     langue: langueVoulue(),
     version: app.getVersion(),
     maj: commun.maj.etat(),

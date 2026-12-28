@@ -160,7 +160,8 @@ Esc pauses and opens the Cartouche menu over the game: saves, new attempt, back 
 | Mute or unmute | F3 | B |
 | Pause | F4 | A |
 | Quick save | F5 | RB |
-| Speed x1, x2, x3 | F6 | Y |
+| Next speed | F6 | Y |
+| Normal speed | Shift + F6 | D-pad left |
 | Screenshot | F8 | X |
 | Quick load | F9 | LB |
 | Game menu | Esc | Start |
@@ -171,6 +172,14 @@ Esc pauses and opens the Cartouche menu over the game: saves, new attempt, back 
 | Full screen | F11 | |
 
 The table lists the buttons of an Xbox controller. In game, Esc then Settings shows yours (PlayStation and Nintendo too). The console's own buttons are changed in Options.
+
+All of these shortcuts can be changed, on keyboard and controller: click a key in Options, or in Settings during a game.
+
+**Speed**: x1 to x5 on 3DS. On DS, x1, x3 and x5, because melonDS only keeps two fast speeds. If your PC can't keep up, the game runs as fast as it can.
+
+**Windowed**: F11, or "Display" in Options. Cartouche remembers your choice, the window size and its position.
+
+**No sound?** A connected PlayStation controller often becomes the Windows sound output. Click the sound icon in the taskbar and pick your headset or speakers.
 
 ## For your videos
 

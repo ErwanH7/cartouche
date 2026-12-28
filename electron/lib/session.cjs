@@ -179,7 +179,7 @@ const enPause = async () => {
 };
 
 const refuserPause = async () => {
-  if (await enPause()) throw new Souci("Le jeu est en pause. Reprends-le avec F4, puis recommence.");
+  if (await enPause()) throw new Souci("Le jeu est en pause. Reprends-le, puis recommence.");
 };
 
 /** Fait tourner le jeu sans le montrer, le temps d'une action demandée dans le menu. */
@@ -367,11 +367,13 @@ function mettreVolume(volume) {
   if (s.pret && !process.env.CARTOUCHE_MUET) envoyer("volume");
 }
 
-function changerVitesse(v = (s?.vitesse % 3) + 1) {
+/** Sans « v » : la vitesse suivante, puis retour à la normale. */
+function changerVitesse(v) {
   if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
-  const avant = s.vitesse;
+  const l = s.pilote.vitesses;
+  if (!l.includes(v)) v = l[(l.indexOf(s.vitesse) + 1) % l.length];
   s.vitesse = v;
-  envoyer("vitesse", avant, v);
+  envoyer("vitesse", v);
   ev.emit("maj");
   return v;
 }
@@ -428,6 +430,7 @@ const courante = () =>
     pid: s.proc.pid,
     temps: s.run.temps,
     vitesse: s.vitesse,
+    vitesses: s.pilote.vitesses,
     menu: s.menu,
     fin: !!s.finVoulue,
     integre: cadre.actif(),

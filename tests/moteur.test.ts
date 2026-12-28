@@ -1085,3 +1085,31 @@ describe("manettes", () => {
     expect(nomManette(boutonsMenu("playstation").valider, "playstation")).toBe("×");
   });
 });
+
+describe("Raccourcis en jeu", () => {
+  const r = req("../electron/lib/combinaisons.cjs");
+  const jeu = req("../electron/lib/touches.cjs").DEPART.clavier;
+  const appui = (key: string, x = {}) =>
+    r.lireAppui({ key, ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...x });
+  it("part de touches toutes différentes", () => expect(r.completer(undefined, jeu)).toEqual(r.DEPART));
+  it("lit un appui", () => {
+    expect(appui("F6")).toBe("F6");
+    expect(appui("v")).toBe("V");
+    expect(appui("V", { shiftKey: true, ctrlKey: true })).toBe("Ctrl+Shift+V");
+    expect(appui("F12")).toBeNull();
+    expect(appui("F8", { shiftKey: true })).toBeNull();
+    expect(appui("F4", { altKey: true })).toBeNull();
+    expect(appui("é")).toBeNull();
+  });
+  it("garde les choix du joueur, sauf une touche du jeu ou un double", () => {
+    const avec = (id: string, k: string) => ({
+      ...r.DEPART,
+      clavier: { ...r.DEPART.clavier, [id]: k },
+    });
+    expect(r.completer(avec("vitesse", "V"), jeu).clavier.vitesse).toBe("V");
+    expect(r.completer(avec("vitesse", "D"), jeu).clavier.vitesse).toBe("F6");
+    expect(r.completer(avec("vitesse", "F5"), jeu).clavier).toEqual(r.DEPART.clavier);
+  });
+  it("ne donne jamais Select comme second bouton", () =>
+    expect(r.completer({ manette: { menu: 8 } }, jeu).manette.menu).toBeNull());
+});

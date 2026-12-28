@@ -7,7 +7,7 @@ import { Choix } from "./Choix";
 import { ReglagesImage } from "./Graphismes";
 import { couper, phraseMaj, QuoiDeNeuf } from "./Habillage";
 import { LigneDossier } from "./Dossier";
-import { Raccourcis } from "./Partie";
+import { Raccourcis } from "./Raccourcis";
 
 export function OptionsPage({
   etat,
@@ -45,6 +45,15 @@ export function OptionsPage({
           ["pixel", t("Pixel")],
         ]}
         changer={(v) => v !== g.theme && couper(() => regler("theme", v))}
+      />
+      <Choix
+        nom={t("Affichage")}
+        valeur={g.fenetre}
+        choix={[
+          [false, t("Plein écran")],
+          [true, t("Fenêtré")],
+        ]}
+        changer={(v) => regler("fenetre", v)}
       />
       <LigneDossier etat={etat} choisir={dossier} relire={relire} />
       <Choix
@@ -208,7 +217,7 @@ export function OptionsPage({
         </>
       )}
       <h2>{t("Raccourcis")}</h2>
-      <Raccourcis />
+      <Raccourcis etat={etat} />
       <h2>{t("Captures et copies")}</h2>
       <div className="ligne">
         <div>

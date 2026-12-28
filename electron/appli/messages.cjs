@@ -1,6 +1,6 @@
 // Les messages au joueur, dans la page ou par-dessus le jeu, et les opérations longues.
 const path = require("path");
-const { BrowserWindow, screen } = require("electron");
+const { BrowserWindow } = require("electron");
 const { t } = require("../lib/langue.cjs");
 const { Souci } = require("../lib/util.cjs");
 const { reglages } = require("./reglages.cjs");
@@ -16,7 +16,7 @@ const dire = (texte, genre = "info") => {
 let pastille;
 let cachePastille;
 
-function direEnJeu(texte) {
+function direEnJeu(texte, duree = 2300) {
   if (!pastille || pastille.isDestroyed()) {
     pastille = new BrowserWindow({
       width: 460,
@@ -33,7 +33,7 @@ function direEnJeu(texte) {
     pastille.setIgnoreMouseEvents(true);
     pastille.setAlwaysOnTop(true, "screen-saver");
   }
-  const { x, y, width } = screen.getDisplayMatching(commun.fen.getBounds()).bounds;
+  const { x, y, width } = commun.fen.getContentBounds();
   pastille.setBounds({ x: x + Math.round((width - 460) / 2), y: y + 14, width: 460, height: 90 });
   pastille
     .loadFile(path.join(__dirname, "..", "pastille.html"), {
@@ -46,7 +46,7 @@ function direEnJeu(texte) {
   clearTimeout(cachePastille);
   cachePastille = setTimeout(() => {
     if (pastille && !pastille.isDestroyed()) pastille.hide();
-  }, 2300);
+  }, duree);
 }
 
 /** Une fenêtre cachée garde environ 60 Mo : elle est recréée à la prochaine partie. */

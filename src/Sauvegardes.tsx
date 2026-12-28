@@ -190,7 +190,7 @@ export function Sauvegardes({
                 </div>
               </div>
             ))}
-            {!r.emplacements.length && <p>{t("Aucune sauvegarde instantanée. F5 en jeu.")}</p>}
+            {!r.emplacements.length && <p>{t("Aucune sauvegarde instantanée.")}</p>}
           </div>
         </div>
       </div>

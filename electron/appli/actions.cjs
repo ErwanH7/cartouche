@@ -16,6 +16,7 @@ const prereglages = require("../lib/prereglages.cjs");
 const codes = require("../lib/codes.cjs");
 const options = require("../lib/options.cjs");
 const touches = require("../lib/touches.cjs");
+const combinaisons = require("../lib/combinaisons.cjs");
 const nouveautes = require("../lib/nouveautes.cjs");
 const visuels = require("../lib/visuels.cjs");
 const favoris = require("../lib/favoris.cjs");
@@ -39,6 +40,7 @@ const { marquer, noter } = require("./fiche.cjs");
 const cadre = require("../lib/cadre.cjs");
 const ordre = require("../lib/ordre.cjs");
 const {
+  reglages,
   fReglages,
   DEFAUTS,
   langueVoulue,
@@ -47,7 +49,7 @@ const {
   dossierCaptures,
 } = require("./reglages.cjs");
 const { especes } = require("./defi.cjs");
-const { regler } = require("./changements.cjs");
+const { basculerPleinEcran, regler } = require("./changements.cjs");
 const { EN_JEU, executer } = require("./raccourcis.cjs");
 const commun = require("./commun.cjs");
 
@@ -179,6 +181,15 @@ const actions = {
     ecrire(fReglages, { ...DEFAUTS, ...lire(fReglages, {}), touches: touches.completer(x) });
     pousser();
   },
+  reglerRaccourcis: (x) => {
+    const { clavier } = touches.completer(reglages().touches);
+    ecrire(fReglages, {
+      ...DEFAUTS,
+      ...lire(fReglages, {}),
+      raccourcis: combinaisons.completer(x, clavier),
+    });
+    pousser();
+  },
   verifierMaj: () => commun.maj.verifier(),
   nouveautes: () => nouveautes.toutes(langueVoulue()),
   nouveautesLues: () => {
@@ -218,7 +229,7 @@ const actions = {
   },
   rattraperVisuels,
   quitter: () => session.quitter(),
-  vitesse: (v) => session.changerVitesse([1, 2, 3].includes(v) ? v : undefined),
+  vitesse: (v) => session.changerVitesse(v),
   especes: async () => {
     const { jeu: cle, l } = await especes();
     const k = langueVoulue() === "en" ? 1 : 0;
@@ -244,7 +255,7 @@ const actions = {
   },
   regler,
   fermer: () => commun.fen.close(),
-  pleinEcran: () => commun.fen.setFullScreen(!commun.fen.isFullScreen()),
+  pleinEcran: basculerPleinEcran,
   manette: (v) => {
     commun.manette = !!v;
   },

@@ -3,11 +3,13 @@ const relance = require("../lib/relance.cjs");
 const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
 const session = require("../lib/session.cjs");
+const volume = require("../lib/volume.cjs");
 const commun = require("./commun.cjs");
 const { limiteDe, optionsDe, phraseLimite, reglesDe } = require("./defi.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { tourFiche } = require("./fiche.cjs");
 const { jeu } = require("./jeux.cjs");
+const { reglages } = require("./reglages.cjs");
 const { dire, direEnJeu, fermerPastille } = require("./messages.cjs");
 const { arreterVeille, commencerVeille } = require("./raccourcis.cjs");
 
@@ -27,6 +29,14 @@ session.ev.on("maj", () => {
       if (session.courante()?.pid === c.pid)
         relance.preparer(jeu(joue.jeu), rom.famille(joue.jeu), optionsDe(joue));
     }, 45000);
+  if (reglages().son)
+    volume.surManette().then((oui) => {
+      if (oui)
+        setTimeout(() => {
+          if (session.courante()?.pid === c.pid)
+            direEnJeu("Le son sort sur ta manette. Choisis ton casque ou tes enceintes dans Windows.", 6000);
+        }, 5500);
+    });
   const l = limiteDe(runs.obtenir(c.run));
   if (l?.nom)
     setTimeout(() => {

@@ -7,7 +7,8 @@ import { phraseEffacer, type Question } from "./pont";
 import { agir, chrono, type Etat, type Fiche, type Reglages } from "./pont";
 import { Choix } from "./Choix";
 import { memeImage, ReglagesImage } from "./Graphismes";
-import { nomBouton, premier } from "./navigation";
+import { premier } from "./navigation";
+import { Raccourcis } from "./Raccourcis";
 import { Starter, Tracker } from "./Tracker";
 
 /** Taille de la page : la fiche se place exactement dans le trou laissé par la fenêtre du jeu. */
@@ -127,12 +128,17 @@ function Parametres({
         <Choix
           nom={t("Vitesse")}
           valeur={session.vitesse}
-          choix={[
-            [1, "x1"],
-            [2, "x2"],
-            [3, "x3"],
-          ]}
+          choix={session.vitesses.map((v): [number, string] => [v, `x${v}`])}
           changer={(v) => agir("vitesse", v)}
+        />
+        <Choix
+          nom={t("Affichage")}
+          valeur={reglages.fenetre}
+          choix={[
+            [false, t("Plein écran")],
+            [true, t("Fenêtré")],
+          ]}
+          changer={(v) => regler("fenetre", v)}
         />
         <Choix
           nom={t("Écrans du jeu")}
@@ -178,7 +184,7 @@ function Parametres({
           )}
         </div>
       </div>
-      <Raccourcis />
+      <Raccourcis etat={etat} />
     </>
   );
 }
@@ -425,50 +431,3 @@ function Menu({
     </div>
   );
 }
-
-/** Clavier, bouton de manette à tenir avec Select, action. */
-const LISTE: [string, number | null, string][] = [
-  ["Échap", 9, "Menu du jeu"],
-  ["F5", 5, "Sauvegarde rapide"],
-  ["F9", 4, "Chargement rapide"],
-  ["F6", 3, "Vitesse x1, x2, x3"],
-  ["F4", 0, "Pause"],
-  ["F3", 1, "Son"],
-  ["F8", 2, "Capture"],
-  ["F2", 13, "Compter une mort"],
-  ["Maj + F2", 12, "Boss battu, limite suivante"],
-  ["Maj + F1", 15, "Nouvelle tentative (deux fois)"],
-  ["F1", null, "Retour à l'accueil"],
-  ["F10", null, "Changer la disposition"],
-  ["F7", null, "Inverser les écrans"],
-  ["F11", null, "Plein écran"],
-];
-
-export const Raccourcis = () => (
-  <table>
-    <thead>
-      <tr>
-        <th>{t("En jeu")}</th>
-        <th>{t("Clavier")}</th>
-        <th>{t("Manette")}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {LISTE.map(([k, m, nom]) => (
-        <tr key={k}>
-          <td>{t(nom)}</td>
-          <td>
-            <kbd>{t(k)}</kbd>
-          </td>
-          <td>
-            {m !== null && (
-              <>
-                <kbd>{nomBouton(8)}</kbd> + <kbd>{nomBouton(m)}</kbd>
-              </>
-            )}
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-);

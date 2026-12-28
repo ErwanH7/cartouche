@@ -160,7 +160,8 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 | Couper ou remettre le son | F3 | B |
 | Pause | F4 | A |
 | Sauvegarde rapide | F5 | RB |
-| Vitesse x1, x2, x3 | F6 | Y |
+| Vitesse suivante | F6 | Y |
+| Vitesse normale | Maj + F6 | Croix gauche |
 | Capture | F8 | X |
 | Chargement rapide | F9 | LB |
 | Menu du jeu | Échap | Start |
@@ -171,6 +172,14 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 | Plein écran | F11 | |
 
 Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Paramètres montre ceux de ta manette (PlayStation et Nintendo aussi). Les touches de la console se changent dans Options.
+
+Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une touche dans Options, ou dans Paramètres pendant une partie.
+
+**Vitesse** : x1 à x5 sur 3DS. Sur DS, x1, x3 et x5 : melonDS ne garde que deux vitesses rapides. Si ton PC ne suit pas, le jeu va aussi vite qu'il peut.
+
+**Fenêtré** : F11, ou « Affichage » dans Options. Cartouche retient ton choix, la taille et la place de la fenêtre.
+
+**Plus de son ?** Une manette PlayStation branchée devient souvent la sortie de son de Windows. Clique sur l'icône du son dans la barre des tâches et choisis ton casque ou tes enceintes.
 
 ## Pour tes vidéos
 

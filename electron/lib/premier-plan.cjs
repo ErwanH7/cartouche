@@ -16,6 +16,10 @@ function pid() {
   return p[0];
 }
 
+const GetAsyncKeyState = u.func("int16_t __stdcall GetAsyncKeyState(int vk)");
+/** Un bouton de la souris est-il tenu ? */
+const basEnfonce = () => [1, 2].some((b) => GetAsyncKeyState(b) & 0x8000);
+
 const Rappel = koffi.proto("bool __stdcall Rappel(void* h, intptr_t p)");
 const EnumWindows = u.func("bool __stdcall EnumWindows(Rappel* f, intptr_t p)");
 const IsWindowVisible = u.func("bool __stdcall IsWindowVisible(void* h)");
@@ -160,6 +164,7 @@ const F24 = 0x87;
 const F7 = 0x76;
 
 module.exports = {
+  basEnfonce,
   aBordure,
   toutes,
   titre,

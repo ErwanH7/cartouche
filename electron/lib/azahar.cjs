@@ -47,6 +47,7 @@ function reparerShaders(dossier, titre) {
 module.exports = {
   reparerShaders,
   nom: "Azahar",
+  vitesses: [1, 2, 3, 4, 5],
   exe: "azahar.exe",
   dossier: () => outils.azahar.dossier(),
   lien: "user",
@@ -67,6 +68,7 @@ module.exports = {
     const relais = choix.commandes !== "manette";
     const { clavier } = touches.completer(choix.touches);
     return {
+      turbo: 200,
       volumeNul: !son,
       relais,
       carte: touches.TOUTES_3DS.map((id) => fenetre.versWindows(clavier[id])),
@@ -113,11 +115,13 @@ module.exports = {
     touche(moi, fenetre.F24, 40);
     touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
   },
-  /** x1 = vitesse normale, x2 = Turbo (200 %), x3 = Turbo relevé de 20 crans de 5 %. */
-  vitesse(moi, avant, v) {
-    if (avant === 3) touche(moi, fenetre.F22, 20);
-    touche(moi, v === 1 ? fenetre.F20 : fenetre.F19);
-    if (v === 3) touche(moi, fenetre.F21, 20);
+  /** x1 = vitesse normale. Au-delà, le Turbo d'Azahar, parti de 200 % et réglé par crans de 5 %. */
+  vitesse(moi, v) {
+    if (v === 1) return touche(moi, fenetre.F20);
+    touche(moi, fenetre.F19);
+    const crans = (v * 100 - moi.turbo) / 5;
+    if (crans) touche(moi, crans > 0 ? fenetre.F21 : fenetre.F22, Math.abs(crans));
+    moi.turbo = v * 100;
   },
   disposition: (moi) => touche(moi, fenetre.F23),
   inverser: (moi) => touche(moi, fenetre.F7),

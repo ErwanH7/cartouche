@@ -17,8 +17,8 @@ const { attendre } = require("./util.cjs");
 /** Raccourcis de melonDS sur F13 à F24, absentes des claviers : seul Cartouche peut les envoyer. [code Windows, code Qt] */
 const F = (n) => [0x7c + n - 13, 16777276 + n - 13];
 const PAUSE = F(13);
-const DEUX = F(19);
-const TROIS = F(20);
+const RAPIDE = F(19);
+const MAX = F(20);
 const PLEIN = F(24);
 const F8 = 0x77;
 const PLACE = 8;
@@ -51,8 +51,8 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
       LimitFPS: true,
       AudioSync: false,
       TargetFPS: 60.0,
-      FastForwardFPS: 120.0,
-      SlowmoFPS: 180.0,
+      FastForwardFPS: 180.0,
+      SlowmoFPS: 300.0,
       PauseLostFocus: false,
     },
     Emu: { ConsoleType: 0, DirectBoot: true, ExternalBIOSEnable: false },
@@ -75,8 +75,8 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     "Instance0.Keyboard": {
       ...clavier,
       HK_Pause: PAUSE[1],
-      HK_FastForwardToggle: DEUX[1],
-      HK_SlowMoToggle: TROIS[1],
+      HK_FastForwardToggle: RAPIDE[1],
+      HK_SlowMoToggle: MAX[1],
       HK_FullscreenToggle: PLEIN[1],
     },
     ...fenetreDs(0),
@@ -117,15 +117,15 @@ const appuyer = async (moi, [vk], ms = 110) => {
 /** Les raccourcis se suivent un par un : melonDS ne voit pas deux appuis dans la même image. */
 const enFile = (moi, f) => (moi.file = (moi.file ?? Promise.resolve()).then(f).catch(() => {}));
 
-/** Deux bascules, x2 et x3. La seconde l'emporte quand les deux sont mises. */
+/** melonDS n'a que deux vitesses en plus de la normale, une par bascule : x3 et x5. La seconde l'emporte quand les deux sont mises. */
 const accorder = (moi) =>
   enFile(moi, async () => {
     const de = moi.reelle ?? 1;
     const v = moi.vitesse;
     if (de === v || !/\[\d+\//.test(fenetre.titre(moi.fenetres[0]))) return;
     moi.reelle = v;
-    if (de !== 1) await appuyer(moi, de === 2 ? DEUX : TROIS);
-    if (v !== 1) await appuyer(moi, v === 2 ? DEUX : TROIS);
+    if (de !== 1) await appuyer(moi, de === 3 ? RAPIDE : MAX);
+    if (v !== 1) await appuyer(moi, v === 3 ? RAPIDE : MAX);
   });
 
 const transit = (moi) => path.join(runs.dossierUser(moi.run.id), "melon", `${moi.base}.ml${PLACE}`);
@@ -174,6 +174,7 @@ function nomSimple(rom, dossier) {
 
 module.exports = {
   nom: "melonDS",
+  vitesses: [1, 3, 5],
   exe: "melonDS.exe",
   dossier: () => outils.melonds.dossier(),
   lien: "portable",

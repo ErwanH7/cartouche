@@ -3,20 +3,22 @@ const { globalShortcut } = require("electron");
 const session = require("../lib/session.cjs");
 const runs = require("../lib/runs.cjs");
 const cadre = require("../lib/cadre.cjs");
+const touches = require("../lib/touches.cjs");
+const combinaisons = require("../lib/combinaisons.cjs");
 const premierPlan = require("../lib/premier-plan.cjs");
 const { t } = require("../lib/langue.cjs");
 const { charger, relancerEnJeu } = require("./parties.cjs");
 const { dossierCaptures, reglages } = require("./reglages.cjs");
-const { regler } = require("./changements.cjs");
+const { basculerPleinEcran, regler } = require("./changements.cjs");
 const { morts, boss } = require("./compteurs.cjs");
 const { direEnJeu } = require("./messages.cjs");
-const commun = require("./commun.cjs");
 
 const EN_JEU = {
   sauver: () => session.sauver(runs.RAPIDE).then(() => "Sauvegarde rapide faite"),
   charger: async () => charger(runs.RAPIDE).then(() => "Sauvegarde rapide chargée"),
   capture: () => session.capturer(dossierCaptures()).then(() => "Capture enregistrée dans Images, Cartouche"),
   vitesse: () => t`Vitesse x${session.changerVitesse()}`,
+  normale: () => t`Vitesse x${session.changerVitesse(1)}`,
   son: () => {
     const v = !reglages().son;
     regler("son", v);
@@ -36,28 +38,18 @@ const EN_JEU = {
   inverser: () => {
     session.inverser();
   },
-  pleinEcran: () => {
-    commun.fen.setFullScreen(!commun.fen.isFullScreen());
-  },
+  pleinEcran: () => basculerPleinEcran(),
 };
 
-/** F12 est exclu : Windows le réserve. */
-const RACCOURCIS = {
-  F2: "mort",
-  "Shift+F2": "boss",
-  F3: "son",
-  F5: "sauver",
-  F6: "vitesse",
-  F8: "capture",
-  F9: "charger",
-  F1: "menu",
-  "Shift+F1": "relancer",
-  F4: "pause",
-  F7: "inverser",
-  F10: "disposition",
-  F11: "pleinEcran",
-  Escape: "pauseMenu",
-};
+/** Les raccourcis du joueur. Les touches F1 à F11 sans raccourci sont retenues : l'émulateur s'en servirait, F8 par exemple charge un état dans melonDS. */
+function lesRaccourcis() {
+  const r = reglages();
+  const { clavier } = combinaisons.completer(r.raccourcis, touches.completer(r.touches).clavier);
+  return {
+    ...Object.fromEntries(combinaisons.FONCTIONS.map((k) => [k, null])),
+    ...Object.fromEntries(Object.entries(clavier).map(([nom, k]) => [k, nom])),
+  };
+}
 
 const executer = async (nom) => {
   try {
@@ -77,9 +69,14 @@ function surveiller() {
   if (voulu === raccourcisActifs) return;
   raccourcisActifs = voulu;
   if (!voulu) return globalShortcut.unregisterAll();
-  const prises = Object.entries(RACCOURCIS)
-    .filter(([k, nom]) => !globalShortcut.register(k, () => executer(nom)))
-    .map(([k]) => k);
+  const prises = Object.entries(lesRaccourcis())
+    .filter(([k, nom]) => !globalShortcut.register(k, () => nom && executer(nom)) && nom)
+    .map(([k]) =>
+      combinaisons
+        .morceaux(k)
+        .map((x) => t(x))
+        .join(" + "),
+    );
   if (prises.length) direEnJeu(t`${prises.join(", ")} : touche déjà utilisée par un autre logiciel.`);
 }
 

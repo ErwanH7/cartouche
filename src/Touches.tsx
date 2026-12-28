@@ -10,6 +10,7 @@ import {
   nomClavier,
   type Touches,
 } from "../electron/lib/touches.cjs";
+import { enJeu } from "../electron/lib/combinaisons.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { agir, type Etat } from "./pont";
 import { attendreBouton, manettePresente, nomBouton } from "./navigation";
@@ -126,10 +127,16 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
         <Attente
           mode={mode}
           nom={attente.nom}
-          interdits={croix ? [12, 13, 14, 15] : []}
+          lire={(e) => {
+            const v = codeClavier(e);
+            if (v === null) return { souci: reserve(e.key) };
+            const pris = Object.values(etat.reglages.raccourcis.clavier).some((k) => enJeu(k, { v }));
+            return pris ? { souci: t("Cette touche sert déjà à un raccourci.") } : { v };
+          }}
+          refuser={(n) => (croix && n >= 12 && n <= 15 ? t("La croix sert déjà à te déplacer.") : null)}
           fermer={() => setAttente(null)}
           choisir={(v) => {
-            garder({ ...c, [mode]: changer(c[mode], attente.id, v) });
+            garder({ ...c, [mode]: changer(c[mode], attente.id, v as number) });
             setAttente(null);
           }}
         />
@@ -139,17 +146,20 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
 }
 
 /** Attend un appui. Échap annule, et au bout de dix secondes on abandonne : à la manette, aucun bouton ne peut servir à annuler. */
-function Attente({
+export function Attente<T>({
   mode,
   nom,
-  interdits,
+  lire,
+  refuser,
   choisir,
   fermer,
 }: {
   mode: Mode;
   nom: string;
-  interdits: number[];
-  choisir: (v: number) => void;
+  /** L'appui lu : une valeur, une raison de le refuser, ou null pour attendre la suite. */
+  lire: (e: KeyboardEvent) => { v: T } | { souci: string } | null;
+  refuser: (bouton: number) => string | null;
+  choisir: (v: T | number) => void;
   fermer: () => void;
 }) {
   const d = useRef<HTMLDialogElement>(null);
@@ -171,18 +181,20 @@ function Attente({
       if (e.type !== "keydown" || e.repeat) return;
       if (e.key === "Escape") return agit.current.fermer();
       if (mode === "manette") return;
-      const c = codeClavier(e);
-      if (c === null) {
-        setSouci(reserve(e.key));
+      const c = lire(e);
+      if (!c) return;
+      if ("souci" in c) {
+        setSouci(c.souci);
         setReste(10);
-      } else agit.current.choisir(c);
+      } else agit.current.choisir(c.v);
     };
     addEventListener("keydown", ecoute, true);
     addEventListener("keyup", ecoute, true);
     const lacher = attendreBouton((n) => {
       if (mode !== "manette") return;
-      if (n > 15 || interdits.includes(n)) {
-        setSouci(n > 15 ? t("Ce bouton est réservé à Windows.") : t("La croix sert déjà à te déplacer."));
+      const non = n > 15 ? t("Ce bouton est réservé à Windows.") : refuser(n);
+      if (non) {
+        setSouci(non);
         setReste(10);
       } else agit.current.choisir(n);
     });
