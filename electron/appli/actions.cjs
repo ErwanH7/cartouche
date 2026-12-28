@@ -36,6 +36,7 @@ const { reglerGraphismes } = require("./graphismes.cjs");
 const { morts, boss, soins, soinPlus } = require("./compteurs.cjs");
 const { marquer, noter } = require("./fiche.cjs");
 const cadre = require("../lib/cadre.cjs");
+const ordre = require("../lib/ordre.cjs");
 const {
   fReglages,
   DEFAUTS,
@@ -93,6 +94,18 @@ const actions = {
     nom = String(nom).trim().slice(0, 40);
     if (!nom) throw new Souci("Donne un nom à la run.");
     runs.modifier(id, { nom });
+    pousser();
+  },
+  /** L'ordre des jeux d'une console. Une liste vide rend l'ordre par temps de jeu. */
+  ranger: (cles) => {
+    if (!Array.isArray(cles) || cles.some((c) => !jeux().some((j) => j.cle === c)))
+      throw new Souci("Ce jeu n'existe plus.");
+    const r = { ...DEFAUTS, ...lire(fReglages, {}) };
+    ecrire(fReglages, { ...r, ordre: cles.length ? ordre.ranger(r.ordre, cles) : [] });
+    pousser();
+  },
+  garder: (id, oui) => {
+    runs.modifier(id, { gardee: !!oui });
     pousser();
   },
   sauver: async (n) => {

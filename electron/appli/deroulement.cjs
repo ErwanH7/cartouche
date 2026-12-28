@@ -38,8 +38,21 @@ session.ev.on("souci", (x) => {
   dire(x, "erreur");
 });
 
-session.ev.on("fin", (erreur) => {
+/** Une run IronMon perdue ne sert plus : on rend la place, les statistiques restent. En cas d'échec, la run suivante s'en charge. */
+function effacerPerdue(id) {
+  const r = id && runs.obtenir(id);
+  if (!r?.finie || !runs.estEphemere(r)) return;
+  try {
+    runs.alleger(r);
+  } catch (e) {
+    console.error("Allègement :", e.message);
+  }
+}
+
+session.ev.on("fin", (erreur, id) => {
   arreterVeille();
+  // « enchaine » : le jeu va rouvrir tout de suite, ou la run suivante s'en charge.
+  if (!erreur && !commun.enchaine) effacerPerdue(id);
   pousser();
   fermerPastille();
   envoyerFiche(null);

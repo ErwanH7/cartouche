@@ -9,6 +9,7 @@ const os = require("os");
 const path = require("path");
 const chemins = require("./chemins.cjs");
 const { Souci } = require("./util.cjs");
+const { langue } = require("./langue.cjs");
 const DEPOT = "Ismalav/cartouche";
 const DOSSIER = process.env.CARTOUCHE_MAJ_DIR || path.join(os.homedir(), "cartouche", "release");
 const TRAVAIL = path.join(chemins.base, "maj");
@@ -24,6 +25,13 @@ function plusRecent(a, b) {
   const y = n(b);
   for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
+}
+
+/** Les notes publiées ont une partie par langue. Les anciennes, sans titre, restent entières. */
+function notesPour(texte, l) {
+  const parties = String(texte ?? "").split(/^## (English|Français)\s*$/m);
+  const i = parties.indexOf(l === "en" ? "English" : "Français");
+  return (i < 0 ? parties[0] : parties[i + 1]).replace(/^- /gm, "").trim();
 }
 
 function creer({ version, installee, quitter, change }) {
@@ -128,7 +136,7 @@ function creer({ version, installee, quitter, change }) {
       throw e;
     }
   }
-  return { verifier, installer, etat: () => etat };
+  return { verifier, installer, etat: () => ({ ...etat, notes: notesPour(etat.notes, langue()) }) };
 }
 
 const nettoyer = () => {
@@ -137,4 +145,4 @@ const nettoyer = () => {
   } catch {}
 };
 
-module.exports = { creer, nettoyer, plusRecent, DEPOT };
+module.exports = { creer, notesPour, nettoyer, plusRecent, DEPOT };

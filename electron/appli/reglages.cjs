@@ -19,6 +19,7 @@ const DEFAUTS = {
   fiche: true,
   images: "3d",
   favoris: [],
+  ordre: [],
   prevenir: true,
   trackerTheme: "classique",
   trackerAdversaire: true,

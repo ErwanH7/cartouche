@@ -125,11 +125,16 @@ function renommerEtat(run, n, nom) {
   });
 }
 
+const SUPPRIMES_GARDES = 3;
+
 function supprimerEtat(run, n) {
   const vers = path.join(dossier(run.id), "supprimes", `${horodatage()}_${n}`);
   fs.mkdirSync(vers, { recursive: true });
   for (const f of [fichierEtat(run, n), metaEtat(run.id, n), imageEtat(run.id, n)])
     if (fs.existsSync(f)) fs.renameSync(f, path.join(vers, path.basename(f)));
+  const tous = path.dirname(vers);
+  for (const d of fs.readdirSync(tous).sort().slice(0, -SUPPRIMES_GARDES))
+    fs.rmSync(path.join(tous, d), { recursive: true, force: true });
 }
 
 /* ---- Copies de sécurité ---- */
@@ -164,13 +169,14 @@ function alleger(run) {
   const effets = path.join(user, "shaders");
   if (fs.lstatSync(effets, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(effets);
   for (const d of [user, dossierEtats(run.id), path.join(dossier(run.id), "supprimes")])
-    fs.rmSync(d, { recursive: true, force: true });
+    fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   modifier(run.id, { allegee: true, reprise: false });
 }
 
-/** Une run IronMon s'efface quand la suivante la remplace. Si le joueur l'a renommée, il y tient : elle reste. */
-const estEphemere = (r) =>
-  !!r.options?.ironmon && r.options.ironmon !== "non" && !r.allegee && r.nom === `Run ${r.numero}`;
+const estIronmon = (options) => !!options?.ironmon && options.ironmon !== "non";
+
+/** Une run IronMon s'efface quand elle est perdue ou remplacée par une autre. Renommée ou gardée exprès, elle reste. */
+const estEphemere = (r) => estIronmon(r.options) && !r.allegee && !r.gardee && r.nom === `Run ${r.numero}`;
 
 /** Les runs perdues ou abandonnées d'un jeu, dont il ne faut garder que les statistiques. */
 const aAlleger = (cle, liste = lister()) =>
@@ -237,6 +243,7 @@ module.exports = {
   alleger,
   aAlleger,
   estEphemere,
+  estIronmon,
   emplacements,
   verifierEtat,
   noterEtat,

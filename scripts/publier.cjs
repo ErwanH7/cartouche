@@ -1,5 +1,5 @@
 // Nouvelle version :  npm run release -- minor "Ce qui change" "What changed"   (ou patch, major, 1.4.0)
-// Les deux textes vont dans « Quoi de neuf » ; le français sert aussi de notes sur GitHub.
+// Les deux textes vont dans « Quoi de neuf » et dans les notes sur GitHub.
 // Cartouche installé sur ce PC propose alors « Mettre à jour ». Une fois essayé :  npm run release -- envoyer
 // met en ligne l'installateur sur GitHub, et l'appli de tout le monde le propose. Aucune ROM ni aucune partie n'est envoyée.
 const { execFileSync, execSync } = require("child_process");
@@ -14,7 +14,9 @@ const [genre, texteFr, texteEn] = process.argv.slice(2);
 const lignes = (texte) => (texte ?? "").replaceAll("\\n", "\n").split("\n").filter(Boolean);
 const fr = lignes(texteFr);
 const en = lignes(texteEn);
-const notes = fr.join("\n");
+// GitHub montre les deux langues ; l'appli garde celle du joueur (voir notesPour dans maj.cjs).
+const liste = (l) => l.map((x) => "- " + x).join("\n");
+const notes = `## English\n${liste(en)}\n\n## Français\n${liste(fr)}`;
 const [a, b, c] = require("../package.json").version.split(".").map(Number);
 
 if (genre === "envoyer") {

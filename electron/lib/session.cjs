@@ -127,7 +127,7 @@ function finir(moi, erreur) {
   s = null;
   cadre.oublier();
   moi.pilote.fini(moi.run, moi);
-  ev.emit("fin", erreur);
+  ev.emit("fin", erreur, moi.run.id);
 }
 
 async function suivre(moi, etat) {
@@ -395,7 +395,8 @@ async function quitter({ reprise = true } = {}) {
   if (!moi || moi.finVoulue) return;
   moi.finVoulue = true;
   ev.emit("maj");
-  if (moi.pret && reprise) {
+  const r = runs.obtenir(moi.run.id);
+  if (moi.pret && reprise && !(r.finie && runs.estEphemere(r))) {
     // En pause, on relance le jeu le temps de créer la reprise.
     if (moi.menu || (await enPause())) await reveiller();
     else if (moi.pilote.ds) moi.image = await moi.pilote.capture(moi).catch(() => null);

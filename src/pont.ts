@@ -25,7 +25,9 @@ export type Run = {
   regles: { nom: string; regles: string[] }[] | null;
   finie?: boolean;
   allegee?: boolean;
-  /** S'efface quand la run suivante la remplace. */
+  /** Gardée exprès par le joueur après la défaite. */
+  gardee?: boolean;
+  /** S'efface quand elle est perdue ou remplacée. */
   ephemere: boolean;
   soins: { faits: number; max: number; plus: boolean; ligue: boolean | null } | null;
   meneur: { nom: string; niveau: number } | null;
@@ -73,6 +75,8 @@ export type Reglages = {
   langue: "auto" | "fr" | "en";
   touches: Touches;
   favoris: number[];
+  /** Ordre des jeux choisi à la main. Vide : le plus joué en premier. */
+  ordre: string[];
   trackerTheme: "classique" | "violet" | "clair";
   trackerAdversaire: boolean;
   trackerEffets: boolean;
@@ -274,8 +278,14 @@ export const quand = (t: number) =>
 
 export type Vue = "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques";
 
-export const phraseEffacer = (nom: string) =>
-  t`${nom} sera effacée. Ses statistiques restent. Pour garder une run, renomme-la.`;
+export const phraseEffacer = (noms: string[]) =>
+  noms.length > 1
+    ? t`${noms.join(", ")} seront effacées. Leurs statistiques restent. Pour garder une run, renomme-la.`
+    : t`${noms[0]} sera effacée. Ses statistiques restent. Pour garder une run, renomme-la.`;
+
+/** Les runs qu'une nouvelle run efface : une seule run IronMon à la fois par jeu, les autres parties ne bougent pas. */
+export const remplacees = (runs: Run[], cle: string, options: Options) =>
+  options.ironmon && options.ironmon !== "non" ? runs.filter((r) => r.jeu === cle && r.ephemere) : [];
 
 /** « nePlus » : ce que fait la case « Ne plus demander », si la question peut être passée. */
 export type Question = { titre: string; texte: string; oui: string; faire: () => void; nePlus?: () => void };

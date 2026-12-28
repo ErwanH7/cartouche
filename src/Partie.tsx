@@ -222,10 +222,10 @@ function Menu({
   const plein = r?.emplacements.some((e) => e.n === n);
   const relancer = () => {
     const lancer = () => agir("relancer");
-    if (r?.ephemere ? !g.prevenir : r?.finie) return lancer();
+    if (r?.finie || (r?.ephemere && !g.prevenir)) return lancer();
     demander({
       titre: t("Lancer une nouvelle tentative ?"),
-      texte: r?.ephemere ? phraseEffacer(r.nom) : t("Cette run est gardée dans Sauvegardes."),
+      texte: r?.ephemere ? phraseEffacer([r.nom]) : t("Cette run est gardée dans Sauvegardes."),
       oui: t("Nouvelle tentative"),
       faire: lancer,
       nePlus: r?.ephemere ? () => regler("prevenir", false) : undefined,
@@ -250,6 +250,11 @@ function Menu({
         <div className={"boite" + (r?.regles ? " large-boite" : "")}>
           <div>
             <h2>{r?.finie ? t`${r.nom} est terminée` : r?.nom}</h2>
+            {r?.finie && (r.ephemere || r.gardee) && (
+              <p className="sort">
+                {r.gardee ? t("Gardée dans Sauvegardes.") : t("Effacée en quittant, statistiques gardées.")}
+              </p>
+            )}
             <div className="menu-jeu">
               {r?.finie && (
                 <button className="fort" data-premier onClick={relancer}>
@@ -264,6 +269,11 @@ function Menu({
                   onClick={() => agir("reprendre")}
                 >
                   {t("Reprendre")}
+                </button>
+              )}
+              {r?.finie && (r.ephemere || r.gardee) && (
+                <button onClick={() => agir("garder", r.id, !r.gardee)}>
+                  {r.gardee ? t("Ne pas garder") : t("Garder cette run")}
                 </button>
               )}
               {!r?.finie && r?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}

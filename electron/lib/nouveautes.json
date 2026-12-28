@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.13.1",
+    "fr": [
+      "Déplace tes jeux à la souris sur l'accueil ; le plus joué est en premier",
+      "Tirer une icône n'affiche plus d'erreur de ROM",
+      "Une run IronMon perdue ou remplacée s'efface toute seule : fini le disque qui se remplit",
+      "Un bouton pour garder une run perdue",
+      "Les autres parties du même jeu ne bougent jamais"
+    ],
+    "en": [
+      "Drag your games around the home screen; the most played one comes first",
+      "Dragging an icon no longer shows a ROM error",
+      "Lost or replaced IronMon runs delete themselves: no more disk filling up",
+      "A button to keep a lost run",
+      "Your other saves of the same game are never touched"
+    ]
+  },
+  {
     "version": "1.13.0",
     "fr": [
       "Nouveau thème « Pixel », façon console portable",

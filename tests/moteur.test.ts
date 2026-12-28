@@ -256,6 +256,13 @@ it("compare les versions", () => {
   expect(plusRecent("v1.1.0", "1.1.0")).toBe(false);
   expect(plusRecent("1.0.9", "1.1.0")).toBe(false);
 });
+it("montre les notes de version dans la langue du joueur", () => {
+  const { notesPour } = req("../electron/lib/maj.cjs");
+  const notes = "## English\r\n- One\r\n- Two\r\n\r\n## Français\r\n- Un\r\n- Deux";
+  expect(notesPour(notes, "en").split(/\r?\n/)).toEqual(["One", "Two"]);
+  expect(notesPour(notes, "fr").split(/\r?\n/)).toEqual(["Un", "Deux"]);
+  expect(notesPour("Ancienne note", "en")).toBe("Ancienne note");
+});
 describe("Nuzlocke", () => {
   const { BOSS, demande, limites } = req("../electron/lib/boss.cjs");
   it("a des boss pour chaque jeu", () => {
@@ -954,6 +961,7 @@ describe("place sur le disque", () => {
       poser("abandon-1", { abandonnee: true, jouee: 10 }),
       poser("abandon-2", { abandonnee: true, jouee: 20 }),
       poser("en-cours", {}),
+      poser("gardee", { finie: true, gardee: true }),
       poser("renommee", { finie: true, nom: "Pour ma vidéo" }),
       poser("nuzlocke", { finie: true, options: { ironmon: "non" } }),
       poser("normale", { finie: true, options: null }),
@@ -976,6 +984,35 @@ describe("place sur le disque", () => {
     expect(fs.existsSync(path.join(communs, "effet"))).toBe(true);
     expect(runs.obtenir(run.id)).toMatchObject({ allegee: true, temps: 1000, finie: true });
     for (const r of runs.lister()) fs.rmSync(runs.dossier(r.id), { recursive: true, force: true });
+  });
+});
+describe("ordre des jeux", () => {
+  const { trier, ranger } = req("../electron/lib/ordre.cjs");
+  const jeux = ["y", "rubis-omega", "ultra-soleil", "platine"].map((cle) => ({ cle }));
+  const noms = (l: any[]) => l.map((x) => x.cle);
+  const temps = [
+    { jeu: "platine", temps: 10 },
+    { jeu: "ultra-soleil", temps: 30 },
+    { jeu: "platine", temps: 25 },
+  ];
+  it("met le plus joué en premier, toutes parties comprises", () => {
+    expect(noms(trier(jeux, [], temps))).toEqual(["platine", "ultra-soleil", "y", "rubis-omega"]);
+  });
+  it("suit l'ordre du joueur, puis le temps de jeu pour les nouveaux jeux", () => {
+    expect(noms(trier(jeux, ["rubis-omega", "y"], temps))).toEqual([
+      "rubis-omega",
+      "y",
+      "platine",
+      "ultra-soleil",
+    ]);
+  });
+  it("range une console sans toucher aux autres", () => {
+    expect(ranger(["platine", "noir", "y", "soleil"], ["soleil", "y"])).toEqual([
+      "soleil",
+      "y",
+      "platine",
+      "noir",
+    ]);
   });
 });
 describe("manettes", () => {

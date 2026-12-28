@@ -114,6 +114,15 @@ export function OptionsPage({
         ]}
         changer={(v) => regler("prevenir", v)}
       />
+      {!!g.ordre.length && (
+        <div className="ligne">
+          <div>
+            <strong>{t("Ordre des jeux")}</strong>
+            <p>{t("Rangé à la main.")}</p>
+          </div>
+          <button onClick={() => agir("ranger", [])}>{t("Le plus joué en premier")}</button>
+        </div>
+      )}
       <Choix
         nom={t("Commandes en jeu")}
         valeur={g.commandes}

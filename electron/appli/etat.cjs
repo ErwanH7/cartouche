@@ -9,6 +9,7 @@ const prereglages = require("../lib/prereglages.cjs");
 const obs = require("../lib/obs.cjs");
 const visuels = require("../lib/visuels.cjs");
 const rom = require("../lib/rom.cjs");
+const { trier } = require("../lib/ordre.cjs");
 const relance = require("../lib/relance.cjs");
 const { t } = require("../lib/langue.cjs");
 const { reglages, langueVoulue, nouveautesNonLues } = require("./reglages.cjs");
@@ -51,26 +52,23 @@ function etat() {
     autres: d.autres
       .filter((x) => la(x) && !jeux().some((j) => j.chemin === x.chemin))
       .map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom), logo: visuels.versionLogo(cle) })),
-    jeux: jeux()
-      .filter(la)
-      .sort((a, b) => rom.ordre(a.cle) - rom.ordre(b.cle))
-      .map((j) => {
-        const choix = g.fonds?.[j.cle] ?? "auto";
-        const f = visuels.fond(j.cle, choix, liste);
-        return {
-          cle: j.cle,
-          nom: t(j.nom),
-          console: rom.consoleDe(j.cle),
-          famille: rom.famille(j.cle),
-          intacte: j.intacte,
-          depart: relance.aDepart(j.cle),
-          logo: visuels.versionLogo(j.cle),
-          choixFond: choix,
-          graphismes: graphismesDe(j.cle),
-          illustration: !!visuels.deRom(j.cle, "fond"),
-          fond: f && { genre: f.genre, version: f.version },
-        };
-      }),
+    jeux: trier(jeux().filter(la), g.ordre, liste).map((j) => {
+      const choix = g.fonds?.[j.cle] ?? "auto";
+      const f = visuels.fond(j.cle, choix, liste);
+      return {
+        cle: j.cle,
+        nom: t(j.nom),
+        console: rom.consoleDe(j.cle),
+        famille: rom.famille(j.cle),
+        intacte: j.intacte,
+        depart: relance.aDepart(j.cle),
+        logo: visuels.versionLogo(j.cle),
+        choixFond: choix,
+        graphismes: graphismesDe(j.cle),
+        illustration: !!visuels.deRom(j.cle, "fond"),
+        fond: f && { genre: f.genre, version: f.version },
+      };
+    }),
     // La seed et le journal restent hors de l'interface tant que l'utilisateur ne les demande pas.
     runs: liste.map(({ seed, mod, niveaux, tombes, ...r }) => ({
       ...r,

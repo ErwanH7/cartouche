@@ -165,6 +165,12 @@ kbd {
   flex: none;
   position: relative;
 }
+.tuile.tiree {
+  z-index: 2;
+  cursor: grabbing;
+  transition: none;
+  animation: none;
+}
 .tuile img,
 .etiquette img {
   width: 100%;
@@ -1047,4 +1053,8 @@ dialog.favoris {
   width: 20px;
   height: 20px;
   accent-color: var(--accent);
+}
+
+.boite .sort {
+  margin-bottom: 14px;
 }

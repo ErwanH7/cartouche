@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   agir,
   brancherErreurs,
+  phraseEffacer,
+  remplacees,
   type Bilan,
   type Entree,
   type Etat,
@@ -161,6 +163,8 @@ export function App() {
         if (!e.relatedTarget) setSurvol(false);
       }}
       onDrop={deposer}
+      // Une image de la page n'est pas une ROM déposée.
+      onDragStart={(e) => e.preventDefault()}
       className={`vue-${vue}${survol ? " survol" : ""}`}
       onClickCapture={(e) => {
         const b = (e.target as HTMLElement).closest("button");
@@ -264,8 +268,20 @@ export function App() {
             demander={setQ}
             fermer={accueil}
             lancer={(prereglage, options) => {
-              setVue("accueil");
-              agir("nouvelleRun", { cle: jeu.cle, options, prereglage });
+              const perdues = remplacees(etat.runs, jeu.cle, options);
+              const remplace = perdues.map((x) => x.id);
+              const faire = () => {
+                setVue("accueil");
+                agir("nouvelleRun", { cle: jeu.cle, options, prereglage, remplace });
+              };
+              if (!perdues.length || !etat.reglages.prevenir) return faire();
+              setQ({
+                titre: t("Commencer une nouvelle run ?"),
+                texte: phraseEffacer(perdues.map((x) => x.nom)),
+                oui: t("Nouvelle run"),
+                faire,
+                nePlus: () => agir("regler", "prevenir", false),
+              });
             }}
           />
         )}

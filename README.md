@@ -1,109 +1,117 @@
+<p align="center"><b>English</b> | <a href="README.fr.md">Français</a></p>
+
 <p align="center"><img src="build/icon.png" width="96" alt=""></p>
 
 <h1 align="center">Cartouche</h1>
 
-<p align="center">Tes jeux Pokémon 3DS et DS dans un menu de console, sur Windows.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
+<p align="center">Your Pokémon 3DS and DS games in a console-style menu, on Windows.<br>A randomized run in one click, IronMon with its tracker next to the game, on a controller or keyboard.</p>
 
-![L'accueil de Cartouche, thème Nuit violette](docs/accueil.jpg)
+> [!IMPORTANT]
+> **Cartouche does not include any game or ROM, and never will.** You need a copy of a game you own. Please don't ask for ROMs or links here.
 
-| En jeu | En combat |
+![Cartouche home screen, Purple Night theme](docs/en/accueil.jpg)
+
+| In game | In battle |
 | --- | --- |
-| ![Le jeu avec la fiche du Pokémon](docs/partie.jpg) | ![Un combat avec la fiche de l'adversaire](docs/combat.jpg) |
-| **Randomiser** | **Le menu, avec les règles** |
-| ![L'écran Randomiser](docs/randomiser.jpg) | ![Le menu pendant une partie](docs/menu.jpg) |
+| ![The game with the Pokémon tracker](docs/en/partie.jpg) | ![A battle with the opponent's tracker](docs/en/combat.jpg) |
+| **Randomize** | **The menu, with the rules** |
+| ![The Randomize screen](docs/en/randomiser.jpg) | ![The in-game menu](docs/en/menu.jpg) |
 
-## Installer
+## Install
 
-1. Télécharge `Installer-Cartouche` depuis la [dernière version](https://github.com/Ismalav/cartouche/releases/latest) et ouvre-le.
-2. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». L'appli n'est pas signée.
-3. Choisis le dossier où tu ranges tes jeux. Le reste s'installe tout seul.
+1. Download `Installer-Cartouche` from the [latest release](https://github.com/Ismalav/cartouche/releases/latest) and open it.
+2. If Windows says "Windows protected your PC", click "More info", then "Run anyway". The app is not signed.
+3. Choose the folder where you keep your games. Everything else installs itself.
 
-Aucun jeu n'est fourni. Il faut l'image de ta propre cartouche, et elle est seulement lue : `.nds` pour la DS, `.3ds`, `.cci` ou `.cxi` déchiffrée pour la 3DS.
+The app is in English unless your Windows is in French. You can change it in Options.
 
-## Ce que fait Cartouche
+Accepted files: `.nds` for DS, decrypted `.3ds`, `.cci` or `.cxi` for 3DS. They are only read, never modified.
 
-- **Un dossier, tous tes jeux.** Cartouche fouille les sous-dossiers et range ce qu'il trouve par console. Un jeu n'apparaît que si sa ROM est là.
-- **Une run en un clic.** Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues, bâtiments, taux de shiny.
-- **Tes préréglages.** Modifie les nôtres ou crée les tiens. Un code les envoie à un ami : mêmes réglages, mais chacun sa run.
-- **Le jeu dans l'application.** Échap ouvre le menu par-dessus la partie : sauvegardes, vitesse, son, nouvelle tentative.
-- **L'image au choix.** Celle de la console, ou plus nette et lissée. Chaque jeu a son réglage, modifiable en pleine partie.
-- **Des runs bien rangées.** Chaque run a son dossier. Les sauvegardes ne se mélangent jamais.
-- **Pour les vidéos.** Tentatives, chrono, morts, mode strict, et un affichage pour OBS.
-- **À ta façon.** Trois thèmes, français ou anglais, touches au choix. En bas de chaque menu, les touches utiles sont toujours affichées.
+## What Cartouche does
 
-![L'accueil, thème Console](docs/accueil-console.jpg)
+- **One folder, all your games.** Cartouche looks through subfolders and sorts what it finds by console. A game only shows up if its ROM is there.
+- **A run in one click.** Light, Nuzlocke, Hardcore, Chaos or IronMon. More than 100 settings sit behind "Detailed settings": species, types, moves, trainers, items, dialogue, buildings, shiny rate.
+- **Your own presets.** Edit ours or create yours. A code sends them to a friend: same settings, but each player gets their own run.
+- **The game inside the app.** Esc opens the menu over the game: saves, speed, sound, new attempt.
+- **Pick your picture.** The console's own, or sharper and smoothed. Each game has its own setting, which you can change mid-game.
+- **Tidy runs.** Each run has its own folder. Saves never mix.
+- **Made for videos.** Attempts, timer, deaths, strict mode, and an OBS overlay.
+- **Your way.** Three themes, English or French, custom controls. Useful buttons are always shown at the bottom of each menu.
+
+| Console theme | Pixel theme |
+| --- | --- |
+| ![Home screen, Console theme](docs/en/accueil-console.jpg) | ![Home screen, Pixel theme](docs/en/accueil-pixel.jpg) |
 
 ## IronMon
 
-Presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. Cartouche reprend les réglages de la communauté pour chaque jeu, et rappelle les règles pendant la partie.
+Almost everything is random, opponents are much stronger and death is permanent. Cartouche uses the community settings for each game and shows the rules while you play.
 
-| Difficulté | En bref |
+| Difficulty | In short |
 | --- | --- |
-| Standard | Une capture par route, la mort est définitive |
-| Ultimate | 6 Pokémon pour toute la run, des arènes sans retour |
-| Kaizo | Un seul Pokémon à la fois, aucun K.O. sauvage |
-| Survival | Kaizo, avec 10 soins au Centre Pokémon en tout |
+| Standard | One catch per route, death is permanent |
+| Ultimate | 6 Pokémon for the whole run, no leaving a gym once inside |
+| Kaizo | One Pokémon at a time, no wild K.O.s |
+| Survival | Kaizo, with 10 Pokémon Center heals in total |
 
-- **La fiche** reprend l'affichage d'Ironmon-Tracker, le tracker d'origine de l'IronMon, pour les jeux DS et 3DS : statistiques, nature, talent, objet, soins du sac, attaques et badges. Le lieu et les Pokémon sauvages que tu y as vus, tes favoris et tes notes y sont aussi. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Clique sur un Pokémon ou une attaque pour ses détails.
-- **Tes favoris** : 4 à 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
-- **Les règles suivies de près** : soins au Centre comptés en Survival, alerte si un talent ou un Pokémon est interdit, lien vers les règles officielles.
-- **Tes statistiques** : tentatives, temps de jeu, morts et plus longue run, dans une page à part.
-- **Une nouvelle tentative** en quelques secondes. La suivante se prépare pendant que tu joues.
+- **The tracker** follows the layout of Ironmon-Tracker, the original IronMon tracker, for DS and 3DS games: stats, nature, ability, item, heals in the bag, moves and badges. It also has your location, the wild Pokémon you have seen there, your favorites and your notes. In battle, the opponent takes its place, with its moves as they are revealed. Click a Pokémon or a move for details.
+- **Your favorites**: 4 to 7 depending on the game, with only one legendary. If one of them is offered as a starter, Cartouche tells you. Otherwise the pick is random, with no spoilers.
+- **Rules closely followed**: Center heals counted in Survival, a warning if an ability or a Pokémon is banned, links to the official rules.
+- **Your statistics**: attempts, play time, deaths and longest run, on their own page.
+- **A new attempt** in seconds. The next one is prepared while you play.
 
-![Le choix des favoris](docs/favoris.jpg)
+![Choosing favorites](docs/en/favoris.jpg)
 
-## Jeux
+## Games
 
-| Jeu | État |
+| Game | Status |
 | --- | --- |
-| **3DS** : Soleil, Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
-| **3DS** : Lune, Ultra-Lune, X, Saphir Alpha | Devraient marcher, pas encore essayés |
-| **DS** : Platine, Noir, Noir 2 | Essayés avec de vraies cartouches |
-| **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2 | Devraient marcher, pas encore essayés |
-| GBA, Game Boy, Switch | Reconnus et rangés dans le menu, pas encore jouables |
+| **3DS**: Sun, Ultra Sun, Y, Omega Ruby | Tested |
+| **3DS**: Moon, Ultra Moon, X, Alpha Sapphire | Should work, not tested yet |
+| **DS**: Platinum, Black, Black 2 | Tested |
+| **DS**: Diamond, Pearl, HeartGold, SoulSilver, White, White 2 | Should work, not tested yet |
+| GBA, Game Boy, Switch | Recognized and sorted in the menu, not playable yet |
 
-## En savoir plus
+## Learn more
 
-- **Mode d'emploi** : [docs/GUIDE.md](docs/GUIDE.md), avec toutes les touches et les soucis courants.
-- **Mises à jour** : l'application te prévient et s'en occupe.
-- **Tes parties** sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.
-- **Les images des jeux** sont tirées de tes cartouches, sur ton PC. L'appli n'en contient aucune.
+- **User guide**: [docs/GUIDE.md](docs/GUIDE.md), with every control and common problems.
+- **Updates**: the app tells you and takes care of it.
+- **Your saves** are in `%LOCALAPPDATA%\Cartouche`. Uninstalling the app does not delete them.
+- **Game pictures** are taken from your own games, on your PC. The app contains none.
+- **A problem or an idea?** [Open an issue](https://github.com/Ismalav/cartouche/issues), in English or French. Tell us the game, your graphics card, and the error message.
 
-## Logiciels utilisés
+## Software used
 
-Téléchargés au premier lancement depuis leurs dépôts officiels, et vérifiés :
+Downloaded on first launch from their official repositories, and verified:
 
-- [Azahar](https://github.com/azahar-emu/azahar), émulateur 3DS, GPL-3.0
-- [melonDS](https://github.com/melonDS-emu/melonDS), émulateur DS, GPL-3.0
+- [Azahar](https://github.com/azahar-emu/azahar), 3DS emulator, GPL-3.0
+- [melonDS](https://github.com/melonDS-emu/melonDS), DS emulator, GPL-3.0
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
 
-Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à Cartouche.
+Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 
-## Remerciements
+## Thanks
 
-- IronMon est un défi créé par [iateyourpie](https://www.twitch.tv/iateyourpie). Règles : [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Réglages par jeu : [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).
-- [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) de Besteon et ses contributeurs, licence MIT : la fiche reprend son affichage, ses pages, ses couleurs et ses icônes. Merci à eux. Sa licence est dans [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
-- [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) de kcblack42 a aidé à trouver où les jeux rangent l'équipe, les combats et les badges en mémoire.
-- [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS, et à savoir où est le joueur.
-- [PKForge](https://github.com/sofianeelhor/PKForge) de sofianeelhor a inspiré le thème Pixel et la barre des touches.
-- Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) et [Jersey 10](https://fonts.google.com/specimen/Jersey+10), licence OFL.
-- Construit avec [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) et [Koffi](https://koffi.dev).
-- [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.
+- IronMon is a challenge created by [iateyourpie](https://www.twitch.tv/iateyourpie). Rules: [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Settings per game: [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).
+- [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) by Besteon and contributors, MIT license: our tracker uses its layout, pages, colors and icons. Thank you. Its license is in [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
+- [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) by kcblack42 helped find where the games keep the party, battles and badges in memory.
+- [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) by Brian0255 helped do the same for DS, and find where the player is.
+- [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor inspired the Pixel theme and the button bar.
+- Fonts: [Archivo](https://github.com/Omnibus-Type/Archivo), [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) and [Jersey 10](https://fonts.google.com/specimen/Jersey+10), OFL license.
+- Built with [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) and [Koffi](https://koffi.dev).
+- [SPICA](https://github.com/gdkchan/SPICA) by gdkchan made it possible to understand the games' 3D models.
 
-## Compiler
+## Build
 
-Node 24 et un JDK 25 (dossier `.jdk` ou variable `CARTOUCHE_JDK`).
+Node 24 and a JDK 25 (`.jdk` folder or `CARTOUCHE_JDK` variable).
 
 ```
 npm install
-npm start          # lancer
-npm test           # vérifier
-npm run build:java # recompiler l'outil Java
-npm run dist       # fabriquer l'installateur
-npm run release -- minor "Ce qui change" "What changed"  # nouvelle version, proposée par l'appli installée sur ce PC
-npm run release -- envoyer                # la mettre en ligne sur GitHub
+npm start          # run
+npm test           # check
+npm run build:java # rebuild the Java tool
+npm run dist       # build the installer
 ```
 
-Licence GPL-3.0-or-later. Projet sans lien avec Nintendo, Game Freak ou The Pokémon Company.
+License: GPL-3.0-or-later. Not affiliated with Nintendo, Game Freak or The Pokémon Company.
 
-Projet créé par Ismalav. Une IA a aidé à la création de l'application.
+Created by Ismalav. AI helped create this application.

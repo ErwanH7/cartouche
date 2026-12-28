@@ -47,19 +47,27 @@ async function randomiser(j, id, options, seed) {
   });
 }
 
-/** « remplace » : la run IronMon que celle-ci remplace, avec l'accord du joueur. */
-async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace }) {
+/** « remplace » : les runs IronMon que celle-ci efface, avec l'accord du joueur. Seule une run IronMon en remplace une autre. */
+async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace = [] }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
   const j = jeu(cle);
   const famille = rom.famille(cle);
   rom.controler(j);
   const opts = normale ? null : options.valider(choix);
+  const effacees = runs
+    .lister()
+    .filter((r) => r.jeu === cle && runs.estIronmon(opts) && runs.estEphemere(r) && remplace.includes(r.id));
   const nomPrereglage = normale ? "Sans randomisation" : String(prereglage || "Personnalisé").slice(0, 30);
   if (opts) options.traduire(opts, famille); // refuse tout de suite une association impossible
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
     await outils.installer(avance, rom.consoleDe(cle));
     const derniere = runs.lister().find((r) => r.jeu === cle);
-    if (derniere?.jouee && !derniere.finie && !derniere.allegee && derniere.id !== remplace) {
+    if (
+      derniere?.jouee &&
+      !derniere.finie &&
+      !derniere.allegee &&
+      !effacees.some((r) => r.id === derniere.id)
+    ) {
       avance({ texte: "Copie de sécurité de la run précédente", part: null });
       runs.copier(derniere);
     }
@@ -116,12 +124,13 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
       const rate = path.join(chemins.base, "echecs", id);
       fs.mkdirSync(path.dirname(rate), { recursive: true });
       try {
+        fs.rmSync(path.join(d, "user"), { recursive: true, force: true });
         fs.renameSync(d, rate);
       } catch {}
       throw e;
     }
   });
-  if (remplace) runs.modifier(remplace, { abandonnee: true });
+  for (const r of effacees) runs.modifier(r.id, { abandonnee: true });
   allegerAnciennes(cle);
   await session.lancer(run, j.chemin, await choixJeu(cle));
 }
@@ -150,7 +159,7 @@ async function relancer() {
       cle: run.jeu,
       options: optionsDe(run),
       prereglage: run.nomPrereglage,
-      remplace: runs.estEphemere(run) ? run.id : undefined,
+      remplace: [run.id],
     });
   } finally {
     commun.enchaine = false;
@@ -182,10 +191,17 @@ function refuserStrict(run) {
     );
 }
 
-const charger = (n) => {
+/** Revenir avant la défaite relance la run : sans ça, elle s'effacerait en quittant. */
+const reprendreRun = (id) => {
+  if (runs.obtenir(id).finie) runs.modifier(id, { finie: false });
+};
+
+const charger = async (n) => {
   const c = session.courante();
   if (c) refuserStrict(runs.obtenir(c.run));
-  return session.charger(n);
+  const r = await session.charger(n);
+  if (c) reprendreRun(c.run);
+  return r;
 };
 
 /** Issue de secours : même run, même seed, mais chaque porte retrouve son bâtiment. */
@@ -229,6 +245,7 @@ async function jouer(id, n) {
     ...(await choixJeu(run.jeu)),
     etat: n ?? (run.reprise ? runs.REPRISE : null),
   });
+  if (n !== undefined && n !== runs.REPRISE) reprendreRun(id);
 }
 
 /** L'émulateur ne lit ses réglages d'image qu'au démarrage : on ferme et on rouvre le jeu au même endroit. */

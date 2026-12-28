@@ -1,187 +1,190 @@
-# Guide de Cartouche
+<p align="center"><b>English</b> | <a href="GUIDE.fr.md">Français</a></p>
 
-## Installer
+# Cartouche guide
 
-1. Ouvre `Installer-Cartouche` et clique sur Installer. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée : clique sur « Informations complémentaires », puis « Exécuter quand même ».
-2. Lance Cartouche depuis le Bureau.
-3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
+## Install
 
-Il te faut l'image de ta propre cartouche : un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
+1. Open `Installer-Cartouche` and click Install. Windows may say "Windows protected your PC", because the app is not signed: click "More info", then "Run anyway".
+2. Launch Cartouche from the Desktop.
+3. Choose the folder where you keep your games, or drop it in the window. A single ROM works too. Cartouche then downloads the emulator you need (Azahar for 3DS, melonDS for DS) and the UPR FVX randomizer from their official repositories. You only need Internet that one time.
 
-## Ton dossier de jeux
+You need a copy of a game you own: a `.nds` for DS, a **decrypted** `.3ds`, `.cci` or `.cxi` for 3DS. Cartouche never modifies this file and does not provide any game.
 
-Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont seulement lus, jamais déplacés. À la fin, il montre ce qu'il a trouvé et pourquoi un fichier est refusé.
+## Your games folder
 
-- Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche, ou avec « Chercher maintenant » dans Options.
-- Un jeu dont la ROM a disparu quitte le menu. Il revient avec ses runs quand la ROM revient, même rangée ailleurs dans le dossier.
-- Les jeux GBA, Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
-- Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
+Cartouche searches the folder and all its subfolders. Your files are only read, never moved. When it is done, it shows what it found and why a file was refused.
 
-## Commencer une run
+- New games in the folder are added when Cartouche starts, or with "Search now" in Options.
+- The most played game comes first. To arrange them yourself, drag an icon with the mouse. "Most played first", in Options, brings back the default order.
+- A game whose ROM is gone leaves the menu. It comes back with its runs when the ROM does, even from another place in the folder.
+- GBA, Game Boy and Switch games are sorted in their own tab, but can't be launched yet. Switch games are recognized by file name.
+- A game in an archive (zip, 7z, rar) must be extracted first.
 
-1. Choisis ton jeu, puis Randomiser.
-2. Prends un préréglage : Léger, Nuzlocke, Hardcore, Chaos ou IronMon.
-3. Si tu veux, « Régler en détail » ouvre tous les réglages, par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
-4. « Créer la run et jouer ».
+## Start a run
 
-La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf en IronMon : elle est effacée, après confirmation, et ses statistiques restent. Pour garder une run IronMon, renomme-la dans Sauvegardes. « Ne plus demander » passe la confirmation ; elle se remet dans Options.
+1. Choose your game, then Randomize.
+2. Pick a preset: Light, Nuzlocke, Hardcore, Chaos or IronMon.
+3. If you like, "Detailed settings" opens every setting, by category. The number next to a category says how many things change in it.
+4. "Create the run and play".
 
-**Les shiny.** « Taux de shiny » va de celui du jeu à 1 sur 2, et vaut aussi pour les Pokémon des dresseurs. Il est fixé à la création de la run.
+Next time, "New run" uses the same settings with new randomness. The old run stays in Saves, except in IronMon: there is only one IronMon run at a time per game. It is deleted when you start another one, after a confirmation, or when you quit after losing. Its statistics stay. Your other saves of the same game (normal, Nuzlocke) are not touched. To keep an IronMon run, rename it in Saves or choose "Keep this run" after losing. "Don't ask again" skips the confirmation; you can turn it back on in Options.
 
-## Garder tes réglages
+**Shinies.** "Shiny rate" goes from the game's own rate to 1 in 2, and also applies to trainers' Pokémon. It is set when the run is created.
 
-Dans Randomiser, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
+## Keep your settings
 
-## Partager tes réglages
+In Randomize, "Create my own" saves the settings shown under the name you want. It appears next to the others, for all your games. Light, Nuzlocke, Hardcore and Chaos can be edited too: change what you want, then "Save to". "Restore the original" undoes everything. The four IronMon presets keep their official settings, but you can make a copy.
 
-Dans Randomiser, « Partager un code » copie un code à envoyer par message. Ton ami ouvre Randomiser, puis « Entrer un code ». Il a les mêmes réglages que toi et peut les changer, mais sa propre run : le code ne contient jamais le hasard, donc vous n'avez ni les mêmes starters ni les mêmes Pokémon.
+## Share your settings
 
-## Faire un Nuzlocke
+In Randomize, "Share a code" copies a code you can send in a message. Your friend opens Randomize, then "Enter a code". They get the same settings as you and can change them, but their own run: the code never contains the randomness, so you won't have the same starters or the same Pokémon.
 
-Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de la run » :
+## Play a Nuzlocke
 
-- **Limites de niveau** : Cartouche affiche le niveau à ne pas dépasser avant le prochain boss. C'est celui de son Pokémon le plus fort dans ta run, même si tu as monté le niveau des dresseurs. Une fois le boss battu, appuie sur Maj + F2 (ou Select + croix haut) pour passer au suivant. Le jeu lui-même ne bloque rien.
-- **Mode strict** : pas de retour en arrière.
+Pick the "Nuzlocke" preset, or turn on these options in "Run rules":
 
-Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
+- **Level caps**: Cartouche shows the level you must not go over before the next boss. It is the level of their strongest Pokémon in your run, even if you raised trainer levels. Once the boss is beaten, press Shift + F2 (or Select + D-pad up) to move to the next one. The game itself blocks nothing.
+- **Strict mode**: no going back.
 
-## Jouer à IronMon
+In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the Kahunas and the League.
 
-IronMon est un défi très dur : presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. On perd souvent, et on recommence.
+## Play IronMon
 
-1. Dans Randomiser, prends IronMon, puis une difficulté : Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
-2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter. Un lien ouvre les règles officielles.
-3. Quand toute ton équipe est K.O., Cartouche le voit et te propose « Nouvelle tentative ». Tu peux aussi relancer à tout moment avec Maj + F1, deux fois.
+IronMon is a very hard challenge: almost everything is random, opponents are much stronger and death is permanent. You lose often, and you start again.
 
-**Tes favoris.** Le starter se prend au hasard, sauf si l'un de tes favoris est proposé. Choisis-les avec « Mes favoris », à côté de la difficulté : 4 dans Diamant, Perle, Platine, HeartGold et SoulSilver, 5 dans Noir, Blanc et leurs suites, 6 dans X, Y, Rubis Oméga et Saphir Alpha, 7 dans les jeux d'Alola, dont un seul légendaire. Kaizo et Survival en refusent certains, et la liste te dit lesquels. En jeu, tant que tu n'as pas de Pokémon, Cartouche indique la place à prendre. Il ne nomme un starter que si c'est un favori.
+1. In Randomize, pick IronMon, then a difficulty: Standard, Ultimate, Kaizo or Survival. The settings are the community's for your game. Start with Standard.
+2. In game, Esc shows the rules for your difficulty. Cartouche reminds you of them; following them is up to you. A link opens the official rules.
+3. When your whole team has fainted, Cartouche notices and offers "New attempt". You can also restart at any time with Shift + F1, twice.
 
-**Les soins de Survival.** Cartouche compte tes passages au Centre Pokémon, sur 10, et les autres soins complets de ton équipe. Le compte commence après ton premier combat de dresseur, sans celui du rival, et s'arrête quand la run est perdue. Le nombre se corrige dans le menu.
+**Your favorites.** The starter is picked at random, unless one of your favorites is offered. Choose them with "My favorites", next to the difficulty: 4 in Diamond, Pearl, Platinum, HeartGold and SoulSilver, 5 in Black, White and their sequels, 6 in X, Y, Omega Ruby and Alpha Sapphire, 7 in the Alola games, with only one legendary. Kaizo and Survival refuse some of them, and the list tells you which. In game, until you have a Pokémon, Cartouche shows which position to take. It only names a starter if it is a favorite.
 
-**Pokémon interdit.** Si le talent ou l'espèce de ton Pokémon n'est pas permis à ton niveau de difficulté, la fiche te prévient.
+**Survival heals.** Cartouche counts your Pokémon Center visits, out of 10, and any other full heal of your team. The count starts after your first trainer battle, not including the rival's, and stops when the run is lost. You can correct the number in the menu.
 
-**Statistiques.** Dans Sauvegardes, « Statistiques » montre tes tentatives, ton temps de jeu et tes morts.
+**Banned Pokémon.** If your Pokémon's ability or species is not allowed at your difficulty, the tracker warns you.
 
-**Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Garder ce départ ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
+**Statistics.** In Saves, "Statistics" shows your attempts, play time and deaths.
 
-La version suivante se prépare pendant que tu joues. Il faut 6 Go de mémoire libre ; sinon elle se crée au moment de relancer, en une dizaine de secondes.
+**Skip the intro.** Save in the game right before choosing your starter, then Esc and "Keep this start". All your new attempts on this game will start there, with new randomness.
 
-## La fiche du Pokémon
+The next version is prepared while you play. This needs 6 GB of free memory; otherwise it is created when you restart, in about ten seconds.
 
-Elle est à côté du jeu et reprend l'affichage d'[Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker), le tracker d'origine de l'IronMon.
+## The Pokémon tracker
 
-**Ton Pokémon.** PV, niveau et niveau d'évolution entre parenthèses, objet, talent, statistiques et attaques. La statistique montée par sa nature est en vert, celle qui baisse en rouge. « Soins dans le sac : 83 % PV (1) » veut dire qu'un objet de soin rendrait 83 % de ses PV. En Survival, le cœur compte les passages au Centre qui restent ; + et – le corrigent.
+It sits next to the game and follows the layout of [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker), the original IronMon tracker.
 
-**Ses attaques.** « 6/9 (34) » : il a déjà passé 6 des 9 attaques de sa liste, la suivante vient au niveau 34. Le nom a la couleur du type. L'étoile est une attaque physique, la cible une attaque spéciale. La puissance est verte quand l'attaque est du même type que lui.
+**Your Pokémon.** HP, level with the evolution level in parentheses, item, ability, stats and moves. The stat raised by its nature is green, the lowered one is red. "Heals in Bag: 83% HP (1)" means that one healing item would restore 83% of its HP. In Survival, the heart counts the Center visits left; + and – correct it.
 
-**L'adversaire.** Il prend la place de ton Pokémon en combat ; ⇄ passe de l'un à l'autre. Tu vois seulement ce que tu peux savoir : espèce, niveau, types et attaques déjà utilisées. Un chevron vert vers le haut dit que l'attaque est très efficace, un rouge vers le bas qu'elle l'est peu, un X qu'elle ne fait rien, sans compter les talents. Une attaque suivie de * date d'une rencontre passée. Contre un dresseur, une ligne de Balls montre les Pokémon encore debout.
+**Its moves.** "6/9 (34)": it is past 6 of the 9 moves in its list, and the next one comes at level 34. The name is in the color of its type. The star is a physical move, the target a special move. Power is green when the move has the same type as the Pokémon.
 
-**Tes notes.** Clique sur la case à côté d'une statistique de l'adversaire : + forte, – faible, = moyenne. La note revient à la prochaine rencontre.
+**The opponent.** It takes your Pokémon's place in battle; ⇄ switches between them. You only see what you could know: species, level, types and moves already used. A green chevron pointing up means the move is super effective, a red one pointing down that it is not very effective, an X that it does nothing, not counting abilities. A move followed by * comes from a past encounter. Against a trainer, a row of Balls shows which Pokémon are still standing.
 
-**La barre du bas.** Elle montre tour à tour les badges, ta note sur l'adversaire et la dernière attaque reçue avec ses dégâts. Clique dessus pour passer à la suite ; clique sur la note pour l'écrire. Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les cristaux Z des épreuves remplacent les badges. Avec les limites de niveau, un badge gagné fait passer tout seul au boss suivant.
+**Your notes.** Click the box next to one of the opponent's stats: + high, – low, = average. The note comes back at the next encounter.
 
-**Le lieu.** La barre dit aussi où tu es, et combien de Pokémon sauvages différents tu y as vus pendant cette run. Clique dessus pour la liste, avec leurs niveaux.
+**The bottom bar.** It shows in turn the badges, your note on the opponent and the last move taken with its damage. Click it to go to the next one; click the note to write it. In Sun, Moon, Ultra Sun and Ultra Moon, the Z-Crystals from the trials replace the badges. With level caps, winning a badge moves on to the next boss by itself.
 
-**Tes favoris.** Avant ton premier Pokémon, la fiche montre le starter à prendre et tes favoris. Clique sur « Mes favoris » pour les changer ; ensuite, passe par la roue.
+**Location.** The bar also says where you are, and how many different wild Pokémon you have seen there during this run. Click it for the list, with their levels.
 
-**Les détails.** Clique sur le Pokémon pour ses faiblesses, ses résistances et les niveaux où il apprend une attaque. Clique sur une attaque pour sa page.
+**Your favorites.** Before your first Pokémon, the tracker shows the starter to take and your favorites. Click "My favorites" to change them; later, use the gear.
 
-**Les réglages.** La roue change les couleurs et ce qui s'affiche : lieu, badges, note, dernière attaque, temps, équipe, sexe, types. L'équipe et le sexe sont cachés au départ.
+**Details.** Click the Pokémon for its weaknesses, its resistances and the levels at which it learns a move. Click a move for its page.
 
-Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
+**Settings.** The gear changes the colors and what is shown: location, badges, note, last move, time, team, gender, types. Team and gender are hidden at first.
 
-La fiche s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, Paramètres. Une run créée avant la version 1.3.0 affiche une fiche réduite.
+A fainted Pokémon is counted as a death automatically, once. You can correct the number in the menu.
 
-L'image du Pokémon vient de ta cartouche. En 3D, c'est son vrai modèle : sexe, forme et couleurs chromatiques compris. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
+The tracker only shows during an IronMon run. To hide it: Esc, Settings. A run created before version 1.3.0 shows a reduced tracker.
 
-## L'arrière-plan de l'accueil
+The Pokémon's picture comes from your game. In 3D, it is its real model, including gender, form and shiny colors. The opponent is always shown in its base form, because Cartouche can't read its actual one.
 
-Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 3D, l'illustration 2D du jeu, ta dernière partie, ton image, ou un simple paysage.
+## Home screen background
 
-## Les deux écrans
+In Options, "Background" is set for each game: the legendary in 3D, the game's 2D artwork, your last session, your own picture, or a simple landscape.
 
-F10 change leur disposition : un grand et un petit, côte à côte, l'un sur l'autre, ou un seul. F7 les inverse. Sur DS, clique dans l'écran du bas pour toucher.
+## The two screens
 
-## Choisir l'image
+F10 changes their layout: one large and one small, side by side, one above the other, or only one. F7 swaps them. On DS, click in the bottom screen to touch it.
 
-Au départ, l'image est celle de la console. Chaque jeu a son propre réglage, dans Options ou en pleine partie : Échap, puis « Paramètres ».
+## Choose the picture
 
-- **Style de l'image** : « D'origine », « Entre-deux » ou « Amélioré ». Les lignes suivantes permettent de régler à la main.
-- **Résolution** : de x1 (la vraie console) à x8. x4 suffit pour un écran 1080p.
-- **Lissage** : les visages, textes et décors dessinés. Ce sont les filtres d'Azahar ; ils peuvent rendre flous les petits dessins, comme la barre de PV.
-- **Contours lisses** : enlève les marches d'escalier autour des personnages.
+At first, the picture is the console's own. Each game has its own setting, in Options or mid-game: Esc, then "Settings".
 
-Sur DS, la résolution ne change que les décors en 3D, et le lissage est simplement activé ou non.
+- **Picture style**: "Original", "In between" or "Enhanced". The next lines let you adjust by hand.
+- **Resolution**: from x1 (the real console) to x8. x4 is enough for a 1080p screen.
+- **Smoothing**: faces, text and drawn scenery. These are Azahar's filters; they can blur small drawings, such as the HP bar.
+- **Smooth edges**: removes the staircase effect around characters.
 
-En pleine partie, « Appliquer l'image » relance le jeu là où tu en étais, en quelques secondes.
+On DS, resolution only changes 3D scenery, and smoothing is simply on or off.
 
-## Changer la langue
+Mid-game, "Apply picture" restarts the game right where you were, in a few seconds.
 
-Options, « Langue ». Automatique donne le français si Windows est en français, l'anglais sinon. Au premier démarrage d'une partie, le jeu propose lui-même sa langue ; elle ne peut plus changer ensuite dans cette partie.
+## Change the language
 
-## Renommer
+Options, "Language". Automatic gives French if Windows is in French, English otherwise. The first time you start a save, the game asks for its own language; it can't be changed later in that save.
 
-Dans Sauvegardes, clique sur le nom d'une run ou d'une sauvegarde et écris le tien.
+## Rename
 
-## Se déplacer dans les menus
+In Saves, click the name of a run or a save and type yours.
 
-La barre du bas montre toujours les touches qui servent sur l'écran affiché, au clavier ou avec les noms de ta manette. Tu peux aussi cliquer dessus.
+## Move around the menus
 
-| Action | Clavier | Manette Xbox |
+The bottom bar always shows the buttons that work on the current screen, for the keyboard or with your controller's names. You can click them too.
+
+| Action | Keyboard | Xbox controller |
 | --- | --- | --- |
-| Page, console ou rubrique d'à côté | A et E | LB et RB |
-| L'action en plus de l'écran | R | Y |
-| Jouer, continuer | F | Start |
-| Valider | Entrée | A |
-| Retour | Échap | B |
+| Next page, console or section | A and E | LB and RB |
+| The screen's extra action | R | Y |
+| Play, continue | F | Start |
+| Confirm | Enter | A |
+| Back | Esc | B |
 
-## Changer le thème
+## Change the theme
 
-Options, « Thème » : Nuit violette, Console ou Pixel. Le bouton rond en haut à droite passe de l'un à l'autre.
+Options, "Theme": Purple Night, Console or Pixel. The round button at the top right switches between them.
 
-## Changer les touches
+## Change the controls
 
-Options, puis « Changer les touches ». Choisis une action, appuie sur la touche ou le bouton voulu. À la manette, tu choisis aussi avec quoi te déplacer : stick gauche, stick droit ou croix.
+Options, then "Change keys". Choose an action, then press the key or button you want. On a controller, you also choose what to move with: left stick, right stick or D-pad.
 
-## Mettre à jour
+## Update
 
-Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Cartouche se ferme, s'installe et se relance. Tes runs ne bougent pas.
+When a new version is out, an "Update" banner appears. Cartouche closes, installs it and restarts. Your runs are not touched.
 
-## En jeu
+## In game
 
-Échap met la partie en pause et ouvre le menu de Cartouche par-dessus : sauvegardes, nouvelle tentative, retour à l'accueil. « Paramètres » y règle le son, le volume, la vitesse, les écrans et la fiche sans quitter la partie. Échap encore pour reprendre.
+Esc pauses and opens the Cartouche menu over the game: saves, new attempt, back to home. "Settings" adjusts sound, volume, speed, screens and the tracker without leaving the game. Esc again to resume.
 
-| Action | Clavier | Manette (en tenant Select) |
+| Action | Keyboard | Controller (holding Select) |
 | --- | --- | --- |
-| Compter une mort | F2 | Croix bas |
-| Boss battu, limite suivante | Maj + F2 | Croix haut |
-| Couper ou remettre le son | F3 | B |
+| Count a death | F2 | D-pad down |
+| Boss beaten, next cap | Shift + F2 | D-pad up |
+| Mute or unmute | F3 | B |
 | Pause | F4 | A |
-| Sauvegarde rapide | F5 | RB |
-| Vitesse x1, x2, x3 | F6 | Y |
-| Capture | F8 | X |
-| Chargement rapide | F9 | LB |
-| Menu du jeu | Échap | Start |
-| Nouvelle tentative (deux fois) | Maj + F1 | Croix droite |
-| Retour à l'accueil | F1 | |
-| Inverser les écrans | F7 | |
-| Changer la disposition des écrans | F10 | |
-| Plein écran | F11 | |
+| Quick save | F5 | RB |
+| Speed x1, x2, x3 | F6 | Y |
+| Screenshot | F8 | X |
+| Quick load | F9 | LB |
+| Game menu | Esc | Start |
+| New attempt (twice) | Shift + F1 | D-pad right |
+| Back to home | F1 | |
+| Swap the screens | F7 | |
+| Change the screen layout | F10 | |
+| Full screen | F11 | |
 
-Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Paramètres montre ceux de ta manette (PlayStation et Nintendo aussi). Les touches de la console se changent dans Options.
+The table lists the buttons of an Xbox controller. In game, Esc then Settings shows yours (PlayStation and Nintendo too). The console's own buttons are changed in Options.
 
-## Pour tes vidéos
+## For your videos
 
-- **Affichage OBS** : active-le dans Options. Dans OBS, ajoute une source « Navigateur » avec l'adresse `http://127.0.0.1:47823/`. La tentative, le chrono, les morts et la limite de niveau s'affichent sur fond transparent.
-- **Filmer le jeu** : dans OBS, prends une « Capture d'écran ». Une « Capture de fenêtre » ne prendrait que le jeu ou que la fiche.
-- **Mode strict** : dans Randomiser, « Règles de la run ». Charger une sauvegarde instantanée devient impossible. Quitter et reprendre où tu en étais marche toujours.
-- **Journal** : dans Sauvegardes. Il contient toutes les rencontres et toutes les équipes, donc des spoilers. Cartouche ne le montre jamais sans te prévenir.
+- **OBS overlay**: turn it on in Options. In OBS, add a "Browser" source with the address `http://127.0.0.1:47823/`. The attempt, timer, deaths and level cap appear on a transparent background.
+- **Recording the game**: in OBS, use a "Display Capture". A "Window Capture" would only get the game or only the tracker.
+- **Strict mode**: in Randomize, "Run rules". Loading a save state becomes impossible. Quitting and resuming where you were still works.
+- **Log**: in Saves. It lists every encounter and every team, so it is full of spoilers. Cartouche never shows it without warning you.
 
-## En cas de souci
+## If something goes wrong
 
-- **Je suis bloqué par un bâtiment mélangé.** Sauvegarde dans le jeu, quitte, puis dans Sauvegardes choisis « Je suis bloqué ». Les bâtiments reprennent leur place, le reste de la run ne change pas.
-- **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
-- **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
-- **Le jeu rame.** Remets « Style de l'image » sur « D'origine ».
-- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Les runs IronMon remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
+- **I'm stuck because of a shuffled building.** Save in the game, quit, then in Saves choose "I'm stuck". Buildings go back to their place, and the rest of the run does not change.
+- **The ROM is refused.** The message says why: encrypted, incomplete or unknown game.
+- **The game picture is black or broken.** Update your graphics driver (Nvidia, AMD or Intel). If that doesn't help, set "Graphics card" to OpenGL in Options.
+- **The game is slow.** Set "Picture style" back to "Original".
+- **The disk is filling up.** A run takes about 500 MB (less on DS). Lost or replaced IronMon runs are deleted as you go. For the others, delete the ones you no longer need in Saves, then "Free up space" in Options.
 
-Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.
+Your saves are in `%LOCALAPPDATA%\Cartouche`. Uninstalling the app does not delete them.
