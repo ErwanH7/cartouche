@@ -1304,19 +1304,6 @@
      "defaut": false,
      "moteur": "regle",
      "aide": "Cartouche affiche le niveau à ne pas dépasser avant chaque boss : celui de son Pokémon le plus fort dans ta run. À toi de le respecter, le jeu ne bloque rien."
-    },
-    {
-     "id": "bonbons",
-     "nom": "Super Bonbons à volonté",
-     "type": "oui",
-     "defaut": false,
-     "moteur": "regle",
-     "aide": "999 Super Bonbons dans la poche Soins du sac, gratuits, et le compte ne descend jamais. Ils arrivent avec ton premier Pokémon.",
-     "pour": [
-      "xy",
-      "oras",
-      "usum"
-     ]
     }
    ]
   },
@@ -1399,8 +1386,7 @@
    "TotemPokemonMod": "SIMILAR_STRENGTH",
    "AllyPokemonMod": "SIMILAR_STRENGTH",
    "strict": true,
-   "limites": true,
-   "bonbons": true
+   "limites": true
   },
   "hardcore": {
    "StartersMod": "RANDOM_WITH_TWO_EVOLUTIONS",

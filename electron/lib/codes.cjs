@@ -4,6 +4,8 @@ const crypto = require("crypto"), { Souci } = require("./util.cjs"), { TOUTES, D
 const DEBUT = "CARTOUCHE-", VERSION = 1;
 const h16 = (s) => crypto.createHash("sha256").update(s).digest().readUInt16LE(0);
 const options = new Map(TOUTES.map((d) => [h16(d.id), d]));
+/** Options retirées : un ancien code reste lisible, elles sont seulement ignorées. */
+const RETIREES = new Set(["bonbons"].map(h16));
 const chiffrer = (d, v) => (d.type === "choix" ? h16(v) : d.type === "oui" ? Number(v) : v + 32768);
 const dechiffrer = (d, n) => (d.type === "choix" ? d.choix.find(([v]) => h16(v) === n)?.[0] : d.type === "oui" ? n === 1 : n - 32768);
 const u16 = (...n) => { const b = Buffer.alloc(n.length * 2); n.forEach((x, i) => b.writeUInt16LE(x, i * 2)); return b; };
@@ -26,6 +28,7 @@ function lireCode(texte) {
   if (b[1] === 1) p += 9;
   const o = {};
   for (; p + 4 <= b.length; p += 4) {
+    if (RETIREES.has(b.readUInt16LE(p))) continue;
     const d = options.get(b.readUInt16LE(p)), v = d && dechiffrer(d, b.readUInt16LE(p + 2));
     if (v === undefined) throw new Souci(NEUF);
     o[d.id] = v;

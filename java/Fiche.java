@@ -54,6 +54,9 @@ final class Fiche {
             }
             o.print("},\n\"talents\":[");
             for (int i = 0; i < noms.get(2).size(); i++) o.print((i == 0 ? "" : ",") + "[" + txt(noms.get(2).get(i)) + "," + txt(noms.get(3).get(i)) + "]");
+            // Les trois starters, dans l'ordre du jeu. L'appli ne les nomme que si ce sont des favoris.
+            o.print("],\"starters\":["); suite = false;
+            for (Species s : rh.getStarters()) { o.print((suite ? "," : "") + txt(s.getFormeNumber() == 0 ? "" + s.getBaseNumber() : s.getBaseNumber() + "-" + s.getFormeNumber())); suite = true; }
             o.print("]}\n");
         }
     }

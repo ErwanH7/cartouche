@@ -1,0 +1,30 @@
+import { useEffect, useRef, useState } from "react";
+import { agir } from "./pont";
+import { combien, refus } from "../electron/lib/favoris.cjs";
+import { t } from "../electron/lib/langue.cjs";
+
+type Espece = { id: number; nom: string; total: number; legendaire: boolean };
+const simple = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Les favoris d'IronMon : si l'un d'eux est proposé en starter, on a le droit de le choisir. */
+export function Favoris({ choisis, jeu, niveau, nomNiveau, fermer }: { choisis: number[]; jeu: { nom: string; famille: string }; niveau: string; nomNiveau: string; fermer: () => void }) {
+  const max = combien(jeu.famille), d = useRef<HTMLDialogElement>(null), [tout, setTout] = useState<{ jeu: string; l: Espece[] } | null>(null), [v, setV] = useState("");
+  useEffect(() => { d.current?.showModal(); agir("especes").then((x) => (x?.l ? setTout(x) : d.current?.close())); }, []);
+  const par = new Map(tout?.l.map((e) => [e.id, e])), leg = choisis.some((n) => par.get(n)?.legendaire), plein = choisis.length >= max;
+  const trouves = v.trim() && tout ? tout.l.filter((e) => simple(e.nom).includes(simple(v.trim())) && !choisis.includes(e.id)).sort((a, b) => Number(simple(b.nom).startsWith(simple(v))) - Number(simple(a.nom).startsWith(simple(v)))).slice(0, 8) : [];
+  const poser = (l: number[]) => agir("reglerFavoris", l), image = (e: Espece) => <img alt="" src={`etat://modele/${tout!.jeu}/${e.id}-0-0-0`} />;
+  return (
+    <dialog ref={d} onClose={fermer} className="favoris">
+      <h2>{t("Mes favoris IronMon")}</h2>
+      <p>{t`Dans ${jeu.nom}, tu as droit à ${max} favoris, dont un seul légendaire. Si l'un d'eux est proposé comme starter, tu peux le choisir. Sinon, le starter se prend au hasard.`}</p>
+      <p className="droit"><strong>{t`${choisis.filter((n, i) => { const e = par.get(n); return e && !refus(jeu.famille, niveau, i, e); }).length} sur ${max}`}</strong> {t`Affiché pour IronMon ${nomNiveau}.`}</p>
+      {!tout ? <p role="status">{t("Lecture des Pokémon de ton jeu…")}</p> : <>
+        <ul className="choisis">{choisis.map((n, i) => { const e = par.get(n), non = e && refus(jeu.famille, niveau, i, e); return e && <li key={n}><button className={non ? "refuse" : undefined} title={t("Retirer")} aria-label={t`Retirer ${e.nom} des favoris`} onClick={() => poser(choisis.filter((x) => x !== n))}>{image(e)}<strong>{e.nom}</strong><span>{non ? t(non) : t("Compte")}</span></button></li>; })}</ul>
+        {choisis.length > 0 && <p className="astuce">{t("Clique sur un favori pour le retirer.")}</p>}
+        <input type="text" className="champ" aria-label={t("Chercher un Pokémon")} placeholder={plein ? t("Retire un favori pour en ajouter un autre") : t("Chercher un Pokémon")} disabled={plein} value={v} spellCheck={false} autoFocus onChange={(e) => setV(e.target.value)} />
+        {v.trim() && !trouves.length && <p className="souci">{t("Aucun Pokémon de ce nom.")}</p>}
+        <ul className="choisis trouves">{trouves.map((e) => <li key={e.id}><button disabled={plein || (e.legendaire && leg)} onClick={() => { poser([...choisis, e.id]); setV(""); }}>{image(e)}<strong>{e.nom}</strong><span>{refus(jeu.famille, niveau, 0, e) ? t(refus(jeu.famille, niveau, 0, e)!) : e.legendaire ? (leg ? t("Un seul légendaire") : t`Légendaire, ${e.total}`) : t`Total ${e.total}`}</span></button></li>)}</ul>
+      </>}
+      <div className="barre"><button data-retour onClick={() => d.current?.close()}>{t("Fermer")}</button></div>
+    </dialog>
+  );
+}

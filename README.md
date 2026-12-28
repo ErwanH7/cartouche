@@ -1,23 +1,54 @@
-<img src="build/icon.png" width="96" alt="">
+<p align="center"><img src="build/icon.png" width="96" alt=""></p>
 
-# Cartouche
+<h1 align="center">Cartouche</h1>
 
-Un menu de console pour Windows : tes jeux Pokémon 3DS, leurs runs randomisées et leurs sauvegardes au même endroit, à la manette ou au clavier.
+<p align="center">Tes jeux Pokémon 3DS dans un menu de console, sur Windows.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
 
-- **Randomiser en un clic**, ou régler plus de 100 options : espèces, types, attaques, dresseurs, objets, dialogues mélangés, bâtiments mélangés.
-- **Préréglages modifiables**, ou créés par toi, valables pour tous les jeux et échangeables avec un code. Le code ne contient que les réglages : chacun a sa propre run.
-- **Nuzlocke** : limite de niveau avant chaque boss, calculée sur ta run, et Super Bonbons à volonté dans le sac.
-- **IronMon** : les quatre niveaux du défi avec leurs réglages officiels, les règles sous les yeux, et une nouvelle tentative en quelques secondes.
-- **Le jeu dans l'application** : Échap ouvre le menu de Cartouche par-dessus la partie.
-- **Fiche du Pokémon** à côté du jeu : image 3D ou 2D, nature, objet, soins du sac, statistiques, attaques avec leur type. En combat, l'adversaire prend sa place, et elle se souvient de lui d'une rencontre à l'autre.
-- **Image plus belle** : résolution jusqu'à x8, lissage des dessins et des contours.
-- **Français ou anglais**, selon Windows ou au choix.
-- **Touches au choix**, clavier et manette.
-- **Mises à jour** depuis l'application.
-- **Une run, un dossier** : les sauvegardes ne se mélangent jamais.
-- **Pour les vidéos** : tentatives, chrono, morts, mode strict et affichage pour OBS.
+![L'accueil de Cartouche, thème Nuit violette](docs/accueil.jpg)
 
-Mode d'emploi : [docs/GUIDE.md](docs/GUIDE.md).
+| En jeu | En combat |
+| --- | --- |
+| ![Le jeu avec la fiche du Pokémon](docs/partie.jpg) | ![Un combat avec la fiche de l'adversaire](docs/combat.jpg) |
+| **Randomiser** | **Le menu, avec les règles** |
+| ![L'écran Randomiser](docs/randomiser.jpg) | ![Le menu pendant une partie](docs/menu.jpg) |
+
+## Installer
+
+1. Télécharge `Installer-Cartouche` depuis la [dernière version](https://github.com/Ismalav/cartouche/releases/latest) et ouvre-le.
+2. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». L'appli n'est pas signée.
+3. Choisis le dossier où tu ranges tes jeux. Le reste s'installe tout seul.
+
+Aucun jeu n'est fourni. Il faut l'image déchiffrée de ta propre cartouche (`.3ds`, `.cci` ou `.cxi`), et elle est seulement lue.
+
+## Ce que fait Cartouche
+
+- **Un dossier, tous tes jeux.** Cartouche fouille les sous-dossiers et range ce qu'il trouve par console. Un jeu n'apparaît que si sa ROM est là.
+- **Une run en un clic.** Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues et bâtiments mélangés.
+- **Tes préréglages.** Modifie les nôtres ou crée les tiens. Un code les envoie à un ami : mêmes réglages, mais chacun sa run.
+- **Le jeu dans l'application.** Échap ouvre le menu par-dessus la partie : sauvegardes, vitesse, son, nouvelle tentative.
+- **Une image plus belle.** Résolution jusqu'à x8, dessins et contours lissés.
+- **Des runs bien rangées.** Chaque run a son dossier. Les sauvegardes ne se mélangent jamais.
+- **Pour les vidéos.** Tentatives, chrono, morts, mode strict, et un affichage pour OBS.
+- **À ta façon.** Deux thèmes, français ou anglais, touches au choix.
+
+![L'accueil, thème Console](docs/accueil-console.jpg)
+
+## IronMon
+
+Presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. Cartouche reprend les réglages de la communauté pour chaque jeu, et rappelle les règles pendant la partie.
+
+| Difficulté | En bref |
+| --- | --- |
+| Standard | Une capture par route, la mort est définitive |
+| Ultimate | 6 Pokémon pour toute la run, des arènes sans retour |
+| Kaizo | Un seul Pokémon à la fois, aucun K.O. sauvage |
+| Survival | Kaizo, avec 10 soins au Centre Pokémon en tout |
+
+- **La fiche** montre ton Pokémon : nature, talent, objet, soins du sac, statistiques et attaques. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Elle se souvient de lui à la rencontre suivante.
+- **Tes favoris** : 6 ou 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
+- **Une nouvelle tentative** en quelques secondes. La suivante se prépare pendant que tu joues.
+
+![Le choix des favoris](docs/favoris.jpg)
 
 ## Jeux
 
@@ -25,9 +56,15 @@ Mode d'emploi : [docs/GUIDE.md](docs/GUIDE.md).
 | --- | --- |
 | Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
 | Ultra-Lune, X, Saphir Alpha | Pris en charge, jamais essayés |
-| Soleil, Lune | Pris en charge, jamais essayés, sans mélange des bâtiments, ni Super Bonbons, ni fiche de l'adversaire |
+| Soleil, Lune | Pris en charge, jamais essayés, sans mélange des bâtiments ni fiche de l'adversaire |
+| DS, GBA, Game Boy, Switch | Reconnus et rangés dans le menu, pas encore jouables |
 
-Aucun jeu n'est fourni. Il faut l'image déchiffrée de ta propre cartouche ; elle est seulement lue. Les logos, illustrations et modèles affichés viennent de cette image, sur ton PC : l'appli n'en contient aucun.
+## En savoir plus
+
+- **Mode d'emploi** : [docs/GUIDE.md](docs/GUIDE.md), avec toutes les touches et les soucis courants.
+- **Mises à jour** : l'application te prévient et s'en occupe.
+- **Tes parties** sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.
+- **Les images des jeux** sont tirées de tes cartouches, sur ton PC. L'appli n'en contient aucune.
 
 ## Logiciels utilisés
 

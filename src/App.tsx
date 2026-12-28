@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { agir, brancherErreurs, duree, nomPrereglage, pluriel, quand, type Etat, type Jeu, type Limite, type Message, type Reglages, type Run } from "./pont";
+import { agir, brancherErreurs, duree, nomPrereglage, pluriel, quand, type Etat, type Jeu, type Limite, type Message, type Reglages, type Run, type Bilan } from "./pont";
 import { Randomiser } from "./Randomiser";
+import { AjouterJeux, BilanDossier, consolesDe, LigneDossier, Onglets, Reconnus } from "./Dossier";
 import { Partie, Raccourcis } from "./Partie";
 import { PageTouches } from "./Touches";
 import { definir, region, t } from "../electron/lib/langue.cjs";
@@ -32,10 +33,11 @@ export function App() {
   const [msg, setMsg] = useState<Message | null>(null);
   const [q, setQ] = useState<Question | null>(null);
   const [survol, setSurvol] = useState(false);
+  const [console_, setConsole] = useState<string>(localStorage.console ?? "3ds"), [autre, setAutre] = useState(""), [ajout, setAjout] = useState(false), [bilan, setBilan] = useState<Bilan | null>(null);
   const [entree, setEntree] = useState<Entree>("clavier");
-  const vivant = useRef<{ etat: Etat | null; cle: string; vue: Vue }>({ etat: null, cle: "", vue: "accueil" });
+  const vivant = useRef<{ etat: Etat | null; cle: string; vue: Vue; console: string }>({ etat: null, cle: "", vue: "accueil", console: "3ds" });
   const jeu = etat?.jeux.find((j) => j.cle === cle) ?? etat?.jeux[0];
-  vivant.current = { etat, cle: jeu?.cle ?? "", vue };
+  vivant.current = { etat, cle: jeu?.cle ?? "", vue, console: "3ds" };
   const theme = etat?.reglages.theme ?? "nuit";
   const rattrape = useRef(false);
   useEffect(() => { if (etat && !etat.tache && !etat.session && !rattrape.current) { rattrape.current = true; agir("rattraperVisuels"); } }, [etat]);
@@ -62,18 +64,22 @@ export function App() {
   if (!etat) return <main className="attente">{msg?.texte}</main>;
   const aller = (v: Vue) => couper(() => { setVue(v); scrollTo(0, 0); });
   const accueil = () => { if (vue !== "accueil") aller("accueil"); };
-  const recu = (r: any) => { if (r?.nom) setMsg({ genre: "info", texte: r.intacte ? t`${r.nom} est prêt.` : t`${r.nom} est ajouté. Attention : cette ROM diffère de la cartouche d'origine, le résultat n'est pas garanti.` }); };
-  const choisir = async () => recu(await agir("choisirRom"));
+  const recu = (r: any) => { if (r?.bilan) setBilan(r.bilan); else if (r?.nom) setMsg({ genre: "info", texte: r.intacte ? t`${r.nom} est prêt.` : t`${r.nom} est ajouté. Attention : cette ROM diffère de la cartouche d'origine, le résultat n'est pas garanti.` }); };
+  const choisir = async () => recu(await agir("choisirRom")), dossier = async () => recu(await agir("choisirDossier"));
   const deposer = async (e: React.DragEvent) => { e.preventDefault(); setSurvol(false); const f = e.dataTransfer.files[0]; if (f) recu(await agir("ajouterRom", window.cartouche.cheminDe(f))); };
+  // Une console disparaît de l'accueil quand son dernier jeu n'est plus dans le dossier.
+  const lesConsoles = consolesDe(etat), laConsole = lesConsoles.find((c) => c.id === console_)?.id ?? lesConsoles[0]?.id ?? "3ds";
+  vivant.current.console = laConsole;
   const occupe = !!etat.tache || !!etat.session || etat.enchaine;
 
   return (
-    <main data-depot={t("Dépose ta ROM ici")} onDragOver={(e) => { e.preventDefault(); setSurvol(true); }} onDragLeave={(e) => { if (!e.relatedTarget) setSurvol(false); }} onDrop={deposer} className={`vue-${vue}${survol ? " survol" : ""}`}
+    <main data-depot={t("Dépose ta ROM ou ton dossier ici")} onDragOver={(e) => { e.preventDefault(); setSurvol(true); }} onDragLeave={(e) => { if (!e.relatedTarget) setSurvol(false); }} onDrop={deposer} className={`vue-${vue}${survol ? " survol" : ""}`}
       onClickCapture={(e) => { const b = (e.target as HTMLElement).closest("button"); if (b && !b.disabled) son(b.dataset.retour !== undefined ? "retour" : "valide"); }}>
-      <Decor lire={() => ({ jeu: vivant.current.cle, theme: vivant.current.etat?.reglages.theme ?? "nuit", actif: !vivant.current.etat?.session?.pret, fixe: vivant.current.vue !== "accueil", fond: fondDe(vivant.current.etat?.jeux.find((j) => j.cle === vivant.current.cle)) })} />
+      <Decor lire={() => ({ jeu: vivant.current.cle, theme: vivant.current.etat?.reglages.theme ?? "nuit", actif: !vivant.current.etat?.session?.pret, fixe: vivant.current.vue !== "accueil", fond: vivant.current.console === "3ds" ? fondDe(vivant.current.etat?.jeux.find((j) => j.cle === vivant.current.cle)) : null })} />
       <div className="contenu" inert={occupe}>
         <header>
           <span className="marque">Cartouche</span>
+          {vue === "accueil" && <Onglets etat={etat} valeur={laConsole} changer={(c) => { setConsole(c); localStorage.console = c; }} />}
           <div className="outils">
             <Horloge />
             <button className="rond" aria-label={etat.reglages.son ? t("Couper le son") : t("Remettre le son")} aria-pressed={!etat.reglages.son} onClick={() => regler("son", !etat.reglages.son)}><Icone n={etat.reglages.son ? "son" : "muet"} /></button>
@@ -82,27 +88,30 @@ export function App() {
           </div>
         </header>
         <BandeauMaj etat={etat} />
-        {vue === "accueil" && (jeu ? <Accueil etat={etat} jeu={jeu} setCle={setCle} aller={aller} demander={setQ} choisir={choisir} />
-          : <section className="vide"><h1>{t("Insère ton premier jeu")}</h1><p>{t("Dépose ici la ROM extraite de ta cartouche. X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune sont reconnus. Le reste s'installe tout seul.")}</p><button data-premier className="fort" onClick={choisir}>{t("Choisir une ROM")}</button></section>)}
+        {vue === "accueil" && (laConsole !== "3ds" ? <Reconnus etat={etat} console={laConsole} cle={autre} setCle={setAutre} ajouter={() => setAjout(true)} options={() => aller("options")} /> : jeu ? <Accueil etat={etat} jeu={jeu} setCle={setCle} aller={aller} demander={setQ} choisir={() => setAjout(true)} />
+          : <section className="vide"><h1>{t("Insère ton premier jeu")}</h1><p>{t("Choisis le dossier où tu ranges les ROM extraites de tes cartouches, ou dépose-le ici. X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune sont jouables. Le reste s'installe tout seul.")}</p><div className="barre"><button data-premier className="fort" onClick={dossier}>{t("Choisir un dossier")}</button><button onClick={choisir}>{t("Choisir un seul fichier")}</button></div></section>)}
         {vue === "randomiser" && jeu && <Randomiser key={jeu.cle} etat={etat} jeu={jeu} demander={setQ} fermer={accueil} lancer={(prereglage, options) => { setVue("accueil"); agir("nouvelleRun", { cle: jeu.cle, options, prereglage }); }} />}
         {vue === "sauvegardes" && jeu && <Sauvegardes etat={etat} jeu={jeu} fermer={accueil} demander={setQ} />}
-        {vue === "options" && <OptionsPage etat={etat} jeu={jeu} fermer={accueil} demander={setQ} regler={regler} touches={() => aller("touches")} />}
+        {vue === "options" && <OptionsPage etat={etat} jeu={jeu} fermer={accueil} demander={setQ} regler={regler} touches={() => aller("touches")} dossier={dossier} relire={async () => recu(await agir("relireDossier"))} />}
         {vue === "touches" && <PageTouches etat={etat} fermer={() => aller("options")} />}
         <Aide entree={entree} accueil={vue === "accueil"} />
       </div>
       {occupe && (etat.session?.pret && !etat.session.fin ? <Partie etat={etat} regler={regler} demander={setQ} dire={(texte) => setMsg({ genre: "info", texte })} /> : <Machine etat={etat} jeu={jeu} theme={theme} />)}
+      {ajout && <AjouterJeux fermer={() => setAjout(false)} dossier={dossier} fichier={choisir} />}
+      {bilan && !occupe && <BilanDossier b={bilan} fermer={() => setBilan(null)} />}
       {q && <Confirmer q={q} fermer={() => setQ(null)} />}
       {msg && <div className={`message ${msg.genre}`} role="alert"><span>{msg.texte}</span>{msg.genre === "erreur" && <button onClick={() => setMsg(null)}>{t("Fermer")}</button>}</div>}
     </main>
   );
 }
 
-const fondDe = (j?: Jeu) => (j?.fond ? { jeu: j.cle, ...j.fond } : null);
+const fondDe = (j?: Affiche) => (j?.fond ? { jeu: j.cle, ...j.fond } : null);
 /** « Y » tout seul ne se lit pas comme un titre. */
 const phraseLimite = (l: Limite) => (l.nom ? t`Limite de niveau : ${l.niveau} avant ${l.nom}, ${l.lieu.toLowerCase()}. Boss battus : ${l.rang} sur ${l.total}.` : t("Tous les boss sont battus."));
-const court = (j: Jeu) => (j.famille === "xy" ? j.nom : j.nom.replace("Pokémon ", ""));
+const court = (j: Affiche) => (j.famille === "xy" ? j.nom : j.nom.replace("Pokémon ", ""));
+type Affiche = Pick<Jeu, "cle" | "nom"> & Partial<Jeu>;
 /** Image d'une tuile ou d'une cartouche : illustration du jeu, ou dessin avec le logo du jeu posé dessus. */
-function Vignette({ jeu, theme }: { jeu: Jeu; theme: string }) {
+export function Vignette({ jeu, theme }: { jeu: Affiche; theme: string }) {
   const [src, setSrc] = useState(""), f = fondDe(jeu), illustre = !!f && f.genre !== "partie";
   useEffect(() => { let ici = true; vignette(jeu.cle, theme, f).then((s) => { if (ici) setSrc(s); }); return () => { ici = false; }; }, [jeu.cle, theme, f?.genre, f?.version]);
   return <>{src && <img alt="" src={src} />}{!illustre && jeu.logo ? <img alt="" className="logo" src={`etat://visuel/${jeu.cle}/logo`} /> : <b>{court(jeu)}</b>}</>;
@@ -142,16 +151,16 @@ function Accueil({ etat, jeu, setCle, aller, demander, choisir }: { etat: Etat; 
     ? demander({ titre: t("Commencer une nouvelle run ?"), texte: t`Préréglage : ${nomPrereglage(modele)}. Ta run actuelle reste dans Sauvegardes, et une copie est faite avant de commencer.`, oui: t("Nouvelle run"), faire: () => agir("nouvelleRun", { cle: jeu.cle, options: modele.options, prereglage: nomPrereglage(modele) }) })
     : aller("randomiser");
   const actions: [string, string, boolean, () => void][] = [
-    ["continuer", t("Continuer"), !!r && jeu.presente, () => agir("jouer", r.id)], ["nouvelle", t("Nouvelle run"), jeu.presente, nouvelle], ["randomiser", t("Randomiser"), jeu.presente, () => aller("randomiser")],
+    ["continuer", t("Continuer"), !!r, () => agir("jouer", r.id)], ["nouvelle", t("Nouvelle run"), true, nouvelle], ["randomiser", t("Randomiser"), true, () => aller("randomiser")],
     ["sauvegardes", t("Sauvegardes"), !!runs.length, () => aller("sauvegardes")], ["options", t("Options"), true, () => aller("options")],
   ];
   const premierActif = actions.findIndex((a) => a[2]);
   return (
     <section className="accueil">
-      <div className="titre" key={jeu.cle}><h1 className={jeu.logo ? "avec-logo" : undefined}>{jeu.logo && <img alt="" src={`etat://visuel/${jeu.cle}/logo`} />}<span>{court(jeu)}</span></h1><p>{!jeu.presente ? t("ROM introuvable. Ajoute-la de nouveau.") : r ? t`${r.nom}, ${nomPrereglage(r)}, ${duree(r.temps)} de jeu, ${pluriel(r.morts, "mort")}` : t("Aucune partie pour le moment")}</p>{tentatives > 1 && <p>{t`${tentatives} tentatives sur ce jeu`}</p>}</div>
+      <div className="titre" key={jeu.cle}><h1 className={jeu.logo ? "avec-logo" : undefined}>{jeu.logo && <img alt="" src={`etat://visuel/${jeu.cle}/logo`} />}<span>{court(jeu)}</span></h1><p>{r ? t`${r.nom}, ${nomPrereglage(r)}, ${duree(r.temps)} de jeu, ${pluriel(r.morts, "mort")}` : t("Aucune partie pour le moment")}</p>{tentatives > 1 && <p>{t`${tentatives} tentatives sur ce jeu`}</p>}</div>
       <div className="tuiles">
         {etat.jeux.map((j) => <button key={j.cle} className="tuile" aria-current={j.cle === jeu.cle} aria-label={j.nom} onFocus={() => setCle(j.cle)} onClick={() => { setCle(j.cle); document.querySelector<HTMLElement>("[data-premier]")?.focus(); }}><Vignette jeu={j} theme={etat.reglages.theme} /></button>)}
-        {etat.jeux.length < 8 && <button className="tuile ajout" onClick={choisir}><Icone n="nouvelle" /><span>{t("Ajouter un jeu")}</span></button>}
+        <button className="tuile ajout" onClick={choisir}><Icone n="nouvelle" /><span>{t("Ajouter des jeux")}</span></button>
       </div>
       <div className="actions">{actions.map(([id, nom, ok, faire], i) => <button key={id} className={"action a-" + id} disabled={!ok} data-premier={i === premierActif ? "" : undefined} onClick={faire}><i><Icone n={id} /></i><span>{nom}</span></button>)}</div>
     </section>
@@ -221,13 +230,14 @@ function Nom({ de, nom, vide, titre, petit, garder }: { de: string; nom: string;
 function Choix({ premier, nom, aide, valeur, choix, changer }: { premier?: boolean; nom: string; aide: string; valeur: unknown; choix: [any, string][]; changer: (v: any) => void }) {
   return <div className="ligne"><div><strong>{nom}</strong><p>{aide}</p></div><div className="segments" role="radiogroup" aria-label={nom}>{choix.map(([v, texte]) => <button key={String(v)} role="radio" aria-checked={valeur === v} data-premier={premier && valeur === v ? "" : undefined} onClick={() => changer(v)}>{texte}</button>)}</div></div>;
 }
-function OptionsPage({ etat, jeu, fermer, demander, regler, touches }: { etat: Etat; jeu?: Jeu; fermer: () => void; demander: (q: Question) => void; regler: (k: any, v: any) => void; touches: () => void }) {
+function OptionsPage({ etat, jeu, fermer, demander, regler, touches, dossier, relire }: { etat: Etat; jeu?: Jeu; fermer: () => void; demander: (q: Question) => void; regler: (k: any, v: any) => void; touches: () => void; dossier: () => void; relire: () => void }) {
   const g = etat.reglages, m = etat.maj, [cherche, setCherche] = useState(false);
   const image = etat.carte?.nom ? `${etat.carte.nom}. ` : "";
   return (
     <section className="page">
       <h1>{t("Options")}</h1>
       <Choix premier nom={t("Thème")} aide={t("Nuit violette est sombre, Console est clair.")} valeur={g.theme} choix={[["nuit", t("Nuit violette")], ["console", t("Console")]]} changer={(v) => v !== g.theme && couper(() => regler("theme", v))} />
+      <LigneDossier etat={etat} choisir={dossier} relire={relire} />
       <Choix nom={t("Langue")} aide={t("Automatique suit Windows. Un nouveau jeu démarre sur la même langue, et tu peux encore en choisir une autre à ce moment-là.")} valeur={g.langue} choix={[["auto", t("Automatique")], ["fr", "Français"], ["en", "English"]]} changer={(v) => regler("langue", v)} />
       <Choix nom={t("Son")} aide={t("Menu et jeu ensemble. F3 à tout moment.")} valeur={g.son} choix={[[true, t("Activé")], [false, t("Coupé")]]} changer={(v) => regler("son", v)} />
       <Choix nom={t("Volume")} aide={t("Tout de suite dans le menu, au prochain lancement dans le jeu.")} valeur={g.volume} choix={[["faible", t("Faible")], ["moyen", t("Moyen")], ["fort", t("Fort")]]} changer={(v) => regler("volume", v)} />
@@ -246,7 +256,7 @@ function OptionsPage({ etat, jeu, fermer, demander, regler, touches }: { etat: E
       {jeu && <>
         <h2>{jeu.nom}</h2>
         <Choix nom={t("Arrière-plan")} aide={t("Tiré de ta ROM, de ta dernière partie, ou une image à toi.")} valeur={jeu.choixFond === "image" && !jeu.illustration ? "auto" : jeu.choixFond} choix={[["auto", t("Légendaire en 3D")], ...(jeu.illustration ? [["image", t("Illustration 2D")] as [string, string]] : []), ["partie", t("Dernière partie")], ["perso", t("Mon image")], ["dessin", t("Paysage")]]} changer={(v) => agir("choisirFond", jeu.cle, v)} />
-        <div className="ligne"><div><strong>{t("Partie sans randomisation")}</strong><p>{t("Le jeu d'origine, avec ses propres sauvegardes.")}</p></div><button disabled={!jeu.presente} onClick={() => agir("nouvelleRun", { cle: jeu.cle, normale: true })}>{t("Commencer")}</button></div>
+        <div className="ligne"><div><strong>{t("Partie sans randomisation")}</strong><p>{t("Le jeu d'origine, avec ses propres sauvegardes.")}</p></div><button disabled={!true} onClick={() => agir("nouvelleRun", { cle: jeu.cle, normale: true })}>{t("Commencer")}</button></div>
         <div className="ligne"><div><strong>{t("Retirer de la liste")}</strong><p>{t("Ta ROM et tes runs sont conservées.")}</p></div><button onClick={() => demander({ titre: t`Retirer ${jeu.nom} ?`, texte: t("Ta ROM et tes runs ne sont pas supprimées. Tu les retrouveras en ajoutant de nouveau la ROM."), oui: t("Retirer"), faire: () => { agir("retirerJeu", jeu.cle); fermer(); } })}>{t("Retirer")}</button></div>
       </>}
       <h2>{t("Raccourcis")}</h2>

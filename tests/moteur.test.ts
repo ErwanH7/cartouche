@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { createRequire } from "node:module";
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "cartouche-"));
@@ -123,12 +124,6 @@ describe("Nuzlocke", () => {
   const { BOSS, demande, limites } = req("../electron/lib/boss.cjs");
   it("a des boss pour chaque jeu", () => { for (const f of ["xy", "oras", "sm", "usum"]) { expect(demande(f).split(";").length).toBe(BOSS[f].length); } });
   it("ne baisse jamais la limite", () => expect(limites([12, 21, 20, 120, 60])).toEqual([12, 21, 21, 100, 100]));
-  it("n'écrit le code des bonbons que si on les demande", () => {
-    const b = req("../electron/lib/bonbons.cjs"), d = path.join(base, "bonbons"), f = path.join(d, "cheats", "T.txt"); b.preparer(d, "T", "oras", true);
-    // Code essayé dans le vrai jeu : le moindre changement doit être volontaire.
-    expect(fs.readFileSync(f, "utf8").split("\n").slice(2, 6)).toEqual(["68CF7DF0 00000000", "C0000000 0000003F", "98C6B5F0 FC000000", "08C6B5F0 03E70032"]);
-    b.preparer(d, "T", "oras", false); expect(fs.existsSync(f)).toBe(false); b.preparer(d, "T", "sm", true); expect(fs.existsSync(f)).toBe(false);
-  });
 });
 describe("IronMon", () => {
   const { reglesIronmon, conflits, TOUTES } = req("../electron/lib/catalogue.cjs");
@@ -187,4 +182,32 @@ describe("Langue", () => {
     const d = path.join(base, "console"), f = path.join(d, ...OU); reglerLangue(d, "fr"); const b = fs.readFileSync(f); expect([b.length, b[8]]).toEqual([0x8000, 2]);
     b[500] = 7; fs.writeFileSync(f, b); reglerLangue(d, "en"); const c = fs.readFileSync(f); expect([c[8], c[500]]).toEqual([1, 7]);
   });
+});
+it("lit un ancien code qui contient une option retirée", () => {
+  const { ecrireCode, lireCode, h16 } = req("../electron/lib/codes.cjs"), b = Buffer.from(ecrireCode({ nom: "a", options: options.valider({}) }).slice(10), "base64url").subarray(0, -3), ajout = Buffer.alloc(4);
+  ajout.writeUInt16LE(h16("bonbons"), 0); ajout.writeUInt16LE(1, 2); const x = Buffer.concat([b, ajout]);
+  expect(lireCode("CARTOUCHE-" + Buffer.concat([x, createHash("sha256").update(x).digest().subarray(0, 3)]).toString("base64url")).options).toEqual(options.valider({}));
+});
+describe("Favoris d'IronMon", () => {
+  const { valider, tirage } = req("../electron/lib/favoris.cjs"), e = (total: number, l = 0) => ({ s: [total, 0, 0, 0, 0, 0], l });
+  const especes: any = { 1: e(300), 2: e(500), 3: e(580, 1), 4: e(680, 1), 5: e(700), 6: e(590) }, x = (o: any) => tirage({ id: "run", famille: "usum", niveau: "standard", starters: ["1", "2", "6"], especes, favoris: [], ...o });
+  it("n'accepte qu'un légendaire et sept favoris au plus", () => { expect(valider([1, 1, 3, 4, 999, "2", 2], especes)).toEqual([1, 3, 2]); expect(valider(Array.from({ length: 12 }, (_, i) => i + 1), Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, e(300)]))).length).toBe(7); });
+  it("propose un favori, et rien d'autre", () => { const r = x({ favoris: [2] }); expect(r.favoris).toEqual([{ place: 1, num: 2 }]); expect(JSON.stringify(x({}))).not.toContain("num"); });
+  it("tire toujours la même place pour une run", () => expect(x({}).hasard).toBe(x({}).hasard));
+  it("évite les starters interdits", () => { for (let i = 0; i < 30; i++) { expect(x({ id: "r" + i, starters: ["4", "2", "3"] }).hasard).toBe(1); expect(x({ id: "r" + i, niveau: "kaizo", starters: ["5", "2", "4"] }).hasard).toBe(1); } });
+  it("suit les limites de Kaizo et de Survival", () => { expect(x({ niveau: "kaizo", starters: ["4", "2", "3"], favoris: [4] }).favoris).toEqual([]); expect(new Set(Array.from({ length: 40 }, (_, i) => x({ id: "g" + i, famille: "oras", niveau: "kaizo", starters: ["4", "2", "3"] }).hasard))).toEqual(new Set([1, 2])); expect(x({ niveau: "kaizo", starters: ["4", "2", "3"], favoris: [3] }).favoris.length).toBe(1); expect(x({ niveau: "survie", starters: ["1", "6", "3"], favoris: [3, 6] }).favoris).toEqual([]); });
+  it("ne compte que six favoris en génération 6", () => { const f = [11, 12, 13, 14, 15, 16, 2]; expect(x({ famille: "xy", favoris: f }).favoris).toEqual([]); expect(x({ favoris: f }).favoris.length).toBe(1); });
+  it("se tait sans IronMon ou pour une ancienne run", () => { expect(x({ niveau: "non" })).toBe(null); expect(x({ starters: undefined })).toBe(null); });
+});
+describe("Dossier de jeux", () => {
+  const { parcourir, deFichier } = req("../electron/lib/dossier.cjs");
+  const poser = (f: string, pos: number, texte: string) => { const b = Buffer.alloc(0x200), p = path.join(base, "jeux", f); b.write(texte, pos, "latin1"); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); };
+  it("fouille les sous-dossiers et range par console", async () => {
+    poser("a/b/c/jeu.nds", 0x0c, "CPUF"); poser("GBA/x.GBA", 0xac, "BPEF"); poser("GBA/hack.gba", 0xac, "BPEF"); poser("r.gb", 0x134, "POKEMON RED"); poser("autre.nds", 0x0c, "AMCP"); poser("s/Pokemon_Violet [01008F6008C5E000][v0].nsp", 0, ""); poser("s/Pokemon Violet [01008F6008C5E800][v1].nsp", 0, ""); poser("t.zip", 0, ""); poser("Pokemon X.3ds", 0, ""); poser("notes.txt", 0, "");
+    const r = await parcourir(path.join(base, "jeux"));
+    expect(r.autres.map((x: any) => [x.console, x.nom])).toEqual([["switch", "Pokémon Violet"], ["ds", "Pokémon Platine"], ["gba", "Pokémon Émeraude"], ["gba", "x"], ["gb", "Pokémon Rouge"]]);
+    expect([r.ignores, r.archives, r.roms.length]).toEqual([2, 1, 0]); expect(r.soucis.map((x: any) => x.fichier)).toEqual(["Pokemon X.3ds"]);
+  });
+  it("nettoie les noms de fichiers", () => expect(deFichier("C:/x/Pokemon_Noir (France) [b].nds")).toBe("Pokémon Noir"));
+  it("refuse un dossier absent", async () => { await expect(parcourir(path.join(base, "rien"))).rejects.toThrow(/introuvable/); });
 });

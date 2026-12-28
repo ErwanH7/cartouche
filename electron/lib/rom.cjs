@@ -42,7 +42,7 @@ function analyser(fichier) {
     if (fin > taille) throw new Souci("La ROM est incomplète : il manque la fin du fichier. Refais l'extraction ou la copie.");
     const titre = ncch.readBigUInt64LE(0x118).toString(16).toUpperCase().padStart(16, "0");
     const jeu = JEUX[titre];
-    if (!jeu) throw new Souci("Ce jeu n'est pas pris en charge. Cartouche accepte les huit jeux Pokémon de la 3DS : X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune.");
+    if (!jeu) throw Object.assign(new Souci("Ce jeu n'est pas pris en charge. Cartouche accepte les huit jeux Pokémon de la 3DS : X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune."), { autreJeu: true });
     if (!(ncch[0x18f] & 0x04)) throw new Souci("La ROM est chiffrée : ni l'émulateur ni le randomizer ne peuvent la lire. Refais l'extraction de ta cartouche avec GodMode9 en choisissant la version déchiffrée (« decrypted »).");
     return {
       ...jeu, titre, chemin: fichier, taille, modifie: Math.trunc(st.mtimeMs),

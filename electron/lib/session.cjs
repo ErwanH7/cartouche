@@ -1,6 +1,6 @@
 // Lance Azahar sur une run et le pilote. Une seule partie à la fois.
 const fs = require("fs"), path = require("path"), { spawn, execFile } = require("child_process"), { EventEmitter } = require("events");
-const chemins = require("./chemins.cjs"), { outils } = require("./outils.cjs"), rpc = require("./rpc.cjs"), runs = require("./runs.cjs"), qt = require("./qtconfig.cjs"), fenetre = require("./premier-plan.cjs"), consoles = require("./console.cjs"), cadre = require("./cadre.cjs"), bonbons = require("./bonbons.cjs"), { famille } = require("./rom.cjs");
+const chemins = require("./chemins.cjs"), { outils } = require("./outils.cjs"), rpc = require("./rpc.cjs"), runs = require("./runs.cjs"), qt = require("./qtconfig.cjs"), fenetre = require("./premier-plan.cjs"), consoles = require("./console.cjs"), cadre = require("./cadre.cjs");
 const { Souci, attendre, horodatage } = require("./util.cjs");
 
 const ev = new EventEmitter();
@@ -38,7 +38,8 @@ async function lancer(run, rom, { etat = null, son = true, volume = "moyen", ...
   brancher(run);
   consoles.reglerLangue(runs.dossierUser(run.id), choix.langue);
   qt.preparer(confRun(run.id), modele(), { son, volume, ...choix });
-  bonbons.preparer(runs.dossierUser(run.id), run.titre, famille(run.jeu), !!run.options?.bonbons);
+  // Avant la 1.7.0, une option ajoutait ici un code de Super Bonbons.
+  fs.rmSync(path.join(runs.dossierUser(run.id), "cheats", `${run.titre}.txt`), { force: true });
   // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus vieille que la sauvegarde du jeu.
   run = runs.modifier(run.id, { jouee: Date.now(), reprise: false });
   const proc = spawn(path.join(outils.azahar.dossier(), "azahar.exe"), [...(process.env.CARTOUCHE_FENETRE && !hote ? [] : ["-f"]), rom], { cwd: outils.azahar.dossier(), stdio: "ignore" });

@@ -16,14 +16,15 @@ function textes() {
     for (const debut of ["\\bt\\(", "Souci\\(", "dire\\(", "direEnJeu\\(", "travail\\(", "texte: ", "NEUF = ", "panne = ", 'emit\\("souci", ', "finir\\(moi, ", "moi\\.finVoulue \\? null : ", "\\|\\| ", "=> "]) relever(s, new RegExp(debut + STR, "g")).filter((x) => !/^(=>|..\|)/.test(debut) || /^[A-Z].* /.test(x)).forEach(voir);
   }
   for (const m of lire("electron/lib/fvx.cjs").match(/const REFUS[\s\S]*?\n};|const CONTRADICTIONS[\s\S]*?\n];/g)) relever(m, new RegExp(STR, "g")).filter((x) => /[a-zà-ÿ] /.test(x) && !/^(Could|available)/.test(x)).forEach(voir);
-  const app = lire("src/App.tsx"), partie = lire("src/Partie.tsx"); for (const m of partie.match(/const (LISTE|TYPES|STATS).*/g)) relever(m, new RegExp(STR, "g")).filter((x) => !/^(F\d+|Start|[A-Z]+)$/.test(x)).forEach(voir); relever(app, /(?:\? "|: ")(Son [^"]+)"/g).forEach(voir);
+  const app = lire("src/App.tsx"), partie = lire("src/Partie.tsx"); for (const m of partie.match(/const (LISTE|TYPES|STATS|PLACES).*/g)) relever(m, new RegExp(STR, "g")).filter((x) => !/^(F\d+|Start|[A-Z]+)$/.test(x)).forEach(voir); relever(app, /(?:\? "|: ")(Son [^"]+)"/g).forEach(voir);
   relever(lire("src/Randomiser.tsx").match(/const FOURNIS[\s\S]*?\n\]/)[0], new RegExp(`(?:nom|aide): ${STR}`, "g")).forEach(voir); relever(lire("src/pont.ts").match(/const ANCIENS.*/)[0], new RegExp(`: ${STR}`, "g")).forEach(voir);
   const c = JSON.parse(lire("electron/lib/catalogue.json")); c.conflits.forEach((x) => voir(x.texte));
   for (const g of c.categories) { voir(g.nom); voir(g.aide); for (const d of g.options) { voir(d.nom); voir(d.aide); d.choix?.forEach(([, a, b]) => { voir(a); voir(b); }); } }
   const T = require("../electron/lib/touches.cjs"); T.GROUPES.forEach((g) => { voir(g.nom); g.touches.forEach((x) => voir(x[1])); }); T.DEPLACER.forEach((x) => voir(x[1])); for (let i = 0; i < 16; i++) voir(T.nomManette(i)); T.NOMS.forEach((x) => voir(x));
-  relever(partie, /"((?:Préc|Esq)\.)"/g).forEach(voir); relever(lire("src/Randomiser.tsx").match(/const AIDES_IRONMON[\s\S]*?\n}/)[0], new RegExp(`: ${STR}`, "g")).forEach(voir); const R = require("../electron/lib/regles.json"); ["standard", "ultimate", "kaizo", "survie"].forEach((k) => R[k].forEach(voir)); Object.values(R.talents).forEach(voir);
+  relever(partie, /"((?:Préc|Esq)\.)"/g).forEach(voir); relever(lire("src/Randomiser.tsx").match(/const AIDES_IRONMON[\s\S]*?\n}/)[0], new RegExp(`: ${STR}`, "g")).forEach(voir); const R = require("../electron/lib/regles.json"); ["standard", "ultimate", "kaizo", "survie"].forEach((k) => R[k].forEach(voir)); Object.values(R.jeux).forEach((x) => Object.values(x).flat().forEach(voir)); relever(lire("electron/lib/favoris.cjs"), new RegExp(`return ${STR}`, "g")).forEach(voir);
   for (const l of Object.values(require("../electron/lib/boss.cjs").BOSS)) l.forEach((b) => { voir(b.nom); voir(b.lieu[0]); });
   for (const j of Object.values(require("../electron/lib/rom.cjs").JEUX)) voir(j.nom);
+  const D = require("../electron/lib/dossier.cjs"); [...Object.values(D.CODES).flatMap((x) => Object.values(x)), ...D.TITRES.map((x) => x[1])].forEach(voir);
   ["mort", "run", "changement"].forEach(voir);
   return [...o];
 }

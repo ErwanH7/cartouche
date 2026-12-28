@@ -10,3 +10,4 @@ export function pourJeu(famille: string): Categorie[];
 export function active(o: Option, valeurs: Options, famille: string): boolean;
 export function conflits(valeurs: Options, famille: string): string[];
 export function reglesIronmon(famille: string): { id: string; niveau: string; nom: string; options: Options }[];
+export const IRONMON: Record<string, string>;

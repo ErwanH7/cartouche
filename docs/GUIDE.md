@@ -4,15 +4,24 @@
 
 1. Ouvre `Installer-Cartouche` et clique sur Installer. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée : clique sur « Informations complémentaires », puis « Exécuter quand même ».
 2. Lance Cartouche depuis le Bureau.
-3. Dépose ta ROM dans la fenêtre. Cartouche télécharge alors l'émulateur Azahar et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
+3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur Azahar et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
 
 Il te faut l'image **déchiffrée** de ta propre cartouche, en `.3ds`, `.cci` ou `.cxi`. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
+
+## Ton dossier de jeux
+
+Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont seulement lus, jamais déplacés. À la fin, il montre ce qu'il a trouvé et pourquoi un fichier est refusé.
+
+- Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche, ou avec « Chercher maintenant » dans Options.
+- Un jeu dont la ROM a disparu quitte le menu. Il revient avec ses runs quand la ROM revient, même rangée ailleurs dans le dossier.
+- Les jeux DS, GBA, Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
+- Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
 
 ## Commencer une run
 
 1. Choisis ton jeu, puis Randomiser.
-2. Prends un préréglage : Léger, Nuzlocke, Hardcore, Chaos, ou l'un des quatre IronMon.
-3. Si tu veux, change des réglages catégorie par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
+2. Prends un préréglage : Léger, Nuzlocke, Hardcore, Chaos ou IronMon.
+3. Si tu veux, « Régler en détail » ouvre tous les réglages, par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
 4. « Créer la run et jouer ».
 
 La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes.
@@ -30,7 +39,6 @@ Dans Randomiser, « Partager un code » copie un code à envoyer par message. To
 Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de la run » :
 
 - **Limites de niveau** : Cartouche affiche le niveau à ne pas dépasser avant le prochain boss. C'est celui de son Pokémon le plus fort dans ta run, même si tu as monté le niveau des dresseurs. Une fois le boss battu, appuie sur Maj + F2 (ou Select + croix haut) pour passer au suivant. Le jeu lui-même ne bloque rien.
-- **Super Bonbons à volonté** : 999 Super Bonbons dans la poche Soins de ton sac dès que tu as ton premier Pokémon. Ils sont gratuits et le compte ne descend jamais. Pas disponible dans Soleil et Lune.
 - **Mode strict** : pas de retour en arrière.
 
 Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
@@ -39,9 +47,11 @@ Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon domina
 
 IronMon est un défi très dur : presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. On perd souvent, et on recommence.
 
-1. Dans Randomiser, prends IronMon Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
+1. Dans Randomiser, prends IronMon, puis une difficulté : Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
 2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter.
 3. Quand toute ton équipe est K.O., Cartouche le voit et te propose « Nouvelle tentative ». Tu peux aussi relancer à tout moment avec Maj + F1, deux fois.
+
+**Tes favoris.** Le starter se prend au hasard, sauf si l'un de tes favoris est proposé. Choisis-les avec « Mes favoris », à côté de la difficulté : 6 dans X, Y, Rubis Oméga et Saphir Alpha, 7 dans les jeux d'Alola, dont un seul légendaire. Kaizo et Survival en refusent certains, et la liste te dit lesquels. En jeu, tant que tu n'as pas de Pokémon, Cartouche indique la place à prendre. Il ne nomme un starter que si c'est un favori.
 
 **Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Garder ce départ ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
 

@@ -2,42 +2,89 @@
  "source": "https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1",
  "standard": [
   "Une seule capture ou un seul K.O. sauvage par route. Le reste de l'expérience vient des dresseurs.",
+  "Un K.O. par accident compte pour la route. Un Pokémon capturé sans le vouloir va dans le PC sans regarder ses statistiques, et ne compte pas.",
+  "Un chromatique peut être mis K.O. en plus.",
   "Un Pokémon K.O. ne sert plus. Son objet est perdu avec lui.",
   "Toute l'équipe K.O. : la run est finie, on repart avec un nouveau jeu.",
-  "Pas de boutique, sauf les Balls et les Repousses.",
-  "Le starter se choisit au hasard, sans regarder, sauf si l'un de tes favoris est proposé.",
-  "Pas de légendaire, sauf un seul parmi tes favoris.",
-  "Œuf Chance et Cendre Sacrée interdits.",
-  "Pas de deuxième combat contre un même dresseur."
+  "Pas de boutique, sauf les Balls et les Repousses. Personne n'achète pour toi.",
+  "Le starter se choisit au hasard, sans regarder, sauf si l'un de tes favoris est proposé. S'il est interdit, prends-en un autre.",
+  "Pas de légendaire, sauf un seul parmi tes favoris, ou obtenu par évolution.",
+  "Œuf Chance et Cendre Sacrée interdits. Au combat du labo, tout objet tenu est permis.",
+  "Pas de vol d'objet aux Pokémon sauvages. Aux dresseurs, c'est permis.",
+  "Pas de deuxième combat contre un même dresseur, ni d'objet ramassé deux fois.",
+  "Pas de nouvelle tentative avant le premier combat, même avec un mauvais starter.",
+  "Parle à ta mère avant de partir."
  ],
  "ultimate": [
   "Pas d'attaque de CS au combat.",
   "Une fois entré dans une arène, tu bats tous les dresseurs ou tu perds.",
-  "Un donjon ne se visite qu'une fois, sauf si l'histoire t'y renvoie.",
+  "Un donjon ne se visite qu'une fois, sauf si l'histoire t'y renvoie : repaire, grotte, bâtiment avec dresseurs. Pas les forêts.",
   "6 Pokémon en tout pour la run entière.",
+  "5 des 6 perdus : tu peux capturer des amis CS, seulement pour les CS hors combat.",
   "Style de combat « Défini » dans les options du jeu.",
   "Restes, Rosée Âme et Pierre Stase interdits. On ne bloque pas une évolution."
  ],
  "kaizo": [
   "Un seul Pokémon à la fois. Si tu en changes, décide avant de voir ses statistiques.",
-  "Aucun K.O. sauvage : on capture ou on fuit.",
+  "Aucun K.O. sauvage : on capture ou on fuit. Par accident, capture un remplaçant sur cette route avant d'en partir.",
+  "Une némésis au choix : un seul K.O. sauvage permis par run, jamais de capture. Au labo, prends le starter qui l'affronte, sauf favori proposé.",
   "Ni CT ni Maître des capacités, sauf les CT gagnées contre les champions.",
   "On ne capture pas plus de 4 niveaux au-dessus du plus fort de l'équipe.",
-  "Attaques de soin, Spore et Assistance interdites.",
-  "Pas de soin par objet hors combat, ni de soigneur dans les donjons.",
-  "Objets tenus : seulement ceux qui se consomment, sauf la Ceinture Force."
+  "Attaques de soin, Spore et Assistance interdites. Permises par Métronome ou Copie.",
+  "Pas de soin par objet hors combat, ni de soigneur dans les donjons, ni de flûte. PP Plus et PP Max permis.",
+  "Objets tenus : ceux qui se consomment sauf la Ceinture Force, les objets d'évolution pour évoluer, et la Boule Fumée.",
+  "Gribouille ne se réapprend pas auprès du Maître des capacités.",
+  "Un favori légendaire doit avoir moins de 600 au total."
  ],
  "survie": [
-  "10 soins au Centre Pokémon, plus un après le 8e badge.",
+  "10 soins au Centre Pokémon, plus un après le 8e badge. Ils comptent après le premier combat de dresseur, sans celui du rival.",
   "20 Potions à acheter avant la première arène, puis plus de boutique.",
-  "Un seul PP Plus par attaque, jamais de PP Max.",
+  "Un seul PP Plus par attaque, jamais de PP Max. Vends-le pour une Hyper Potion ou trois soins de statut.",
   "5 tours d'attente au plus par combat.",
   "Soins hors combat permis, sauf dans une arène ou à la Ligue.",
+  "Favoris : ni légendaire, ni total de 580 ou plus.",
+  "Contre un dresseur : permis de se soigner en blessant, ou de soigner un statut. Balance reste interdite.",
+  "Coupe apprise : tout objet tenu devient permis, sauf Œuf Chance et Pierre Stase. Coupe ne s'oublie plus.",
+  "La CT tenue par ton starter peut être apprise, par lui ou par un remplaçant.",
+  "Flûtes : un seul échange par run. Une Super Potion ou un soin de statut chacune, ou deux Hyper Potions et cinq Guérisons pour les cinq.",
   "À la Ligue : pas d'objet de boost, et une seule attaque de boost par combat."
  ],
- "talents": {
-  "xy": "Coloforce et Force Pure interdits au-dessus de 450 au total des stats. Pas de Pokémon à 601 ou plus.",
-  "oras": "Coloforce et Force Pure interdits au-dessus de 450 au total des stats. Pas de Pokémon à 601 ou plus.",
-  "sm": "Pas de Pokémon à plus de 655 au total des stats de base."
+ "jeux": {
+  "xy": {
+   "ultimate": [
+    "La Cave Connecterre n'est pas un donjon. L'Hôtel Désolation en est un seul, la Route Victoire aussi : une fois entré, on va jusqu'à la Ligue."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 601 ou plus au total. Méga-Évolutions et légendaires en dessous sont permis.",
+    "Coloforce et Force Pure interdits au-dessus de 450 au total. Amour Filial, Toison Épaisse et Protéen interdits au-dessus de 525.",
+    "Soin Poison est permis, mais on ne s'empoisonne pas exprès sur un Pokémon sauvage.",
+    "Les talents interdits de ton starter sont permis dans les deux premiers combats obligatoires : le rival et le premier Gamin.",
+    "Pas de soigneur près du rival sur la Route Victoire."
+   ],
+   "survie": [
+    "À partir de 400 au total, Armurbaston, Coque Armure et Garde Magik sont interdits aussi."
+   ]
+  },
+  "oras": {
+   "kaizo": [
+    "Pas de Pokémon à 601 ou plus au total. Méga-Évolutions et légendaires en dessous sont permis.",
+    "Coloforce et Force Pure interdits au-dessus de 450 au total. Amour Filial, Toison Épaisse et Protéen interdits au-dessus de 525.",
+    "Soin Poison est permis, mais on ne s'empoisonne pas exprès sur un Pokémon sauvage.",
+    "Pas de Baies cueillies sur les arbres.",
+    "Les talents interdits de ton starter sont permis dans les deux premiers combats obligatoires : l'introduction et le rival."
+   ],
+   "survie": [
+    "À partir de 400 au total, Armurbaston, Coque Armure et Garde Magik sont interdits aussi."
+   ]
+  },
+  "sm": {
+   "kaizo": [
+    "Pas de Pokémon à plus de 655 au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Amour Filial, Protéen, Toison Épaisse, Garde Magik."
+   ]
+  }
  }
 }

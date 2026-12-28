@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { plan } from "../electron/lib/plan.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { nomEtat, type Question } from "./App";
-import { agir, chrono, type Attaque, type Etat, type Fiche, type Reglages } from "./pont";
+import { agir, chrono, type Attaque, type Etat, type Fiche, type Tirage, type Reglages } from "./pont";
 import { IconeGenre, IconeType, TYPES } from "./types";
 
 const STATS = ["PV", "Atq", "Déf", "A.Spé", "D.Spé", "Vit"];
@@ -72,10 +72,17 @@ function Adversaire({ f, e, style }: { f: Fiche; e: NonNullable<Fiche["ennemi"]>
     {!e.attaques.length ? <p className="ligne-infos">{t("Aucune attaque vue pour le moment.")}</p> : e.attaques.some((a) => a.ancienne) && <p className="ligne-infos renvoi">{t("* vue lors d'une rencontre passée")}</p>}
   </section>;
 }
+const PLACES = ["à gauche", "au milieu", "à droite"];
+/** Quel starter prendre d'après les règles, sans dire lequel c'est. */
+function Starter({ x }: { x: Tirage }) {
+  return <div className="starter"><h3>{t("Ton starter")}</h3>
+    {x.favoris.map((f) => <p key={f.place}>{t`Favori proposé : ${f.nom}, ${t(PLACES[f.place])} (normalement ${f.origine}). Tu peux le choisir.`}</p>)}
+    <p>{x.favoris.length ? t`Sinon, le hasard a choisi celui ${t(PLACES[x.hasard.place])}.` : t`Pas de favori cette fois. Le hasard a choisi celui ${t(PLACES[x.hasard.place])} (normalement ${x.hasard.origine}).`}</p></div>;
+}
 function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
   const r = etat.runs.find((x) => x.id === etat.session?.run), style = etat.reglages.images;
   const bas = <p className="pied"><Chrono temps={etat.session?.temps ?? 0} /><span>{r?.numero && r.options ? t`Tentative ${r.numero}` : r?.nom}</span>{r?.limite?.nom && <span>{t`Niveau max ${r.limite.niveau}`}</span>}<span><kbd>{t("Échap")}</kbd> {t("Menu")}</span></p>;
-  if (!f) return <div className="fiche"><p className="attend">{t("La fiche arrive avec ton premier Pokémon.")}</p>{bas}</div>;
+  if (!f) return <div className="fiche"><p className="attend">{t("La fiche arrive avec ton premier Pokémon.")}</p>{etat.tirage && <Starter x={etat.tirage} />}{bas}</div>;
   // En combat, l'adversaire prend toute la place : mes PV et mes PP sont déjà à l'écran du jeu.
   if (f.ennemi) return <div key="ennemi" className="fiche" ref={(d) => cadrer(d)}><Adversaire f={f} e={f.ennemi} style={style} />{bas}</div>;
   const m = f.moi;
@@ -134,7 +141,7 @@ function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends
             <div className="commandes"><button onClick={async () => { if (await agir("garderDepart")) dire(t("Départ gardé. Les prochaines tentatives commenceront ici.")); }}>{j?.depart ? t("Remplacer le départ") : t("Garder ce départ")}</button>{j?.depart && <button onClick={() => agir("oublierDepart", j.cle)}>{t("Oublier")}</button>}</div></div>}
           {!r?.regles && <Raccourcis />}
         </div>
-        {r?.regles && <div className="regles">{r.regles.map((x) => <section key={x.nom}><h3>{t`Règles ${x.nom}`}</h3><ul>{x.regles.map((y) => <li key={y}>{y}</li>)}</ul></section>)}</div>}
+        {r?.regles && <div className="regles">{etat.tirage && <Starter x={etat.tirage} />}{r.regles.map((x) => <section key={x.nom}><h3>{t`Règles ${x.nom}`}</h3><ul>{x.regles.map((y) => <li key={y}>{y}</li>)}</ul></section>)}</div>}
       </div>
     </div>
   );
