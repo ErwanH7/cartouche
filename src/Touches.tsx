@@ -39,7 +39,12 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
     <section className="page">
       <h1>{t("Touches")}</h1>
       <div className="entete">
-        <div className="segments gauche" role="radiogroup" aria-label={t("Appareil")}>
+        <div
+          className="segments gauche"
+          data-pages={t("Appareil")}
+          role="radiogroup"
+          aria-label={t("Appareil")}
+        >
           {(["clavier", "manette"] as const).map((m) => (
             <button
               key={m}
@@ -52,7 +57,7 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
             </button>
           ))}
         </div>
-        <button disabled={!change} onClick={() => garder(depart)}>
+        <button disabled={!change} data-y={t("Remettre d'origine")} onClick={() => garder(depart)}>
           {t("Remettre d'origine")}
         </button>
       </div>

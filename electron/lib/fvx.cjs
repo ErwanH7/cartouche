@@ -69,6 +69,10 @@ async function verifier(rom) {
 /** Réglages permis un par un, mais que le randomizer n'arrive pas à satisfaire ensemble. */
 const CONTRADICTIONS = [
   [
+    "CHROMATIQUES_INTROUVABLE",
+    "Le taux de shiny ne marche pas avec cette version du jeu. Remets-le sur « D'origine ».",
+  ],
+  [
     "Could not randomize Evolutions",
     "Aucune évolution ne respecte tous tes réglages. Dans Évolutions, enlève « Garder un type en commun » ou « Force proche de l'original ».",
   ],
@@ -159,11 +163,11 @@ async function ficheOrigine(rom, famille, f) {
   return fs.existsSync(f);
 }
 
-/** Le nom de chaque carte d'un jeu DS, dans la langue de la cartouche. */
-async function lieux(rom, f) {
+/** Le nom de chaque carte, en français puis en anglais. Un jeu DS n'a que la langue de sa cartouche. */
+async function lieux(rom, famille, f) {
   if (!fs.existsSync(f)) {
     fs.mkdirSync(path.dirname(f), { recursive: true });
-    await lancer(true, "lieux", rom, f);
+    await lancer(true, "lieux", rom, famille, f);
   }
   return lire(f, []);
 }

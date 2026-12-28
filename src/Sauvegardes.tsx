@@ -85,7 +85,7 @@ export function Sauvegardes({
           </p>
           {r.limite && <p>{phraseLimite(r.limite)}</p>}
           <div className="barre">
-            <button className="fort" onClick={() => agir("jouer", r.id)}>
+            <button className="fort" data-start={t("Continuer")} onClick={() => agir("jouer", r.id)}>
               {t("Continuer")}
             </button>
             {r.options && (
@@ -198,7 +198,9 @@ export function Sauvegardes({
         <button data-retour onClick={fermer}>
           {t("Retour")}
         </button>
-        <button onClick={statistiques}>{t("Statistiques")}</button>
+        <button data-y={t("Statistiques")} onClick={statistiques}>
+          {t("Statistiques")}
+        </button>
       </div>
     </section>
   );

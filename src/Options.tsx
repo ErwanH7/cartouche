@@ -4,6 +4,7 @@ import { useState } from "react";
 import { agir, pluriel, quand, type Etat, type Jeu, type Nouveaute, type Question } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
 import { Choix } from "./Choix";
+import { ReglagesImage } from "./Graphismes";
 import { couper, phraseMaj, QuoiDeNeuf } from "./Habillage";
 import { LigneDossier } from "./Dossier";
 import { Raccourcis } from "./Partie";
@@ -32,7 +33,7 @@ export function OptionsPage({
   const [cherche, setCherche] = useState(false);
   const [historique, setHistorique] = useState<Nouveaute[] | null>(null);
   return (
-    <section className="page">
+    <section className="page" data-rubriques>
       <h1>{t("Options")}</h1>
       <Choix
         premier
@@ -41,6 +42,7 @@ export function OptionsPage({
         choix={[
           ["nuit", t("Nuit violette")],
           ["console", t("Console")],
+          ["pixel", t("Pixel")],
         ]}
         changer={(v) => v !== g.theme && couper(() => regler("theme", v))}
       />
@@ -138,42 +140,6 @@ export function OptionsPage({
         ]}
         changer={(v) => regler("obs", v)}
       />
-      <h2>{t("Image du jeu")}</h2>
-      <p>{t("Au prochain lancement du jeu.")}</p>
-      <Choix
-        nom={t("Résolution")}
-        valeur={g.nettete}
-        choix={[
-          [1, "x1"],
-          [2, "x2"],
-          [4, "x4"],
-          [6, "x6"],
-          [8, "x8"],
-        ]}
-        changer={(v) => regler("nettete", v)}
-      />
-      <Choix
-        nom={t("Lissage des dessins")}
-        valeur={g.filtre}
-        choix={[
-          ["aucun", t("D'origine")],
-          ["anime4k", t("Net")],
-          ["xbrz", t("Lisse")],
-          ["bicubique", t("Très lisse")],
-        ]}
-        changer={(v) => regler("filtre", v)}
-      />
-      <Choix
-        nom={t("Contours lisses")}
-        valeur={g.contours}
-        choix={[
-          [0, t("Non")],
-          [2, "x2"],
-          [4, "x4"],
-          [8, "x8"],
-        ]}
-        changer={(v) => regler("contours", v)}
-      />
       <Choix
         nom={t("Carte graphique")}
         aide={etat.carte?.nom ?? undefined}
@@ -188,6 +154,7 @@ export function OptionsPage({
       {jeu && (
         <>
           <h2>{jeu.nom}</h2>
+          <ReglagesImage jeu={jeu} />
           <Choix
             nom={t("Arrière-plan")}
             valeur={jeu.choixFond === "image" && !jeu.illustration ? "auto" : jeu.choixFond}

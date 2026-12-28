@@ -72,6 +72,9 @@ function suivreBadges(run, l) {
   direEnJeu(phraseLimite(limiteDe(runs.obtenir(run.id))));
 }
 
+/** Survival : les soins comptent après le premier combat de dresseur, sans celui du rival. Une run d'avant ce compteur a tout passé. */
+const SOINS_COMPTES = 2;
+
 async function lireFiche() {
   const c = session.courante();
   if (!c?.pret || c.menu || c.fin) return;
@@ -109,11 +112,10 @@ async function lireFiche() {
       lieux: lire(path.join(runs.dossier(run.id), "lieux.json"), {}),
     });
     // La fiche n'attend pas les noms de lieux.
-    if (m.lieu)
-      fvx
-        .lieux(jeu(run.jeu).chemin, path.join(chemins.commun, `lieux-${run.jeu}.json`))
-        .then((noms) => (l.noms = noms))
-        .catch((e) => console.error("Lieux :", e.message));
+    fvx
+      .lieux(jeu(run.jeu).chemin, l.famille, path.join(chemins.commun, `cartes-${run.jeu}.json`))
+      .then((noms) => (l.noms = noms))
+      .catch((e) => console.error("Lieux :", e.message));
   }
   const l = lecture;
   if (!l?.donnees) return;
@@ -132,11 +134,11 @@ async function lireFiche() {
   } catch {}
   let sauvage = false;
   try {
-    if (l.noms) {
-      // 0 : aucune carte n'est encore chargée. Un nom sans lettre est une carte que le jeu ne nomme pas.
-      const nom = l.noms[(await l.lecteur.lieu()) || -1];
-      if (/\p{L}/u.test(nom ?? "")) l.lieu = nom;
-      sauvage = !!combat && (await l.lecteur.sauvage());
+    sauvage = !!combat && (await l.lecteur.sauvage());
+    if (l.noms && equipe.length && !combat) {
+      // Un nom sans lettre est une carte que le jeu ne nomme pas.
+      const nom = l.noms[(await l.lecteur.lieu()) ?? -1];
+      if (/\p{L}/u.test(nom?.[0] ?? "")) l.lieu = nom;
     }
   } catch {}
   if (session.courante()?.pid !== l.pid) return;
@@ -144,12 +146,17 @@ async function lireFiche() {
   l.vu = vu;
   if (suivi.rencontrer(l.rencontres, combat, l.m)) ecrire(l.carnet, l.rencontres);
   suivi.noterCoup(combat, l.donnees, l.m);
-  if (suivi.noterLieu(l.lieux, l.lieu, combat, sauvage, l.m)) ecrire(l.carte, l.lieux);
+  if (suivi.noterLieu(l.lieux, l.lieu?.[0], combat, sauvage, l.m)) ecrire(l.carte, l.lieux);
   montrerFiche(l);
   const run = runs.obtenir(c.run);
   if (l.badges) suivreBadges(run, l);
   noterMeneur(run, vu, l);
-  if (l.sur && suivi.soigne(vu, l.donnees, l.m) && l.ironmon === "survie") direEnJeu(soins(run.id, 1));
+  // Une run perdue ne compte plus rien : le jeu soigne l'équipe tout seul après une défaite.
+  if (suivi.contreDresseur(combat, sauvage, l.m))
+    runs.modifier(run.id, { dresseurs: (run.dresseurs ?? SOINS_COMPTES) + 1 });
+  const soigne = l.sur && suivi.soigne(vu, l.donnees, l.m);
+  if (soigne && l.ironmon === "survie" && !run.finie && (run.dresseurs ?? SOINS_COMPTES) >= SOINS_COMPTES)
+    direEnJeu(soins(run.id, 1));
   const tombes = suivi.tombes(vu, l.m, run.tombes ?? []);
   if (tombes.length) {
     const total = (run.morts ?? 0) + tombes.length;

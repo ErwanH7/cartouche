@@ -98,11 +98,16 @@ function decrire(r) {
 const SIX = { pas: 580, tout: 24, boosts: 0xf8, attaques: 0x10a };
 const SEPT = { pas: 0x330, tout: 18, boosts: 0x1de, attaques: 0x1f0, rang: 12 };
 
+/** « lieu » : le numéro de la carte où se trouve le joueur. En génération 7, il est suivi de la position du personnage. */
 const JEUX = {
-  xy: { equipe: 0x8ce1ce8, combat: { ...SIX, listes: [0x8203ed4, 0x82059e4] } },
-  oras: { equipe: 0x8cf727c, combat: { ...SIX, listes: [0x8204200, 0x8205d10] } },
-  sm: { equipe: 0x34195e10, combat: { ...SEPT, listes: [0x3000975c] } },
-  usum: { equipe: 0x33f7fa44, combat: { ...SEPT, listes: [0x3000975c] } },
+  xy: {
+    lieu: 0x8c67180,
+    equipe: 0x8ce1ce8,
+    combat: { ...SIX, listes: [0x8203ed4, 0x82059e4] },
+  },
+  oras: { lieu: 0x8c6a894, equipe: 0x8cf727c, combat: { ...SIX, listes: [0x8204200, 0x8205d10] } },
+  sm: { lieu: 0x3417e73e, equipe: 0x34195e10, combat: { ...SEPT, listes: [0x3000975c] } },
+  usum: { lieu: 0x33f6d74a, equipe: 0x33f7fa44, combat: { ...SEPT, listes: [0x3000975c] } },
 };
 
 // En mémoire, 112 octets propres au jeu séparent le Pokémon de ses statistiques d'équipe.
@@ -180,14 +185,28 @@ function trier(b, c, equipe) {
   return eux.length ? { moi: l.slice(0, n), eux } : null;
 }
 
+/** Génération 7 : le jeu réserve cette place pour les données du dresseur adverse, et la marque de ces deux lettres. */
+const DRESSEUR = 0x30034cb8;
+const contreDresseur = async () => (await rpc.lireMemoire(DRESSEUR, 4)).toString("latin1", 0, 2) === "DU";
+
+/** La carte où se trouve le joueur, ou null si le jeu ne la donne pas à cet instant. */
+async function lieu(famille) {
+  const b = await rpc.lireMemoire(JEUX[famille].lieu, 14);
+  if (!JEUX[famille].combat.rang) return b.readUInt16LE();
+  // Pendant un combat, Soleil et Lune réutilisent cette mémoire : la position n'a alors plus de sens.
+  const place = [b.readFloatLE(2), b.readFloatLE(10)];
+  return place.every((x) => x > 1 && x < 1e6) ? b.readUInt16LE() : null;
+}
+
 async function combat(famille, equipe) {
   const c = JEUX[famille].combat;
   if (!c || !equipe.length) return null;
-  for (const a of c.listes) {
+  for (const [i, a] of c.listes.entries()) {
     const r = trier(await rpc.lireMemoire(a, c.pas * (c.rang ? c.tout : equipe.length + 6)), c, equipe);
-    if (r) return r;
+    // Génération 6 : les combats sauvages ont leur propre liste, la première.
+    if (r) return { ...r, sauvage: c.rang ? !(await contreDresseur()) : i === 0 };
   }
   return null;
 }
 
-module.exports = { ORDRES, chiffre, combat, trier, JEUX, dechiffrer, decrire, extraire, equipe };
+module.exports = { ORDRES, chiffre, combat, lieu, trier, JEUX, dechiffrer, decrire, extraire, equipe };

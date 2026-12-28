@@ -86,6 +86,9 @@ const clac = (t: number) => {
   onde(t + 0.09, "sine", 120, 0.9, 0.16, 55);
 };
 
+/** Une note de console portable : onde carrée, coupée net. */
+const bip = (t: number, f: number, v: number, d = 0.07) => onde(t, "square", f, v * 0.45, d);
+
 const SONS: Record<string, Record<Son, (t: number) => void>> = {
   nuit: {
     bouge: (t) => {
@@ -109,6 +112,26 @@ const SONS: Record<string, Record<Son, (t: number) => void>> = {
     erreur: (t) => {
       corde(t, 155.56, 0.5);
       corde(t + 0.12, 146.83, 0.5);
+    },
+  },
+  pixel: {
+    bouge: (t) => bip(t, 1046.5, 0.16, 0.045),
+    valide: (t) => {
+      bip(t, 987.77, 0.24);
+      bip(t + 0.06, 1318.5, 0.24, 0.16);
+    },
+    retour: (t) => {
+      bip(t, 659.25, 0.22);
+      bip(t + 0.06, 440, 0.22, 0.12);
+    },
+    page: (t) => [523.25, 659.25, 783.99].forEach((f, i) => bip(t + i * 0.05, f, 0.18, 0.09)),
+    insere: (t) => {
+      clac(t);
+      [523.25, 783.99, 1046.5, 1568].forEach((f, i) => bip(t + 0.18 + i * 0.08, f, 0.24, 0.2));
+    },
+    erreur: (t) => {
+      bip(t, 196, 0.35, 0.12);
+      bip(t + 0.13, 155.56, 0.35, 0.2);
     },
   },
   console: {

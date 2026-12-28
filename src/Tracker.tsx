@@ -824,7 +824,7 @@ const CASES: [string, [Oui, string][]][] = [
   [
     "En bas",
     [
-      ["trackerLieu", "Lieu (jeux DS)"],
+      ["trackerLieu", "Lieu"],
       ["trackerBadges", "Badges"],
       ["trackerNote", "Note sur l'adversaire"],
       ["trackerCoup", "Dernière attaque reçue"],

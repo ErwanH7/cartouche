@@ -3,9 +3,9 @@
 // convient pas : elle n'appelle jamais RomOpener.setExtraMemoryAvailable et refuse donc tous les jeux 3DS.
 //   verifier <rom>                      : ouvrir la ROM avec FVX et dire si elle est exploitable
 //   reglages <sortie.rnqs> cle=valeur…  : écrire un fichier de réglages FVX
-//   randomiser <rom> <sortie> <reglages.rnqs> <seed> [portes=… dialogues=… boss=… famille=… fiche=…] : créer le mod LayeredFS et <sortie>.log
+//   randomiser <rom> <sortie> <reglages.rnqs> <seed> [portes=… dialogues=… chromatiques=… boss=… famille=… fiche=…] : créer le mod LayeredFS et <sortie>.log
 //   fiche <rom> <famille> <sortie.json> : écrire les données d'origine pour la fiche du Pokémon
-//   lieux <rom> <sortie.json>            : écrire le nom de chaque carte d'un jeu DS
+//   lieux <rom> <famille> <sortie.json>  : écrire le nom de chaque carte
 //   dessins <rom> <dossier> <numero-forme> : écrire les dessins des Pokémon d'un jeu DS, et un grand pour l'accueil
 //   image <rom> <sortie.png> <garc> <fichier> <position> : tirer une image de la ROM
 import com.uprfvx.random.GameRandomizer;
@@ -36,7 +36,7 @@ public class OutilCartouche {
         else if (a.length >= 2 && a[0].equals("reglages")) reglages(a);
         else if (a.length >= 5 && a[0].equals("randomiser")) randomiser(a);
         else if (a.length == 4 && a[0].equals("fiche")) fiche(a[1], a[2], a[3]);
-        else if (a.length == 3 && a[0].equals("lieux")) lieux(a[1], a[2]);
+        else if (a.length == 4 && a[0].equals("lieux")) lieux(a[1], a[2], a[3]);
         else if (a.length == 4 && a[0].equals("dessins")) dessins(a[1], new File(a[2]), a[3]);
         else if (a.length == 6 && a[0].equals("image")) image(a[1], a[2], a[3], Integer.parseInt(a[4]), Integer.parseInt(a[5]));
         else { System.out.println("ERREUR=USAGE"); System.exit(2); }
@@ -66,6 +66,7 @@ public class OutilCartouche {
         // Avant FVX : il enregistre ensuite tout le monde avec ses propres changements.
         String resume = ds ? "" : Monde.portes(r.getRomHandler(), monde.getOrDefault("portes", "origine"), seed) + Monde.dialogues(r.getRomHandler(), monde.getOrDefault("dialogues", "origine"), seed);
         RomHandler rh = r.getRomHandler();
+        resume += Chromatiques.changer(rh, monde.getOrDefault("chromatiques", "origine"));
         ResourceBundle textes = textes();
         try (PrintStream log = new PrintStream(new FileOutputStream(sortie + ".log"), false, "UTF-8")) {
             GameRandomizer.Results res = new GameRandomizer(s, null, rh, textes, !ds).randomize(sortie, log, seed);
@@ -105,10 +106,10 @@ public class OutilCartouche {
         System.out.println("FICHE=" + sortie);
     }
 
-    private static void lieux(String rom, String sortie) throws Exception {
+    private static void lieux(String rom, String famille, String sortie) throws Exception {
         RomOpener.Results r = ouvrir(rom);
         if (!r.wasOpeningSuccessful()) { System.out.println("ERREUR=" + r.getFailType()); return; }
-        Lieux.ecrire(r.getRomHandler(), sortie);
+        Lieux.ecrire(r.getRomHandler(), famille, sortie);
         System.out.println("LIEUX=" + sortie);
     }
 

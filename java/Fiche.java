@@ -34,6 +34,12 @@ final class Fiche {
         for (int place : new int[] {p.pokemon, p.talents, p.attaques}) for (var g : List.of(fr, en)) noms.add(N3DSTextHandler.readTexts(g.getFile(place), true, p.type));
         return noms;
     }
+    /** Un même fichier de textes, en français puis en anglais. */
+    static List<List<String>> textes3ds(RomHandler rh, String famille, int place) throws Exception {
+        Places p = PLACES.get(famille); List<List<String>> l = new ArrayList<>();
+        for (String chemin : List.of(p.francais, p.anglais)) l.add(N3DSTextHandler.readTexts(Monde.garc(rh, chemin, true).getFile(place), true, p.type));
+        return l;
+    }
     /** Une cartouche DS n'a qu'une langue : la même liste sert deux fois. */
     private static List<List<String>> nomsDs(RomHandler rh) {
         List<String> pokemon = new ArrayList<>(), talents = new ArrayList<>(), attaques = new ArrayList<>();

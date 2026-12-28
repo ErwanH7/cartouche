@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.13.0",
+    "fr": [
+      "Nouveau thème « Pixel », façon console portable",
+      "Les touches utiles s'affichent en bas des menus",
+      "Image au choix pour chaque jeu : d'origine ou plus nette, même en pleine partie",
+      "Taux de shiny réglable dans le randomizer",
+      "Jeux 3DS : la fiche dit où tu es et les Pokémon sauvages déjà vus",
+      "IronMon Survival : le compteur de soins suit la vraie règle",
+      "Les Pokémon 2D des jeux d'Alola sont à l'endroit"
+    ],
+    "en": [
+      "New \"Pixel\" theme, handheld style",
+      "Useful buttons are shown at the bottom of the menus",
+      "Pick the picture for each game: original or sharper, even mid-game",
+      "Adjustable shiny rate in the randomizer",
+      "3DS games: the sheet shows where you are and the wild Pokémon already seen",
+      "IronMon Survival: the heal counter follows the real rule",
+      "2D Pokémon in the Alola games are the right way up"
+    ]
+  },
+  {
     "version": "1.12.1",
     "fr": [
       "Jeux DS : la fiche dit où tu es, et quels Pokémon sauvages tu as déjà vus à cet endroit."

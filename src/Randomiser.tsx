@@ -192,6 +192,7 @@ export function Randomiser({
         )}
         <button
           aria-expanded={detail}
+          data-y={detail ? t("Cacher les réglages") : t("Régler en détail")}
           onClick={() => {
             setDetail(!detail);
             if (!detail)
@@ -208,7 +209,7 @@ export function Randomiser({
       </div>
       {detail && (
         <div className="deux cats">
-          <ul className="runs">
+          <ul className="runs" data-pages={t("Catégorie")}>
             {cats.map((x) => {
               const k = changes(x);
               return (
@@ -251,6 +252,7 @@ export function Randomiser({
       <div className="barre fixe">
         <button
           className="fort"
+          data-start={t("Jouer")}
           disabled={!!soucis.length}
           onClick={() => lancer(choisi?.nom ?? "Personnalisé", o)}
         >

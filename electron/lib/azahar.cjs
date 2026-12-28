@@ -107,9 +107,12 @@ module.exports = {
   /** De quoi lire l'équipe, le combat et le sac, ou null si le jeu n'est pas encore là. */
   async memoire(moi, famille) {
     if (!(await rpc.choisirProcessus(moi.run.titre))) return null;
+    let enCours = null;
     return {
       equipe: () => memoire.equipe(famille),
-      combat: (equipe) => memoire.combat(famille, equipe),
+      combat: async (equipe) => (enCours = await memoire.combat(famille, equipe)),
+      lieu: () => memoire.lieu(famille),
+      sauvage: () => !!enCours?.sauvage,
       sac: () => objets.sac(famille),
       badges: () => badges.lire3ds(famille),
     };

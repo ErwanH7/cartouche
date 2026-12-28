@@ -14,8 +14,9 @@ import { AjouterJeux, BilanDossier, consolesDe, jeuxDe, Onglets, Reconnus } from
 import { reglerSons, son } from "./sons";
 import { brancherNavigation, premier } from "./navigation";
 import { definir, t } from "../electron/lib/langue.cjs";
-import { Aide, BandeauMaj, Confirmer, couper, Decor, Horloge, QuoiDeNeuf } from "./Habillage";
+import { BandeauMaj, Confirmer, couper, Decor, Horloge, QuoiDeNeuf } from "./Habillage";
 import { fondDe } from "./Vignette";
+import { Barre } from "./Barre";
 import { Icone } from "./icones";
 import { Accueil, Machine } from "./Accueil";
 import { Randomiser } from "./Randomiser";
@@ -24,6 +25,8 @@ import { Statistiques } from "./Statistiques";
 import { OptionsPage } from "./Options";
 import { PageTouches } from "./Touches";
 import { Partie } from "./Partie";
+
+const THEMES: Reglages["theme"][] = ["nuit", "console", "pixel"];
 
 export function App() {
   const [etat, setEtat] = useState<Etat | null>(null);
@@ -199,7 +202,9 @@ export function App() {
             <button
               className="rond"
               aria-label={t("Changer de thème")}
-              onClick={() => couper(() => regler("theme", theme === "nuit" ? "console" : "nuit"))}
+              onClick={() =>
+                couper(() => regler("theme", THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]))
+              }
             >
               <Icone n="theme" />
             </button>
@@ -289,8 +294,10 @@ export function App() {
           />
         )}
         {vue === "touches" && <PageTouches etat={etat} fermer={() => aller("options")} />}
-        <Aide entree={entree} accueil={vue === "accueil"} />
       </div>
+      {(!etat.session?.pret || etat.session.menu || !etat.session.integre) && (
+        <Barre entree={entree} langue={etat.langue} />
+      )}
       {occupe &&
         (etat.session?.pret && !etat.session.fin ? (
           <Partie

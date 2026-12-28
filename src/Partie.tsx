@@ -6,6 +6,7 @@ import { nomEtat } from "./Sauvegardes";
 import { phraseEffacer, type Question } from "./pont";
 import { agir, chrono, type Etat, type Fiche, type Reglages } from "./pont";
 import { Choix } from "./Choix";
+import { memeImage, ReglagesImage } from "./Graphismes";
 import { nomBouton, premier } from "./navigation";
 import { Starter, Tracker } from "./Tracker";
 
@@ -89,7 +90,10 @@ function Parametres({
   const session = etat.session!;
   const { reglages } = etat;
   useEffect(premier, []);
-  const enIronmon = !!etat.runs.find((r) => r.id === session.run)?.regles;
+  const run = etat.runs.find((r) => r.id === session.run);
+  const enIronmon = !!run?.regles;
+  const jeu = etat.jeux.find((j) => j.cle === run?.jeu);
+  const [avant] = useState(jeu?.graphismes);
   const ecrans: [string, string][] = [
     ["large", t("Grand et petit")],
     ["cote", t("Côte à côte")],
@@ -136,6 +140,7 @@ function Parametres({
           choix={ecrans}
           changer={(v) => regler("disposition", v)}
         />
+        {jeu && <ReglagesImage jeu={jeu} />}
         {enIronmon && (
           <Choix
             nom={t("Fiche du Pokémon")}
@@ -162,6 +167,15 @@ function Parametres({
           <button data-retour onClick={fermer}>
             {t("Retour")}
           </button>
+          {jeu && avant && !memeImage(avant, jeu.graphismes) && (
+            <button
+              className="fort"
+              data-start={t("Appliquer l'image")}
+              onClick={() => agir("appliquerGraphismes")}
+            >
+              {t("Appliquer l'image")}
+            </button>
+          )}
         </div>
       </div>
       <Raccourcis />
@@ -253,7 +267,9 @@ function Menu({
                 </button>
               )}
               {!r?.finie && r?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
-              <button onClick={() => setParametres(true)}>{t("Paramètres")}</button>
+              <button data-y={t("Paramètres")} onClick={() => setParametres(true)}>
+                {t("Paramètres")}
+              </button>
               <button onClick={() => agir("quitter")}>{t("Retour à l'accueil")}</button>
             </div>
             <div className="compteurs">
@@ -333,7 +349,12 @@ function Menu({
               </div>
             )}
             <div className="commandes">
-              <div className="segments gauche emplacements" role="radiogroup" aria-label={t("Emplacement")}>
+              <div
+                className="segments gauche emplacements"
+                data-pages={t("Emplacement")}
+                role="radiogroup"
+                aria-label={t("Emplacement")}
+              >
                 {EMPLACEMENTS.map((x) => (
                   <button
                     key={x}

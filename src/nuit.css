@@ -97,8 +97,9 @@
   }
   footer {
     color: var(--doux);
+    border-top: 1.5px solid var(--trait);
   }
-  .vue-accueil :is(footer span, time) {
+  .vue-accueil time {
     background: #000;
     padding: 2px 10px 2px 0;
   }
@@ -250,7 +251,7 @@
   .preset {
     border-color: var(--trait);
   }
-  [aria-checked="true"],
+  [aria-checked="true"]:where(:not(.tracker *)),
   .runs [aria-current="true"] {
     background: var(--accent) !important;
     color: #000;

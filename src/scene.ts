@@ -1,10 +1,10 @@
 // Le décor : l'image du jeu quand il y en a une, sinon un astre au-dessus de la mer, dessiné par la carte graphique. Un seul dessin, deux rendus :
-// tramé en violet (Nuit violette) ou en aplats de couleur (Console).
+// tramé en violet (Nuit violette) ou en prune (Pixel), ou en aplats de couleur (Console).
 const SOMMET = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
 const RENDU = `
 precision highp float;
-uniform vec2 taille; uniform float t, lune, console_, entree, vignette, avec, heros; uniform sampler2D img; uniform vec2 taimg;
+uniform vec2 taille; uniform float t, lune, console_, entree, vignette, avec, heros, prune; uniform sampler2D img; uniform vec2 taimg;
 float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
 float b2(vec2 a){ a = floor(a); return fract(a.x/2. + a.y*a.y*.75); }
@@ -42,6 +42,12 @@ vec3 photo(vec2 u, float r){
   }
   k *= mix(.95 + .012 * sin(t * .16), 1., vignette);
   return lisse(vec2(.5) + (vec2(u.x, 1. - u.y) - .5) * k + vec2(sin(t * .11), cos(t * .13)) * .008 * (1. - vignette));
+}
+/** Pixel : les mêmes teintes, du prune au rose, sur un ciel en dégradé tramé. */
+vec3 prunes(vec3 k, vec2 px, float y){
+  float v = dot(k, vec3(1.)) / 3.;
+  if (v < .05) { float n = floor(clamp(1. - y, 0., 1.) * 3.4 + b8(px)); return n < 1. ? vec3(.165,.059,.161) : n < 2. ? vec3(.247,.09,.227) : n < 3. ? vec3(.36,.137,.32) : vec3(.48,.196,.42); }
+  return v < .2 ? vec3(.21,.07,.20) : v < .5 ? vec3(.50,.20,.43) : v < .8 ? vec3(.93,.52,.74) : vec3(1.,.93,.97);
 }
 void main(){
   vec2 px = gl_FragCoord.xy, u = px / taille; float r = taille.x / taille.y;
@@ -87,7 +93,7 @@ void main(){
         if (b * avec > .5) k = vec3(0.); if (a * avec > .5) k = vec3(.863,.820,1.);
       }
     }
-    gl_FragColor = vec4(k, 1.);
+    gl_FragColor = vec4(prune > .5 ? prunes(k, px, u.y) : k, 1.);
   } else {
     float bande = clamp(l / (R * 5.), 0., 1.);
     vec3 ciel = mix(couleur(vec3(1.,.87,.55), vec3(1.,.76,.41), vec3(1.,.65,.33), bande), couleur(vec3(.67,.72,1.), vec3(.53,.58,.95), vec3(.42,.46,.86), bande), lune);
@@ -137,6 +143,7 @@ function preparer(c: HTMLCanvasElement) {
     vignette: u("vignette"),
     avec: u("avec"),
     heros: u("heros"),
+    prune: u("prune"),
     taimg: u("taimg"),
   };
   g.bindTexture(g.TEXTURE_2D, g.createTexture());
@@ -148,6 +155,7 @@ function preparer(c: HTMLCanvasElement) {
     t: number;
     lune: number;
     console: boolean;
+    prune?: boolean;
     entree: number;
     vignette?: boolean;
     image?: HTMLCanvasElement | null;
@@ -166,6 +174,7 @@ function preparer(c: HTMLCanvasElement) {
     g.uniform1f(l.t, v.t);
     g.uniform1f(l.lune, v.lune);
     g.uniform1f(l.console_, v.console ? 1 : 0);
+    g.uniform1f(l.prune, v.prune ? 1 : 0);
     g.uniform1f(l.entree, v.entree);
     g.uniform1f(l.vignette, v.vignette ? 1 : 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
@@ -277,7 +286,7 @@ export function vignette(jeu: string, theme: string, fond: Fond) {
     images.set(
       cle,
       (async () => {
-        const n = theme === "nuit";
+        const n = theme !== "console";
         const image = f && (await charger(f, n ? 190 : 480));
         const c = document.createElement("canvas");
         c.width = c.height = n ? 190 : 480;
@@ -286,6 +295,7 @@ export function vignette(jeu: string, theme: string, fond: Fond) {
             t: 3,
             lune: estNuit(jeu),
             console: !n,
+            prune: theme === "pixel",
             entree: 1,
             vignette: true,
             image,
@@ -337,7 +347,7 @@ export function animer(
     const { jeu, theme, actif, fond } = lu;
     dernier = m;
     if (!actif || document.hidden || !c.clientHeight) return;
-    const pas = theme === "nuit" ? 2 : 1;
+    const pas = theme === "pixel" ? 3 : theme === "nuit" ? 2 : 1;
     const w = Math.max(1, Math.round(c.clientWidth / pas));
     const h = Math.max(1, Math.round(c.clientHeight / pas));
     const but = estNuit(jeu);
@@ -351,7 +361,7 @@ export function animer(
       voulue = cle;
       suivante = null;
       if (fond)
-        charger(fond, Math.round(h * (theme === "nuit" ? 1 : 1.45))).then((x) => {
+        charger(fond, Math.round(h * (theme === "console" ? 1.45 : 1))).then((x) => {
           if (voulue === cle) {
             suivante = x;
             prochain = fond.genre === "heros";
@@ -383,7 +393,8 @@ export function animer(
     dessiner({
       t: calme ? 3 : (m - debut) / 1000,
       lune,
-      console: theme !== "nuit",
+      console: theme === "console",
+      prune: theme === "pixel",
       entree: e,
       image,
       heros: legendaire,

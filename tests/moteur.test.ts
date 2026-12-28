@@ -346,6 +346,59 @@ describe("Fiche", () => {
     b[12] = 200;
     expect(trier(b, c, [p({})])).toBe(null);
   });
+  it("lit le lieu, et sait si le combat est sauvage", async () => {
+    const rpc = req("../electron/lib/rpc.cjs");
+    const memoire = req("../electron/lib/memoire.cjs");
+    const vraie = rpc.lireMemoire;
+    let ram: Record<number, Buffer> = {};
+    rpc.lireMemoire = async (a: number, n: number) =>
+      Buffer.concat([ram[a] ?? Buffer.alloc(0), Buffer.alloc(n)], n);
+    const { xy, usum } = memoire.JEUX;
+    const carte = (numero: number, position: number) => {
+      const b = Buffer.alloc(14);
+      b.writeUInt16LE(numero);
+      b.writeFloatLE(position, 2);
+      b.writeFloatLE(position, 10);
+      return b;
+    };
+    const liste = (pas: number, places: number[]) => {
+      const b = Buffer.alloc(pas * 24);
+      places.forEach((place, i) => {
+        b.writeUInt16LE([1, 7][i], place * pas);
+        b.writeUInt16LE(20, place * pas + 2);
+        b.writeUInt16LE(9, place * pas + 4);
+        b[place * pas + 12] = 5;
+        b.fill(6, place * pas + 0xf8, place * pas + 0xff);
+        b.writeUInt16LE(10, place * pas + 0x10a);
+        b[place * pas + 0x10c] = 34;
+        b[place * pas + 0x10d] = 35;
+      });
+      return b;
+    };
+    try {
+      ram = { [xy.lieu]: carte(8, 0), [usum.lieu]: carte(16, 500) };
+      expect(await memoire.lieu("xy")).toBe(8);
+      expect(await memoire.lieu("usum")).toBe(16);
+      ram = { [usum.lieu]: carte(16, 0) };
+      expect(await memoire.lieu("usum")).toBe(null); // en combat, cette mémoire sert à autre chose
+      const [herbes, dresseurs] = xy.combat.listes;
+      ram = { [herbes]: liste(580, [0, 1]) };
+      expect((await memoire.combat("xy", [p({})])).sauvage).toBe(true);
+      ram = { [dresseurs]: liste(580, [0, 1]) };
+      expect((await memoire.combat("xy", [p({})])).sauvage).toBe(false);
+    } finally {
+      rpc.lireMemoire = vraie;
+    }
+  });
+  it("compte un combat de dresseur une seule fois", () => {
+    const m = s.nouvelle();
+    const c = { moi: [], eux: [] };
+    const lire = (combat: any, sauvage: boolean) => s.contreDresseur(combat, sauvage, m);
+    expect([lire(c, true), lire(c, true), lire(null, false)]).toEqual([false, false, false]);
+    expect([lire(c, false), lire(c, false), lire(c, false)]).toEqual([false, true, false]);
+    lire(null, false);
+    expect([lire(c, false), lire(c, false)]).toEqual([false, true]);
+  });
   it("nomme l'image du Pokémon", () => {
     const d = { especes: {}, attaques: {}, talents: {} };
     const vue = s.decrire(
@@ -752,6 +805,32 @@ describe("Réglages automatiques", () => {
     expect(rien).not.toContain("tweak:RETAIN_ALT_FORMES=true");
     expect(rien).not.toContain("RandomizeIntroMon=true");
   });
+});
+it("remet à l'endroit les dessins couchés de la génération 7", () => {
+  const { decoder } = req("../electron/lib/dessin.cjs");
+  const d = Buffer.alloc(4096 + 0x28);
+  d.write("FLIM", 4096);
+  d[d.length - 6] = 7;
+  d.writeUInt16LE(0xf801, 0); // rouge, premier point rangé : en bas à gauche
+  d.writeUInt16LE(0x003f, 2); // bleu, le suivant : juste au-dessus
+  const { l, h, px } = decoder(d);
+  expect([l, h]).toEqual([1, 2]);
+  expect([...px]).toEqual([0, 0, 255, 255, 255, 0, 0, 255]);
+});
+it("règle le taux de shiny", () => {
+  const args = (o: any) => options.traduire(options.valider(o), "usum").cartouche;
+  expect(args({ chromatiques: "32" }).join(" ")).toContain("32");
+  expect(args({})).toEqual(args({ chromatiques: "origine" }));
+});
+it("garde l'image d'origine, et un réglage par jeu", () => {
+  const { graphismesDe, reglerGraphismes } = req("../electron/appli/graphismes.cjs");
+  const origine = { nettete: 1, filtre: "aucun", contours: 0 };
+  expect(graphismesDe("y")).toEqual(origine);
+  reglerGraphismes("y", { nettete: 4 });
+  reglerGraphismes("y", { contours: 2 });
+  expect(graphismesDe("y")).toEqual({ nettete: 4, filtre: "aucun", contours: 2 });
+  expect(graphismesDe("soleil")).toEqual(origine);
+  expect(() => reglerGraphismes("y", { nettete: 5 })).toThrow();
 });
 describe("Jeux DS", () => {
   const { planDs } = req("../electron/lib/plan.cjs");

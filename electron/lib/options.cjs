@@ -14,7 +14,7 @@ function valider(o) {
   return completer(o);
 }
 
-/** Arguments de OutilCartouche : { fvx: réglages d'UPR FVX, cartouche: portes et dialogues }. */
+/** Arguments de OutilCartouche : { fvx: réglages d'UPR FVX, cartouche: portes, dialogues et chromatiques }. */
 function traduire(o, famille) {
   const [souci] = conflits(o, famille);
   if (souci) throw new Souci(souci);

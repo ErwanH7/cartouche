@@ -76,7 +76,7 @@ button:disabled {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 30px clamp(28px, 5vw, 84px) 0;
+  padding: 30px clamp(28px, 5vw, 84px) calc(var(--barre) + 18px);
 }
 header {
   display: flex;
@@ -100,16 +100,38 @@ time {
   place-items: center;
   padding: 0;
 }
+:root {
+  --barre: 56px;
+}
+/* La barre des touches : toujours là, même devant une boîte de dialogue. */
 footer {
-  margin-top: auto;
-  padding: 26px 0 24px;
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: var(--barre);
+  margin: 0;
+  border: 0;
+  padding: 0 clamp(28px, 5vw, 84px);
   display: flex;
-  gap: 26px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  overflow: hidden;
+  color: var(--texte);
+  background: var(--fond);
+  white-space: nowrap;
+}
+footer:empty {
+  display: none;
 }
 footer span {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
+  cursor: pointer;
+}
+footer kbd + kbd {
+  margin-left: -4px;
 }
 kbd {
   font: inherit;
@@ -307,7 +329,7 @@ kbd {
 }
 .fixe {
   position: sticky;
-  bottom: 0;
+  bottom: var(--barre);
   z-index: 2;
   padding: 14px 0;
   background: var(--fond);
@@ -443,7 +465,7 @@ th:first-child {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 24px 24px calc(var(--barre) + 16px);
   z-index: 3;
 }
 .boite,
@@ -464,6 +486,10 @@ dialog h2 {
   font-size: 30px;
   margin-bottom: 14px;
   line-height: 1.1;
+}
+dialog {
+  inset: 0 0 var(--barre);
+  max-height: calc(100vh - var(--barre) - 32px);
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
@@ -683,7 +709,7 @@ body:has(.partie) {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 24px 24px calc(var(--barre) + 16px);
 }
 .pause > img {
   position: absolute;
@@ -964,6 +990,16 @@ dialog.favoris {
 .parametres {
   grid-template-columns: 1.5fr 1fr;
   gap: 36px;
+}
+.parametres .barre {
+  position: sticky;
+  bottom: -34px;
+  margin-bottom: -34px;
+  padding: 12px 0 34px;
+  background: inherit;
+}
+.parametres > div:first-child {
+  background: inherit;
 }
 .parametres .ligne {
   gap: 14px;

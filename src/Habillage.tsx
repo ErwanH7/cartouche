@@ -1,15 +1,14 @@
 // Ce qui entoure les pages : décor, heure, bandeau, aide en bas, questions.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { son } from "./sons";
 import { animer } from "./scene";
 import { region, t } from "../electron/lib/langue.cjs";
-import { agir, type Entree, type Etat, type Nouveaute, type Question } from "./pont";
+import { agir, type Etat, type Nouveaute, type Question } from "./pont";
 import { Dialogue } from "./Dossier";
-import { nomsMenu } from "./navigation";
 
 const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Passage d'un écran à l'autre : sabre (Nuit violette) ou disque de couleur (Console). */
+/** Passage d'un écran à l'autre : sabre (Nuit violette), disque de couleur (Console) ou volets (Pixel). */
 export function couper(changer: () => void) {
   son("page");
   if (calme()) return changer();
@@ -96,26 +95,6 @@ export function BandeauMaj({ etat }: { etat: Etat }) {
         </>
       )}
     </div>
-  );
-}
-
-const Touche = ({ k, children }: { k: string; children: ReactNode }) => (
-  <span>
-    <kbd>{k}</kbd>
-    {children}
-  </span>
-);
-
-export function Aide({ entree, accueil }: { entree: Entree; accueil: boolean }) {
-  const m = entree === "manette";
-  const noms = nomsMenu();
-  return (
-    <footer>
-      <Touche k={m ? noms.valider : t("Entrée")}>{t("Valider")}</Touche>
-      {!accueil && <Touche k={m ? noms.retour : t("Échap")}>{t("Retour")}</Touche>}
-      <Touche k={m ? noms.son : "F3"}>{t("Son")}</Touche>
-      {!m && <Touche k="F11">{t("Plein écran")}</Touche>}
-    </footer>
   );
 }
 

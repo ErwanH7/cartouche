@@ -31,7 +31,10 @@ export type Run = {
   meneur: { nom: string; niveau: number } | null;
 };
 
+export type Graphismes = { nettete: number; filtre: string; contours: number };
+
 export type Jeu = {
+  graphismes: Graphismes;
   cle: string;
   nom: string;
   console: string;
@@ -60,14 +63,11 @@ export type Prereglage = { id: string; nom: string; options: Options };
 export type Reglages = {
   son: boolean;
   volume: "faible" | "moyen" | "fort";
-  theme: "nuit" | "console";
+  theme: "nuit" | "console" | "pixel";
   disposition: string;
   commandes: string;
   obs: boolean;
   rendu: string;
-  nettete: number;
-  filtre: string;
-  contours: number;
   fiche: boolean;
   images: "3d" | "2d";
   langue: "auto" | "fr" | "en";

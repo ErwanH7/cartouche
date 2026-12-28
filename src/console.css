@@ -24,6 +24,7 @@
   }
   .contenu {
     padding-top: 24px;
+    padding-bottom: calc(var(--barre) + 6px);
   }
   .marque {
     font-weight: 800;
@@ -101,11 +102,8 @@
     border-radius: 99px;
   }
   footer {
-    justify-content: flex-end;
     font-weight: 800;
     border-top: 2px solid var(--trait);
-    margin-top: auto;
-    padding: 18px 0;
   }
 
   .accueil {
@@ -162,7 +160,7 @@
   }
   .titre {
     order: 2;
-    margin-top: 30px;
+    margin-top: 22px;
     animation: c-titre 0.4s var(--rebond);
   }
   .titre h1 {
@@ -174,7 +172,7 @@
   .actions {
     order: 3;
     gap: 26px;
-    margin: 22px 0 14px;
+    margin: 18px 0 8px;
   }
   .action {
     background: none;

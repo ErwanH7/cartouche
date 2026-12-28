@@ -108,6 +108,8 @@ export function Accueil({
             className={"action a-" + id}
             disabled={!ok}
             data-premier={i === premierActif ? "" : undefined}
+            data-y={id === "options" ? nom : undefined}
+            data-start={id === "continuer" ? nom : undefined}
             onClick={faire}
           >
             <i>

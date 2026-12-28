@@ -15,9 +15,6 @@ const DEFAUTS = {
   commandes: "auto",
   obs: false,
   rendu: "auto",
-  nettete: 4,
-  filtre: "aucun",
-  contours: 0,
   langue: "auto",
   fiche: true,
   images: "3d",
@@ -44,7 +41,7 @@ const PERMIS = {
   fiche: [true, false],
   images: ["3d", "2d"],
   volume: ["faible", "moyen", "fort"],
-  theme: ["nuit", "console"],
+  theme: ["nuit", "console", "pixel"],
   disposition: ["large", "cote", "hybride", "unique"],
   commandes: ["auto", "clavier", "manette"],
   obs: [true, false],
@@ -64,9 +61,6 @@ const PERMIS = {
   trackerSexe: [true, false],
   trackerTypes: [true, false],
   rendu: ["auto", "vulkan", "opengl"],
-  nettete: [1, 2, 4, 6, 8],
-  filtre: ["aucun", "anime4k", "xbrz", "bicubique"],
-  contours: [0, 2, 4, 8],
   langue: ["auto", "fr", "en"],
 };
 

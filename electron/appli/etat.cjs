@@ -14,6 +14,7 @@ const { t } = require("../lib/langue.cjs");
 const { reglages, langueVoulue, nouveautesNonLues } = require("./reglages.cjs");
 const { leDossier, consolesUtiles, jeux } = require("./jeux.cjs");
 const { tirageDe, optionsDe, limiteDe, reglesDe, soinsDe } = require("./defi.cjs");
+const { graphismesDe } = require("./graphismes.cjs");
 const commun = require("./commun.cjs");
 
 function etat() {
@@ -65,6 +66,7 @@ function etat() {
           depart: relance.aDepart(j.cle),
           logo: visuels.versionLogo(j.cle),
           choixFond: choix,
+          graphismes: graphismesDe(j.cle),
           illustration: !!visuels.deRom(j.cle, "fond"),
           fond: f && { genre: f.genre, version: f.version },
         };

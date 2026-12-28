@@ -233,7 +233,8 @@ function quatre(j, lire) {
       return base ? poche(lire(base + (combat ? j.sacCombat : j.sac), (40 + 64) * 4)) : null;
     },
     badges: () => (base ? j.badges.flatMap((o) => bits(lire(base + o, 1))) : null),
-    lieu: () => (base ? lire(base + j.lieu, 2).readUInt16LE() : 0),
+    /** 0 : aucune carte n'est encore chargée. */
+    lieu: () => (base && lire(base + j.lieu, 2).readUInt16LE()) || null,
     /** Pendant un combat : aucun dresseur en face. */
     sauvage: () => !!base && lire(base + j.dresseur, 2).readUInt16LE() === 0,
     places: () => ({ base }),
@@ -355,7 +356,7 @@ function cinq(j, lire) {
       return ici ? poche(lire(vers(j.sac), CASES * 4)) : null;
     },
     badges: () => (ici ? bits(lire(vers(j.badges), 1)) : null),
-    lieu: () => (ici ? lire(vers(j.lieu), 2).readUInt16LE() : 0),
+    lieu: () => (ici && lire(vers(j.lieu), 2).readUInt16LE()) || null,
     sauvage: () => !!ici && lire(vers(j.dresseur), 2).readUInt16LE() === 0,
     places: () => ({ equipe: ici, combat: vers(j.combat) }),
   };

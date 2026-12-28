@@ -26,6 +26,8 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 
 La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf en IronMon : elle est effacée, après confirmation, et ses statistiques restent. Pour garder une run IronMon, renomme-la dans Sauvegardes. « Ne plus demander » passe la confirmation ; elle se remet dans Options.
 
+**Les shiny.** « Taux de shiny » va de celui du jeu à 1 sur 2, et vaut aussi pour les Pokémon des dresseurs. Il est fixé à la création de la run.
+
 ## Garder tes réglages
 
 Dans Randomiser, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
@@ -53,7 +55,7 @@ IronMon est un défi très dur : presque tout est au hasard, les adversaires son
 
 **Tes favoris.** Le starter se prend au hasard, sauf si l'un de tes favoris est proposé. Choisis-les avec « Mes favoris », à côté de la difficulté : 4 dans Diamant, Perle, Platine, HeartGold et SoulSilver, 5 dans Noir, Blanc et leurs suites, 6 dans X, Y, Rubis Oméga et Saphir Alpha, 7 dans les jeux d'Alola, dont un seul légendaire. Kaizo et Survival en refusent certains, et la liste te dit lesquels. En jeu, tant que tu n'as pas de Pokémon, Cartouche indique la place à prendre. Il ne nomme un starter que si c'est un favori.
 
-**Les soins de Survival.** Cartouche compte tes passages au Centre Pokémon, sur 10. Le nombre se corrige dans le menu.
+**Les soins de Survival.** Cartouche compte tes passages au Centre Pokémon, sur 10, et les autres soins complets de ton équipe. Le compte commence après ton premier combat de dresseur, sans celui du rival, et s'arrête quand la run est perdue. Le nombre se corrige dans le menu.
 
 **Pokémon interdit.** Si le talent ou l'espèce de ton Pokémon n'est pas permis à ton niveau de difficulté, la fiche te prévient.
 
@@ -77,7 +79,7 @@ Elle est à côté du jeu et reprend l'affichage d'[Ironmon-Tracker](https://git
 
 **La barre du bas.** Elle montre tour à tour les badges, ta note sur l'adversaire et la dernière attaque reçue avec ses dégâts. Clique dessus pour passer à la suite ; clique sur la note pour l'écrire. Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les cristaux Z des épreuves remplacent les badges. Avec les limites de niveau, un badge gagné fait passer tout seul au boss suivant.
 
-**Le lieu.** Dans les jeux DS, la barre dit aussi où tu es, et combien de Pokémon sauvages différents tu y as vus pendant cette run. Clique dessus pour la liste, avec leurs niveaux.
+**Le lieu.** La barre dit aussi où tu es, et combien de Pokémon sauvages différents tu y as vus pendant cette run. Clique dessus pour la liste, avec leurs niveaux.
 
 **Tes favoris.** Avant ton premier Pokémon, la fiche montre le starter à prendre et tes favoris. Clique sur « Mes favoris » pour les changer ; ensuite, passe par la roue.
 
@@ -99,15 +101,18 @@ Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 
 
 F10 change leur disposition : un grand et un petit, côte à côte, l'un sur l'autre, ou un seul. F7 les inverse. Sur DS, clique dans l'écran du bas pour toucher.
 
-## Embellir l'image
+## Choisir l'image
 
-Options, « Image du jeu » :
+Au départ, l'image est celle de la console. Chaque jeu a son propre réglage, dans Options ou en pleine partie : Échap, puis « Paramètres ».
 
+- **Style de l'image** : « D'origine », « Entre-deux » ou « Amélioré ». Les lignes suivantes permettent de régler à la main.
 - **Résolution** : de x1 (la vraie console) à x8. x4 suffit pour un écran 1080p.
-- **Lissage des dessins** : les visages, textes et décors dessinés. « Net » garde les détails, « Très lisse » en efface.
+- **Lissage** : les visages, textes et décors dessinés. Ce sont les filtres d'Azahar ; ils peuvent rendre flous les petits dessins, comme la barre de PV.
 - **Contours lisses** : enlève les marches d'escalier autour des personnages.
 
-Sur DS, seule la résolution compte, et seulement pour les décors en 3D. Les changements s'appliquent au prochain lancement du jeu.
+Sur DS, la résolution ne change que les décors en 3D, et le lissage est simplement activé ou non.
+
+En pleine partie, « Appliquer l'image » relance le jeu là où tu en étais, en quelques secondes.
 
 ## Changer la langue
 
@@ -116,6 +121,22 @@ Options, « Langue ». Automatique donne le français si Windows est en françai
 ## Renommer
 
 Dans Sauvegardes, clique sur le nom d'une run ou d'une sauvegarde et écris le tien.
+
+## Se déplacer dans les menus
+
+La barre du bas montre toujours les touches qui servent sur l'écran affiché, au clavier ou avec les noms de ta manette. Tu peux aussi cliquer dessus.
+
+| Action | Clavier | Manette Xbox |
+| --- | --- | --- |
+| Page, console ou rubrique d'à côté | A et E | LB et RB |
+| L'action en plus de l'écran | R | Y |
+| Jouer, continuer | F | Start |
+| Valider | Entrée | A |
+| Retour | Échap | B |
+
+## Changer le thème
+
+Options, « Thème » : Nuit violette, Console ou Pixel. Le bouton rond en haut à droite passe de l'un à l'autre.
 
 ## Changer les touches
 
@@ -160,7 +181,7 @@ Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Param�
 - **Je suis bloqué par un bâtiment mélangé.** Sauvegarde dans le jeu, quitte, puis dans Sauvegardes choisis « Je suis bloqué ». Les bâtiments reprennent leur place, le reste de la run ne change pas.
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
-- **Le jeu rame.** Dans Options, « Image du jeu », baisse la résolution, puis les contours lisses.
+- **Le jeu rame.** Remets « Style de l'image » sur « D'origine ».
 - **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Les runs IronMon remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
 Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.

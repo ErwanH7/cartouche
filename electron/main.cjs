@@ -6,7 +6,7 @@ const carte = require("./lib/carte.cjs");
 const chemins = require("./lib/chemins.cjs");
 const langue = require("./lib/langue.cjs");
 const majs = require("./lib/maj.cjs");
-const { Souci, ecrire, lire } = require("./lib/util.cjs");
+const { Souci } = require("./lib/util.cjs");
 const commun = require("./appli/commun.cjs");
 const images = require("./appli/images.cjs");
 const { actions } = require("./appli/actions.cjs");
@@ -14,7 +14,7 @@ const { lancerObs } = require("./appli/changements.cjs");
 const { pousser } = require("./appli/etat.cjs");
 const { ID, ouvrirFenetre } = require("./appli/fenetre.cjs");
 const { fermerPastille } = require("./appli/messages.cjs");
-const { DEFAUTS, fReglages, langueVoulue, marquerNouveautesLues } = require("./appli/reglages.cjs");
+const { langueVoulue, marquerNouveautesLues } = require("./appli/reglages.cjs");
 require("./appli/deroulement.cjs");
 
 const { t } = langue;
@@ -36,12 +36,8 @@ ipcMain.handle("action", async (_e, nom, ...args) => {
   }
 });
 
-/** Première fois : l'image la plus belle sur une vraie carte graphique, la plus légère ailleurs. */
 async function choisirCarte() {
   commun.carte = await carte.detecter();
-  const g = lire(fReglages, {});
-  if (commun.carte.dediee && g.contours === undefined)
-    ecrire(fReglages, { ...DEFAUTS, ...g, contours: 4, filtre: "anime4k" });
   pousser();
 }
 

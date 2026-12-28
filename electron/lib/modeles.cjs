@@ -2,8 +2,9 @@
 const fs = require("fs");
 const path = require("path");
 const { Worker, isMainThread, parentPort } = require("worker_threads");
-/** À augmenter si le dessin change : les anciennes images ne servent plus. */
+/** À augmenter si le dessin change : les anciennes images ne servent plus. fvx.cjs range aussi les dessins des jeux DS dans le premier dossier. */
 const VERSION = 1;
+const VERSION_2D = 2;
 const TAILLE = 420;
 const GRAND = 1300;
 
@@ -79,7 +80,8 @@ function demander(args) {
 async function image(dossier, jeu, famille, nom) {
   const m = /^(\d{1,4})-(\d{1,2})-([01])-([01])(-2d|-grand)?$/.exec(nom);
   if (!m) return null;
-  const f = path.join(dossier, "modeles", `v${VERSION}`, jeu.cle, nom + ".png");
+  const version = m[5] === "-2d" ? VERSION_2D : VERSION;
+  const f = path.join(dossier, "modeles", `v${version}`, jeu.cle, nom + ".png");
   if (fs.existsSync(f)) return f;
   if (rates.has(f)) return null;
   if (!enCours.has(f))

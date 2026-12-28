@@ -17,15 +17,14 @@ const { jeu } = require("./jeux.cjs");
 const { travail } = require("./messages.cjs");
 const { optionsDe } = require("./defi.cjs");
 const commun = require("./commun.cjs");
+const { graphismesDe } = require("./graphismes.cjs");
 
-const choixJeu = async () => {
+const choixJeu = async (cle) => {
   const r = reglages();
   const vue = (commun.carte ??= await carte.detecter());
   return {
     touches: r.touches,
-    nettete: r.nettete,
-    filtre: r.filtre,
-    contours: r.contours,
+    ...graphismesDe(cle),
     langue: langueVoulue(),
     carte: { numero: vue.numero, rendu: r.rendu === "auto" ? vue.rendu : r.rendu },
     son: r.son,
@@ -94,6 +93,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
         options: opts,
         strict: !!opts?.strict,
         morts: 0,
+        dresseurs: 0,
         seed: version.seed ?? null,
         niveaux: version.niveaux,
         boss: 0,
@@ -123,7 +123,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
   });
   if (remplace) runs.modifier(remplace, { abandonnee: true });
   allegerAnciennes(cle);
-  await session.lancer(run, j.chemin, await choixJeu());
+  await session.lancer(run, j.chemin, await choixJeu(cle));
 }
 
 /** Sans gravité si un fichier est encore pris : ce sera fait à la run suivante. */
@@ -226,9 +226,30 @@ async function jouer(id, n) {
   const c = rom.consoleDe(run.jeu);
   if (!outils.prets(c)) await travail("Installation des outils", (a) => outils.installer(a, c));
   await session.lancer(run, j.chemin, {
-    ...(await choixJeu()),
+    ...(await choixJeu(run.jeu)),
     etat: n ?? (run.reprise ? runs.REPRISE : null),
   });
 }
 
-module.exports = { nouvelleRun, relancer, relancerEnJeu, charger, batimentsOrigine, jouer };
+/** L'émulateur ne lit ses réglages d'image qu'au démarrage : on ferme et on rouvre le jeu au même endroit. */
+async function appliquerGraphismes() {
+  const c = session.courante();
+  if (!c?.pret || c.fin) throw new Souci("Le jeu n'est pas encore prêt.");
+  commun.enchaine = true;
+  try {
+    await session.quitter();
+    await jouer(c.run);
+  } finally {
+    commun.enchaine = false;
+  }
+}
+
+module.exports = {
+  appliquerGraphismes,
+  nouvelleRun,
+  relancer,
+  relancerEnJeu,
+  charger,
+  batimentsOrigine,
+  jouer,
+};

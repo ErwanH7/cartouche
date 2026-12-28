@@ -73,7 +73,10 @@ const coul = (v) =>
     ? [(v >>> 11) & 31, (v >>> 6) & 31, (v >>> 1) & 31].map((x) => Math.round((x * 255) / 31)).concat(255)
     : null;
 
-/** Rend { l, h, px } en RVBA, cadré sur le dessin. */
+/** Quatre bits par couleur : quelques dessins de Soleil et Lune. */
+const coul4 = (v) => (v & 15 ? [v >>> 12, (v >>> 8) & 15, (v >>> 4) & 15, v & 15].map((x) => x * 17) : null);
+
+/** Rend { l, h, px } en RVBA, cadré sur le dessin. En génération 7, les dessins sont rangés couchés, d'un quart de tour. */
 function decoder(d) {
   const tourne = d.toString("latin1", d.length - 0x28, d.length - 0x24) === "FLIM";
   const px = Buffer.alloc(64 * 64 * 4);
@@ -83,7 +86,10 @@ function decoder(d) {
     const pal = Array.from({ length: n }, (_, i) => coul(d.readUInt16LE(4 + i * 2)));
     const o = 4 + n * 2;
     point = n <= 16 ? (p) => pal[(d[o + (p >> 1)] >> ((1 - (p & 1)) * 4)) & 15] : (p) => pal[d[o + p]];
-  } else point = (p) => coul(d.readUInt16LE(p * 2));
+  } else {
+    const lire = tourne && d[d.length - 6] === 8 ? coul4 : coul;
+    point = (p) => lire(d.readUInt16LE(p * 2));
+  }
   let a = 64;
   let b = -1;
   let h = 64;
@@ -96,7 +102,7 @@ function decoder(d) {
     const zx = (q & 1) | ((q >> 1) & 2) | ((q >> 2) & 4);
     const zy = ((q >> 1) & 1) | ((q >> 2) & 2) | ((q >> 3) & 4);
     const x = tourne ? (T >> 2) * 8 + zy : (T % 8) * 8 + zx;
-    const y = tourne ? (T % 4) * 8 + zx : (T >> 3) * 8 + zy;
+    const y = tourne ? 31 - (T % 4) * 8 - zx : (T >> 3) * 8 + zy;
     px.set(c, (y * 64 + x) * 4);
     a = Math.min(a, x);
     b = Math.max(b, x);
@@ -121,4 +127,4 @@ function dessin(rom, famille, quoi) {
   return decoder(rom.garc(ARCHIVES[famille]).fichier(numero(garde.c, garde.o, quoi)));
 }
 
-module.exports = { dessin, blz, table, numero };
+module.exports = { dessin, decoder, blz, table, numero };

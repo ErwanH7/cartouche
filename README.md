@@ -23,13 +23,13 @@ Aucun jeu n'est fourni. Il faut l'image de ta propre cartouche, et elle est seul
 ## Ce que fait Cartouche
 
 - **Un dossier, tous tes jeux.** Cartouche fouille les sous-dossiers et range ce qu'il trouve par console. Un jeu n'apparaît que si sa ROM est là.
-- **Une run en un clic.** Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues et bâtiments mélangés.
+- **Une run en un clic.** Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues, bâtiments, taux de shiny.
 - **Tes préréglages.** Modifie les nôtres ou crée les tiens. Un code les envoie à un ami : mêmes réglages, mais chacun sa run.
 - **Le jeu dans l'application.** Échap ouvre le menu par-dessus la partie : sauvegardes, vitesse, son, nouvelle tentative.
-- **Une image plus belle.** Résolution jusqu'à x8, dessins et contours lissés.
+- **L'image au choix.** Celle de la console, ou plus nette et lissée. Chaque jeu a son réglage, modifiable en pleine partie.
 - **Des runs bien rangées.** Chaque run a son dossier. Les sauvegardes ne se mélangent jamais.
 - **Pour les vidéos.** Tentatives, chrono, morts, mode strict, et un affichage pour OBS.
-- **À ta façon.** Deux thèmes, français ou anglais, touches au choix.
+- **À ta façon.** Trois thèmes, français ou anglais, touches au choix. En bas de chaque menu, les touches utiles sont toujours affichées.
 
 ![L'accueil, thème Console](docs/accueil-console.jpg)
 
@@ -44,7 +44,7 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | Kaizo | Un seul Pokémon à la fois, aucun K.O. sauvage |
 | Survival | Kaizo, avec 10 soins au Centre Pokémon en tout |
 
-- **La fiche** reprend l'affichage d'Ironmon-Tracker, le tracker d'origine de l'IronMon, pour les jeux DS et 3DS : statistiques, nature, talent, objet, soins du sac, attaques et badges. Tes favoris et tes notes y sont aussi. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Clique sur un Pokémon ou une attaque pour ses détails.
+- **La fiche** reprend l'affichage d'Ironmon-Tracker, le tracker d'origine de l'IronMon, pour les jeux DS et 3DS : statistiques, nature, talent, objet, soins du sac, attaques et badges. Le lieu et les Pokémon sauvages que tu y as vus, tes favoris et tes notes y sont aussi. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Clique sur un Pokémon ou une attaque pour ses détails.
 - **Tes favoris** : 4 à 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
 - **Les règles suivies de près** : soins au Centre comptés en Survival, alerte si un talent ou un Pokémon est interdit, lien vers les règles officielles.
 - **Tes statistiques** : tentatives, temps de jeu, morts et plus longue run, dans une page à part.
@@ -57,9 +57,9 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | Jeu | État |
 | --- | --- |
 | **3DS** : Soleil, Ultra-Soleil, Y, Rubis Oméga | Essayés avec de vraies cartouches |
-| **3DS** : Lune, Ultra-Lune, X, Saphir Alpha | Pris en charge, jamais essayés |
+| **3DS** : Lune, Ultra-Lune, X, Saphir Alpha | Devraient marcher, pas encore essayés |
 | **DS** : Platine, Noir, Noir 2 | Essayés avec de vraies cartouches |
-| **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2 | Pris en charge, jamais essayés |
+| **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2 | Devraient marcher, pas encore essayés |
 | GBA, Game Boy, Switch | Reconnus et rangés dans le menu, pas encore jouables |
 
 ## En savoir plus
@@ -77,7 +77,7 @@ Téléchargés au premier lancement depuis leurs dépôts officiels, et vérifi�
 - [melonDS](https://github.com/melonDS-emu/melonDS), émulateur DS, GPL-3.0
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
 
-Le mélange des bâtiments et des dialogues est propre à Cartouche.
+Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à Cartouche.
 
 ## Remerciements
 
@@ -85,7 +85,8 @@ Le mélange des bâtiments et des dialogues est propre à Cartouche.
 - [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) de Besteon et ses contributeurs, licence MIT : la fiche reprend son affichage, ses pages, ses couleurs et ses icônes. Merci à eux. Sa licence est dans [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) de kcblack42 a aidé à trouver où les jeux rangent l'équipe, les combats et les badges en mémoire.
 - [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS, et à savoir où est le joueur.
-- Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), licence OFL.
+- [PKForge](https://github.com/sofianeelhor/PKForge) de sofianeelhor a inspiré le thème Pixel et la barre des touches.
+- Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) et [Jersey 10](https://fonts.google.com/specimen/Jersey+10), licence OFL.
 - Construit avec [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) et [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.
 

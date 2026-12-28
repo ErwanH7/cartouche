@@ -24,7 +24,15 @@ const { etat, pousser } = require("./etat.cjs");
 const { travail } = require("./messages.cjs");
 const { consolesUtiles, leDossier, fDossier, jeux, jeu } = require("./jeux.cjs");
 const { ajouterRom, lireDossier, rattraperVisuels } = require("./dossier.cjs");
-const { nouvelleRun, jouer, charger, batimentsOrigine, relancer } = require("./parties.cjs");
+const {
+  nouvelleRun,
+  jouer,
+  charger,
+  batimentsOrigine,
+  relancer,
+  appliquerGraphismes,
+} = require("./parties.cjs");
+const { reglerGraphismes } = require("./graphismes.cjs");
 const { morts, boss, soins, soinPlus } = require("./compteurs.cjs");
 const { marquer, noter } = require("./fiche.cjs");
 const cadre = require("../lib/cadre.cjs");
@@ -185,6 +193,11 @@ const actions = {
     ecrire(fReglages, { ...DEFAUTS, ...g, fonds: { ...g.fonds, [cle]: choix } });
     pousser();
   },
+  reglerGraphismes: (cle, choix) => {
+    reglerGraphismes(jeu(cle).cle, choix);
+    pousser();
+  },
+  appliquerGraphismes,
   viderSupprimees: () => {
     runs.viderSupprimees();
     pousser();

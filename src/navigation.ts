@@ -74,6 +74,93 @@ export function bouger(s: Sens) {
   }
 }
 
+/** Le premier bouton visible de l'écran affiché qui porte cette marque. */
+const marquee = (nom: string) =>
+  [...couche().querySelectorAll<HTMLElement>(`[data-${nom}]:not(:disabled)`)].find(
+    (e) => e.getClientRects().length > 0 && !e.closest("[inert]"),
+  );
+
+/** Page d'à côté : l'onglet suivant du groupe marqué « data-pages », sinon la rubrique suivante. */
+function tourner(pas: 1 | -1) {
+  const groupe = marquee("pages");
+  if (groupe) {
+    const l = [...groupe.querySelectorAll<HTMLElement>("button:not(:disabled)")];
+    const ici = l.findIndex((b) => b.ariaCurrent === "true" || b.ariaChecked === "true");
+    const b = l[(ici + pas + l.length) % l.length];
+    if (groupe.contains(document.activeElement)) b.focus();
+    return b.click();
+  }
+  const titres = rubriques();
+  const a = document.activeElement;
+  const avant = (e: Element, f: Element) =>
+    !!(e.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const ici = a ? titres.filter((h) => avant(h, a)).length - 1 : -1;
+  const l = cibles();
+  const n = Math.max(-1, Math.min(titres.length - 1, ici + pas));
+  const but = n < 0 ? l[0] : l.find((e) => avant(titres[n], e));
+  if (!but) return;
+  but.focus({ preventScroll: true });
+  (n < 0 ? document.querySelector("h1") : titres[n])?.scrollIntoView({ block: "start", behavior: "smooth" });
+  son("bouge");
+}
+
+const rubriques = () => (marquee("rubriques") ? [...couche().querySelectorAll("h2")] : []);
+
+/** Une ligne de la barre du bas. « boutons » : à la manette ; « touches » : au clavier, d'après leur place. */
+export type Aide = { boutons: number[]; touches: string[]; texte: string; faire: () => void };
+
+const PRECEDENT = "KeyQ";
+const SUIVANT = "KeyE";
+const PLUS = "KeyR";
+const DEPART = "KeyF";
+
+/** Ce que les touches font sur l'écran affiché. */
+export function aides(): Aide[] {
+  if (!cibles().length || document.querySelector(".attente-touche")) return [];
+  const { valider: v, retour: r } = boutonsMenu(marque);
+  const pages = marquee("pages")?.dataset.pages ?? (rubriques().length > 1 ? t("Rubrique") : "");
+  const y = marquee("y");
+  const depart = marquee("start");
+  const l: (Aide | false)[] = [
+    !!pages && {
+      boutons: [4, 5],
+      touches: [PRECEDENT, SUIVANT],
+      texte: pages,
+      faire: () => tourner(1),
+    },
+    !!y && { boutons: [3], touches: [PLUS], texte: y.dataset.y!, faire: () => y.click() },
+    !!depart && {
+      boutons: [9],
+      touches: [DEPART],
+      texte: depart.dataset.start!,
+      faire: () => depart.click(),
+    },
+    { boutons: [2], touches: ["F3"], texte: t("Son"), faire: () => sonner() },
+    { boutons: [v], touches: ["Enter"], texte: t("Valider"), faire: valider },
+    !!couche().querySelector("[data-retour]") && {
+      boutons: [r],
+      touches: ["Escape"],
+      texte: t("Retour"),
+      faire: retour,
+    },
+  ];
+  return l.filter((x) => !!x);
+}
+
+let sonner = () => {};
+
+let clavier: Map<string, string> | null = null;
+(navigator as any).keyboard?.getLayoutMap?.().then((m: Map<string, string>) => {
+  clavier = m;
+});
+/** Le nom écrit sur la touche : KeyQ est un A sur un clavier français. */
+export const nomTouche = (code: string) =>
+  code === "Enter"
+    ? t("Entrée")
+    : code === "Escape"
+      ? t("Échap")
+      : (clavier?.get(code)?.toUpperCase() ?? code.replace("Key", ""));
+
 export function retour() {
   const b = [...couche().querySelectorAll<HTMLElement>("[data-retour]")].pop();
   if (b) b.click();
@@ -100,11 +187,6 @@ let marque: Marque = "xbox";
 /** Nom d'un bouton tel qu'il est écrit sur la manette branchée. */
 export const nomBouton = (n: number) => t(nomManette(n, marque));
 
-export const nomsMenu = () => {
-  const { valider: v, retour: r } = boutonsMenu(marque);
-  return { valider: nomBouton(v), retour: nomBouton(r), son: nomBouton(2) };
-};
-
 /** Le prochain bouton de manette va à cette fonction, et à rien d'autre. Renvoie de quoi arrêter. */
 export function attendreBouton(f: (n: number) => void) {
   attend = f;
@@ -123,6 +205,7 @@ export function brancherNavigation(o: {
   surEntree: (genre: "clavier" | "manette" | "souris") => void;
   basculerSon: () => void;
 }) {
+  sonner = o.basculerSon;
   addEventListener("keydown", (e) => {
     o.surEntree("clavier");
     if (e.key === "F3") {
@@ -139,7 +222,13 @@ export function brancherNavigation(o: {
     if (TOUCHES[e.key]) {
       e.preventDefault();
       TOUCHES[e.key]();
+      return;
     }
+    if (saisie || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.code === PRECEDENT) tourner(-1);
+    if (e.code === SUIVANT) tourner(1);
+    if (e.code === PLUS) marquee("y")?.click();
+    if (e.code === DEPART) marquee("start")?.click();
   });
   addEventListener("pointermove", () => o.surEntree("souris"));
   // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select, 9 Start.
@@ -240,6 +329,10 @@ export function brancherNavigation(o: {
       if (neuf(menu.valider)) valider();
       if (neuf(menu.retour)) retour();
       if (neuf(2)) o.basculerSon();
+      if (neuf(3)) marquee("y")?.click();
+      if (neuf(4)) tourner(-1);
+      if (neuf(5)) tourner(1);
+      if (neuf(9)) marquee("start")?.click();
     }
     avant = b;
   };

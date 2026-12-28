@@ -156,6 +156,12 @@ function noterCoup(combat, donnees, m) {
   m.suite = suite;
 }
 
+/** Vrai une seule fois par combat de dresseur, à la deuxième lecture d'accord. */
+function contreDresseur(combat, sauvage, m) {
+  m.dresseur = combat && !sauvage ? (m.dresseur ?? 0) + 1 : 0;
+  return m.dresseur === 2;
+}
+
 /** Note les Pokémon sauvages vus à chaque endroit : { lieu: { espèce: [niveaux] } }. Rend vrai si quelque chose a changé. */
 function noterLieu(lieux, nom, combat, sauvage, m) {
   // Au tout début d'un combat, le jeu peut encore montrer le dresseur du combat d'avant : on attend une deuxième lecture.
@@ -241,8 +247,8 @@ function decrire(
   return {
     badges: badges && decrireBadges(famille, badges).map((b) => ({ ...b, nom: b.nom && t(b.nom) })),
     lieu: lieu && {
-      nom: lieu,
-      vus: Object.entries(lieux[lieu] ?? {}).map(([espece, niveaux]) => ({
+      nom: lieu[l],
+      vus: Object.entries(lieux[lieu[0]] ?? {}).map(([espece, niveaux]) => ({
         image: `${espece}-0-0-0`,
         nom: nom({ espece }),
         niveaux: [Math.min(...niveaux), Math.max(...niveaux)],
@@ -382,6 +388,7 @@ module.exports = {
   nouvelle,
   rencontrer,
   noterCoup,
+  contreDresseur,
   noterLieu,
   decrire,
   nomDe,

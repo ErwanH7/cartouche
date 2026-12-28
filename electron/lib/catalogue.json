@@ -148,6 +148,39 @@
      "sauf": [
       "EvolutionsMod"
      ]
+    },
+    {
+     "id": "chromatiques",
+     "nom": "Taux de shiny",
+     "type": "choix",
+     "choix": [
+      [
+       "origine",
+       "D'origine"
+      ],
+      [
+       "512",
+       "1 sur 512"
+      ],
+      [
+       "128",
+       "1 sur 128"
+      ],
+      [
+       "32",
+       "1 sur 32"
+      ],
+      [
+       "8",
+       "1 sur 8"
+      ],
+      [
+       "2",
+       "1 sur 2"
+      ]
+     ],
+     "moteur": "cartouche",
+     "aide": "Vaut aussi pour les Pokémon des dresseurs."
     }
    ]
   },

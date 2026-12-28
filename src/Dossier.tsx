@@ -35,7 +35,7 @@ export function Onglets({
   const l = consolesDe(etat);
   if (l.length < 2) return null;
   return (
-    <nav className="consoles" aria-label={t("Consoles")}>
+    <nav className="consoles" data-pages={t("Console")} aria-label={t("Consoles")}>
       {l.map((c) => (
         <button key={c.id} aria-current={c.id === valeur} onClick={() => changer(c.id)}>
           {c.nom}
@@ -94,7 +94,7 @@ export function Reconnus({
         </button>
       </div>
       <div className="actions">
-        <button className="action a-options" onClick={options}>
+        <button className="action a-options" data-y={t("Options")} onClick={options}>
           <i>
             <Icone n="options" />
           </i>
