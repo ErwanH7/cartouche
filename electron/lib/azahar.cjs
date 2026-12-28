@@ -37,7 +37,21 @@ module.exports = {
   sauver: async (moi, n, f) => (await rpc.sauverEtat(n)) && (await attendreFichier(f)),
   charger: (moi, n) => rpc.chargerEtat(n),
   /** Lancé muet, Azahar est à volume zéro : il faut alors remonter le volume. */
-  son(moi, actif) { if (actif && moi.volumeNul) { touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]); moi.volumeNul = false; } else touche(moi, fenetre.F17); },
+  son(moi, actif) { if (actif && moi.volumeNul) { touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]); moi.volumeNul = false; return; }
+    touche(moi, fenetre.F17);
+    if (actif && moi.volumeEnAttente) {
+      moi.volumeEnAttente = false;
+      touche(moi, fenetre.F24, 40);
+      touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
+    }
+  },
+  /** Azahar ne sait que monter ou baisser d'un cran : on redescend à zéro, puis on remonte au volume voulu. */
+  volume(moi) {
+    if (moi.volumeNul) return; // il sera réglé quand le son reviendra
+    if (moi.muet) { moi.volumeEnAttente = true; return; }
+    touche(moi, fenetre.F24, 40);
+    touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
+  },
   /** x1 = vitesse normale, x2 = Turbo (200 %), x3 = Turbo relevé de 20 crans de 5 %. */
   vitesse(moi, avant, v) { if (avant === 3) touche(moi, fenetre.F22, 20); touche(moi, v === 1 ? fenetre.F20 : fenetre.F19); if (v === 3) touche(moi, fenetre.F21, 20); },
   disposition: (moi) => touche(moi, fenetre.F23), inverser: (moi) => touche(moi, fenetre.F7),

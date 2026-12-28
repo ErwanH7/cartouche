@@ -14,8 +14,21 @@ function codeClavier({ key, code }) {
   return m.length === 1 && ch(m) < 256 ? ch(m) : null;
 }
 // Manette : boutons de la disposition « standard » du navigateur, par position.
-const NOMS_MANETTE = ["A / Croix", "B / Rond", "X / Carré", "Y / Triangle", "LB / L1", "RB / R1", "LT / L2", "RT / R2", "Select", "Start", "Clic stick gauche", "Clic stick droit", "Croix haut", "Croix bas", "Croix gauche", "Croix droite"];
-const nomManette = (n) => NOMS_MANETTE[n];
+const BOUTONS_COMMUNS = ["Clic stick gauche", "Clic stick droit", "Croix haut", "Croix bas", "Croix gauche", "Croix droite"];
+const NOMS_MANETTE = {
+  xbox: ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", ...BOUTONS_COMMUNS],
+  playstation: ["✕", "○", "□", "△", "L1", "R1", "L2", "R2", "Share", "Options", ...BOUTONS_COMMUNS],
+  nintendo: ["B", "A", "Y", "X", "L", "R", "ZL", "ZR", "-", "+", ...BOUTONS_COMMUNS],
+};
+const nomManette = (n, marque = "xbox") => NOMS_MANETTE[marque][n];
+/** Le navigateur donne le numéro du fabricant dans le nom de la manette. */
+function marqueManette(nom) {
+  if (/054c|playstation|dualshock|dualsense/i.test(nom)) return "playstation";
+  if (/057e|nintendo|joy-con/i.test(nom)) return "nintendo";
+  return "xbox";
+}
+/** Chez Nintendo, le bouton qui valide est à droite. Partout ailleurs, il est en bas. */
+const boutonsMenu = (marque) => (marque === "nintendo" ? { valider: 1, retour: 0 } : { valider: 0, retour: 1 });
 
 const GROUPES = [
   { nom: "Se déplacer", clavierSeul: true, touches: [["pad_haut", "Haut", 16777235], ["pad_bas", "Bas", 16777237], ["pad_gauche", "Gauche", 16777234], ["pad_droite", "Droite", 16777236], ["pad_lent", "Marcher doucement", 16777248]] },
@@ -54,4 +67,4 @@ function masqueDs(appuis, axes, { manette, deplacer }) {
 }
 /** Ces touches n'existent pas sur DS. */
 const SEUL_3DS = ["button_zl", "button_zr", "pad_lent"];
-module.exports = { DS, masqueDs, SEUL_3DS, NOMS, GROUPES, DEPLACER, DEPART, CROIX, codeClavier, nomClavier, nomManette, changer, deplacerAvec, completer };
+module.exports = { DS, masqueDs, SEUL_3DS, NOMS, GROUPES, DEPLACER, DEPART, CROIX, codeClavier, nomClavier, nomManette, NOMS_MANETTE, marqueManette, boutonsMenu, changer, deplacerAvec, completer };

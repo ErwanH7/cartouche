@@ -1,6 +1,7 @@
 // Une seule navigation pour le clavier, la manette et la souris : on déplace le focus vers l'élément le plus proche dans la direction voulue.
 import { son } from "./sons";
-import { masqueDs, type Touches } from "../electron/lib/touches.cjs";
+import { boutonsMenu, marqueManette, masqueDs, nomManette, type Marque, type Touches } from "../electron/lib/touches.cjs";
+import { t } from "../electron/lib/langue.cjs";
 type Sens = "haut" | "bas" | "gauche" | "droite";
 const couche = (): ParentNode => document.querySelector("dialog[open]") ?? document.querySelector("[data-couche]") ?? document.querySelector("main") ?? document;
 const cibles = () => [...couche().querySelectorAll<HTMLElement>("button:not(:disabled), input, select")].filter((e) => e.getClientRects().length > 0 && !e.closest("[inert]"));
@@ -30,6 +31,10 @@ const valider = () => { const a = document.activeElement as HTMLElement | null; 
 const TOUCHES: Record<string, () => void> = { ArrowUp: () => bouger("haut"), ArrowDown: () => bouger("bas"), ArrowLeft: () => bouger("gauche"), ArrowRight: () => bouger("droite"), Escape: retour };
 let attend: ((n: number) => void) | null = null, presente = false;
 export const manettePresente = () => presente;
+let marque: Marque = "xbox";
+/** Nom d'un bouton tel qu'il est écrit sur la manette branchée. */
+export const nomBouton = (n: number) => t(nomManette(n, marque));
+export const nomsMenu = () => { const { valider: v, retour: r } = boutonsMenu(marque); return { valider: nomBouton(v), retour: nomBouton(r), son: nomBouton(2) }; };
 /** Le prochain bouton de manette va à cette fonction, et à rien d'autre. Renvoie de quoi arrêter. */
 export function attendreBouton(f: (n: number) => void) { attend = f; return () => { attend = null; }; }
 /** « enJeu » : le menu ne réagit plus, seules les combinaisons Select + bouton sont lues. */
@@ -54,7 +59,7 @@ export function brancherNavigation(o: { enJeu: () => boolean; ds: () => Touches 
   };
   const lire = () => {
     const g = navigator.getGamepads().find((x) => x?.connected && x.mapping === "standard") ?? null;
-    if ((g?.id ?? null) !== present) { present = g?.id ?? null; presente = !!g; o.surManette(present); }
+    if ((g?.id ?? null) !== present) { present = g?.id ?? null; presente = !!g; if (g) marque = marqueManette(g.id); o.surManette(present); }
     if (!g) { if (tenus) { tenus = 0; o.tenir(0); } avant = []; return; }
     const b = g.buttons.map((x) => x.pressed), neuf = (i: number) => b[i] && !avant[i], t = performance.now();
     if (b.some((x, i) => x && !avant[i])) o.surEntree("manette");
@@ -65,7 +70,8 @@ export function brancherNavigation(o: { enJeu: () => boolean; ds: () => Touches 
       const [x, y] = g.axes, s = b[12] || y < -0.55 ? "haut" : b[13] || y > 0.55 ? "bas" : b[14] || x < -0.55 ? "gauche" : b[15] || x > 0.55 ? "droite" : "";
       if (s && (s !== sensVu || t > repete)) { repete = t + (s !== sensVu ? 380 : 110); o.surEntree("manette"); bouger(s as Sens); }
       sensVu = s;
-      if (neuf(1)) valider(); if (neuf(0)) retour(); if (neuf(2)) o.basculerSon();
+      const menu = boutonsMenu(marque);
+      if (neuf(menu.valider)) valider(); if (neuf(menu.retour)) retour(); if (neuf(2)) o.basculerSon();
     }
     avant = b;
   };

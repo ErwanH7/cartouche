@@ -40,7 +40,7 @@ const COUPES = ["Load File", "Load Amiibo", "Remove Amiibo", "Exit Azahar", "Res
   "Toggle Filter Bar", "Toggle Status Bar", "Toggle Per-Application Speed", "Toggle Custom Textures", "Rotate Screens Upright", "Exit Fullscreen", "Fullscreen", "Toggle 3D", "Increase 3D Factor", "Decrease 3D Factor"];
 const GARDES = { "Continue/Pause Emulation": "F4", "Swap Screens": "F7",
   // Touches absentes des claviers : Cartouche les envoie directement à la fenêtre d'Azahar.
-  "Audio Mute/Unmute": "F17", "Audio Volume Up": "F18", "Enable Turbo": "F19", "Disable Turbo": "F20", "Increase Speed Limit": "F21", "Decrease Speed Limit": "F22", "Toggle Screen Layout": "F23" };
+  "Audio Mute/Unmute": "F17", "Audio Volume Up": "F18", "Audio Volume Down": "F24", "Enable Turbo": "F19", "Disable Turbo": "F20", "Increase Speed Limit": "F21", "Decrease Speed Limit": "F22", "Toggle Screen Layout": "F23" };
 
 const echappe = (s) => s.split("/").map((x) => encodeURIComponent(x).replace(/[()!'*~]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())).join("\\");
 /** Volume du jeu (0 à 1) et nombre d'appuis sur la touche de volume d'Azahar pour y arriver depuis zéro : elle avance de 1 sous 6, de 2 sous 30, puis de 5. */

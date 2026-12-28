@@ -24,7 +24,11 @@ function surLeTerrain(m, camp, liste) {
   const avant = m.signes[camp], signes = liste.map((p) => JSON.stringify([p.pv, p.boosts, p.attaques]));
   if (avant.length === signes.length) signes.forEach((x, i) => { if (x !== avant[i]) m.actifs[camp] = i; }); else m.actifs[camp] = 0;
   m.signes[camp] = signes;
-  if (!liste[m.actifs[camp]]?.pv) { const i = liste.findIndex((p) => p.pv > 0); if (i >= 0) m.actifs[camp] = i; }
+  if (!liste[m.actifs[camp]]?.pv) {
+    const debout = liste.flatMap((p, i) => (p.pv > 0 ? [i] : []));
+    // L'adversaire n'envoie pas toujours le suivant de sa liste : on attend de le voir agir, sauf s'il n'en reste qu'un.
+    if (debout.length === 1 || (camp === 0 && debout.length)) m.actifs[camp] = debout[0];
+  }
   return m.actifs[camp];
 }
 /** Ce que la run sait de chaque espèce adverse : { fois, niveau, avant, attaques, marques }. Rend vrai si quelque chose a changé. */

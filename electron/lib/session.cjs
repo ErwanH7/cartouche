@@ -36,7 +36,10 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   s = { run, pilote, proc, pret: false, occupe: false, vitesse: 1, volume, muet: !son, menu: false, attente: [], dispo: choix.disposition ?? "large", inverse: false, ...prepare };
   const moi = s;
   proc.once("error", () => finir(moi, t`${pilote.nom} n'a pas pu démarrer. Ton antivirus l'a peut-être bloqué.`));
-  proc.once("exit", () => finir(moi, moi.pret || moi.finVoulue ? null : t`${pilote.nom} s'est fermé avant le début du jeu. Réessaie ; si cela continue, vérifie la ROM.`));
+  proc.once("exit", () => {
+    if (moi.finVoulue) return finir(moi, null);
+    finir(moi, moi.pret ? t`${pilote.nom} s'est fermé tout seul. Tes sauvegardes sont toujours là.` : t`${pilote.nom} s'est fermé avant le début du jeu. Réessaie ; si cela continue, vérifie la ROM.`);
+  });
   ev.emit("maj");
   Promise.resolve(pilote.demarrer(moi, () => s === moi)).catch((e) => console.error("Démarrage :", e.message));
   integrer(moi); suivre(moi, etat);
@@ -126,6 +129,11 @@ function changerDisposition() {
   const l = Object.keys(qt.DISPOSITIONS), v = l[(l.indexOf(s.dispo) + 1) % l.length];
   envoyer("disposition"); s.dispo = v; cadre.poser(true); ev.emit("maj"); return v;
 }
+/** L'émulateur ne sait que passer à la disposition suivante : on avance jusqu'à la bonne. */
+function choisirDisposition(voulue) {
+  if (!s?.pret || !Object.hasOwn(qt.DISPOSITIONS, voulue)) return;
+  while (s.dispo !== voulue) changerDisposition();
+}
 /** Échange les deux écrans. */
 function inverser() { if (!s?.pret) return; envoyer("inverser"); s.inverse = !s.inverse; cadre.poser(true); ev.emit("maj"); }
 
@@ -177,6 +185,11 @@ async function capturer(dossier) {
 /** Demande au pilote de l'émulateur ; pendant le menu, la demande attend la reprise. */
 const envoyer = (quoi, ...args) => { const moi = s, f = () => moi.pilote[quoi](moi, ...args); if (moi.menu) return void moi.attente.push(f); if (f() === false) throw new Souci("La fenêtre du jeu est introuvable."); };
 function mettreSon(actif) { if (!s?.pret || s.muet === !actif) return; envoyer("son", actif); s.muet = !actif; }
+function mettreVolume(volume) {
+  if (!s) return;
+  s.volume = volume;
+  if (s.pret) envoyer("volume");
+}
 function changerVitesse(v = (s?.vitesse % 3) + 1) {
   if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
   const avant = s.vitesse; s.vitesse = v; envoyer("vitesse", avant, v); ev.emit("maj");
@@ -209,4 +222,4 @@ async function quitter({ reprise = true } = {}) {
 }
 const courante = () => s && { run: s.run.id, pret: s.pret, pid: s.proc.pid, temps: s.run.temps, vitesse: s.vitesse, menu: s.menu, fin: !!s.finVoulue, integre: cadre.actif(), fiche: !!hote?.fiche(s.run), disposition: s.dispo, inverse: s.inverse, console: s.pilote.ds ? "ds" : "3ds" };
 const image = () => s?.image ?? null;
-module.exports = { accueillir, ouvrirMenu, reprendre, changerDisposition, image, ev, lancer, sauver, charger, capturer, quitter, courante, inverser, boutons, memoire, brancher, mettreSon, changerVitesse, pause };
+module.exports = { accueillir, ouvrirMenu, reprendre, changerDisposition, choisirDisposition, mettreVolume, image, ev, lancer, sauver, charger, capturer, quitter, courante, inverser, boutons, memoire, brancher, mettreSon, changerVitesse, pause };

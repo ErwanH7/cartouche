@@ -24,6 +24,8 @@ function regler(k, v) {
   if (!PERMIS[k]?.includes(v)) throw new Souci("Ce réglage n'existe pas.");
   ecrire(fReglages, { ...DEFAUTS, ...lire(fReglages, {}), [k]: v });
   if (k === "son") session.mettreSon(v);
+  if (k === "volume") session.mettreVolume(v);
+  if (k === "disposition") session.choisirDisposition(v);
   if (k === "fiche") cadre.poser(true);
   if (k === "obs") lancerObs();
   if (k === "langue") langue.definir(langueVoulue());
@@ -95,7 +97,7 @@ function direEnJeu(texte) {
     pastille = new BrowserWindow({ width: 460, height: 90, show: false, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false });
     pastille.setIgnoreMouseEvents(true); pastille.setAlwaysOnTop(true, "screen-saver");
   }
-  const { x, y, width } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;
+  const { x, y, width } = screen.getDisplayMatching(fen.getBounds()).bounds;
   pastille.setBounds({ x: x + Math.round((width - 460) / 2), y: y + 14, width: 460, height: 90 });
   pastille.loadFile(path.join(__dirname, "pastille.html"), { query: { texte: t(texte), theme: reglages().theme } }).then(() => { if (pastille && !pastille.isDestroyed()) pastille.showInactive(); }).catch(() => {});
   clearTimeout(cachePastille); cachePastille = setTimeout(() => { if (pastille && !pastille.isDestroyed()) pastille.hide(); }, 2300);
@@ -149,7 +151,7 @@ async function rattraperVisuels() {
 async function randomiser(j, id, options, seed) {
   return fvx.randomiser({ rom: j.chemin, titre: j.titre, famille: rom.famille(j.cle), options, seed, dossierRun: runs.dossier(id), dossierMod: runs.dossierMod(id, j.titre) });
 }
-async function nouvelleRun({ cle, options: choix, prereglage, normale, depart }) {
+async function nouvelleRun({ cle, options: choix, prereglage, normale }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
   const j = jeu(cle), famille = rom.famille(cle);
   rom.controler(j);
@@ -158,7 +160,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, depart })
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
     await outils.installer(avance, rom.consoleDe(cle));
     const derniere = runs.lister().find((r) => r.jeu === cle);
-    if (derniere?.jouee) { avance({ texte: "Copie de sécurité de la run précédente", part: null }); runs.copier(derniere); }
+    if (derniere?.jouee && !derniere.finie && !derniere.allegee) { avance({ texte: "Copie de sécurité de la run précédente", part: null }); runs.copier(derniere); }
     const n = runs.numeroSuivant(cle), id = runs.nouvelId(cle, n), d = runs.dossier(id); let version = {};
     try {
       if (!normale) {
@@ -169,7 +171,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, depart })
       fs.mkdirSync(d, { recursive: true });
       const r = runs.enregistrer({ id, jeu: cle, titre: j.titre, nom: normale ? t`Partie normale ${n}` : `Run ${n}`, numero: n, nomPrereglage, options: opts, strict: !!opts?.strict, morts: 0, seed: version.seed ?? null, niveaux: version.niveaux, boss: 0,
         outils: { ...(rom.consoleDe(cle) === "ds" ? { melonds: outils.outils.melonds.version } : { azahar: outils.outils.azahar.version }), fvx: outils.outils.fvx.version }, mod: runs.empreinteMod(id, j.titre), creee: Date.now(), jouee: null, temps: 0, reprise: false });
-      if (depart) relance.poserDepart(r);
+      if (!normale) relance.poserDepart(r);
       return r;
     } catch (e) {
       // Une run ratée ne doit pas apparaître, mais ses journaux servent à comprendre.
@@ -179,14 +181,21 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, depart })
       throw e;
     }
   });
+  allegerAnciennes(cle);
   await session.lancer(run, j.chemin, await choixJeu());
+}
+/** Sans gravité si un fichier est encore pris : ce sera fait à la run suivante. */
+function allegerAnciennes(cle) {
+  for (const r of runs.aAlleger(cle)) {
+    try { runs.alleger(r); } catch (e) { console.error("Allègement :", e.message); }
+  }
 }
 /** Nouvelle tentative avec les mêmes réglages, sans repasser par l'accueil. La run quittée reste dans Sauvegardes. */
 async function relancer() {
   const c = session.courante(); if (!c?.pret || c.fin) throw new Souci("Le jeu n'est pas encore prêt.");
   const run = runs.obtenir(c.run); if (!run.options) throw new Souci("La relance rapide sert aux runs randomisées.");
   enchaine = true;
-  try { await session.quitter({ reprise: !run.finie }); await nouvelleRun({ cle: run.jeu, options: optionsDe(run), prereglage: run.nomPrereglage, depart: true }); } finally { enchaine = false; }
+  try { await session.quitter({ reprise: !run.finie }); if (!run.finie) runs.modifier(run.id, { abandonnee: true }); await nouvelleRun({ cle: run.jeu, options: optionsDe(run), prereglage: run.nomPrereglage }); } finally { enchaine = false; }
 }
 let demandeRelance = 0;
 /** En jeu, la touche demande un second appui : sauf si la run est finie, une erreur coûterait trop cher. */
@@ -293,7 +302,9 @@ async function batimentsOrigine(id) {
   });
 }
 async function jouer(id, n) {
-  const run = runs.obtenir(id), j = jeu(run.jeu);
+  let run = runs.obtenir(id); const j = jeu(run.jeu);
+  if (run.allegee) throw new Souci("Cette run est terminée. Il n'en reste que les statistiques.");
+  if (run.abandonnee) run = runs.modifier(id, { abandonnee: false });
   if (n !== undefined && !(n === runs.REPRISE && run.reprise)) refuserStrict(run);
   rom.controler(j);
   const c = rom.consoleDe(run.jeu); if (!outils.prets(c)) await travail("Installation des outils", (a) => outils.installer(a, c));

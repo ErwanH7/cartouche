@@ -91,6 +91,23 @@ function copier(run) {
   const auto = fs.readdirSync(chemins.copies).filter((d) => lire(path.join(chemins.copies, d, "copie.json"), {}).type === "sauvegardes").sort();
   for (const d of auto.slice(0, -COPIES_GARDEES)) fs.rmSync(path.join(chemins.copies, d), { recursive: true, force: true });
 }
+/**
+ * Efface la partie d'une run terminée (environ 500 Mo) et garde de quoi remplir les statistiques.
+ * Le dossier des effets graphiques est un lien vers un dossier commun : on retire le lien, jamais son contenu.
+ */
+function alleger(run) {
+  const user = dossierUser(run.id);
+  const effets = path.join(user, "shaders");
+  if (fs.lstatSync(effets, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(effets);
+  for (const d of [user, dossierEtats(run.id), path.join(dossier(run.id), "supprimes")]) fs.rmSync(d, { recursive: true, force: true });
+  modifier(run.id, { allegee: true, reprise: false });
+}
+/** Les runs IronMon perdues ou abandonnées d'un jeu, sauf la dernière abandonnée : une erreur se rattrape encore. */
+function aAlleger(cle, liste = lister()) {
+  const miennes = liste.filter((r) => r.jeu === cle && r.options?.ironmon && r.options.ironmon !== "non" && !r.allegee);
+  const abandonnees = miennes.filter((r) => r.abandonnee && !r.finie).sort((a, b) => b.jouee - a.jouee);
+  return [...miennes.filter((r) => r.finie), ...abandonnees.slice(1)];
+}
 /** Supprimer = déplacer la run entière dans les copies. Rien n'est effacé. */
 function supprimer(id) {
   const run = obtenir(id), nom = `${horodatage()}_${id}`, vers = path.join(chemins.copies, nom);
@@ -114,4 +131,4 @@ function restaurer(nom) {
   fs.rmSync(path.join(dossier(c.run), "copie.json"), { force: true });
 }
 module.exports = { RAPIDE, REPRISE, dossier, dossierUser, dossierMod, fichierEtat, obtenir, enregistrer, modifier, lister, numeroSuivant, nouvelId, empreinteMod,
-  emplacements, verifierEtat, noterEtat, renommerEtat, supprimerEtat, imageEtat, copier, supprimer, supprimees, viderSupprimees, restaurer };
+  alleger, aAlleger, emplacements, verifierEtat, noterEtat, renommerEtat, supprimerEtat, imageEtat, copier, supprimer, supprimees, viderSupprimees, restaurer };

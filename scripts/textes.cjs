@@ -1,6 +1,8 @@
 // Liste les textes de l'appli qui n'ont pas de traduction anglaise. Utilisé par les tests ; à la main : node scripts/textes.cjs
 const fs = require("fs"), path = require("path"), racine = path.join(__dirname, "..");
 const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8"), fichiers = (d, r) => fs.readdirSync(path.join(racine, d)).filter((f) => r.test(f)).map((f) => `${d}/${f}`);
+/** Le code tient sur plusieurs lignes : on le remet à la suite pour y chercher les textes. */
+const aplatir = (s) => s.replace(/\s*\n\s*/g, " ").replace(/([([]) /g, "$1");
 /** Clé d'un gabarit t`…` : chaque ${…} devient {0}, {1}… Les gabarits imbriqués sont relevés à part. */
 function gabarits(s) {
   const cles = [];
@@ -12,15 +14,15 @@ const chaine = (x) => JSON.parse(`"${x}"`), relever = (s, r) => [...s.matchAll(r
 function textes() {
   const o = new Set(), voir = (x) => { if (x && /[A-Za-zÀ-ÿ]{2}/.test(x) && !/^(Texte|Texte \{0\}|clavier|manette)$/.test(x)) o.add(x); };
   for (const f of [...fichiers("src", /\.tsx?$/), ...fichiers("electron", /^main\.cjs$/), ...fichiers("electron/lib", /\.cjs$/)]) {
-    const s = lire(f); gabarits(s).forEach(voir);
+    const s = aplatir(lire(f)); gabarits(s).forEach(voir);
     for (const debut of ["\\bt\\(", "Souci\\(", "dire\\(", "direEnJeu\\(", "travail\\(", "texte: ", "NEUF = ", "panne = ", 'emit\\("souci", ', "finir\\(moi, ", "moi\\.finVoulue \\? null : ", "\\|\\| ", "=> "]) relever(s, new RegExp(debut + STR, "g")).filter((x) => !/^(=>|..\|)/.test(debut) || /^[A-Z].* /.test(x)).forEach(voir);
   }
   for (const m of lire("electron/lib/fvx.cjs").match(/const REFUS[\s\S]*?\n};|const CONTRADICTIONS[\s\S]*?\n];/g)) relever(m, new RegExp(STR, "g")).filter((x) => /[a-zà-ÿ] /.test(x) && !/^(Could|available)/.test(x)).forEach(voir);
-  const app = lire("src/App.tsx"), partie = lire("src/Partie.tsx"); for (const m of partie.match(/const (LISTE|TYPES|STATS|PLACES).*/g)) relever(m, new RegExp(STR, "g")).filter((x) => !/^(F\d+|Start|[A-Z]+)$/.test(x)).forEach(voir); relever(app, /(?:\? "|: ")(Son [^"]+)"/g).forEach(voir);
+  const app = lire("src/App.tsx"), partie = lire("src/Partie.tsx"); for (const m of partie.match(/const (LISTE|TYPES|STATS|PLACES)\b[\s\S]*?;\n/g)) relever(m, new RegExp(STR, "g")).filter((x) => !/^(F\d+|Start|[A-Z]+)$/.test(x)).forEach(voir); relever(aplatir(app), /(?:\? "|: ")(Son [^"]+)"/g).forEach(voir);
   relever(lire("src/Randomiser.tsx").match(/const FOURNIS[\s\S]*?\n\]/)[0], new RegExp(`(?:nom|aide): ${STR}`, "g")).forEach(voir); relever(lire("src/pont.ts").match(/const ANCIENS.*/)[0], new RegExp(`: ${STR}`, "g")).forEach(voir);
   const c = JSON.parse(lire("electron/lib/catalogue.json")); c.conflits.forEach((x) => voir(x.texte));
   for (const g of c.categories) { voir(g.nom); voir(g.aide); for (const d of g.options) { voir(d.nom); voir(d.aide); d.choix?.forEach(([, a, b]) => { voir(a); voir(b); }); } }
-  const T = require("../electron/lib/touches.cjs"); T.GROUPES.forEach((g) => { voir(g.nom); g.touches.forEach((x) => voir(x[1])); }); T.DEPLACER.forEach((x) => voir(x[1])); for (let i = 0; i < 16; i++) voir(T.nomManette(i)); T.NOMS.forEach((x) => voir(x));
+  const T = require("../electron/lib/touches.cjs"); T.GROUPES.forEach((g) => { voir(g.nom); g.touches.forEach((x) => voir(x[1])); }); T.DEPLACER.forEach((x) => voir(x[1])); Object.values(T.NOMS_MANETTE).flat().filter((x) => /[a-zà-ÿ]/.test(x)).forEach(voir); T.NOMS.forEach((x) => voir(x));
   relever(partie, /"((?:Préc|Esq)\.)"/g).forEach(voir); relever(lire("src/Randomiser.tsx").match(/const AIDES_IRONMON[\s\S]*?\n}/)[0], new RegExp(`: ${STR}`, "g")).forEach(voir); const R = require("../electron/lib/regles.json"); ["standard", "ultimate", "kaizo", "survie"].forEach((k) => R[k].forEach(voir)); Object.values(R.jeux).forEach((x) => Object.values(x).flat().forEach(voir)); relever(lire("electron/lib/favoris.cjs"), new RegExp(`return ${STR}`, "g")).forEach(voir);
   for (const l of Object.values(require("../electron/lib/boss.cjs").BOSS)) l.forEach((b) => { voir(b.nom); voir(b.lieu[0]); });
   for (const j of Object.values(require("../electron/lib/rom.cjs").JEUX)) voir(j.nom);

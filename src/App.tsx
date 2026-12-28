@@ -8,7 +8,8 @@ import { PageTouches } from "./Touches";
 import { definir, region, t } from "../electron/lib/langue.cjs";
 import { Icone } from "./icones";
 import { animer, vignette } from "./scene";
-import { brancherNavigation, premier } from "./navigation";
+import { brancherNavigation, nomsMenu, premier } from "./navigation";
+import { Choix } from "./Choix";
 import { reglerSons, son } from "./sons";
 
 type Vue = "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques";
@@ -164,8 +165,8 @@ function BandeauMaj({ etat }: { etat: Etat }) {
 }
 const Touche = ({ k, children }: { k: string; children: ReactNode }) => <span><kbd>{k}</kbd>{children}</span>;
 function Aide({ entree, accueil }: { entree: Entree; accueil: boolean }) {
-  const m = entree === "manette";
-  return <footer><Touche k={m ? "A" : t("Entrée")}>{t("Valider")}</Touche>{!accueil && <Touche k={m ? "B" : t("Échap")}>{t("Retour")}</Touche>}<Touche k={m ? "Y" : "F3"}>{t("Son")}</Touche>{!m && <Touche k="F11">{t("Plein écran")}</Touche>}</footer>;
+  const m = entree === "manette", noms = nomsMenu();
+  return <footer><Touche k={m ? noms.valider : t("Entrée")}>{t("Valider")}</Touche>{!accueil && <Touche k={m ? noms.retour : t("Échap")}>{t("Retour")}</Touche>}<Touche k={m ? noms.son : "F3"}>{t("Son")}</Touche>{!m && <Touche k="F11">{t("Plein écran")}</Touche>}</footer>;
 }
 function Confirmer({ q, fermer }: { q: Question; fermer: () => void }) {
   const d = useRef<HTMLDialogElement>(null);
@@ -175,13 +176,13 @@ function Confirmer({ q, fermer }: { q: Question; fermer: () => void }) {
 }
 
 function Accueil({ etat, jeu, setCle, aller, demander, choisir }: { etat: Etat; jeu: Jeu; setCle: (c: string) => void; aller: (v: Vue) => void; demander: (q: Question) => void; choisir: () => void }) {
-  const runs = etat.runs.filter((r) => r.jeu === jeu.cle), r = [...runs].sort((a, b) => (b.jouee ?? 0) - (a.jouee ?? 0))[0], modele = runs.find((x) => x.options), tentatives = Math.max(0, ...runs.map((x) => (x.options ? x.numero ?? 0 : 0)));
+  const runs = etat.runs.filter((r) => r.jeu === jeu.cle), jouables = runs.filter((x) => !x.allegee), r = [...jouables].sort((a, b) => (b.jouee ?? 0) - (a.jouee ?? 0))[0], modele = runs.find((x) => x.options), tentatives = Math.max(0, ...runs.map((x) => (x.options ? x.numero ?? 0 : 0)));
   const nouvelle = () => modele
-    ? demander({ titre: t("Commencer une nouvelle run ?"), texte: t`Préréglage : ${nomPrereglage(modele)}. Ta run actuelle est gardée.`, oui: t("Nouvelle run"), faire: () => agir("nouvelleRun", { cle: jeu.cle, options: modele.options, prereglage: nomPrereglage(modele) }) })
+    ? demander({ titre: t("Commencer une nouvelle run ?"), texte: r?.finie ? t`Préréglage : ${nomPrereglage(modele)}.` : t`Préréglage : ${nomPrereglage(modele)}. Ta run actuelle est gardée.`, oui: t("Nouvelle run"), faire: () => agir("nouvelleRun", { cle: jeu.cle, options: modele.options, prereglage: nomPrereglage(modele) }) })
     : aller("randomiser");
   const actions: [string, string, boolean, () => void][] = [
     ["continuer", t("Continuer"), !!r, () => agir("jouer", r.id)], ["nouvelle", t("Nouvelle run"), true, nouvelle], ["randomiser", t("Randomiser"), true, () => aller("randomiser")],
-    ["sauvegardes", t("Sauvegardes"), !!runs.length, () => aller("sauvegardes")], ["options", t("Options"), true, () => aller("options")],
+    ["sauvegardes", t("Sauvegardes"), !!jouables.length, () => aller("sauvegardes")], ["options", t("Options"), true, () => aller("options")],
   ];
   const premierActif = actions.findIndex((a) => a[2]);
   return (
@@ -212,7 +213,7 @@ function Machine({ etat, jeu, theme }: { etat: Etat; jeu?: Jeu; theme: string })
 }
 export const nomEtat = (n: number, nom?: string) => nom || (n === 0 ? t("Rapide") : n === 10 ? t("Reprise") : t`Emplacement ${n}`);
 function Sauvegardes({ etat, jeu, fermer, demander, statistiques }: { statistiques: () => void; etat: Etat; jeu: Jeu; fermer: () => void; demander: (q: Question) => void }) {
-  const runs = etat.runs.filter((r) => r.jeu === jeu.cle), [id, setId] = useState(runs[0]?.id), r = runs.find((x) => x.id === id) ?? runs[0];
+  const runs = etat.runs.filter((r) => r.jeu === jeu.cle && !r.allegee), [id, setId] = useState(runs[0]?.id), r = runs.find((x) => x.id === id) ?? runs[0];
   const [seed, setSeed] = useState<string | null>(null);
   useEffect(() => setSeed(null), [r?.id]);
   if (!r) return <section className="page"><h1>{t("Sauvegardes")}</h1><p>{t("Aucune run.")}</p><div className="barre"><button data-retour onClick={fermer}>{t("Retour")}</button></div></section>;
@@ -256,9 +257,6 @@ function Nom({ de, nom, vide, titre, petit, garder }: { de: string; nom: string;
   return <input type="text" className={petit ? "nom petit" : "nom"} aria-label={titre} title={titre} placeholder={vide} value={v} maxLength={40} spellCheck={false} onChange={(e) => setV(e.target.value)} onBlur={() => v !== nom && garder(v)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />;
 }
 
-function Choix({ premier, nom, aide, valeur, choix, changer }: { premier?: boolean; nom: string; aide?: string; valeur: unknown; choix: [any, string][]; changer: (v: any) => void }) {
-  return <div className="ligne"><div><strong>{nom}</strong>{aide && <p>{aide}</p>}</div><div className="segments" role="radiogroup" aria-label={nom}>{choix.map(([v, texte]) => <button key={String(v)} role="radio" aria-checked={valeur === v} data-premier={premier && valeur === v ? "" : undefined} onClick={() => changer(v)}>{texte}</button>)}</div></div>;
-}
 function OptionsPage({ etat, jeu, fermer, demander, regler, touches, dossier, relire }: { etat: Etat; jeu?: Jeu; fermer: () => void; demander: (q: Question) => void; regler: (k: any, v: any) => void; touches: () => void; dossier: () => void; relire: () => void }) {
   const g = etat.reglages, m = etat.maj, [cherche, setCherche] = useState(false), [historique, setHistorique] = useState<Nouveaute[] | null>(null);
   return (

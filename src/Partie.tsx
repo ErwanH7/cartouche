@@ -5,6 +5,8 @@ import { IRONMON } from "../electron/lib/catalogue.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { nomEtat, type Question } from "./App";
 import { agir, chrono, type Attaque, type Etat, type Fiche, type Tirage, type Reglages } from "./pont";
+import { Choix } from "./Choix";
+import { nomBouton, premier } from "./navigation";
 import { IconeGenre, IconeType, TYPES } from "./types";
 
 const STATS = ["PV", "Atq", "Déf", "A.Spé", "D.Spé", "Vit"];
@@ -110,21 +112,48 @@ function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
 
 /** Les pages des créateurs du défi, en anglais : tout y est, avec les cas particuliers. */
 export const LiensRegles = () => <p className="liens">{t("Règles complètes :")} <button className="lien" onClick={() => agir("ouvrirRegles", 0)}>{t("générales")}</button> <button className="lien" onClick={() => agir("ouvrirRegles", 1)}>{t("propres à chaque jeu")}</button></p>;
+const EMPLACEMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const premierLibre = (pris: { n: number }[]) => EMPLACEMENTS.find((n) => !pris.some((e) => e.n === n)) ?? 1;
+/** Les réglages qui changent tout de suite, sans quitter la partie. */
+function Parametres({ etat, regler, fermer }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; fermer: () => void }) {
+  const session = etat.session!;
+  const { reglages } = etat;
+  useEffect(premier, []);
+  const enIronmon = !!etat.runs.find((r) => r.id === session.run)?.regles;
+  const ecrans: [string, string][] = [["large", t("Grand et petit")], ["cote", t("Côte à côte")], ["hybride", session.console === "ds" ? t("L'un sur l'autre") : t("Hybride")], ["unique", t("Un seul")]];
+  return (
+    <div className="parametres">
+      <h2>{t("Paramètres")}</h2>
+      <Choix premier nom={t("Son")} valeur={reglages.son} choix={[[true, t("Activé")], [false, t("Coupé")]]} changer={(v) => regler("son", v)} />
+      <Choix nom={t("Volume")} valeur={reglages.volume} choix={[["faible", t("Faible")], ["moyen", t("Moyen")], ["fort", t("Fort")]]} changer={(v) => regler("volume", v)} />
+      <Choix nom={t("Vitesse")} valeur={session.vitesse} choix={[[1, "x1"], [2, "x2"], [3, "x3"]]} changer={(v) => agir("vitesse", v)} />
+      <Choix nom={t("Écrans du jeu")} valeur={session.disposition} choix={ecrans} changer={(v) => regler("disposition", v)} />
+      {enIronmon && <Choix nom={t("Fiche du Pokémon")} valeur={reglages.fiche} choix={[[true, t("Affichée")], [false, t("Cachée")]]} changer={(v) => regler("fiche", v)} />}
+      {enIronmon && <Choix nom={t("Images des Pokémon")} valeur={reglages.images} choix={[["3d", "3D"], ["2d", "2D"]]} changer={(v) => regler("images", v)} />}
+      <Raccourcis />
+      <div className="barre"><button data-retour onClick={fermer}>{t("Retour")}</button></div>
+    </div>
+  );
+}
 /** Le menu de pause : l'image figée du jeu derrière, Échap ou B pour reprendre. */
 function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
-  const s = etat.session!, r = etat.runs.find((x) => x.id === s.run), j = etat.jeux.find((x) => x.cle === r?.jeu), g = etat.reglages, [n, setN] = useState(1), [image] = useState(() => `etat://ecran/${Date.now()}`), [vu, setVu] = useState(false);
-  const occupe = (x: number) => { const e = r?.emplacements.find((y) => y.n === x); return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : t`${nomEtat(x)} (occupé)`; }, plein = r?.emplacements.some((e) => e.n === n);
+  const s = etat.session!, r = etat.runs.find((x) => x.id === s.run), j = etat.jeux.find((x) => x.cle === r?.jeu), g = etat.reglages, [n, setN] = useState(() => premierLibre(r?.emplacements ?? [])), [parametres, setParametres] = useState(false), [image] = useState(() => `etat://ecran/${Date.now()}`), [vu, setVu] = useState(false);
+  const enregistrer = async () => { if (await agir("sauver", n)) dire(t("Partie sauvegardée.")); };
+  const sauvegarder = () => (plein ? demander({ titre: t`Remplacer ${occupe(n)} ?`, texte: t("L'ancienne sauvegarde sera perdue."), oui: t("Remplacer"), faire: enregistrer }) : enregistrer());
+  const occupe = (x: number) => { const e = r?.emplacements.find((y) => y.n === x); return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : nomEtat(x); }, plein = r?.emplacements.some((e) => e.n === n);
   const relancer = () => (r?.finie ? agir("relancer") : demander({ titre: t("Lancer une nouvelle tentative ?"), texte: t("Cette run est gardée dans Sauvegardes."), oui: t("Nouvelle tentative"), faire: () => agir("relancer") }));
   return (
     <div className="pause">
       <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: vu ? undefined : 0 }} />
-      <div className={"boite" + (r?.regles ? " large-boite" : "")}>
+      {parametres && <div className="boite"><Parametres etat={etat} regler={regler} fermer={() => { setParametres(false); requestAnimationFrame(premier); }} /></div>}
+      {!parametres && <div className={"boite" + (r?.regles ? " large-boite" : "")}>
         <div>
           <h2>{r?.finie ? t`${r.nom} est terminée` : r?.nom}</h2>
           <div className="menu-jeu">
             {r?.finie && <button className="fort" data-premier onClick={relancer}>{t("Nouvelle tentative")}</button>}
             {s.integre && <button className={r?.finie ? undefined : "fort"} data-retour data-premier={r?.finie ? undefined : ""} onClick={() => agir("reprendre")}>{t("Reprendre")}</button>}
             {!r?.finie && r?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
+            <button onClick={() => setParametres(true)}>{t("Paramètres")}</button>
             <button onClick={() => agir("quitter")}>{t("Retour à l'accueil")}</button>
           </div>
           <div className="compteurs"><div><strong>{chrono(s.temps)}</strong><span>{t("Temps de jeu")}</span></div><div><strong>{r?.morts}</strong><span>{(r?.morts ?? 0) > 1 ? t("Morts") : t("Mort")}</span></div>
@@ -134,24 +163,36 @@ function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends
           {r?.soins && <div className="compteurs"><div><strong>{r.soins.faits}/{r.soins.max}</strong><span>{t("Soins au Centre")}</span></div>
             <div className="commandes"><button aria-label={t("Enlever un soin")} disabled={!r.soins.faits} onClick={() => agir("soins", s.run, -1)}>−1</button><button aria-label={t("Ajouter un soin")} onClick={() => agir("soins", s.run, 1)}>+1</button><button aria-pressed={r.soins.plus} onClick={() => agir("soinPlus", s.run)}>{t("8e badge")}</button>{r.soins.ligue !== null && <button aria-pressed={r.soins.ligue} onClick={() => agir("soinPlus", s.run, "ligue")}>{t("Ligue battue")}</button>}</div></div>}
           <div className="commandes">
-            <button onClick={() => agir("vitesse")}>{t`Vitesse x${s.vitesse}`}</button>
-            <button aria-pressed={!g.son} onClick={() => regler("son", !g.son)}>{g.son ? t("Couper le son") : t("Remettre le son")}</button>
-            {r?.regles && <button aria-pressed={g.fiche} onClick={() => regler("fiche", !g.fiche)}>{g.fiche ? t("Cacher la fiche") : t("Afficher la fiche")}</button>}
-          </div>
-          <div className="commandes">
-            <select aria-label={t("Emplacement")} value={n} onChange={(e) => setN(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => <option key={x} value={x}>{occupe(x)}</option>)}</select>
-            <button onClick={async () => { if (await agir("sauver", n)) dire(t("Partie sauvegardée.")); }}>{t("Sauvegarder")}</button><button disabled={!plein || r?.strict} onClick={() => agir("charger", n)}>{t("Charger")}</button>
+            <div className="segments gauche emplacements" role="radiogroup" aria-label={t("Emplacement")}>
+              {EMPLACEMENTS.map((x) => <button key={x} role="radio" aria-checked={x === n} className={r?.emplacements.some((e) => e.n === x) ? "plein" : undefined} title={occupe(x)} onClick={() => setN(x)}>{x}</button>)}
+            </div>
+            <button onClick={sauvegarder}>{t("Sauvegarder")}</button><button disabled={!plein || r?.strict} onClick={() => agir("charger", n)}>{t("Charger")}</button>
           </div>
           {r?.strict && <p>{t("Mode strict")}</p>}
           {r?.options && <div className="depart"><p>{j?.depart ? t("Départ gardé") : t("Sauter l'intro : sauvegarde dans le jeu avant le starter.")}</p>
             <div className="commandes"><button onClick={async () => { if (await agir("garderDepart")) dire(t("Départ gardé.")); }}>{j?.depart ? t("Remplacer le départ") : t("Garder ce départ")}</button>{j?.depart && <button onClick={() => agir("oublierDepart", j.cle)}>{t("Oublier")}</button>}</div></div>}
-          {!r?.regles && <Raccourcis />}
         </div>
         {r?.regles && <div className="regles">{etat.tirage && <Starter x={etat.tirage} />}<LiensRegles />{r.regles.map((x) => <section key={x.nom}><h3>{t`Règles ${x.nom}`}</h3><ul>{x.regles.map((y) => <li key={y}>{y}</li>)}</ul></section>)}</div>}
-      </div>
+      </div>}
     </div>
   );
 }
 
-const LISTE: [string, string, string][] = [["Échap", "Start", "Menu du jeu"], ["F5", "R", "Sauvegarde rapide"], ["F9", "L", "Chargement rapide"], ["F6", "X", "Vitesse x1, x2, x3"], ["F4", "B", "Pause"], ["F3", "A", "Son"], ["F8", "Y", "Capture"], ["F2", "Bas", "Compter une mort"], ["Maj + F2", "Haut", "Boss battu, limite suivante"], ["Maj + F1", "Droite", "Nouvelle tentative (deux fois)"], ["F1", "", "Retour à l'accueil"], ["F10", "", "Changer la disposition"], ["F7", "", "Inverser les écrans"], ["F11", "", "Plein écran"]];
-export const Raccourcis = () => <table><thead><tr><th>{t("En jeu")}</th><th>{t("Clavier")}</th><th>{t("Manette")}</th></tr></thead><tbody>{LISTE.map(([k, m, nom]) => <tr key={k}><td>{t(nom)}</td><td><kbd>{t(k)}</kbd></td><td>{m && <><kbd>Select</kbd> + <kbd>{t(m)}</kbd></>}</td></tr>)}</tbody></table>;
+/** Clavier, bouton de manette à tenir avec Select, action. */
+const LISTE: [string, number | null, string][] = [
+  ["Échap", 9, "Menu du jeu"],
+  ["F5", 5, "Sauvegarde rapide"],
+  ["F9", 4, "Chargement rapide"],
+  ["F6", 3, "Vitesse x1, x2, x3"],
+  ["F4", 0, "Pause"],
+  ["F3", 1, "Son"],
+  ["F8", 2, "Capture"],
+  ["F2", 13, "Compter une mort"],
+  ["Maj + F2", 12, "Boss battu, limite suivante"],
+  ["Maj + F1", 15, "Nouvelle tentative (deux fois)"],
+  ["F1", null, "Retour à l'accueil"],
+  ["F10", null, "Changer la disposition"],
+  ["F7", null, "Inverser les écrans"],
+  ["F11", null, "Plein écran"],
+];
+export const Raccourcis = () => <table><thead><tr><th>{t("En jeu")}</th><th>{t("Clavier")}</th><th>{t("Manette")}</th></tr></thead><tbody>{LISTE.map(([k, m, nom]) => <tr key={k}><td>{t(nom)}</td><td><kbd>{t(k)}</kbd></td><td>{m !== null && <><kbd>{nomBouton(8)}</kbd> + <kbd>{nomBouton(m)}</kbd></>}</td></tr>)}</tbody></table>;

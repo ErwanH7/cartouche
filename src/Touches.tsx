@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { changer, SEUL_3DS, codeClavier, DEPART, DEPLACER, deplacerAvec, GROUPES, nomClavier, nomManette, type Touches } from "../electron/lib/touches.cjs";
+import { changer, SEUL_3DS, codeClavier, DEPART, DEPLACER, deplacerAvec, GROUPES, nomClavier, type Touches } from "../electron/lib/touches.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { agir, type Etat } from "./pont";
-import { attendreBouton, manettePresente } from "./navigation";
+import { attendreBouton, manettePresente, nomBouton } from "./navigation";
 
 type Mode = "clavier" | "manette";
 const reserve = (k: string) => (/^F\d+$/.test(k) ? t("Les touches F1 à F12 servent aux raccourcis de Cartouche.") : t("Cette touche ne peut pas servir en jeu. Essaies-en une autre."));
@@ -10,7 +10,7 @@ const reserve = (k: string) => (/^F\d+$/.test(k) ? t("Les touches F1 à F12 serv
 /** Toutes les touches du jeu, au clavier et à la manette. Chaque changement est gardé tout de suite. */
 export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }) {
   const ds = etat.jeux.length > 0 && etat.jeux.every((j) => j.console === "ds"), c = etat.reglages.touches, [mode, setMode] = useState<Mode>(() => (manettePresente() ? "manette" : "clavier")), [attente, setAttente] = useState<{ id: string; nom: string } | null>(null);
-  const garder = (n: Touches) => agir("reglerTouches", n), nom = (n: number) => t(mode === "manette" ? nomManette(n) : nomClavier(n)), croix = mode === "manette" && c.deplacer === "croix";
+  const garder = (n: Touches) => agir("reglerTouches", n), nom = (n: number) => mode === "manette" ? nomBouton(n) : t(nomClavier(n)), croix = mode === "manette" && c.deplacer === "croix";
   const depart = mode === "manette" ? { ...c, manette: DEPART.manette, deplacer: DEPART.deplacer } : { ...c, clavier: DEPART.clavier }, change = JSON.stringify(depart) !== JSON.stringify(c);
   return (
     <section className="page">

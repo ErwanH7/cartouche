@@ -104,3 +104,6 @@ dialog.favoris { width: min(860px, 100%); } .choisis { list-style: none; margin:
 .nouveautes section + section { margin-top: 20px; }
 .nouveautes ul { margin: 6px 0 0; padding-left: 20px; }
 .nouveautes li + li { margin-top: 4px; }
+.emplacements { max-width: none; }
+.emplacements button.plein:not([aria-checked="true"]) { border-color: var(--accent); }
+.emplacements button.plein::after { content: ""; display: block; width: 6px; height: 6px; margin: 2px auto -8px; border-radius: 50%; background: currentColor; }

@@ -55,5 +55,5 @@ function avecMaj(cible, vk) {
 const codeDe = (c) => { const v = VkKeyScanW(c); return v === -1 ? null : v & 0xff; };
 /** Demande la fermeture, comme la croix de la fenêtre. */
 const fermer = (cible) => { const h = principale(cible); return !!h && fermerFenetre(h); }, fermerFenetre = (h) => PostMessageW(h, 0x10, 0, 0);
-const F4 = 0x73, F17 = 0x80, F18 = 0x81, F19 = 0x82, F20 = 0x83, F21 = 0x84, F22 = 0x85, F23 = 0x86, F7 = 0x76;
-module.exports = { aBordure, toutes, titre, presser, avecMaj, codeDe, fermerFenetre, F7, pid, principale, touche, fermer, F23, F4, F17, F18, F19, F20, F21, F22 };
+const F4 = 0x73, F17 = 0x80, F18 = 0x81, F19 = 0x82, F20 = 0x83, F21 = 0x84, F22 = 0x85, F23 = 0x86, F24 = 0x87, F7 = 0x76;
+module.exports = { aBordure, toutes, titre, presser, avecMaj, codeDe, fermerFenetre, F7, pid, principale, touche, fermer, F23, F24, F4, F17, F18, F19, F20, F21, F22 };

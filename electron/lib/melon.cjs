@@ -95,6 +95,7 @@ module.exports = {
   async attendreFichier(f) { let taille = -1; for (let i = 0; i < 60; i++) { await attendre(100); try { const t = fs.statSync(f).size; if (t > 1 << 20 && t === taille) return true; taille = t; } catch {} } return false; },
   async charger(moi, n) { fs.copyFileSync(runs.fichierEtat(moi.run, n), transit(moi)); await cadre.viser(); await attendre(60); await enFile(moi, () => appuyer(moi, [F8])); return true; },
   son: (moi, actif) => { volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], !actif); },
+  volume: (moi) => { volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet); },
   vitesse: (moi) => { accorder(moi); },
   disposition() {}, inverser() {},
   /** « masque » : un bit par bouton de touches.DS. La page lit la manette, car melonDS numérote autrement les boutons de chaque modèle. */

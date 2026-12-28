@@ -164,6 +164,18 @@ describe("Fiche", () => {
     fin(); s.rencontrer(r, face(145, 48, [at(7, 14)]), m); expect(r[145]).toMatchObject({ fois: 2, niveau: 48, avant: 21, attaques: [7, 9], debut: [9] });
     s.rencontrer(r, face(145, 48, [at(7, 14)]), s.nouvelle()); expect(r[145].fois).toBe(2); // reprise en plein combat
   });
+  it("attend de voir l'adversaire agir après un K.O.", () => {
+    const m = s.nouvelle();
+    const rencontres: any = {};
+    const eux = (...pv: number[]) => ({ moi: [p({ pid: 1 })], eux: pv.map((v, i) => p({ pid: 10 + i, espece: 100 + i, niveau: 20, pv: v, attaques: [] })) });
+    s.rencontrer(rencontres, eux(50, 60, 70), m);
+    s.rencontrer(rencontres, eux(0, 60, 70), m);
+    expect(Object.keys(rencontres)).toEqual(["100"]); // le deuxième n'est peut-être pas celui qui entre
+    s.rencontrer(rencontres, eux(0, 60, 40), m);
+    expect(Object.keys(rencontres)).toEqual(["100", "102"]);
+    s.rencontrer(rencontres, eux(0, 60, 0), m);
+    expect(Object.keys(rencontres)).toEqual(["100", "101", "102"]); // il n'en reste qu'un
+  });
   it("compte les soins du sac", () => { const { compter } = req("../electron/lib/objets.cjs"); expect(compter([{ id: 17, n: 3 }, { id: 23, n: 1 }, { id: 1, n: 9 }], { 17: [20, 0], 23: [255, 1] }, 100)).toEqual({ pv: 160, objets: 4, etats: 1 }); });
   it("refuse un nom d'image inventé", async () => { const mo = req("../electron/lib/modeles.cjs"), j = { cle: "y", chemin: "absent.3ds" }; expect(await mo.image(base, j, "xy", "../../a")).toBe(null); expect(await mo.image(base, j, "xy", "25-0-0-0")).toBe(null); mo.arreter(); });
   it("compte les espèces d'après la table du jeu", () => { const { nombre, ARCHIVES } = req("../electron/lib/modele.cjs"); expect(nombre({ length: 4 * 808 + 2 * 1100 }, 1 + 9 * 1100, ARCHIVES.usum)).toBe(807); });
@@ -270,5 +282,47 @@ describe("Jeux DS", () => {
   it("écrit des réglages sans micro ni raccourcis de melonDS", () => {
     const { reglages, toml } = req("../electron/lib/melon.cjs"), x = toml(reglages({ langue: "fr", nettete: 4 }, "C:\\run"));
     expect(x).toContain('SaveFilePath = "C:/run/saves"'); expect(x).toContain("TargetFPS = 60.0"); expect(x).toContain("ScaleFactor = 4"); expect(x).toMatch(/Language = 2/); expect(x).toContain("ScreenSizing = 5");
+  });
+});
+describe("place sur le disque", () => {
+  const poser = (id: string, champs: object) => {
+    fs.mkdirSync(path.join(runs.dossierUser(id), "sdmc"), { recursive: true });
+    fs.writeFileSync(path.join(runs.dossierUser(id), "sdmc", "main"), "partie");
+    return runs.enregistrer({ id, jeu: "usum-a", titre: "0004", options: { ironmon: "kaizo" }, temps: 1000, creee: 1, jouee: 1, ...champs });
+  };
+  it("ne vide que les runs IronMon perdues ou abandonnées", () => {
+    const liste = [
+      poser("finie-1", { finie: true }),
+      poser("abandon-1", { abandonnee: true, jouee: 10 }),
+      poser("abandon-2", { abandonnee: true, jouee: 20 }),
+      poser("en-cours", {}),
+      poser("nuzlocke", { finie: true, options: { ironmon: "non" } }),
+      poser("normale", { finie: true, options: null }),
+      poser("autre-jeu", { finie: true, jeu: "y" }),
+    ];
+    expect(runs.aAlleger("usum-a", liste).map((r: any) => r.id)).toEqual(["finie-1", "abandon-1"]);
+  });
+  it("garde les statistiques et le dossier commun des effets", () => {
+    const run = poser("finie-2", { finie: true });
+    const communs = path.join(base, "effets-communs");
+    fs.mkdirSync(communs);
+    fs.writeFileSync(path.join(communs, "effet"), "x");
+    fs.symlinkSync(communs, path.join(runs.dossierUser(run.id), "shaders"), "junction");
+    runs.alleger(run);
+    expect(fs.existsSync(runs.dossierUser(run.id))).toBe(false);
+    expect(fs.existsSync(path.join(communs, "effet"))).toBe(true);
+    expect(runs.obtenir(run.id)).toMatchObject({ allegee: true, temps: 1000, finie: true });
+    for (const r of runs.lister()) fs.rmSync(runs.dossier(r.id), { recursive: true, force: true });
+  });
+});
+describe("manettes", () => {
+  it("reconnaît la marque et ses boutons", () => {
+    const { marqueManette, nomManette, boutonsMenu } = req("../electron/lib/touches.cjs");
+    expect(marqueManette("Xbox 360 Controller (XInput STANDARD GAMEPAD)")).toBe("xbox");
+    expect(marqueManette("DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)")).toBe("playstation");
+    expect(marqueManette("Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)")).toBe("nintendo");
+    expect(nomManette(boutonsMenu("nintendo").valider, "nintendo")).toBe("A");
+    expect(nomManette(boutonsMenu("xbox").valider, "xbox")).toBe("A");
+    expect(nomManette(boutonsMenu("playstation").valider, "playstation")).toBe("✕");
   });
 });
