@@ -13,8 +13,9 @@ export type Prereglage = { id: string; nom: string; options: Options };
 export type Reglages = { son: boolean; volume: "faible" | "moyen" | "fort"; theme: "nuit" | "console"; disposition: string; commandes: string; obs: boolean; rendu: string; nettete: number; filtre: string; contours: number; fiche: boolean; images: "3d" | "2d"; langue: "auto" | "fr" | "en"; touches: Touches; favoris: number[] };
 export type Tirage = { favoris: { nom: string; place: number; origine: string }[]; hasard: { place: number; origine: string } };
 export type Maj = { version: string | null; notes: string; phase: "repos" | "telechargement" | "installation"; part: number; vuLe: number };
+export type Nouveaute = { version: string; points: string[] };
 export type Etat = {
-  reglages: Reglages; langue: "fr" | "en"; version: string; maj: Maj; carte: { rendu: string; nom: string | null } | null;
+  reglages: Reglages; langue: "fr" | "en"; version: string; maj: Maj; nouveautes: Nouveaute[]; carte: { rendu: string; nom: string | null } | null;
   prets: boolean; tache: { texte: string; part: number | null; brasse?: boolean } | null; session: { run: string; pret: boolean; temps: number; vitesse: number; menu: boolean; fin: boolean; integre: boolean; fiche: boolean; disposition: string; inverse: boolean; console: "3ds" | "ds" } | null; tirage: Tirage | null; enchaine: boolean;
   mesPrereglages: Prereglage[]; adresseObs: string; supprimees: { dossier: string; nom: string; jeu: string; date: number }[];
   outils: { nom: string; version: string; licence: string; depot: string }[]; jeux: Jeu[]; dossier: string | null; absents: string[]; autres: Autre[]; runs: Run[];

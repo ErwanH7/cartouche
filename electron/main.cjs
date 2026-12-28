@@ -2,7 +2,7 @@ const { app, BrowserWindow, clipboard, ipcMain, dialog, shell, globalShortcut, s
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
 const chemins = require("./lib/chemins.cjs"), rom = require("./lib/rom.cjs"), outils = require("./lib/outils.cjs"), fvx = require("./lib/fvx.cjs");
 const options = require("./lib/options.cjs"), runs = require("./lib/runs.cjs"), session = require("./lib/session.cjs"), premierPlan = require("./lib/premier-plan.cjs");
-const prereglages = require("./lib/prereglages.cjs"), visuels = require("./lib/visuels.cjs"), modeles = require("./lib/modeles.cjs"), obs = require("./lib/obs.cjs"), touches = require("./lib/touches.cjs"), codes = require("./lib/codes.cjs"), carte = require("./lib/carte.cjs"), majs = require("./lib/maj.cjs"), { BOSS, limites } = require("./lib/boss.cjs");
+const prereglages = require("./lib/prereglages.cjs"), visuels = require("./lib/visuels.cjs"), modeles = require("./lib/modeles.cjs"), obs = require("./lib/obs.cjs"), touches = require("./lib/touches.cjs"), codes = require("./lib/codes.cjs"), carte = require("./lib/carte.cjs"), majs = require("./lib/maj.cjs"), nouveautes = require("./lib/nouveautes.cjs"), { BOSS, limites } = require("./lib/boss.cjs");
 const cadre = require("./lib/cadre.cjs"), suivi = require("./lib/suivi.cjs"), relance = require("./lib/relance.cjs"), objets = require("./lib/objets.cjs"), { generation, reglesDe: reglesJeu } = require("./lib/familles.cjs"), REGLES = require("./lib/regles.json"), favoris = require("./lib/favoris.cjs"), dossiers = require("./lib/dossier.cjs");
 const { Souci, lire, ecrire } = require("./lib/util.cjs"), langue = require("./lib/langue.cjs"), { t } = langue;
 
@@ -30,6 +30,8 @@ function regler(k, v) {
   pousser();
 }
 const jeux = () => lire(chemins.jeux, []);
+const nouveautesNonLues = () => nouveautes.nonLues(reglages().versionLue, app.getVersion(), langueVoulue());
+const marquerNouveautesLues = () => ecrire(fReglages, { ...DEFAUTS, ...lire(fReglages, {}), versionLue: app.getVersion() });
 const jeu = (cle) => { const j = jeux().find((x) => x.cle === cle); if (!j) throw new Souci("Ce jeu n'est pas dans ta liste."); return j; };
 const lancerObs = () => obs.regler(reglages().obs, () => { const c = session.courante(), x = c && runs.obtenir(c.run); return { theme: reglages().theme, run: x && { titre: x.options && x.numero ? t`Tentative ${x.numero}` : x.nom, temps: c.temps, morts: langue.compter(x.morts ?? 0, "mort"), limite: limiteDe(x) ? t`Niveau max ${limiteDe(x).niveau}` : "" } }; }, (x) => dire(x, "erreur"));
 /** Prochain boss et niveau à ne pas dépasser, pour les runs qui jouent avec des limites. */
@@ -71,7 +73,7 @@ function etat() {
   // Un jeu sans sa ROM n'a pas de place dans le menu. Il revient avec ses runs dès que la ROM est là.
   const liste = runs.lister(), g = reglages(), d = leDossier(), la = (x) => fs.existsSync(x.chemin);
   return {
-    reglages: { ...g, touches: touches.completer(g.touches) }, langue: langueVoulue(), version: app.getVersion(), maj: maj.etat(), carte: laCarte, prets: consolesUtiles().every((c) => outils.prets(c)), tache: tache && { ...tache, texte: t(tache.texte) }, session: session.courante(), tirage: tirageDe(session.courante()), enchaine, mesPrereglages: prereglages.lister(), supprimees: runs.supprimees(), adresseObs: obs.ADRESSE,
+    reglages: { ...g, touches: touches.completer(g.touches) }, langue: langueVoulue(), version: app.getVersion(), maj: maj.etat(), nouveautes: nouveautesNonLues(), carte: laCarte, prets: consolesUtiles().every((c) => outils.prets(c)), tache: tache && { ...tache, texte: t(tache.texte) }, session: session.courante(), tirage: tirageDe(session.courante()), enchaine, mesPrereglages: prereglages.lister(), supprimees: runs.supprimees(), adresseObs: obs.ADRESSE,
     outils: Object.values(outils.outils).map(({ nom, version, licence, depot }) => ({ nom, version, licence, depot })),
     dossier: d.chemin, absents: jeux().filter((j) => !la(j)).map((j) => t(j.nom)), autres: d.autres.filter((x) => la(x) && !jeux().some((j) => j.chemin === x.chemin)).map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom), logo: visuels.versionLogo(cle) })),
     jeux: jeux().filter(la).sort((a, b) => rom.ordre(a.cle) - rom.ordre(b.cle)).map((j) => {
@@ -331,6 +333,8 @@ const actions = {
   },
   reglerTouches: (x) => { ecrire(fReglages, { ...DEFAUTS, ...lire(fReglages, {}), touches: touches.completer(x) }); pousser(); },
   verifierMaj: () => maj.verifier(),
+  nouveautes: () => nouveautes.toutes(langueVoulue()),
+  nouveautesLues: () => { marquerNouveautesLues(); pousser(); },
   installerMaj: () => { if (session.courante() || tache) throw new Souci("Termine d'abord ce qui est en cours."); return maj.installer(); },
   choisirFond: async (cle, choix) => {
     jeu(cle); if (!FONDS.includes(choix)) throw new Souci("Ce réglage n'existe pas.");
@@ -451,6 +455,8 @@ else {
       const r = await net.fetch(pathToFileURL(f).href); return new Response(r.body, { headers: { "access-control-allow-origin": "*", "content-type": r.headers.get("content-type") ?? "image/png" } });
     });
     langue.definir(langueVoulue()); lancerObs();
+    // Première installation : rien n'est nouveau pour ce joueur.
+    if (!fs.existsSync(chemins.jeux)) marquerNouveautesLues();
     fen = new BrowserWindow({ width: 1280, height: 800, minWidth: 900, minHeight: 600, backgroundColor: "#101418", autoHideMenuBar: true, title: "Cartouche", icon: path.join(__dirname, "icone.ico"), fullscreen: !process.env.CARTOUCHE_FENETRE,
       webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, spellcheck: false, backgroundThrottling: false } });
     if (app.isPackaged) fen.setAppDetails({ appId: ID, appIconPath: process.execPath, appIconIndex: 0, relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: "Cartouche" }); else fen.setAppDetails({ appId: ID, appIconPath: path.join(__dirname, "icone.ico"), appIconIndex: 0 });

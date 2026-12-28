@@ -119,6 +119,14 @@ describe("Carte graphique", () => {
   it("préfère la vraie carte à la puce du processeur", () => expect(choisir([{ version: v, genre: 1, nom: "Intel UHD" }, { version: v, genre: 2, nom: "NVIDIA GeForce RTX 3060" }])).toEqual({ rendu: "vulkan", numero: 1, nom: "NVIDIA GeForce RTX 3060", dediee: true }));
   it("passe en OpenGL sans Vulkan récent", () => { expect(choisir([]).rendu).toBe("opengl"); expect(choisir([{ version: 1 << 22, genre: 2, nom: "x" }]).rendu).toBe("opengl"); });
 });
+it("montre les nouveautés pas encore lues", () => {
+  const { nonLues } = req("../electron/lib/nouveautes.cjs");
+  const versions = (l: { version: string }[]) => l.map((n) => n.version);
+  expect(versions(nonLues("1.9.0", "1.9.2", "fr"))).toEqual(["1.9.2", "1.9.1"]);
+  expect(versions(nonLues(undefined, "1.9.1", "fr"))).toEqual(["1.9.1"]);
+  expect(nonLues("1.9.2", "1.9.2", "fr")).toEqual([]);
+  for (const n of req("../electron/lib/nouveautes.json")) expect(n.en).toHaveLength(n.fr.length);
+});
 it("compare les versions", () => { const { plusRecent } = req("../electron/lib/maj.cjs"); expect(plusRecent("1.10.0", "1.9.9")).toBe(true); expect(plusRecent("v1.1.0", "1.1.0")).toBe(false); expect(plusRecent("1.0.9", "1.1.0")).toBe(false); });
 describe("Nuzlocke", () => {
   const { BOSS, demande, limites } = req("../electron/lib/boss.cjs");

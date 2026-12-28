@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { agir, brancherErreurs, duree, nomPrereglage, pluriel, quand, type Etat, type Jeu, type Limite, type Message, type Reglages, type Run, type Bilan } from "./pont";
+import { agir, brancherErreurs, duree, nomPrereglage, pluriel, quand, type Etat, type Jeu, type Limite, type Message, type Nouveaute, type Reglages, type Run, type Bilan } from "./pont";
 import { Randomiser } from "./Randomiser";
 import { Statistiques } from "./Statistiques";
-import { AjouterJeux, BilanDossier, consolesDe, jeuxDe, LigneDossier, Onglets, Reconnus } from "./Dossier";
+import { AjouterJeux, BilanDossier, Dialogue, consolesDe, jeuxDe, LigneDossier, Onglets, Reconnus } from "./Dossier";
 import { Partie, Raccourcis } from "./Partie";
 import { PageTouches } from "./Touches";
 import { definir, region, t } from "../electron/lib/langue.cjs";
@@ -101,6 +101,7 @@ export function App() {
       {occupe && (etat.session?.pret && !etat.session.fin ? <Partie etat={etat} regler={regler} demander={setQ} dire={(texte) => setMsg({ genre: "info", texte })} /> : <Machine etat={etat} jeu={jeu} theme={theme} />)}
       {ajout && <AjouterJeux fermer={() => setAjout(false)} dossier={dossier} fichier={choisir} />}
       {bilan && !occupe && <BilanDossier b={bilan} fermer={() => setBilan(null)} />}
+      {!occupe && !bilan && etat.nouveautes.length > 0 && <QuoiDeNeuf versions={etat.nouveautes} fermer={() => agir("nouveautesLues")} />}
       {q && <Confirmer q={q} fermer={() => setQ(null)} />}
       {msg && <div className={`message ${msg.genre}`} role="alert"><span>{msg.texte}</span>{msg.genre === "erreur" && <button onClick={() => setMsg(null)}>{t("Fermer")}</button>}</div>}
     </main>
@@ -133,6 +134,29 @@ function Horloge() {
   return <time>{h}</time>;
 }
 const phraseMaj = (m: Etat["maj"]) => m.phase === "telechargement" ? t`Téléchargement de la version ${m.version}, ${Math.round(m.part * 100)} %` : m.phase === "installation" ? t("Installation. Cartouche va se relancer.") : t`La version ${m.version} est prête.`;
+/** Ce que la mise à jour a changé, montré une fois au premier lancement. */
+function QuoiDeNeuf({ versions, fermer }: { versions: Nouveaute[]; fermer: () => void }) {
+  return (
+    <Dialogue fermer={fermer}>
+      {(clore) => (
+        <>
+          <h2>{t("Quoi de neuf")}</h2>
+          <div className="nouveautes">
+            {versions.map(({ version, points }) => (
+              <section key={version}>
+                <h3>{t`Version ${version}`}</h3>
+                <ul>{points.map((point) => <li key={point}>{point}</li>)}</ul>
+              </section>
+            ))}
+          </div>
+          <div className="barre">
+            <button data-premier data-retour className="fort" onClick={clore}>{t("Fermer")}</button>
+          </div>
+        </>
+      )}
+    </Dialogue>
+  );
+}
 function BandeauMaj({ etat }: { etat: Etat }) {
   const m = etat.maj, [tard, setTard] = useState<string | null>(null);
   if (!m.version || tard === m.version) return null;
@@ -236,7 +260,7 @@ function Choix({ premier, nom, aide, valeur, choix, changer }: { premier?: boole
   return <div className="ligne"><div><strong>{nom}</strong>{aide && <p>{aide}</p>}</div><div className="segments" role="radiogroup" aria-label={nom}>{choix.map(([v, texte]) => <button key={String(v)} role="radio" aria-checked={valeur === v} data-premier={premier && valeur === v ? "" : undefined} onClick={() => changer(v)}>{texte}</button>)}</div></div>;
 }
 function OptionsPage({ etat, jeu, fermer, demander, regler, touches, dossier, relire }: { etat: Etat; jeu?: Jeu; fermer: () => void; demander: (q: Question) => void; regler: (k: any, v: any) => void; touches: () => void; dossier: () => void; relire: () => void }) {
-  const g = etat.reglages, m = etat.maj, [cherche, setCherche] = useState(false);
+  const g = etat.reglages, m = etat.maj, [cherche, setCherche] = useState(false), [historique, setHistorique] = useState<Nouveaute[] | null>(null);
   return (
     <section className="page">
       <h1>{t("Options")}</h1>
@@ -271,6 +295,8 @@ function OptionsPage({ etat, jeu, fermer, demander, regler, touches, dossier, re
       {!!etat.supprimees.length && <div className="ligne"><div><strong>{t("Libérer de la place")}</strong></div><button onClick={() => demander({ titre: t("Effacer les runs supprimées ?"), texte: t`${pluriel(etat.supprimees.length, "run")} : effacement définitif.`, oui: t("Effacer"), faire: () => agir("viderSupprimees") })}>{t("Effacer")}</button></div>}
       <h2>{t("Mise à jour")}</h2>
       <div className="ligne"><div><strong>{m.version ? phraseMaj(m) : t`Tu as la version ${etat.version}`}</strong><p className="notes">{m.version ? m.notes : m.vuLe ? t("Aucune version plus récente.") : ""}</p></div>{m.version ? m.phase === "repos" && <button onClick={() => agir("installerMaj")}>{t("Mettre à jour")}</button> : <button disabled={cherche} onClick={async () => { setCherche(true); await agir("verifierMaj"); setCherche(false); }}>{cherche ? t("Recherche…") : t("Rechercher")}</button>}</div>
+      <div className="ligne"><div><strong>{t("Quoi de neuf")}</strong></div><button onClick={async () => setHistorique(await agir("nouveautes"))}>{t("Voir")}</button></div>
+      {historique && <QuoiDeNeuf versions={historique} fermer={() => setHistorique(null)} />}
       <h2>{t("Logiciels utilisés")}</h2>
       {etat.outils.map((o, i) => <div className="ligne" key={o.nom}><div><strong>{o.nom} {o.version}</strong><p>{t`Logiciel libre, licence ${o.licence}`}</p></div><button onClick={() => agir("ouvrirDepot", i)}>{t("Voir le projet")}</button></div>)}
       <div className="barre"><button data-retour onClick={fermer}>{t("Retour")}</button></div>

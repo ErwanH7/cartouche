@@ -1,0 +1,48 @@
+[
+  {
+    "version": "1.10.0",
+    "fr": [
+      "Quoi de neuf s'affiche après chaque mise à jour",
+      "À revoir quand tu veux dans Options"
+    ],
+    "en": [
+      "What's new now shows after each update",
+      "See it again any time in Options"
+    ]
+  },
+  {
+    "version": "1.9.2",
+    "fr": [
+      "Jeux 3DS plus fluides : fini les gros gels aux premiers combats",
+      "Carte Nuzlocke lisible quand elle est choisie"
+    ],
+    "en": [
+      "Smoother 3DS games: no more long freezes in the first battles",
+      "The Nuzlocke card is readable when selected"
+    ]
+  },
+  {
+    "version": "1.9.1",
+    "fr": [
+      "Retour à l'accueil : Cartouche ne se ferme plus",
+      "Sauvegarder depuis le menu du jeu ne se bloque plus",
+      "La fiche du Pokémon s'affiche seulement en IronMon"
+    ],
+    "en": [
+      "Back to home no longer closes Cartouche",
+      "Saving from the game menu no longer gets stuck",
+      "The Pokémon sheet only shows in IronMon runs"
+    ]
+  },
+  {
+    "version": "1.9.0",
+    "fr": [
+      "Les jeux DS se jouent, avec randomizer, Nuzlocke et IronMon",
+      "Les deux écrans dans l'application, en quatre dispositions"
+    ],
+    "en": [
+      "DS games are playable, with randomizer, Nuzlocke and IronMon",
+      "Both screens inside the app, in four layouts"
+    ]
+  }
+]

@@ -28,7 +28,7 @@ export function Reconnus({ etat, console: c, cle, setCle, ajouter, options }: { 
     </section>
   );
 }
-function Dialogue({ fermer, children }: { fermer: () => void; children: (d: () => void) => ReactNode }) {
+export function Dialogue({ fermer, children }: { fermer: () => void; children: (d: () => void) => ReactNode }) {
   const d = useRef<HTMLDialogElement>(null); useEffect(() => { d.current?.showModal(); d.current?.querySelector<HTMLElement>("[data-premier]")?.focus(); }, []);
   return <dialog ref={d} onClose={fermer}>{children(() => d.current?.close())}</dialog>;
 }
