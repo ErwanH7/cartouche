@@ -436,6 +436,22 @@ describe("Fiche", () => {
     s.noterCoup(null, d, m);
     expect(m.coup).toBe(null);
   });
+  it("note les Pokémon sauvages vus à chaque endroit", () => {
+    const m = s.nouvelle();
+    const lieux: any = {};
+    const face = (espece: number, niveau: number) => ({ moi: [p({})], eux: [p({ espece, niveau })] });
+    const voir = (nom: string | null, combat: any, sauvage: boolean) =>
+      s.noterLieu(lieux, nom, combat, sauvage, m);
+    expect(voir("Route 201", face(16, 3), true)).toBe(false); // une seule lecture ne suffit pas
+    expect(voir("Route 201", face(16, 3), true)).toBe(true);
+    expect(voir("Route 201", face(16, 3), true)).toBe(false);
+    voir("Route 201", null, false);
+    voir("Route 201", face(25, 9), false);
+    voir("Route 201", face(25, 9), false);
+    voir(null, face(25, 9), true);
+    voir(null, face(25, 9), true);
+    expect(lieux).toEqual({ "Route 201": { 16: [3] } });
+  });
   it("se souvient des adversaires et de leurs attaques", () => {
     const m = s.nouvelle();
     const r: any = {};

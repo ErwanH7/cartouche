@@ -156,13 +156,26 @@ function noterCoup(combat, donnees, m) {
   m.suite = suite;
 }
 
+/** Note les Pokémon sauvages vus à chaque endroit : { lieu: { espèce: [niveaux] } }. Rend vrai si quelque chose a changé. */
+function noterLieu(lieux, nom, combat, sauvage, m) {
+  // Au tout début d'un combat, le jeu peut encore montrer le dresseur du combat d'avant : on attend une deuxième lecture.
+  m.sauvage = combat && sauvage ? (m.sauvage ?? 0) + 1 : 0;
+  if (!nom || m.sauvage < 2) return false;
+  const e = combat.eux[surLeTerrain(m, 1, combat.eux)];
+  if (!e) return false;
+  const niveaux = ((lieux[nom] ??= {})[e.espece] ??= []);
+  if (niveaux.includes(e.niveau)) return false;
+  niveaux.push(e.niveau);
+  return true;
+}
+
 /** « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu d'origine. */
 function decrire(
   { equipe, combat, sac },
   donnees,
   sur,
   m,
-  { objets, rencontres = {}, famille, ironmon, badges = null } = {},
+  { objets, rencontres = {}, famille, ironmon, badges = null, lieu = null, lieux = {} } = {},
 ) {
   const l = langue() === "en" ? 1 : 0;
   const sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece];
@@ -227,6 +240,14 @@ function decrire(
   const sexe = (x) => (x.femelle === undefined || x.sansSexe ? null : x.femelle ? "♀" : "♂");
   return {
     badges: badges && decrireBadges(famille, badges).map((b) => ({ ...b, nom: b.nom && t(b.nom) })),
+    lieu: lieu && {
+      nom: lieu,
+      vus: Object.entries(lieux[lieu] ?? {}).map(([espece, niveaux]) => ({
+        image: `${espece}-0-0-0`,
+        nom: nom({ espece }),
+        niveaux: [Math.min(...niveaux), Math.max(...niveaux)],
+      })),
+    },
     coup: m.coup ? { nom: donnees.attaques[m.coup.id]?.[l] ?? "?", degats: m.coup.degats } : null,
     equipe: equipe
       .filter((x) => !x.oeuf)
@@ -361,6 +382,7 @@ module.exports = {
   nouvelle,
   rencontrer,
   noterCoup,
+  noterLieu,
   decrire,
   nomDe,
   tombes,

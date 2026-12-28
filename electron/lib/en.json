@@ -942,5 +942,8 @@
   "Note sur l'adversaire": "Note on the opponent",
   "Dernière attaque reçue": "Last attack taken",
   "Mon équipe": "My team",
-  "Chrono et tentative": "Timer and attempt"
+  "Chrono et tentative": "Timer and attempt",
+  "Vus : {0}": "Seen: {0}",
+  "Aucun Pokémon sauvage vu ici.": "No wild Pokémon seen here yet.",
+  "Lieu (jeux DS)": "Location (DS games)"
 }

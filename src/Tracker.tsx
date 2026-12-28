@@ -24,6 +24,7 @@ type Page =
   | { genre: "attaque"; attaque: Attaque }
   | { genre: "reglages" }
   | { genre: "favoris" }
+  | { genre: "lieu" }
   | { genre: "note"; espece: number; nom: string; texte: string };
 
 const STATS = ["PV", "ATQ", "DÉF", "ASP", "DSP", "VIT"];
@@ -429,17 +430,19 @@ function Principal({
   );
 }
 
-/** Les badges, la note sur l'adversaire et la dernière attaque reçue, chacun son tour. Un clic passe au suivant. */
+/** Le lieu, les badges, la note sur l'adversaire et la dernière attaque reçue, chacun son tour. Un clic passe au suivant. */
 function Barre({
   f,
   moi,
   reglages,
   ecrire,
+  situer,
 }: {
   f: Fiche;
   moi: boolean;
   reglages: Reglages;
   ecrire: (e: Ennemi) => void;
+  situer: () => void;
 }) {
   const [tour, setTour] = useState(0);
   const e = moi ? null : f.ennemi;
@@ -455,6 +458,13 @@ function Barre({
     l.push(
       <button key="note" onClick={() => ecrire(e)} className={e.note ? undefined : "vide"}>
         {e.note || t("Laisser une note")}
+      </button>,
+    );
+  if (f.lieu && moi && reglages.trackerLieu)
+    l.push(
+      <button key="lieu" onClick={situer} className="lieu">
+        <span>{f.lieu.nom}</span>
+        {!!f.lieu.vus.length && <span className="moyen">{t`Vus : ${f.lieu.vus.length}`}</span>}
       </button>,
     );
   if (f.badges && reglages.trackerBadges)
@@ -740,6 +750,26 @@ function PagePokemon({
   );
 }
 
+/** Les Pokémon sauvages déjà vus à cet endroit pendant la run. */
+function PageLieu({ f, style, fermer }: { f: Fiche; style: string; fermer: () => void }) {
+  return (
+    <div className="cadre page-t">
+      <h3>{f.lieu!.nom}</h3>
+      {!f.lieu!.vus.length && <p>{t("Aucun Pokémon sauvage vu ici.")}</p>}
+      <div className="vus-t">
+        {f.lieu!.vus.map((x) => (
+          <p key={x.image}>
+            <Modele jeu={f.jeu} nom={x.image} texte="" style={style} />
+            <span>{x.nom}</span>
+            <b>{t`N. ${[...new Set(x.niveaux)].join("–")}`}</b>
+          </p>
+        ))}
+      </div>
+      <Retour fermer={fermer} />
+    </div>
+  );
+}
+
 function PageAttaque({ a, stab, fermer }: { a: Attaque; stab: boolean; fermer: () => void }) {
   return (
     <div className="cadre page-t">
@@ -794,6 +824,7 @@ const CASES: [string, [Oui, string][]][] = [
   [
     "En bas",
     [
+      ["trackerLieu", "Lieu (jeux DS)"],
       ["trackerBadges", "Badges"],
       ["trackerNote", "Note sur l'adversaire"],
       ["trackerCoup", "Dernière attaque reçue"],
@@ -918,7 +949,7 @@ export function Tracker({ f: lue, etat, regler }: { f: Fiche | null; etat: Etat;
   const adversaire = f?.ennemi?.espece;
   // Un nouvel adversaire ferme la page ouverte et remet la vue habituelle.
   useEffect(() => {
-    setPage((p) => (p?.genre === "pokemon" || p?.genre === "attaque" ? null : p));
+    setPage((p) => (p?.genre === "pokemon" || p?.genre === "attaque" || p?.genre === "lieu" ? null : p));
     setEchange(false);
   }, [adversaire]);
 
@@ -951,6 +982,8 @@ export function Tracker({ f: lue, etat, regler }: { f: Fiche | null; etat: Etat;
         </>
       ) : page?.genre === "pokemon" ? (
         <PagePokemon f={f} p={p} reglages={reglages} fermer={fermer} />
+      ) : page?.genre === "lieu" && f.lieu ? (
+        <PageLieu f={f} style={reglages.images} fermer={fermer} />
       ) : page?.genre === "attaque" ? (
         <PageAttaque
           a={page.attaque}
@@ -973,6 +1006,7 @@ export function Tracker({ f: lue, etat, regler }: { f: Fiche | null; etat: Etat;
             f={f}
             moi={moi}
             reglages={reglages}
+            situer={() => setPage({ genre: "lieu" })}
             ecrire={(e) => setPage({ genre: "note", espece: e.espece, nom: e.nom, texte: e.note })}
           />
           {reglages.trackerEquipe && f.equipe.length > 1 && <MonEquipe f={f} style={reglages.images} />}

@@ -31,7 +31,7 @@ final class Monde {
         return (GARCArchive) f.get(h);
     }
     /** Valeur de la fiche du jeu dans FVX. */
-    private static Object fiche(RomHandler h, String methode, String cle) throws Exception {
+    static Object fiche(RomHandler h, String methode, String cle) throws Exception {
         Field f = h.getClass().getDeclaredField("romEntry"); f.setAccessible(true);
         Object e = f.get(h);
         for (Class<?> k = e.getClass(); k != null; k = k.getSuperclass()) for (Method m : k.getDeclaredMethods())

@@ -7,7 +7,7 @@ const { traduire } = require("./options.cjs");
 const { consoleDe } = require("./familles.cjs");
 const { outils } = require("./outils.cjs");
 const boss = require("./boss.cjs");
-const { Souci } = require("./util.cjs");
+const { Souci, lire } = require("./util.cjs");
 const { t } = require("./langue.cjs");
 
 // Dans l'appli installée, Java ne peut pas lire un jar rangé dans app.asar.
@@ -159,4 +159,13 @@ async function ficheOrigine(rom, famille, f) {
   return fs.existsSync(f);
 }
 
-module.exports = { ficheOrigine, visuels, verifier, randomiser, nouvelleSeed };
+/** Le nom de chaque carte d'un jeu DS, dans la langue de la cartouche. */
+async function lieux(rom, f) {
+  if (!fs.existsSync(f)) {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    await lancer(true, "lieux", rom, f);
+  }
+  return lire(f, []);
+}
+
+module.exports = { ficheOrigine, lieux, visuels, verifier, randomiser, nouvelleSeed };

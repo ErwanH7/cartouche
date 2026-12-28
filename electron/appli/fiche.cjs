@@ -105,7 +105,15 @@ async function lireFiche() {
       ironmon: run.options?.ironmon,
       carnet: path.join(runs.dossier(run.id), "rencontres.json"),
       rencontres: lire(path.join(runs.dossier(run.id), "rencontres.json"), {}),
+      carte: path.join(runs.dossier(run.id), "lieux.json"),
+      lieux: lire(path.join(runs.dossier(run.id), "lieux.json"), {}),
     });
+    // La fiche n'attend pas les noms de lieux.
+    if (m.lieu)
+      fvx
+        .lieux(jeu(run.jeu).chemin, path.join(chemins.commun, `lieux-${run.jeu}.json`))
+        .then((noms) => (l.noms = noms))
+        .catch((e) => console.error("Lieux :", e.message));
   }
   const l = lecture;
   if (!l?.donnees) return;
@@ -122,11 +130,21 @@ async function lireFiche() {
     // Un combat efface une partie de cette mémoire sur certains jeux : on garde la dernière lecture.
     if (equipe.length && !combat) l.badges = await l.lecteur.badges();
   } catch {}
+  let sauvage = false;
+  try {
+    if (l.noms) {
+      // 0 : aucune carte n'est encore chargée. Un nom sans lettre est une carte que le jeu ne nomme pas.
+      const nom = l.noms[(await l.lecteur.lieu()) || -1];
+      if (/\p{L}/u.test(nom ?? "")) l.lieu = nom;
+      sauvage = !!combat && (await l.lecteur.sauvage());
+    }
+  } catch {}
   if (session.courante()?.pid !== l.pid) return;
   const vu = { equipe, combat, sac };
   l.vu = vu;
   if (suivi.rencontrer(l.rencontres, combat, l.m)) ecrire(l.carnet, l.rencontres);
   suivi.noterCoup(combat, l.donnees, l.m);
+  if (suivi.noterLieu(l.lieux, l.lieu, combat, sauvage, l.m)) ecrire(l.carte, l.lieux);
   montrerFiche(l);
   const run = runs.obtenir(c.run);
   if (l.badges) suivreBadges(run, l);

@@ -84,7 +84,7 @@ Le mélange des bâtiments et des dialogues est propre à Cartouche.
 - IronMon est un défi créé par [iateyourpie](https://www.twitch.tv/iateyourpie). Règles : [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Réglages par jeu : [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).
 - [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) de Besteon et ses contributeurs, licence MIT : la fiche reprend son affichage, ses pages, ses couleurs et ses icônes. Merci à eux. Sa licence est dans [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) de kcblack42 a aidé à trouver où les jeux rangent l'équipe, les combats et les badges en mémoire.
-- [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS.
+- [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS, et à savoir où est le joueur.
 - Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), licence OFL.
 - Construit avec [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) et [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.

@@ -118,6 +118,8 @@ const QUATRE = {
     pointeur: 0xb70,
     equipe: 0x2ac,
     badges: [0x292],
+    lieu: 0x144c,
+    dresseur: 0x42a8e,
     miens: 0x4c7d8,
     eux: 0x4cd88,
     terrain: 0x48580,
@@ -128,6 +130,8 @@ const QUATRE = {
     pointeur: 0xba8,
     equipe: 0xb4,
     badges: [0x96],
+    lieu: 0x239b0,
+    dresseur: 0x4189e,
     miens: 0x4b8ac,
     eux: 0x4be5c,
     terrain: 0x475b8,
@@ -138,6 +142,8 @@ const QUATRE = {
     pointeur: 0xba8,
     equipe: 0xa8,
     badges: [0x8e, 0x93],
+    lieu: 0x25fe4,
+    dresseur: 0x440aa,
     miens: 0x4ea98,
     eux: 0x4f068,
     terrain: 0x49e14,
@@ -227,6 +233,9 @@ function quatre(j, lire) {
       return base ? poche(lire(base + (combat ? j.sacCombat : j.sac), (40 + 64) * 4)) : null;
     },
     badges: () => (base ? j.badges.flatMap((o) => bits(lire(base + o, 1))) : null),
+    lieu: () => (base ? lire(base + j.lieu, 2).readUInt16LE() : 0),
+    /** Pendant un combat : aucun dresseur en face. */
+    sauvage: () => !!base && lire(base + j.dresseur, 2).readUInt16LE() === 0,
     places: () => ({ base }),
   };
 }
@@ -239,8 +248,23 @@ const poche = (b) =>
 
 /* ---- Génération 5 : places fixes dans Noir et Blanc, derrière un pointeur dans Noir 2 et Blanc 2. ---- */
 const CINQ = {
-  nb: { equipe: 0x2349b4, combat: 0x269838, sac: 0x234784, badges: 0x23cdb0 },
-  nb2: { pointeur: 0x24, equipe: 0x19728, combat: 0x526a8, sac: 0x194f8, badges: 0x21a24 },
+  nb: {
+    equipe: 0x2349b4,
+    combat: 0x269838,
+    sac: 0x234784,
+    badges: 0x23cdb0,
+    lieu: 0x2592b2,
+    dresseur: 0x2697be,
+  },
+  nb2: {
+    pointeur: 0x24,
+    equipe: 0x19728,
+    combat: 0x526a8,
+    sac: 0x194f8,
+    badges: 0x21a24,
+    lieu: 0x41b5c,
+    dresseur: 0x5262e,
+  },
 };
 
 const POKE5 = 220;
@@ -331,6 +355,8 @@ function cinq(j, lire) {
       return ici ? poche(lire(vers(j.sac), CASES * 4)) : null;
     },
     badges: () => (ici ? bits(lire(vers(j.badges), 1)) : null),
+    lieu: () => (ici ? lire(vers(j.lieu), 2).readUInt16LE() : 0),
+    sauvage: () => !!ici && lire(vers(j.dresseur), 2).readUInt16LE() === 0,
     places: () => ({ equipe: ici, combat: vers(j.combat) }),
   };
 }

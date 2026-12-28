@@ -80,6 +80,7 @@ export type Reglages = {
   trackerCouleurs: boolean;
   trackerSoins: "pourcent" | "pv";
   trackerBadges: boolean;
+  trackerLieu: boolean;
   trackerNote: boolean;
   trackerCoup: boolean;
   trackerTemps: boolean;
@@ -156,6 +157,8 @@ export type Attaque = {
 export type Fiche = {
   jeu: string;
   badges: { type: string; nom: string | null; pris: boolean }[] | null;
+  /** Où est le joueur, et les Pokémon sauvages déjà vus là. Jeux DS seulement. */
+  lieu: { nom: string; vus: { image: string; nom: string; niveaux: [number, number] }[] } | null;
   coup: { nom: string; degats: number } | null;
   equipe: { image: string; nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
   moi: {

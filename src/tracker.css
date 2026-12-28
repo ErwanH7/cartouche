@@ -371,6 +371,27 @@
   .barre-t .vide {
     color: var(--doux);
   }
+  .barre-t .lieu {
+    justify-content: space-between;
+    gap: 0.6em;
+  }
+  .vus-t {
+    display: grid;
+    gap: 0.1em;
+    margin: 0.3em 0;
+  }
+  .vus-t p {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .vus-t b {
+    margin-left: auto;
+  }
+  .vus-t .modele {
+    width: 2.2em;
+    height: 2.2em;
+  }
   .barre-t .badges {
     justify-content: space-between;
   }

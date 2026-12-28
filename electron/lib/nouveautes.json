@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.12.1",
+    "fr": [
+      "Jeux DS : la fiche dit où tu es, et quels Pokémon sauvages tu as déjà vus à cet endroit."
+    ],
+    "en": [
+      "DS games: the tracker shows where you are, and which wild Pokémon you have already seen there."
+    ]
+  },
+  {
     "version": "1.12.0",
     "fr": [
       "La fiche montre tes badges, et un badge gagné fait monter ta limite de niveau.",

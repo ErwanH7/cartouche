@@ -77,11 +77,13 @@ Elle est à côté du jeu et reprend l'affichage d'[Ironmon-Tracker](https://git
 
 **La barre du bas.** Elle montre tour à tour les badges, ta note sur l'adversaire et la dernière attaque reçue avec ses dégâts. Clique dessus pour passer à la suite ; clique sur la note pour l'écrire. Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les cristaux Z des épreuves remplacent les badges. Avec les limites de niveau, un badge gagné fait passer tout seul au boss suivant.
 
+**Le lieu.** Dans les jeux DS, la barre dit aussi où tu es, et combien de Pokémon sauvages différents tu y as vus pendant cette run. Clique dessus pour la liste, avec leurs niveaux.
+
 **Tes favoris.** Avant ton premier Pokémon, la fiche montre le starter à prendre et tes favoris. Clique sur « Mes favoris » pour les changer ; ensuite, passe par la roue.
 
 **Les détails.** Clique sur le Pokémon pour ses faiblesses, ses résistances et les niveaux où il apprend une attaque. Clique sur une attaque pour sa page.
 
-**Les réglages.** La roue change les couleurs et ce qui s'affiche : badges, note, dernière attaque, temps, équipe, sexe, types. L'équipe et le sexe sont cachés au départ.
+**Les réglages.** La roue change les couleurs et ce qui s'affiche : lieu, badges, note, dernière attaque, temps, équipe, sexe, types. L'équipe et le sexe sont cachés au départ.
 
 Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
 

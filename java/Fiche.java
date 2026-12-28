@@ -21,7 +21,7 @@ final class Fiche {
         "xy", new Places("a/0/7/4", "a/0/7/5", 0, 80, 34, 13), "oras", new Places("a/0/7/3", "a/0/7/4", 1, 98, 37, 14),
         "sm", new Places("a/0/3/2", "a/0/3/3", 2, 55, 96, 113), "usum", new Places("a/0/3/2", "a/0/3/3", 3, 60, 101, 118));
 
-    private static String txt(String s) {
+    static String txt(String s) {
         StringBuilder b = new StringBuilder("\"");
         for (char c : (s == null ? "" : s).toCharArray()) if (c == '"' || c == '\\') b.append('\\').append(c); else if (c < 32) b.append(' '); else b.append(c);
         return b.append('"').toString();
