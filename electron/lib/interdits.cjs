@@ -6,6 +6,7 @@ const { generation } = require("./familles.cjs");
 const PHYSIQUES = [37, 74];
 const FORTS = [185, 168, 169];
 const DEFENSIFS = [4, 75, 98]; // Coloforce, Force Pure ; Amour Filial, Protéen, Toison Épaisse ; Armurbaston, Coque Armure, Garde Magik
+
 /** Un message court, ou null si tout va bien. « evolue » : il a encore une évolution devant lui. */
 function alerte({ famille, niveau, talent, nomTalent, total, evolue }) {
   const survie = niveau === "survie";
@@ -21,4 +22,5 @@ function alerte({ famille, niveau, talent, nomTalent, total, evolue }) {
     return t`${nomTalent} : pas d'attaque physique`;
   return total > plafond(famille) ? t`Trop fort : ${plafond(famille)} au plus, sauf par évolution` : null;
 }
+
 module.exports = { alerte };

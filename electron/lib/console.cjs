@@ -7,6 +7,7 @@ const LANGUES = { fr: 2, en: 1 };
 const BLOC = 0x000a0002;
 const TAILLE = 0x8000;
 const OU = ["nand", "data", "0".repeat(32), "sysdata", "00010017", "00000000", "config"];
+
 function reglerLangue(dossierUser, langue) {
   const f = path.join(dossierUser, ...OU);
   const v = LANGUES[langue] ?? LANGUES.en;
@@ -31,4 +32,5 @@ function reglerLangue(dossierUser, langue) {
     return;
   }
 }
+
 module.exports = { reglerLangue, OU };

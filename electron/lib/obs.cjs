@@ -6,6 +6,7 @@ const PORT = 47823;
 const ADRESSE = `http://127.0.0.1:${PORT}/`;
 let serveur = null;
 let panne = null;
+
 function regler(actif, lire, surPanne) {
   if (!actif) {
     serveur?.close();
@@ -39,4 +40,5 @@ function regler(actif, lire, surPanne) {
   });
   serveur.listen(PORT, "127.0.0.1");
 }
+
 module.exports = { ADRESSE, regler };

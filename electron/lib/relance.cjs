@@ -38,7 +38,9 @@ async function creer({ rom, titre, famille, options, dossier, calme }) {
     }
   }
 }
+
 const estPrete = (cle, options) => lire(info, null)?.cle === cleDe(cle, options);
+
 /** Prépare la version suivante sans gêner le jeu. Sans gravité si cela échoue : la relance sera seulement plus longue. */
 function preparer(jeu, famille, options) {
   const cle = cleDe(jeu.cle, options);
@@ -65,6 +67,7 @@ function preparer(jeu, famille, options) {
     });
   travail = { cle, fin };
 }
+
 /** Installe la version prête dans le dossier d'une nouvelle run, ou rend null. */
 async function prendre(cle, options, dossier) {
   if (travail) await travail.fin; // même destinée à autre chose : le randomizer ne fait qu'une chose à la fois
@@ -79,6 +82,7 @@ async function prendre(cle, options, dossier) {
 /* ---- Sauvegarde de départ : la sauvegarde du jeu lui-même, valable pour toutes les versions d'un même jeu. ---- */
 const depart = (cle) => path.join(chemins.base, "departs", cle);
 const estDs = (titre) => titre.length === 4;
+
 const sauvegarde = (id, titre) =>
   estDs(titre)
     ? path.join(runs.dossierUser(id), "saves")
@@ -93,11 +97,14 @@ const sauvegarde = (id, titre) =>
         titre.slice(8).toLowerCase(),
         "data",
       );
+
 const aDepart = (cle) =>
   fs.existsSync(path.join(depart(cle), "00000001", "main")) ||
   fs.existsSync(path.join(depart(cle), "jeu.sav"));
+
 /** Place du nom du joueur dans la sauvegarde. Le jeu crée le fichier dès le premier démarrage : sans nom, la partie n'a jamais été sauvegardée. */
 const NOM = { xy: 0x14048, oras: 0x14048, sm: 0x1238, usum: 0x1438 };
+
 function sauvegardee(f, famille) {
   try {
     return fs.readFileSync(f).readUInt16LE(NOM[famille]) !== 0;
@@ -105,6 +112,7 @@ function sauvegardee(f, famille) {
     return false;
   }
 }
+
 /** Sauvegarde d'un jeu DS : ces jeux écrivent en deux endroits, tour à tour. Vide, la mémoire est remplie de 0xFF ou de zéros. */
 const NOM_DS = {
   dp: [0x64, 0x40064],
@@ -113,6 +121,7 @@ const NOM_DS = {
   nb: [0x19404, 0x3d404],
   nb2: [0x19404, 0x3f404],
 };
+
 function sauvegardeeDs(f, famille) {
   try {
     const b = fs.readFileSync(f);
@@ -124,6 +133,7 @@ function sauvegardeeDs(f, famille) {
     return false;
   }
 }
+
 const savDe = (dossier) => {
   try {
     return fs.readdirSync(dossier).find((x) => x.endsWith(".sav"));
@@ -131,6 +141,7 @@ const savDe = (dossier) => {
     return undefined;
   }
 };
+
 function garderDepart(run, famille) {
   const de = sauvegarde(run.id, run.titre);
   const sav = estDs(run.titre) && path.join(de, savDe(de) ?? "absent");
@@ -145,11 +156,15 @@ function garderDepart(run, famille) {
   fs.rmSync(depart(run.jeu), { recursive: true, force: true });
   fs.cpSync(de, depart(run.jeu), { recursive: true });
 }
+
 const oublierDepart = (cle) => fs.rmSync(depart(cle), { recursive: true, force: true });
+
 function poserDepart(run) {
   if (aDepart(run.jeu)) fs.cpSync(depart(run.jeu), sauvegarde(run.id, run.titre), { recursive: true });
 }
+
 const attendre = () => travail?.fin;
+
 module.exports = {
   attendre,
   creer,

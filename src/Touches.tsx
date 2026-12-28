@@ -15,6 +15,7 @@ import { agir, type Etat } from "./pont";
 import { attendreBouton, manettePresente, nomBouton } from "./navigation";
 
 type Mode = "clavier" | "manette";
+
 const reserve = (k: string) =>
   /^F\d+$/.test(k)
     ? t("Les touches F1 à F12 servent aux raccourcis de Cartouche.")
@@ -131,6 +132,7 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
     </section>
   );
 }
+
 /** Attend un appui. Échap annule, et au bout de dix secondes on abandonne : à la manette, aucun bouton ne peut servir à annuler. */
 function Attente({
   mode,

@@ -3,6 +3,7 @@ const path = require("path");
 const { execFile } = require("child_process");
 const V11 = (1 << 22) | (1 << 12);
 const ORDRE = { 2: 0, 1: 1, 3: 2 }; // VkPhysicalDeviceType : 2 = carte dédiée, 1 = intégrée, 3 = virtuelle
+
 function choisir(cartes) {
   const l = cartes
     .map((c, i) => ({ ...c, i }))
@@ -12,7 +13,9 @@ function choisir(cartes) {
     ? { rendu: "vulkan", numero: l[0].i, nom: l[0].nom, dediee: l[0].genre === 2 }
     : { rendu: "opengl", numero: 0, nom: null, dediee: false };
 }
+
 let memo = null;
+
 const detecter = () =>
   (memo ??= new Promise((ok) =>
     execFile(
@@ -28,4 +31,5 @@ const detecter = () =>
       },
     ),
   ));
+
 module.exports = { detecter, choisir };

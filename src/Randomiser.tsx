@@ -12,9 +12,9 @@ import {
   TOUTES,
   type Option,
 } from "../electron/lib/catalogue.cjs";
-import { agir, pluriel, type Etat, type Jeu, type Options } from "./pont";
+import { agir, pluriel, type Etat, type Jeu, type Options, type Question } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
-import type { Question } from "./App";
+
 import { Favoris } from "./Favoris";
 import { combien } from "../electron/lib/favoris.cjs";
 import { EntrerCode, MontrerCode, type Partage } from "./Codes";
@@ -25,12 +25,14 @@ const FOURNIS = [
   { id: "hardcore", nom: "Hardcore", aide: "Dresseurs +30 %" },
   { id: "chaos", nom: "Chaos", aide: "Tout au hasard" },
 ].map((p) => ({ ...p, options: PREREGLAGES[p.id] }));
+
 const AIDES_IRONMON: Record<string, string> = {
   standard: "Une capture par route, mort définitive.",
   ultimate: "6 Pokémon pour toute la run.",
   kaizo: "Un seul Pokémon à la fois.",
   survie: "Kaizo avec 10 soins.",
 };
+
 const egales = (a: Options, b: Options) => TOUTES.every((d) => a[d.id] === b[d.id]);
 
 export function Randomiser({
@@ -344,6 +346,7 @@ function Ligne({ d, v, changer }: { d: Option; v: Options[string]; changer: (v: 
     </div>
   );
 }
+
 function Nommer({
   id,
   nom,

@@ -4,11 +4,13 @@ import { combien, refus } from "../electron/lib/favoris.cjs";
 import { t } from "../electron/lib/langue.cjs";
 
 type Espece = { id: number; nom: string; total: number; legendaire: boolean };
+
 const simple = (s: string) =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+
 /** Les favoris d'IronMon : si l'un d'eux est proposé en starter, on a le droit de le choisir. */
 export function Favoris({
   choisis,

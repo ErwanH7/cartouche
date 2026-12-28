@@ -1,5 +1,6 @@
 // Petit dessin 2D d'un Pokémon, lu dans la ROM du joueur. La table du programme du jeu dit quel dessin va avec quelle forme.
 const ARCHIVES = { xy: "a/0/9/3", oras: "a/0/9/1", sm: "a/0/6/2", usum: "a/0/6/2" };
+
 /** Décompression du programme d'un jeu 3DS, de la fin vers le début. */
 function blz(s) {
   const L = s.length;
@@ -28,6 +29,7 @@ function blz(s) {
   }
   return r;
 }
+
 function programme(rom) {
   const n = rom.ncch;
   const exefs = n + rom.lire(n + 0x1a0, 4).readUInt32LE() * 512;
@@ -39,6 +41,7 @@ function programme(rom) {
     }
   throw new Error("Programme absent");
 }
+
 /** Seize octets par espèce : dessin du mâle, dessin de la femelle, adresse des formes, adresse des dessins retournés, nombre de formes. */
 function table(c) {
   for (let o = 0; o + 16 * 700 < c.length; o += 4) {
@@ -55,6 +58,7 @@ function table(c) {
   }
   throw new Error("Table des dessins absente");
 }
+
 function numero(c, o, { espece, forme = 0, femelle = false }) {
   const p = o + espece * 16;
   const base = c.readUInt16LE(p + (femelle ? 2 : 0));
@@ -63,10 +67,12 @@ function numero(c, o, { espece, forme = 0, femelle = false }) {
   if (!forme || forme >= n || liste <= 0 || liste + forme * 2 > c.length) return base;
   return c.readUInt16LE(liste + forme * 2);
 }
+
 const coul = (v) =>
   v & 1
     ? [(v >>> 11) & 31, (v >>> 6) & 31, (v >>> 1) & 31].map((x) => Math.round((x * 255) / 31)).concat(255)
     : null;
+
 /** Rend { l, h, px } en RVBA, cadré sur le dessin. */
 function decoder(d) {
   const tourne = d.toString("latin1", d.length - 0x28, d.length - 0x24) === "FLIM";
@@ -104,7 +110,9 @@ function decoder(d) {
   for (let y = 0; y < H; y++) px.copy(r, y * l * 4, ((y + h) * 64 + a) * 4, ((y + h) * 64 + b + 1) * 4);
   return { l, h: H, px: r };
 }
+
 let garde = null; // le programme décompressé d'un seul jeu : quelques mégaoctets
+
 function dessin(rom, famille, quoi) {
   if (garde?.chemin !== rom.chemin) {
     const c = programme(rom);
@@ -112,4 +120,5 @@ function dessin(rom, famille, quoi) {
   }
   return decoder(rom.garc(ARCHIVES[famille]).fichier(numero(garde.c, garde.o, quoi)));
 }
+
 module.exports = { dessin, blz, table, numero };

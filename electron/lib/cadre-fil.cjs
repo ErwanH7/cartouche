@@ -5,9 +5,11 @@ const koffi = require("koffi");
 const u = koffi.load("user32.dll");
 const g = koffi.load("gdi32.dll");
 const H = "intptr_t";
+
 const SetWindowPos = u.func(
   `bool __stdcall SetWindowPos(${H} h, ${H} apres, int x, int y, int l, int ht, uint32_t f)`,
 );
+
 const SetWindowLongPtrW = u.func(`${H} __stdcall SetWindowLongPtrW(${H} h, int i, ${H} v)`);
 const GetWindowLongPtrW = u.func(`${H} __stdcall GetWindowLongPtrW(${H} h, int i)`);
 const SetWindowRgn = u.func(`int __stdcall SetWindowRgn(${H} h, void* r, bool redessine)`);
@@ -18,9 +20,11 @@ const DeleteObject = g.func("bool __stdcall DeleteObject(void* o)");
 const RECT = koffi.struct("RECT_CADRE", { x: "int", y: "int", d: "int", b: "int" });
 const GetWindowRect = u.func(`bool __stdcall GetWindowRect(${H} h, _Out_ RECT_CADRE* r)`);
 const GetForegroundWindow = u.func(`${H} __stdcall GetForegroundWindow()`);
+
 const GetWindowThreadProcessId = u.func(
   `uint32_t __stdcall GetWindowThreadProcessId(${H} h, _Out_ uint32_t* pid)`,
 );
+
 const SetForegroundWindow = u.func(`bool __stdcall SetForegroundWindow(${H} h)`);
 const AttachThreadInput = u.func("bool __stdcall AttachThreadInput(uint32_t a, uint32_t b, bool oui)");
 const GetCurrentThreadId = koffi.load("kernel32.dll").func("uint32_t __stdcall GetCurrentThreadId()");
@@ -43,6 +47,7 @@ function region(r) {
   }
   return x;
 }
+
 const actions = {
   /** Ne fait rien pour une fenêtre déjà bien placée. */
   poser({ parent, jeux, forcer }) {
@@ -92,6 +97,7 @@ const actions = {
     }
   },
 };
+
 parentPort.on("message", ({ n, quoi, ...x }) => {
   try {
     actions[quoi](x);

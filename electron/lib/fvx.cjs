@@ -15,6 +15,7 @@ const jarOutil = () =>
   path
     .join(__dirname, "..", "outil-cartouche.jar")
     .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
+
 function java(args, calme) {
   const d = outils.fvx.dossier();
   return new Promise((ok) => {
@@ -31,6 +32,7 @@ function java(args, calme) {
       } catch {}
   });
 }
+
 const lancer = (calme, ...args) =>
   java(
     [
@@ -42,6 +44,7 @@ const lancer = (calme, ...args) =>
     ],
     calme,
   );
+
 const outil = (...args) => lancer(false, ...args);
 const champ = (s, k) => (s.match(new RegExp(`^${k}=(.*)$`, "m")) || [])[1]?.trim();
 
@@ -52,6 +55,7 @@ const REFUS = {
   EXTRA_MEMORY_NOT_AVAILABLE: "Il n'y a pas assez de mémoire libre. Ferme quelques programmes et réessaie.",
   UNREADABLE: "Le randomizer n'arrive pas à lire la ROM. Vérifie qu'aucun autre programme ne la bloque.",
 };
+
 async function verifier(rom) {
   const r = await outil("verifier", rom);
   if (!champ(r.out, "NOM"))
@@ -73,6 +77,7 @@ const CONTRADICTIONS = [
     "Il n'y a pas assez de Pokémon pour certains dresseurs. Dans Dresseurs, enlève « Seulement des Pokémon trouvables », ou choisis « Au hasard » pour les équipes.",
   ],
 ];
+
 /** 48 bits : la taille utile d'une seed Java, et un nombre exact en JavaScript. */
 const nouvelleSeed = () => crypto.randomBytes(6).readUIntBE(0, 6);
 
@@ -118,6 +123,7 @@ async function randomiser({ rom, titre, famille, options, seed, dossierRun, doss
     fs.renameSync(sortie + ".log", path.join(dossierRun, "journal-spoilers.log"));
   return (champ(c.out, "NIVEAUX") ?? "").split(",").map(Number);
 }
+
 /** Images tirées de la ROM du joueur, sur son PC : [archive, fichier, position]. « logo » : titre français. « fond » : illustration. */
 const VISUELS = {
   "ultra-soleil": { logo: ["a/0/9/9", 22, 3789184] },
@@ -127,6 +133,7 @@ const VISUELS = {
   "rubis-omega": { fond: ["a/2/0/0", 0, 217984] },
   "saphir-alpha": { fond: ["a/2/0/0", 0, 217984] },
 };
+
 /** Sans gravité si une image manque : l'interface garde son dessin. */
 async function visuels(jeu, dossier) {
   fs.mkdirSync(dossier, { recursive: true });
@@ -142,6 +149,7 @@ async function visuels(jeu, dossier) {
   }
   fs.writeFileSync(path.join(dossier, `${jeu.cle}.fait`), "");
 }
+
 /** Fiche des Pokémon du jeu d'origine : pour les parties normales, une seule par jeu. */
 async function ficheOrigine(rom, famille, f) {
   if (!fs.existsSync(f)) {
@@ -150,4 +158,5 @@ async function ficheOrigine(rom, famille, f) {
   }
   return fs.existsSync(f);
 }
+
 module.exports = { ficheOrigine, visuels, verifier, randomiser, nouvelleSeed };

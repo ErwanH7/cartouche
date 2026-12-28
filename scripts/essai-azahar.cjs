@@ -9,6 +9,7 @@ const session = require("../electron/lib/session.cjs");
 const runs = require("../electron/lib/runs.cjs");
 const rpc = require("../electron/lib/rpc.cjs");
 const { attendre } = require("../electron/lib/util.cjs");
+
 const attente = async (f, s) => {
   for (let i = 0; i < s * 5; i++) {
     if (await f()) return true;
@@ -16,6 +17,7 @@ const attente = async (f, s) => {
   }
   return false;
 };
+
 (async () => {
   let dernier = "";
   await outils.installer((t) => {

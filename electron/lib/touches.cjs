@@ -1,6 +1,7 @@
 // Touches du jeu : liste, valeurs de départ, noms et règles. Partagé avec l'interface, sans dépendance à Node.
 // Clavier : numéros de touches de Qt. Une lettre vaut son caractère majuscule, comme dans Azahar.
 const ch = (c) => c.charCodeAt(0);
+
 const SPECIALES = {
   ArrowUp: [16777235, "Flèche haut"],
   ArrowDown: [16777237, "Flèche bas"],
@@ -20,8 +21,10 @@ const SPECIALES = {
   PageDown: [16777239, "Page bas"],
   " ": [32, "Espace"],
 };
+
 const NOMS = new Map(Object.values(SPECIALES));
 const nomClavier = (code) => NOMS.get(code) ?? String.fromCharCode(code);
+
 /** Numéro Qt d'un appui, ou null si la touche ne peut pas servir au jeu (F1 à F12, Échap, Tab, Alt, Windows, accents seuls). */
 function codeClavier({ key, code }) {
   if (key === "Enter" && code === "NumpadEnter") return SPECIALES.NumpadEnter[0];
@@ -30,6 +33,7 @@ function codeClavier({ key, code }) {
   const m = key.toUpperCase();
   return m.length === 1 && ch(m) < 256 ? ch(m) : null;
 }
+
 // Manette : boutons de la disposition « standard » du navigateur, par position.
 const BOUTONS_COMMUNS = [
   "Clic stick gauche",
@@ -39,6 +43,7 @@ const BOUTONS_COMMUNS = [
   "Croix gauche",
   "Croix droite",
 ];
+
 const NOMS_MANETTE = {
   xbox: ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", ...BOUTONS_COMMUNS],
   playstation: [
@@ -56,13 +61,16 @@ const NOMS_MANETTE = {
   ],
   nintendo: ["B", "A", "Y", "X", "L", "R", "ZL", "ZR", "-", "+", ...BOUTONS_COMMUNS],
 };
+
 const nomManette = (n, marque = "xbox") => NOMS_MANETTE[marque][n];
+
 /** Le navigateur donne le numéro du fabricant dans le nom de la manette. */
 function marqueManette(nom) {
   if (/054c|playstation|dualshock|dualsense/i.test(nom)) return "playstation";
   if (/057e|nintendo|joy-con/i.test(nom)) return "nintendo";
   return "xbox";
 }
+
 /** Chez Nintendo, le bouton qui valide est à droite. Partout ailleurs, il est en bas. */
 const boutonsMenu = (marque) =>
   marque === "nintendo" ? { valider: 1, retour: 0 } : { valider: 0, retour: 1 };
@@ -115,11 +123,13 @@ const GROUPES = [
     ],
   },
 ];
+
 const DEPLACER = [
   ["gauche", "Stick gauche"],
   ["droit", "Stick droit"],
   ["croix", "Croix"],
 ];
+
 const DEPART = {
   clavier: Object.fromEntries(GROUPES.flatMap((g) => g.touches.map(([id, , c]) => [id, c]))),
   manette: Object.fromEntries(
@@ -127,15 +137,19 @@ const DEPART = {
   ),
   deplacer: "gauche",
 };
+
 const permise = (mode, v) =>
   Number.isInteger(v) && (mode === "manette" ? v >= 0 && v < 16 : NOMS.has(v) || (v > 32 && v < 256));
+
 /** Donne une touche à une action. Si elle servait déjà, les deux actions échangent : aucune ne reste sans touche. */
 function changer(carte, id, v) {
   const autre = Object.keys(carte).find((k) => k !== id && carte[k] === v);
   return { ...carte, [id]: v, ...(autre ? { [autre]: carte[id] } : {}) };
 }
+
 /** La croix sert à marcher : ses quatre directions ne peuvent plus servir de boutons. */
 const CROIX = ["button_up", "button_down", "button_left", "button_right"];
+
 function deplacerAvec(t, v) {
   return {
     ...t,
@@ -143,6 +157,7 @@ function deplacerAvec(t, v) {
     manette: v === "croix" ? CROIX.reduce((m, id, i) => changer(m, id, 12 + i), t.manette) : t.manette,
   };
 }
+
 /** Reprend ce qui est lisible, le reste revient aux touches de départ. */
 function completer(t) {
   const un = (mode) => {
@@ -159,6 +174,7 @@ function completer(t) {
   };
   return r.deplacer === "croix" ? deplacerAvec(r, "croix") : r;
 }
+
 /** Les touches d'une DS : son nom dans melonDS, la touche du clavier et le bouton de manette réglés ici. Leur rang est leur bit dans le masque envoyé au jeu. */
 const DS = [
   ["A", "button_a"],
@@ -174,6 +190,7 @@ const DS = [
   ["Left", "button_left", "pad_gauche"],
   ["Right", "button_right", "pad_droite"],
 ].map(([nom, manette, clavier]) => ({ nom, manette, clavier: clavier ?? manette }));
+
 /** Ce que la manette tient appuyé, pour la DS. La croix et le stick choisi marchent tous les deux. */
 function masqueDs(appuis, axes, { manette, deplacer }) {
   const d = deplacer === "droit" ? 2 : 0;
@@ -182,8 +199,10 @@ function masqueDs(appuis, axes, { manette, deplacer }) {
   const stick = { Up: y < -0.5, Down: y > 0.5, Left: x < -0.5, Right: x > 0.5 };
   return DS.reduce((m, t, i) => (appuis[manette[t.manette]] || stick[t.nom] ? m | (1 << i) : m), 0);
 }
+
 /** Ces touches n'existent pas sur DS. */
 const SEUL_3DS = ["button_zl", "button_zr", "pad_lent"];
+
 module.exports = {
   DS,
   masqueDs,

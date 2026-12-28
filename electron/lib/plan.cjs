@@ -4,6 +4,7 @@ const PROPORTION = 2.25;
 const ECART = 4;
 const BANDE = 0.25;
 const bandeDe = (l) => Math.max(280, Math.round(l * BANDE));
+
 /** Où va le jeu et où va la fiche, dans une surface l × h. « trou » : la fiche est posée dans l'image du jeu. */
 function plan(l, h, disposition, fiche) {
   if (!fiche) return { jeu: { x: 0, y: 0, l, h }, fiche: null };
@@ -18,12 +19,14 @@ function plan(l, h, disposition, fiche) {
   const bande = bandeDe(l);
   return { jeu: { x: 0, y: 0, l: l - bande, h }, fiche: { x: l - bande, y: 0, l: bande, h } };
 }
+
 const zone = (x, y, l) => ({
   x: Math.round(x),
   y: Math.round(y),
   l: Math.round(l),
   h: Math.round((l * 3) / 4),
 });
+
 /** Un jeu DS a deux écrans de même taille, chacun dans sa fenêtre : « ecrans » donne leur place, celui du haut d'abord. « inverse » les échange. */
 function planDs(l, h, disposition, fiche, inverse) {
   const bande = fiche ? bandeDe(l) : 0;
@@ -58,4 +61,5 @@ function planDs(l, h, disposition, fiche, inverse) {
   }
   return { ecrans: inverse ? [b, a] : [a, b], fiche: f };
 }
+
 module.exports = { plan, planDs };

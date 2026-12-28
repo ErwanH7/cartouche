@@ -17,6 +17,7 @@ const JEUX = {
   "00040000001B5000": { cle: "ultra-soleil", nom: "Pokémon Ultra-Soleil", famille: "usum" },
   "00040000001B5100": { cle: "ultra-lune", nom: "Pokémon Ultra-Lune", famille: "usum" },
 };
+
 /** Jeux DS, par les trois premières lettres de leur code. La quatrième est la langue. */
 const JEUX_DS = {
   ADA: { cle: "diamant", nom: "Pokémon Diamant", famille: "dp" },
@@ -29,6 +30,7 @@ const JEUX_DS = {
   IRE: { cle: "noir2", nom: "Pokémon Noir 2", famille: "nb2" },
   IRD: { cle: "blanc2", nom: "Pokémon Blanc 2", famille: "nb2" },
 };
+
 const TOUS = [...Object.values(JEUX), ...Object.values(JEUX_DS)];
 const ordre = (cle) => TOUS.findIndex((j) => j.cle === cle);
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
@@ -148,4 +150,5 @@ function controler(jeu) {
       t`La ROM de ${t(jeu.nom)} a changé depuis son ajout. Remets la ROM d'origine pour continuer tes runs.`,
     );
 }
+
 module.exports = { analyser, controler, famille, consoleDe, ordre, JEUX, JEUX_DS };

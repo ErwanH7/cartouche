@@ -2,6 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const rpc = require("./rpc.cjs");
+
 /** Archives des textes français puis anglais, archive des objets. */
 const PLACES = {
   xy: ["a/0/7/5", "a/0/7/4", "a/2/2/0"],
@@ -9,6 +10,7 @@ const PLACES = {
   sm: ["a/0/3/3", "a/0/3/2", "a/0/1/9"],
   usum: ["a/0/3/3", "a/0/3/2", "a/0/1/9"],
 };
+
 /** Textes des générations 6 et 7 : chaque ligne a sa propre clé. */
 function textes(b) {
   const s = b.readUInt32LE(12);
@@ -26,11 +28,13 @@ function textes(b) {
     return r;
   });
 }
+
 /** Octets d'un objet : états soignés, ranime ou non, PV rendus (255 = tout, 254 = la moitié, 253 = un quart). */
 const ETATS = 0x10;
 const RANIME = 0x12;
 const PV = 0x1c;
 const SOIN = 0x15;
+
 function lire(rom, famille) {
   const [fr, en, objets] = PLACES[famille];
   const f = rom.garc(fr);
@@ -73,6 +77,7 @@ function lire(rom, famille) {
     soins,
   };
 }
+
 /** Jeux DS : les noms viennent avec la fiche de la run. Les natures et les effets des objets ne changent pas d'un jeu à l'autre. */
 const NATURES = [
   ["Hardi", "Hardy"],
@@ -101,6 +106,7 @@ const NATURES = [
   ["Prudent", "Careful"],
   ["Bizarre", "Quirky"],
 ];
+
 const PV_DS = {
   17: 20,
   26: 50,
@@ -118,14 +124,18 @@ const PV_DS = {
   155: 10,
   158: 253,
 };
+
 const ETATS_DS = [18, 19, 20, 21, 22, 23, 27, 36, 42, 54, 149, 150, 151, 152, 153, 157];
+
 const SOINS_DS = Object.fromEntries(
   [...new Set([...Object.keys(PV_DS).map(Number), ...ETATS_DS])].map((i) => [
     i,
     [PV_DS[i] ?? 0, ETATS_DS.includes(i) ? 1 : 0],
   ]),
 );
+
 const deDs = (noms) => ({ objets: noms.map((n) => [n, n]), natures: NATURES, soins: SOINS_DS });
+
 function donnees(rom, famille, f) {
   try {
     return JSON.parse(fs.readFileSync(f, "utf8"));
@@ -141,6 +151,7 @@ function donnees(rom, famille, f) {
     r.fermer();
   }
 }
+
 /** Poche des soins, suivie de celle des baies. « garde » (génération 7) : cette adresse doit contenir celle de la poche, sinon le sac n'est pas prêt. */
 const SACS = {
   xy: { ou: 0x8c67ebc, n: 64 + 72 },
@@ -148,6 +159,7 @@ const SACS = {
   sm: { ou: 0x330d647c, n: 64 + 67, garde: 0x330d6714 },
   usum: { ou: 0x330124a8, n: 60 + 67, garde: 0x3301275c },
 };
+
 async function sac(famille) {
   const s = SACS[famille];
   if (!s) return null;
@@ -158,6 +170,7 @@ async function sac(famille) {
     return s.garde ? { id: v & 0x3ff, n: (v >>> 10) & 0x3ff } : { id: v & 0xffff, n: v >>> 16 };
   }).filter((x) => x.id && x.n);
 }
+
 /** Ce que le sac peut rendre à un Pokémon qui a « pvMax » PV : aucun objet ne compte pour plus que ses PV. */
 function compter(l, soins, pvMax) {
   const r = { pv: 0, objets: 0, etats: 0 };
@@ -183,4 +196,5 @@ function compter(l, soins, pvMax) {
   }
   return r;
 }
+
 module.exports = { deDs, textes, lire, donnees, sac, compter };

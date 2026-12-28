@@ -1,5 +1,6 @@
 // Pictogrammes des types et des sortes d'attaques, dessinés pour l'appli. Les couleurs viennent des classes t-… (styles.css).
 import { t } from "../electron/lib/langue.cjs";
+
 export const TYPES: Record<string, string> = {
   NORMAL: "Normal",
   FIRE: "Feu",
@@ -20,7 +21,9 @@ export const TYPES: Record<string, string> = {
   STEEL: "Acier",
   FAIRY: "Fée",
 };
+
 export const GENRES: Record<string, string> = { PHYSICAL: "Physique", SPECIAL: "Spéciale", STATUS: "Statut" };
+
 const D: Record<string, string> = {
   NORMAL: "M12 6a6 6 0 1 0 0 12a6 6 0 0 0 0-12zm0 3a3 3 0 1 1 0 6a3 3 0 0 1 0-6z",
   FIRE: "M12.500 4c.6 3.400 4.700 5 4.700 9.600a5.200 5.200 0 0 1-10.400 0c0-2 1-3.400 2.100-4.700.2 1.300.7 2.100 1.600 2.600C10.700 8.800 10.900 6.300 12.500 4z",
@@ -49,6 +52,7 @@ const D: Record<string, string> = {
   FAIRY:
     "M12 19.300C5.800 15 4 12.200 4 9.500a4.100 4.100 0 0 1 8-1.300 4.100 4.100 0 0 1 8 1.300c0 2.700-1.800 5.500-8 9.800z",
 };
+
 /** Pastille ronde à la couleur du type. */
 export const IconeType = ({ n }: { n: string }) => (
   <svg
@@ -62,6 +66,7 @@ export const IconeType = ({ n }: { n: string }) => (
     <path fillRule="evenodd" d={D[n] ?? D.NORMAL} />
   </svg>
 );
+
 const G: Record<string, string> = {
   PHYSICAL:
     "M12 2l2 5.500L19 5l-2.500 5L22 12l-5.500 2L19 19l-5-2.500L12 22l-2-5.500L5 19l2.500-5L2 12l5.500-2L5 5l5 2.500z",
@@ -69,6 +74,7 @@ const G: Record<string, string> = {
     "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 3.200a5.800 5.800 0 1 1 0 11.600a5.800 5.800 0 0 1 0-11.600zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z",
   STATUS: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 2.500v13a6.500 6.500 0 0 0 0-13z",
 };
+
 export const IconeGenre = ({ n }: { n: string }) => (
   <svg
     viewBox="0 0 24 24"

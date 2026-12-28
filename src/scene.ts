@@ -1,6 +1,7 @@
 // Le décor : l'image du jeu quand il y en a une, sinon un astre au-dessus de la mer, dessiné par la carte graphique. Un seul dessin, deux rendus :
 // tramé en violet (Nuit violette) ou en aplats de couleur (Console).
 const SOMMET = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+
 const RENDU = `
 precision highp float;
 uniform vec2 taille; uniform float t, lune, console_, entree, vignette, avec, heros; uniform sampler2D img; uniform vec2 taimg;
@@ -174,6 +175,7 @@ function preparer(c: HTMLCanvasElement) {
 export type Fond = { jeu: string; genre: "image" | "partie" | "heros"; version: number } | null;
 const adresse = (f: NonNullable<Fond>) => `etat://visuel/${f.jeu}/fond?${f.version}`;
 const chargees = new Map<string, Promise<HTMLCanvasElement | null>>();
+
 /** Les illustrations des jeux font 220 à 400 pixels de large. Agrandies quatre fois puis lissées par zones (filtre de Kuwahara), elles ressemblent à une peinture au lieu de montrer leurs points. */
 const PEINTURE = `precision highp float; uniform sampler2D img; uniform vec2 taille;
 void main(){ vec2 u = vec2(gl_FragCoord.x, taille.y - gl_FragCoord.y) / taille; vec3 mieux = vec3(0.); float bas = 1e9;
@@ -181,6 +183,7 @@ void main(){ vec2 u = vec2(gl_FragCoord.x, taille.y - gl_FragCoord.y) / taille; 
     for (int i = 0; i < 7; i++) for (int j = -2; j < 3; j++) { float a = a0 + float(j) * .19, d = float(i) * 1.25; vec3 c = texture2D(img, u + vec2(cos(a), sin(a)) * d / taille).rgb; s += c; c2 += c * c; n += 1.; }
     vec3 m = s / n, v = abs(c2 / n - m * m); float e = v.r + v.g + v.b; if (e < bas) { bas = e; mieux = m; } }
   gl_FragColor = vec4(mieux, 1.); }`;
+
 function peindre(petite: HTMLCanvasElement) {
   let source = petite;
   try {
@@ -233,6 +236,7 @@ function peindre(petite: HTMLCanvasElement) {
     return petite;
   }
 }
+
 /** Image du jeu prête à dessiner. D'une partie, on ne garde que l'écran du haut (400 x 240, à gauche). */
 function charger(f: NonNullable<Fond>, haut = 0) {
   const cle = adresse(f) + "#" + haut;
@@ -259,9 +263,11 @@ function charger(f: NonNullable<Fond>, haut = 0) {
     );
   return chargees.get(cle)!;
 }
+
 const NUIT = ["lune", "ultra-lune", "y"];
 const estNuit = (jeu: string) => (NUIT.includes(jeu) ? 1 : 0);
 const images = new Map<string, Promise<string>>();
+
 /** Image fixe d'un jeu, pour sa tuile et sa cartouche. */
 export function vignette(jeu: string, theme: string, fond: Fond) {
   // Une image de partie change sans arrêt : la tuile garde alors le dessin, avec le logo par-dessus.

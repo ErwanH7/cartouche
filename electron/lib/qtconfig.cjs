@@ -5,18 +5,24 @@ const path = require("path");
 const touches = require("./touches.cjs");
 /** Un appareil imbriqué dans un autre s'écrit avec $0 pour « : » et $1 pour « , » (param_package.cpp). */
 const imbriquer = (s) => s.replaceAll(":", "$0").replaceAll(",", "$1");
+
 const quatre = ([h, b, g, d], lent) =>
   `"down:${imbriquer(b)},engine:analog_from_button,left:${imbriquer(g)}${lent ? `,modifier:${imbriquer(lent)}` : ""},modifier_scale:0.500000,right:${imbriquer(d)},up:${imbriquer(h)}"`;
+
 const clavier = (code) => `code:${code},engine:keyboard`;
 // Manette : « maptype:all » accepte n'importe quelle manette reconnue par SDL, sans détection.
 const SDL = "engine:sdl,guid:0,maptype:all,port:0";
+
 const direction = (axe, sens) =>
   `api:controller,axis:${axe},direction:${sens},threshold:${sens === "+" ? "0.5" : "-0.5"},${SDL}`;
+
 const stick = (x, y) => `"api:controller,axis_x:${x},axis_y:${y},deadzone:0.15,${SDL}"`;
 // Bouton du navigateur -> bouton de SDL. Les gâchettes (6 et 7) sont des axes.
 const VERS_SDL = [0, 1, 2, 3, 9, 10, null, null, 4, 6, 7, 8, 11, 12, 13, 14];
+
 const bouton = (n) =>
   n === 6 || n === 7 ? direction(n - 2, "+") : `api:controller,button:${VERS_SDL[n]},${SDL}`;
+
 // Home et Power sur F13 à F16 : absentes d'un clavier courant, donc jamais pressées par erreur.
 const INERTES = {
   button_home: 16777276,
@@ -24,6 +30,7 @@ const INERTES = {
   button_debug: 16777278,
   button_gpio14: 16777279,
 };
+
 function commandes(mode, choix) {
   const t = touches.completer(choix);
   const r = Object.entries(INERTES).map(([k, v]) => [k, `"${clavier(v)}"`]);
@@ -59,6 +66,7 @@ function commandes(mode, choix) {
   }
   return [...r.map(([k, v]) => ["Controls", `profiles\\1\\${k}`, v]), ["Controls", "profiles\\size", "1"]];
 }
+
 // Numéros des dispositions : enum LayoutOption d'Azahar.
 const DISPOSITIONS = { large: 2, cote: 3, hybride: 5, unique: 1 };
 
@@ -94,6 +102,7 @@ const COUPES = [
   "Increase 3D Factor",
   "Decrease 3D Factor",
 ];
+
 const GARDES = {
   "Continue/Pause Emulation": "F4",
   "Swap Screens": "F7",
@@ -115,11 +124,13 @@ const echappe = (s) =>
       encodeURIComponent(x).replace(/[()!'*~]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()),
     )
     .join("\\");
+
 /** Volume du jeu (0 à 1) et nombre d'appuis sur la touche de volume d'Azahar pour y arriver depuis zéro : elle avance de 1 sous 6, de 2 sous 30, puis de 5. */
 const VOLUMES = { faible: [0.2, 13], moyen: [0.45, 21], fort: [1, 32] };
 // Numéros d'Azahar : enum TextureFilter et AntiAliasing (src/common/settings.h).
 const FILTRES = { aucun: 0, anime4k: 1, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 };
 const CONTOURS = { 0: 0, 2: 1, 4: 2, 8: 3 };
+
 function imposes({
   son = true,
   volume = "moyen",
@@ -164,6 +175,7 @@ function imposes({
   Object.entries(GARDES).forEach(([n, v]) => s(n, v));
   return r;
 }
+
 /** Réglages de départ, que l'utilisateur peut ensuite changer dans Azahar. */
 function departs() {
   return [
@@ -200,6 +212,7 @@ function appliquer(texte, valeurs) {
     "\n"
   );
 }
+
 function preparer(fichier, modele, choix = {}) {
   fs.mkdirSync(path.dirname(fichier), { recursive: true });
   const source = [fichier, modele].find((f) => f && fs.existsSync(f));
@@ -213,6 +226,7 @@ function preparer(fichier, modele, choix = {}) {
     ]),
   );
 }
+
 module.exports = {
   VOLUMES,
   FILTRES,

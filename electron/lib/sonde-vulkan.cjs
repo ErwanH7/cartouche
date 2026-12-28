@@ -13,6 +13,7 @@ lister(i[0], n, null);
 const t = Buffer.alloc(8 * n[0]);
 lister(i[0], n, t);
 const r = [];
+
 for (let k = 0; k < n[0]; k++) {
   const p = Buffer.alloc(1024);
   props(t.readBigUInt64LE(k * 8), p);
@@ -22,5 +23,6 @@ for (let k = 0; k < n[0]; k++) {
     nom: p.toString("utf8", 20, p.indexOf(0, 20)),
   });
 }
+
 console.log(JSON.stringify(r));
 process.exit(0);

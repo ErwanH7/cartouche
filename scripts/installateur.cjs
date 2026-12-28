@@ -10,10 +10,12 @@ const csc = path.join(process.env.WINDIR, "Microsoft.NET", "Framework64", "v4.0.
 if (!fs.existsSync(path.join(appli, "Cartouche.exe"))) throw new Error("Lance d'abord electron-builder.");
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(tmp, { recursive: true });
+
 fs.writeFileSync(
   path.join(tmp, "Infos.cs"),
   `static class Infos { public const string Version = "${version}.0", Affichee = "${version}"; }`,
 );
+
 const compiler = (sortie, plus = []) =>
   execFileSync(
     csc,
@@ -40,14 +42,17 @@ const compiler = (sortie, plus = []) =>
     ],
     { stdio: "inherit" },
   );
+
 compiler(path.join(appli, "Retirer Cartouche.exe"), ["/define:DESINSTALLER"]);
 const zip = path.join(tmp, "appli.zip");
+
 // Le tar de Windows : celui de Git ne sait pas faire de zip.
 execFileSync(
   path.join(process.env.WINDIR, "System32", "tar.exe"),
   ["-a", "-c", "-f", zip, "-C", appli, "."],
   { stdio: "inherit" },
 );
+
 const sortie = path.join(racine, "release", `Installer-Cartouche-${version}.exe`);
 compiler(sortie, [`/resource:${zip},appli.zip`]);
 fs.rmSync(tmp, { recursive: true, force: true });

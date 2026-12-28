@@ -4,6 +4,7 @@ import type { Touches } from "../electron/lib/touches.cjs";
 export type { Options };
 export type Emplacement = { n: number; date: number; temps: number; image: boolean; nom?: string };
 export type Limite = { rang: number; total: number; niveau: number; nom: string | null; lieu: string };
+
 export type Run = {
   id: string;
   jeu: string;
@@ -27,6 +28,7 @@ export type Run = {
   soins: { faits: number; max: number; plus: boolean; ligue: boolean | null } | null;
   meneur: { nom: string; niveau: number } | null;
 };
+
 export type Jeu = {
   cle: string;
   nom: string;
@@ -39,8 +41,10 @@ export type Jeu = {
   illustration: boolean;
   fond: { genre: "image" | "partie" | "heros"; version: number } | null;
 };
+
 /** Jeu reconnu dans le dossier, d'une console que Cartouche ne lance pas encore. */
 export type Autre = { cle: string; console: string; nom: string; logo: string | null };
+
 export type Bilan = {
   trouves: { console: string; noms: string[] }[];
   soucis: { fichier: string; texte: string }[];
@@ -48,7 +52,9 @@ export type Bilan = {
   ignores: number;
   archives: number;
 };
+
 export type Prereglage = { id: string; nom: string; options: Options };
+
 export type Reglages = {
   son: boolean;
   volume: "faible" | "moyen" | "fort";
@@ -66,10 +72,12 @@ export type Reglages = {
   touches: Touches;
   favoris: number[];
 };
+
 export type Tirage = {
   favoris: { nom: string; place: number; origine: string }[];
   hasard: { place: number; origine: string };
 };
+
 export type Maj = {
   version: string | null;
   notes: string;
@@ -77,7 +85,9 @@ export type Maj = {
   part: number;
   vuLe: number;
 };
+
 export type Nouveaute = { version: string; points: string[] };
+
 export type Etat = {
   reglages: Reglages;
   langue: "fr" | "en";
@@ -112,6 +122,7 @@ export type Etat = {
   autres: Autre[];
   runs: Run[];
 };
+
 export type Attaque = {
   nom: string;
   type: string | null;
@@ -123,6 +134,7 @@ export type Attaque = {
   effet: number | null;
   ancienne?: boolean;
 };
+
 export type Fiche = {
   jeu: string;
   moi: {
@@ -164,7 +176,9 @@ export type Fiche = {
     marques: number[];
   } | null;
 };
+
 export type Message = { texte: string; genre: "info" | "erreur" };
+
 declare global {
   interface Window {
     cartouche: {
@@ -176,10 +190,13 @@ declare global {
     };
   }
 }
+
 let direErreur: (m: Message) => void = () => {};
+
 export const brancherErreurs = (f: typeof direErreur) => {
   direErreur = f;
 };
+
 /** Renvoie undefined et affiche le message si l'action échoue. */
 export async function agir(nom: string, ...a: unknown[]) {
   const r = await window.cartouche.action(nom, ...a);
@@ -189,6 +206,7 @@ export async function agir(nom: string, ...a: unknown[]) {
   }
   return r.valeur ?? true;
 }
+
 export const duree = (ms: number) => {
   const m = Math.floor(ms / 60000);
   return m < 1
@@ -197,13 +215,16 @@ export const duree = (ms: number) => {
       ? `${m} min`
       : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 };
+
 /** 3:07:42, pour le chrono en direct. */
 export const chrono = (ms: number) => {
   const s = Math.floor(ms / 1000);
   const d = (n: number) => String(n).padStart(2, "0");
   return `${Math.floor(s / 3600)}:${d(Math.floor(s / 60) % 60)}:${d(s % 60)}`;
 };
+
 export const pluriel = compter;
+
 const ANCIENS: Record<string, string> = {
   leger: "Léger",
   hardcore: "Hardcore",
@@ -211,6 +232,14 @@ const ANCIENS: Record<string, string> = {
   personnalise: "Personnalisé",
   normale: "Sans randomisation",
 };
+
 export const nomPrereglage = (r: Run) => t(r.nomPrereglage ?? ANCIENS[r.prereglage ?? ""] ?? "Personnalisé");
+
 export const quand = (t: number) =>
   new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+export type Vue = "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques";
+
+export type Question = { titre: string; texte: string; oui: string; faire: () => void };
+
+export type Entree = "clavier" | "manette" | "souris";

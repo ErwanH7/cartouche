@@ -3,6 +3,7 @@ import { agir } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
 
 export type Partage = { titre: string; aide: string; code: string };
+
 /** Montre un code déjà copié. */
 export function MontrerCode({ titre, aide, code, fermer }: Partage & { fermer: () => void }) {
   const d = useRef<HTMLDialogElement>(null);
@@ -32,6 +33,7 @@ export function MontrerCode({ titre, aide, code, fermer }: Partage & { fermer: (
     </dialog>
   );
 }
+
 export function EntrerCode({
   fermer,
   prereglage,

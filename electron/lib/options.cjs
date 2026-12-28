@@ -13,6 +13,7 @@ function valider(o) {
       throw new Souci(dire`Le réglage « ${dire(d.nom)} » a une valeur invalide.`);
   return completer(o);
 }
+
 /** Arguments de OutilCartouche : { fvx: réglages d'UPR FVX, cartouche: portes et dialogues }. */
 function traduire(o, famille) {
   const [souci] = conflits(o, famille);
@@ -48,4 +49,5 @@ function traduire(o, famille) {
   }
   return { fvx: f, cartouche: c };
 }
+
 module.exports = { ...catalogue, valider, traduire };

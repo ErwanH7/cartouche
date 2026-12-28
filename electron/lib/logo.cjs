@@ -5,6 +5,7 @@ const { image } = require("./modele.cjs");
 const { png } = require("./rendu.cjs");
 /** Blocs de la bannière (CBMD) : 0 est commun, les autres remplacent ses images selon la région et la langue. */
 const BLOCS = { fr: [2, 11], en: [1, 10] };
+
 function lz(s, o) {
   const t = s.readUInt32LE(o) >>> 8;
   const r = Buffer.alloc(t);
@@ -41,6 +42,7 @@ function lz(s, o) {
   }
   return r;
 }
+
 function textures(d) {
   const r = {};
   for (let p = 0; (p = d.indexOf("TXOB", p, "latin1")) >= 0; p += 4) {
@@ -55,6 +57,7 @@ function textures(d) {
   }
   return r;
 }
+
 function lireBanniere(chemin) {
   const r = new Rom(chemin);
   const ex = r.ncch + r.lire(r.ncch + 0x1a0, 4).readUInt32LE() * 512;
@@ -64,6 +67,7 @@ function lireBanniere(chemin) {
       return r.lire(ex + 0x200 + tete.readUInt32LE(i * 16 + 8), tete.readUInt32LE(i * 16 + 12));
   return null;
 }
+
 /** Retire le vide autour du dessin. */
 function recadrer({ l, h, px }) {
   let g = l;
@@ -91,6 +95,7 @@ function recadrer({ l, h, px }) {
     );
   return { l: L, h: H, px: r };
 }
+
 /** Les rectangles sur lesquels la bannière affiche une image entière, dans l'ordre du modèle. Ils donnent les vraies proportions : l'image de X et Y est stockée deux fois trop étroite. */
 function rectangles(d) {
   const r = [];
@@ -127,6 +132,7 @@ function rectangles(d) {
   }
   return r;
 }
+
 /** Dessine chaque image sur son rectangle, la première au-dessus. Moyenne des quatre points voisins, pour des bords nets et sans dents. */
 function assembler(l) {
   const x0 = Math.min(...l.map((e) => e.r.x));
@@ -165,6 +171,7 @@ function assembler(l) {
       }
   return { l: L, h: H, px };
 }
+
 /** @returns {Buffer | null} un PNG, ou null si la bannière ne ressemble pas à celles qu'on connaît. */
 function de3ds(chemin, langue) {
   const b = lireBanniere(chemin);
@@ -231,6 +238,7 @@ function ouvrirDs(chemin, faire) {
     fs.closeSync(fd);
   }
 }
+
 function narc(b) {
   if (b.toString("latin1", 0, 4) !== "NARC") return [];
   const n = b.readUInt32LE(0x18);
@@ -241,7 +249,9 @@ function narc(b) {
     return (f[0] === 0x10 || f[0] === 0x11) && f.length > 8 ? lz(f, 0) : f;
   });
 }
+
 const genre = (b) => b.toString("latin1", 0, 4);
+
 /** Une image en 256 couleurs : les carreaux dans l'ordre, ou placés par un plan. La couleur 0 est transparente. */
 function carreaux(dessin, couleurs, plan) {
   const g = dessin.indexOf("RAHC");
@@ -275,6 +285,7 @@ function carreaux(dessin, couleurs, plan) {
   }
   return { l: L, h: H, px };
 }
+
 /** Les logos occidentaux ont tous « Pokémon » en jaune cerclé de bleu : sans ces deux couleurs, ce n'est pas le logo. */
 function resemble({ px }) {
   let n = 0;
@@ -289,6 +300,7 @@ function resemble({ px }) {
     }
   return n > 4000 && n < 40000 && jaune > n * 0.12 && bleu > n * 0.06;
 }
+
 /** @returns {Buffer | null} Vérifié sur Platine, Noir et Noir 2. Un autre jeu garde son nom écrit si l'image ne ressemble pas à un logo. */
 function deDs(chemin) {
   return ouvrirDs(chemin, (noms, lire) => {
@@ -314,4 +326,5 @@ function deDs(chemin) {
     return null;
   });
 }
+
 module.exports = { de3ds, deDs, carreaux, resemble, recadrer };

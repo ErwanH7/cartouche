@@ -14,6 +14,7 @@ function nonLues(derniereLue, actuelle, langue) {
   };
   return VERSIONS.filter(estNouvelle).map(dansLaLangue(langue));
 }
+
 const toutes = (langue) => VERSIONS.map(dansLaLangue(langue));
 
 module.exports = { nonLues, toutes };

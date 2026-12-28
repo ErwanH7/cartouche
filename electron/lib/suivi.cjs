@@ -4,6 +4,7 @@ const { langue } = require("./langue.cjs");
 const { compter } = require("./objets.cjs");
 const { alerte } = require("./interdits.cjs");
 const { generation } = require("./familles.cjs");
+
 const TYPES = [
   "NORMAL",
   "FIRE",
@@ -24,6 +25,7 @@ const TYPES = [
   "STEEL",
   "FAIRY",
 ];
+
 /** Efficacité depuis la génération 6. Une ligne par type d'attaque, dans l'ordre de TYPES : 1 normal, 2 double, 5 moitié, 0 nul. */
 const TABLE = [
   "111111111111501151",
@@ -45,16 +47,20 @@ const TABLE = [
   "155512111111211152",
   "151111251111112251",
 ];
+
 const efficacite = (attaque, defense) =>
   defense.reduce(
     (n, d) => n * { 0: 0, 1: 1, 2: 2, 5: 0.5 }[TABLE[TYPES.indexOf(attaque)]?.[TYPES.indexOf(d)] ?? 1],
     1,
   );
+
 const total = (s) => s.reduce((a, b) => a + b, 0);
 /** Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon mettent la table à jour. */
 const ancienne = (famille, ironmon) => generation(famille) < 6 && (!ironmon || ironmon === "non");
+
 const efficaciteDe = (vieux) => (a, d) =>
   efficacite(a, d) * (vieux && (a === "GHOST" || a === "DARK") && d.includes("STEEL") ? 0.5 : 1);
+
 /** Nature : statistique montée puis baissée, dans l'ordre atk, def, vit, spa, spd du jeu ; rendu dans l'ordre de la fiche. */
 function nature(n) {
   const o = [1, 2, 5, 3, 4];
@@ -65,6 +71,7 @@ function nature(n) {
 
 /** Mémoire d'une partie : qui est au combat, et qui est déjà tombé. */
 const nouvelle = () => ({ actifs: [0, 0], signes: [[], []], vus: new Set(), absent: 0, croises: new Set() });
+
 /** Le jeu ne range pas « qui est sur le terrain » au même endroit : c'est le dernier dont les PV, les PP ou les statistiques ont bougé, et jamais un Pokémon K.O. */
 function surLeTerrain(m, camp, liste) {
   // Sur DS, le jeu dit lui-même qui est sur le terrain.
@@ -84,6 +91,7 @@ function surLeTerrain(m, camp, liste) {
   }
   return m.actifs[camp];
 }
+
 /** Ce que la run sait de chaque espèce adverse : { fois, niveau, avant, attaques, marques }. Rend vrai si quelque chose a changé. */
 function rencontrer(r, combat, m) {
   // Quelques lectures vides de suite : le combat est bien fini.
@@ -121,6 +129,7 @@ function rencontrer(r, combat, m) {
     }
   return change;
 }
+
 /** « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu d'origine. */
 function decrire(
   { equipe, combat, sac },
@@ -247,10 +256,12 @@ function decrire(
       : null,
   };
 }
+
 const nomDe = (p, donnees) =>
   (donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece])?.n[
     langue() === "en" ? 1 : 0
   ] ?? "";
+
 /** Les Pokémon tombés depuis le dernier passage, une seule fois chacun. « deja » : ceux déjà comptés dans la run. */
 function tombes({ equipe, combat }, m, deja) {
   const r = [];
@@ -265,6 +276,7 @@ function tombes({ equipe, combat }, m, deja) {
   });
   return r;
 }
+
 /** Vrai quand toute l'équipe retrouve d'un coup tous ses PV et tous ses PP, hors combat : un Centre Pokémon, ou quelqu'un qui soigne pareil. Une Potion ne rend pas les PP. */
 function soigne({ equipe, combat }, donnees, m) {
   if (combat) return false; // l'équipe n'est remise à jour qu'à la fin du combat
@@ -280,10 +292,12 @@ function soigne({ equipe, combat }, donnees, m) {
   m.sante = { manque, qui };
   return oui;
 }
+
 const fini = ({ equipe, combat }) => {
   const l = equipe.filter((p) => !p.oeuf);
   return l.length > 0 && l.every((p) => (combat?.moi[equipe.indexOf(p)]?.pv ?? p.pv) === 0);
 };
+
 module.exports = {
   TYPES,
   TABLE,

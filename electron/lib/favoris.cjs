@@ -8,6 +8,7 @@ const combien = generation;
 const MAX = 7;
 /** Plus haut total autorisé à partir de Kaizo, selon le jeu. */
 const plafond = (famille) => ({ 6: 600, 7: 655 })[generation(famille)] ?? 598;
+
 /** Starters d'origine : ils disent quelle place prendre, sans nommer celui qui s'y trouve vraiment. */
 const ORIGINE = {
   dp: [387, 390, 393],
@@ -20,6 +21,7 @@ const ORIGINE = {
   sm: [722, 725, 728],
   usum: [722, 725, 728],
 };
+
 /** Pourquoi un favori ne compte pas dans ce jeu et à ce niveau, ou null s'il compte. */
 function refus(famille, niveau, rang, { total, legendaire }) {
   const n = NIVEAUX.indexOf(niveau);
@@ -30,15 +32,18 @@ function refus(famille, niveau, rang, { total, legendaire }) {
     return "Trop fort pour Kaizo";
   return null;
 }
+
 /** Interdit même au hasard. En génération 6, Kaizo et Survival acceptent les légendaires sous le plafond. */
 const interdit = (famille, niveau, { total, legendaire }) => {
   const k = NIVEAUX.indexOf(niveau) >= 2;
   return (legendaire && !(k && six(famille))) || (k && total > plafond(famille));
 };
+
 const espece = (especes, cle) => {
   const e = especes[cle] ?? especes[String(cle).split("-")[0]];
   return { total: e ? e.s.reduce((a, b) => a + b, 0) : 0, legendaire: !!e?.l };
 };
+
 /** Numéros valables, sans doublon, un seul légendaire. */
 function valider(liste, especes) {
   const r = [];
@@ -54,6 +59,7 @@ function valider(liste, especes) {
   }
   return r;
 }
+
 /** Hasard fixé par l'identifiant de la run : le même conseil tout au long de la partie. */
 const des = (s) => {
   let h = 2166136261;
@@ -62,6 +68,7 @@ const des = (s) => {
   h = Math.imul(h, 2246822507);
   return (h ^ (h >>> 13)) >>> 0;
 };
+
 /** Ce que les règles disent de faire devant les trois starters. Ne nomme un Pokémon que si c'est un favori. */
 function tirage({ id, famille, niveau, starters, especes, favoris }) {
   if (!NIVEAUX.includes(niveau) || starters?.length !== 3) return null;
@@ -80,4 +87,5 @@ function tirage({ id, famille, niveau, starters, especes, favoris }) {
     origine: ORIGINE[famille],
   };
 }
+
 module.exports = { MAX, combien, plafond, refus, valider, tirage };

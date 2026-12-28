@@ -1,6 +1,7 @@
 // Modèle 3D d'un Pokémon, lu dans la ROM du joueur, posé comme au début de son animation d'attente. Rien n'est livré avec Cartouche.
 // Formats : BCH (génération 6) et GFModel (génération 7), d'après SPICA de gdkchan (domaine public).
 const { lz11 } = require("./romfs.cjs");
+
 /** Archive des modèles : premier fichier après la table, et nombre de fichiers par Pokémon. */
 const ARCHIVES = {
   xy: { garc: "a/0/0/7", debut: 4, pas: 8 },
@@ -14,11 +15,13 @@ const f32 = (b, i) => b.readFloatLE(i);
 const u32 = (b, i) => b.readUInt32LE(i);
 const u16 = (b, i) => b.readUInt16LE(i);
 const v3 = (b, i) => [f32(b, i), f32(b, i + 4), f32(b, i + 8)];
+
 const texte = (b, i, max = 256) => {
   let f = i;
   while (f < i + max && b[f]) f++;
   return b.toString("latin1", i, f);
 };
+
 /** Sous-fichiers d'un paquet (« PC », « PT »…). */
 function paquet(b) {
   const r = [];
@@ -29,6 +32,7 @@ function paquet(b) {
   }
   return r;
 }
+
 /** Commandes de la puce graphique : { registre: valeur }, et les constantes du programme de sommets. */
 function commandes(b, ou, n) {
   const reg = {};
@@ -65,16 +69,19 @@ function commandes(b, ou, n) {
   }
   return { reg, uni, fixe };
 }
+
 const f24 = (v) => {
   if (!(v & 0x7fffff)) return 0;
   return ((v >> 23) & 1 ? -1 : 1) * 2 ** (((v >> 16) & 0x7f) - 63) * (1 + (v & 0xffff) / 65536);
 };
+
 /** Attribut fixe : quatre nombres de 24 bits dans trois mots. */
 const vecteur24 = ([a, b, c]) =>
   [c & 0xffffff, (c >>> 24) | ((b & 0xffff) << 8), (b >>> 16) | ((a & 0xff) << 16), a >>> 8].map(f24);
 
 // Matrices 3×4, en colonnes : [xx, xy, xz, yx, yy, yz, zx, zy, zz, tx, ty, tz].
 const UN = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+
 const mul = (a, b) => {
   const r = new Array(12);
   for (let c = 0; c < 4; c++)
@@ -83,11 +90,13 @@ const mul = (a, b) => {
         a[l] * b[c * 3] + a[3 + l] * b[c * 3 + 1] + a[6 + l] * b[c * 3 + 2] + (c === 3 ? a[9 + l] : 0);
   return r;
 };
+
 const point = (m, x, y, z) => [
   m[0] * x + m[3] * y + m[6] * z + m[9],
   m[1] * x + m[4] * y + m[7] * z + m[10],
   m[2] * x + m[5] * y + m[8] * z + m[11],
 ];
+
 function inverse(m) {
   const [a, b, c, d, e, f, g, h, i] = m;
   const A = e * i - f * h;
@@ -111,6 +120,7 @@ function inverse(m) {
   const t = point(r, -m[9], -m[10], -m[11]);
   return [...r.slice(0, 9), ...t];
 }
+
 const tourner = ([x, y, z]) => {
   const [a, b, c, d, e, f] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
   return [
@@ -128,6 +138,7 @@ const tourner = ([x, y, z]) => {
     0,
   ];
 };
+
 /** Rotation par axe et angle ; la longueur du vecteur est la moitié de l'angle. */
 const autourDe = (v) => {
   const n = Math.hypot(...v);
@@ -163,11 +174,14 @@ const ETC = [
   [33, 106],
   [47, 183],
 ];
+
 const BITS = [32, 24, 16, 16, 16, 16, 16, 8, 8, 8, 4, 4, 4, 8];
+
 const ORDRE = Array.from({ length: 64 }, (_, i) => [
   (i & 1) | ((i >> 1) & 2) | ((i >> 2) & 4),
   ((i >> 1) & 1) | ((i >> 2) & 2) | ((i >> 3) & 4),
 ]);
+
 /** Rend { l, h, px } en RVBA, première ligne en haut. */
 function image(b, l, h, format) {
   const px = new Uint8Array(l * h * 4);
@@ -311,6 +325,7 @@ function sommets(c, tampon, nb, echelles, decalage, kFixe = 1) {
     nOs: champs[8]?.fixe ? 3 : (champs[8]?.n ?? champs[7]?.n ?? 0),
   };
 }
+
 const etages = (reg) => ({
   etages: [0xc0, 0xc8, 0xd0, 0xd8, 0xf0, 0xf8].map((r) => ({
     src: reg[r] ?? 0x000f000f,
@@ -322,6 +337,7 @@ const etages = (reg) => ({
   garder: reg[0xe0] ?? 0,
   tampon: reg[0xfd] ?? 0,
 });
+
 const etat = (reg) => ({
   alpha: reg[0x104] ?? 0,
   melange: reg[0x101] ?? 0x01010000,
@@ -369,6 +385,7 @@ function bch(brut) {
   };
   return { b, neuf, dict };
 }
+
 function textures6(brut) {
   const r = {};
   if (brut?.toString("latin1", 0, 3) !== "BCH") return r;
@@ -383,6 +400,7 @@ function textures6(brut) {
   }
   return r;
 }
+
 function modele6(brut) {
   const { b, neuf, dict } = bch(brut);
   const m = dict(0)[0];
@@ -465,7 +483,9 @@ function modele6(brut) {
   }
   return { os, parties };
 }
+
 const CACHES = Symbol("caches");
+
 /** Animations de combat de la génération 6. « i » : rang de l'animation ; on n'en lit que la première image. */
 function pose6(b, i) {
   if (!b || b.length < 16 || i + 1 >= u32(b, 0)) return null;
@@ -555,11 +575,13 @@ function textures7(b) {
       image(b.subarray(0x80, 0x80 + u32(b, 0x18)), u16(b, 0x68), u16(b, 0x6a), F[u16(b, 0x6c)]),
   };
 }
+
 function programme7(b) {
   if (!b || b.length < 0xa0) return null;
   const n = u32(b, 0x70);
   return { nom: texte(b, 0x20, 64), ...etages(commandes(b, 0xc0, n >> 2).reg) };
 }
+
 function modele7(b, programmes) {
   let o = 0x20;
   const saut = () => {
@@ -642,7 +664,6 @@ function modele7(b, programmes) {
     const c = commandes(b, o + 32, nC >> 2);
     const pr = programmes.find((x) => x?.nom === frag);
     mats.push({
-      nom,
       frag,
       ...(pr ?? etages({})),
       nom,
@@ -710,6 +731,7 @@ function modele7(b, programmes) {
   }
   return { os, parties };
 }
+
 function pose7(b) {
   if (!b || b.length < 32 || u32(b, 0) !== 0x60000) return null;
   let sq = 0;
@@ -794,6 +816,7 @@ function squelette(os, pose) {
   };
   return os.map((_, i) => faire(i).m);
 }
+
 /** Applique la pose : rend des triangles dans le monde, avec leurs attributs. */
 function poser({ os, parties }, pose) {
   const repos = squelette(os).map(inverse);
@@ -855,8 +878,10 @@ function rang(table, especes, espece, forme, femelle) {
   const k = forme > 0 ? (f & 4 ? forme + genre : genre) : femelle ? genre : 0;
   return { base: premier, rang: premier + (k < n ? k : 0) };
 }
+
 /** La table compte quatre octets par espèce, plus une ligne de fin, puis deux par modèle. */
 const nombre = (table, n, A) => (table.length - 2 * ((n - A.debut) / A.pas)) / 4 - 1;
+
 function charger(rom, famille, { espece, forme = 0, femelle = false, brillant = false }) {
   const A = ARCHIVES[famille];
   if (!A) return null;
@@ -884,4 +909,5 @@ function charger(rom, famille, { espece, forme = 0, femelle = false, brillant = 
     : modele6(modele[0]);
   return { parties: poser(m, sept ? pose7(anim[0]) : pose6(anim[0], 0)), textures, os: m.os };
 }
+
 module.exports = { charger, image, ARCHIVES, nombre, paquet, rang };

@@ -16,6 +16,7 @@ const fr = lignes(texteFr);
 const en = lignes(texteEn);
 const notes = fr.join("\n");
 const [a, b, c] = require("../package.json").version.split(".").map(Number);
+
 if (genre === "envoyer") {
   const v = JSON.parse(fs.readFileSync(fiche, "utf8"));
   execFileSync(
@@ -36,19 +37,23 @@ if (genre === "envoyer") {
   );
   process.exit(0);
 }
+
 const version = /^\d+\.\d+\.\d+$/.test(genre ?? "")
   ? genre
   : { major: `${a + 1}.0.0`, minor: `${a}.${b + 1}.0`, patch: `${a}.${b}.${c + 1}` }[genre];
+
 if (!version || !fr.length || fr.length !== en.length) {
   console.error(
     'Utilisation : npm run release -- patch|minor|major|1.2.3 "Ce qui change" "What changed"  puis : npm run release -- envoyer',
   );
   process.exit(1);
 }
+
 const run = (l) => {
   console.log("> " + l);
   execSync(l, { stdio: "inherit", cwd: R });
 };
+
 fs.rmSync(fiche, { force: true }); // rien n'est proposé pendant la fabrication
 run(`npm version ${version} --allow-same-version --no-git-tag-version`);
 const fNouveautes = path.join(R, "electron", "lib", "nouveautes.json");

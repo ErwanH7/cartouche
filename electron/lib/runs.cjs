@@ -9,9 +9,11 @@ const dossier = (id) => {
   if (!/^[a-z0-9-]+$/.test(id || "")) throw new Souci("Cette run n'existe pas.");
   return path.join(chemins.runs, id);
 };
+
 const fiche = (id) => path.join(dossier(id), "run.json");
 const dossierUser = (id) => path.join(dossier(id), "user");
 const dossierMod = (id, titre) => path.join(dossierUser(id), "load", "mods", titre);
+
 /** Un état d'Azahar (.cst) ou de melonDS (.mln). Le titre d'un jeu DS est son code de quatre lettres. */
 const fichierEtat = (run, n) =>
   path.join(
@@ -19,6 +21,7 @@ const fichierEtat = (run, n) =>
     "states",
     `${run.titre}.${String(n).padStart(2, "0")}.${run.titre.length === 4 ? "mln" : "cst"}`,
   );
+
 const dossierEtats = (id) => path.join(dossier(id), "emplacements");
 
 function obtenir(id) {
@@ -26,11 +29,14 @@ function obtenir(id) {
   if (!r) throw new Souci("Cette run n'existe plus.");
   return r;
 }
+
 const enregistrer = (run) => {
   ecrire(fiche(run.id), run);
   return run;
 };
+
 const modifier = (id, champs) => enregistrer({ ...obtenir(id), ...champs });
+
 function lister() {
   if (!fs.existsSync(chemins.runs)) return [];
   return fs
@@ -39,6 +45,7 @@ function lister() {
     .map((d) => obtenir(d))
     .sort((a, b) => b.creee - a.creee);
 }
+
 function numeroSuivant(cleJeu) {
   const f = path.join(chemins.base, "compteurs.json");
   const c = lire(f, {});
@@ -46,6 +53,7 @@ function numeroSuivant(cleJeu) {
   ecrire(f, c);
   return c[cleJeu];
 }
+
 const nouvelId = (cleJeu, n) =>
   `${cleJeu}-${String(n).padStart(3, "0")}-${crypto.randomBytes(3).toString("hex")}`;
 
@@ -77,6 +85,7 @@ const RAPIDE = 0;
 const REPRISE = 10;
 const metaEtat = (id, n) => path.join(dossierEtats(id), `${n}.json`);
 const imageEtat = (id, n) => path.join(dossierEtats(id), `${n}.png`);
+
 function emplacements(run) {
   const r = [];
   for (let n = 0; n <= REPRISE; n++) {
@@ -86,6 +95,7 @@ function emplacements(run) {
   }
   return r;
 }
+
 /** Refuse tout état qui ne vient pas exactement de cette run et de ce mod. */
 function verifierEtat(run, n) {
   const m = lire(metaEtat(run.id, n), null);
@@ -94,12 +104,14 @@ function verifierEtat(run, n) {
     throw new Souci("Cette sauvegarde vient d'une autre version randomisée. Elle n'a pas été chargée.");
   return m;
 }
+
 function noterEtat(run, n, png) {
   fs.mkdirSync(dossierEtats(run.id), { recursive: true });
   if (png) fs.writeFileSync(imageEtat(run.id, n), png);
   else fs.rmSync(imageEtat(run.id, n), { force: true });
   ecrire(metaEtat(run.id, n), { run: run.id, mod: run.mod, date: Date.now(), temps: run.temps });
 }
+
 /** Un nom vide rend le nom d'origine. Une nouvelle sauvegarde au même endroit repart sans nom : l'ancien ne voudrait plus rien dire. */
 function renommerEtat(run, n, nom) {
   const m = lire(metaEtat(run.id, n), null);
@@ -112,6 +124,7 @@ function renommerEtat(run, n, nom) {
         .slice(0, 40) || undefined,
   });
 }
+
 function supprimerEtat(run, n) {
   const vers = path.join(dossier(run.id), "supprimes", `${horodatage()}_${n}`);
   fs.mkdirSync(vers, { recursive: true });
@@ -121,6 +134,7 @@ function supprimerEtat(run, n) {
 
 /* ---- Copies de sécurité ---- */
 const COPIES_GARDEES = 10;
+
 /** Copie les sauvegardes d'une run avant d'en commencer une autre. La run elle-même reste en place. */
 function copier(run) {
   const vers = path.join(chemins.copies, `${horodatage()}_${run.id}`);
@@ -140,6 +154,7 @@ function copier(run) {
   for (const d of auto.slice(0, -COPIES_GARDEES))
     fs.rmSync(path.join(chemins.copies, d), { recursive: true, force: true });
 }
+
 /**
  * Efface la partie d'une run terminée (environ 500 Mo) et garde de quoi remplir les statistiques.
  * Le dossier des effets graphiques est un lien vers un dossier commun : on retire le lien, jamais son contenu.
@@ -152,6 +167,7 @@ function alleger(run) {
     fs.rmSync(d, { recursive: true, force: true });
   modifier(run.id, { allegee: true, reprise: false });
 }
+
 /** Les runs IronMon perdues ou abandonnées d'un jeu, sauf la dernière abandonnée : une erreur se rattrape encore. */
 function aAlleger(cle, liste = lister()) {
   const miennes = liste.filter(
@@ -160,6 +176,7 @@ function aAlleger(cle, liste = lister()) {
   const abandonnees = miennes.filter((r) => r.abandonnee && !r.finie).sort((a, b) => b.jouee - a.jouee);
   return [...miennes.filter((r) => r.finie), ...abandonnees.slice(1)];
 }
+
 /** Supprimer = déplacer la run entière dans les copies. Rien n'est effacé. */
 function supprimer(id) {
   const run = obtenir(id);
@@ -179,6 +196,7 @@ function supprimer(id) {
     date: Date.now(),
   });
 }
+
 function supprimees() {
   if (!fs.existsSync(chemins.copies)) return [];
   return fs
@@ -187,11 +205,13 @@ function supprimees() {
     .filter((c) => c.type === "run")
     .reverse();
 }
+
 /** Efface pour de bon les runs déjà supprimées. C'est la seule action de l'appli qui efface une partie. */
 const viderSupprimees = () => {
   for (const c of supprimees())
     fs.rmSync(path.join(chemins.copies, c.dossier), { recursive: true, force: true });
 };
+
 function restaurer(nom) {
   const c = supprimees().find((x) => x.dossier === nom);
   if (!c) throw new Souci("Cette copie n'existe plus.");
@@ -200,6 +220,7 @@ function restaurer(nom) {
   fs.renameSync(path.join(chemins.copies, nom), dossier(c.run));
   fs.rmSync(path.join(dossier(c.run), "copie.json"), { force: true });
 }
+
 module.exports = {
   RAPIDE,
   REPRISE,

@@ -11,6 +11,7 @@ const TYPES = [".png", ".jpg", ".jpeg", ".webp"];
 const siLa = (f) => (fs.existsSync(f) ? f : null);
 const deRom = (cle, genre) => siLa(path.join(dossier, `${cle}-${genre}.png`));
 const perso = (cle) => TYPES.map((t) => siLa(path.join(dossier, `${cle}-perso${t}`))).find(Boolean) ?? null;
+
 /** Dernière image prise dans une partie de ce jeu. */
 function partie(cle, liste = runs.lister(), tempsMin = 0) {
   const l = liste
@@ -23,6 +24,7 @@ function partie(cle, liste = runs.lister(), tempsMin = 0) {
     );
   return l.sort((a, b) => b.date - a.date)[0]?.f ?? null;
 }
+
 /** Le légendaire de chaque jeu, dessiné en grand depuis la ROM : espece-forme. */
 const HEROS = {
   x: "716-0",
@@ -43,6 +45,7 @@ const HEROS = {
   noir2: "646-2",
   blanc2: "646-1",
 };
+
 /** « auto » : le légendaire du jeu. « image » : l'illustration de la ROM, s'il y en a une. */
 function fond(cle, choix, liste) {
   if (HEROS[cle] && (choix === "auto" || (choix === "image" && !deRom(cle, "fond"))))
@@ -62,6 +65,7 @@ function fond(cle, choix, liste) {
     version: Math.trunc(fs.statSync(f).mtimeMs),
   };
 }
+
 function choisirPerso(cle, source) {
   const ext = path.extname(source).toLowerCase();
   if (!TYPES.includes(ext)) throw new Souci("Choisis une image PNG, JPG ou WebP.");
@@ -71,17 +75,21 @@ function choisirPerso(cle, source) {
   for (const t of TYPES) fs.rmSync(path.join(dossier, `${cle}-perso${t}`), { force: true });
   fs.copyFileSync(source, path.join(dossier, `${cle}-perso${ext}`));
 }
+
 const faits = (cle) => fs.existsSync(path.join(dossier, `${cle}.fait`));
+
 /** Logo du jeu dans la langue de l'appli. « logo » tout court : version française plus fine d'Ultra-Soleil et Ultra-Lune. */
 const logoDe = (cle) =>
   (langue.langue() === "en" ? ["logo-en", "logo-fr", "logo"] : ["logo", "logo-fr", "logo-en"])
     .map((g) => deRom(cle, g))
     .find(Boolean) ?? null;
+
 /** Une adresse différente par image, sinon la page garderait l'ancienne en changeant de langue. */
 const versionLogo = (cle) => {
   const f = logoDe(cle);
   return f ? `${path.basename(f, ".png")}-${Math.trunc(fs.statSync(f).mtimeMs)}` : null;
 };
+
 /** Tire les logos de la ROM, une seule fois par jeu. Sans gravité si ça échoue : le nom du jeu reste écrit. @returns {boolean} vrai s'il y a du nouveau */
 function faireLogos({ cle, chemin, console: c = "3ds" }) {
   const fait = path.join(dossier, `${cle}.logos`);
@@ -96,4 +104,5 @@ function faireLogos({ cle, chemin, console: c = "3ds" }) {
   fs.writeFileSync(fait, "");
   return true;
 }
+
 module.exports = { HEROS, logoDe, versionLogo, faireLogos, dossier, deRom, perso, fond, choisirPerso, faits };

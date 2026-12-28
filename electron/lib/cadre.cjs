@@ -10,6 +10,7 @@ const { plan, planDs } = require("./plan.cjs");
 let fil = null;
 let dernierN = 0;
 const attentes = new Map();
+
 /** Les demandes sont faites dans l'ordre. La promesse se tient quand celle-ci est finie. */
 function demander(quoi, x) {
   if (!fil) {
@@ -31,10 +32,12 @@ function demander(quoi, x) {
     fil.postMessage({ n: dernierN, quoi, ...x });
   });
 }
+
 const adresse = (h) => Number(typeof h === "object" ? koffi.address(h) : h);
 
 let c = null; // { fen, voir, visible, parent, jeux: [{ h, z }] }
 const actif = () => !!c;
+
 /** Remet les fenêtres du jeu à leur place si quelque chose a changé. Appelé souvent : ne fait rien quand tout est bon. */
 function poser(forcer) {
   if (!c || c.fen.isDestroyed() || c.fen.isMinimized()) return;
@@ -61,7 +64,9 @@ function poser(forcer) {
   });
   return demander("poser", { parent: c.parent, jeux, forcer: !!forcer });
 }
+
 const voiler = (h) => demander("voiler", { h: adresse(h) });
+
 /** « fenetresDuJeu » : la principale d'abord. « voir » rend la disposition et si la fiche est affichée. Tout reste invisible jusqu'à montrer(). */
 function attacher(fenetresDuJeu, fen, voir) {
   c = {
@@ -74,22 +79,27 @@ function attacher(fenetresDuJeu, fen, voir) {
   fenetresDuJeu.forEach(voiler);
   poser(true);
 }
+
 /** Place d'une fenêtre du jeu, ou null si la disposition ne la montre pas. */
 const zone = (h) => c?.jeux.find((x) => x.h === h)?.z ?? null;
+
 const viser = async () => {
   if (c) await demander("viser", { h: adresse(c.jeux[0].h) });
 };
+
 function montrer() {
   if (!c) return;
   c.visible = true;
   poser(true);
   return viser();
 }
+
 function cacher() {
   if (!c) return;
   c.visible = false;
   return poser(true);
 }
+
 /** À faire avant de fermer l'émulateur : Windows détruit une fenêtre attachée en même temps que son parent. */
 async function detacher() {
   if (!c) return;
@@ -97,9 +107,11 @@ async function detacher() {
   c = null;
   await demander("detacher", { jeux });
 }
+
 const oublier = () => {
   c = null;
 };
+
 module.exports = {
   zone,
   actif,

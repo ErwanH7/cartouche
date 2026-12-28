@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { plan, planDs } from "../electron/lib/plan.cjs";
 import { IRONMON } from "../electron/lib/catalogue.cjs";
 import { t } from "../electron/lib/langue.cjs";
-import { nomEtat, type Question } from "./App";
+import { nomEtat } from "./Sauvegardes";
+import { type Question } from "./pont";
 import { agir, chrono, type Attaque, type Etat, type Fiche, type Tirage, type Reglages } from "./pont";
 import { Choix } from "./Choix";
 import { nomBouton, premier } from "./navigation";
@@ -25,6 +26,7 @@ function useTaille() {
   }, []);
   return x;
 }
+
 export function Partie({
   etat,
   regler,
@@ -74,7 +76,9 @@ const Types = ({ l }: { l: string[] }) => (
     ))}
   </span>
 );
+
 const Boost = ({ n }: { n?: number }) => (n ? <b className={n > 0 ? "plus" : "moins"}>{signe(n)}</b> : null);
+
 /** Une ligne par attaque : type, nom, efficacité, puis PP, puissance et précision en colonnes. */
 function Attaques({
   l,
@@ -134,6 +138,7 @@ function Attaques({
     </table>
   );
 }
+
 /** Le chrono avance ici seconde par seconde ; chaque nouvel état le remet à l'heure exacte. */
 function Chrono({ temps }: { temps: number }) {
   const [plus, setPlus] = useState(0);
@@ -145,6 +150,7 @@ function Chrono({ temps }: { temps: number }) {
   }, [temps]);
   return <span>{chrono(temps + plus)}</span>;
 }
+
 /** Le Pokémon, en 3D ou en petit dessin. L'ancien reste affiché jusqu'à ce que le nouveau soit prêt ; rien ne s'affiche si le jeu ne le donne pas. */
 function Modele({
   jeu,
@@ -182,12 +188,14 @@ function Modele({
     </div>
   );
 }
+
 /** Réduit le texte juste ce qu'il faut quand une fiche chargée (équipe complète, noms longs) dépasse sa place. */
 function cadrer(d: HTMLDivElement | null) {
   if (!d) return;
   d.style.fontSize = "";
   for (let n = 97; n >= 60 && d.scrollHeight > d.clientHeight; n -= 3) d.style.fontSize = n + "%";
 }
+
 const Niveau = ({ n, evolution }: { n: number; evolution: string[] }) => (
   <p className="niv">
     <b>{t`N. ${n}`}</b>
@@ -196,8 +204,10 @@ const Niveau = ({ n, evolution }: { n: number; evolution: string[] }) => (
     )}
   </p>
 );
+
 const MARQUES = ["", "+", "–", "="];
 const NOMS_MARQUES = ["Sans note", "Forte", "Faible", "Moyenne"];
+
 function Adversaire({
   f,
   e,
@@ -258,7 +268,9 @@ function Adversaire({
     </section>
   );
 }
+
 const PLACES = ["à gauche", "au milieu", "à droite"];
+
 /** Quel starter prendre d'après les règles, sans dire lequel c'est. */
 function Starter({ x }: { x: Tirage }) {
   return (
@@ -274,6 +286,7 @@ function Starter({ x }: { x: Tirage }) {
     </div>
   );
 }
+
 function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
   const r = etat.runs.find((x) => x.id === etat.session?.run);
   const style = etat.reglages.images;
@@ -401,8 +414,10 @@ export const LiensRegles = () => (
     </button>
   </p>
 );
+
 const EMPLACEMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const premierLibre = (pris: { n: number }[]) => EMPLACEMENTS.find((n) => !pris.some((e) => e.n === n)) ?? 1;
+
 /** Les réglages qui changent tout de suite, sans quitter la partie. */
 function Parametres({
   etat,
@@ -495,6 +510,7 @@ function Parametres({
     </>
   );
 }
+
 /** Le menu de pause : l'image figée du jeu derrière, Échap ou B pour reprendre. */
 function Menu({
   etat,
@@ -510,7 +526,6 @@ function Menu({
   const s = etat.session!;
   const r = etat.runs.find((x) => x.id === s.run);
   const j = etat.jeux.find((x) => x.cle === r?.jeu);
-  const g = etat.reglages;
   const [n, setN] = useState(() => premierLibre(r?.emplacements ?? []));
   const [parametres, setParametres] = useState(false);
   const [image] = useState(() => `etat://ecran/${Date.now()}`);
@@ -736,6 +751,7 @@ const LISTE: [string, number | null, string][] = [
   ["F7", null, "Inverser les écrans"],
   ["F11", null, "Plein écran"],
 ];
+
 export const Raccourcis = () => (
   <table>
     <thead>

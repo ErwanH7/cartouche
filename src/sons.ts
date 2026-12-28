@@ -8,12 +8,14 @@ let souffleur: AudioBuffer;
 let repos = 0;
 let actif = true;
 let theme = "nuit";
+
 export const reglerSons = (a: boolean, t: string, v: keyof typeof NIVEAUX) => {
   actif = a;
   theme = t;
   niveau = NIVEAUX[v];
   if (ctx) sortie.gain.value = niveau;
 };
+
 function pret() {
   if (!ctx) {
     ctx = new AudioContext();
@@ -31,6 +33,7 @@ function pret() {
   repos = window.setTimeout(() => ctx?.suspend(), 5000);
   return ctx;
 }
+
 const env = (t: number, force: number, montee: number, duree: number) => {
   const g = ctx!.createGain();
   g.gain.setValueAtTime(0.0001, t);
@@ -39,6 +42,7 @@ const env = (t: number, force: number, montee: number, duree: number) => {
   g.connect(sortie);
   return g;
 };
+
 function onde(t: number, type: OscillatorType, f: number, force: number, duree: number, vers = f) {
   const o = ctx!.createOscillator();
   o.type = type;
@@ -48,6 +52,7 @@ function onde(t: number, type: OscillatorType, f: number, force: number, duree: 
   o.start(t);
   o.stop(t + duree + 0.05);
 }
+
 function souffle(t: number, duree: number, de: number, a: number, force: number) {
   const s = ctx!.createBufferSource();
   const f = ctx!.createBiquadFilter();
@@ -59,23 +64,28 @@ function souffle(t: number, duree: number, de: number, a: number, force: number)
   s.connect(f).connect(env(t, force, duree * 0.4, duree));
   s.start(t, Math.random() * 0.4, duree + 0.05);
 }
+
 const metal = (t: number, f: number) =>
   [2093, 3322, 4790].forEach((x, i) => onde(t, "sine", x, f / (i + 1.4), 0.5 - i * 0.09));
+
 const corde = (t: number, f: number, v: number) => {
   onde(t, "triangle", f, v, 0.8);
   onde(t, "sine", f * 2.01, v * 0.35, 0.4);
   onde(t, "sawtooth", f * 1.003, v * 0.12, 0.1);
 };
+
 const bois = (t: number, f: number, v: number, d = 0.22) => {
   onde(t, "sine", f, v, d);
   onde(t, "sine", f * 3.93, v * 0.25, 0.06);
 };
+
 const clac = (t: number) => {
   souffle(t, 0.05, 1800, 700, 1);
   onde(t, "square", 190, 0.35, 0.07, 80);
   souffle(t + 0.09, 0.04, 3200, 1500, 0.8);
   onde(t + 0.09, "sine", 120, 0.9, 0.16, 55);
 };
+
 const SONS: Record<string, Record<Son, (t: number) => void>> = {
   nuit: {
     bouge: (t) => {
@@ -125,6 +135,7 @@ const SONS: Record<string, Record<Son, (t: number) => void>> = {
     },
   },
 };
+
 export function son(quoi: Son) {
   if (!actif) return;
   try {

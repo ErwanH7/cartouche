@@ -2,14 +2,19 @@
 const fs = require("fs");
 const path = require("path");
 const racine = path.join(__dirname, "..");
-const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8");
+const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8").replaceAll("\r\n", "\n");
+
 const fichiers = (d, r) =>
-  fs
-    .readdirSync(path.join(racine, d))
-    .filter((f) => r.test(f))
-    .map((f) => `${d}/${f}`);
+  !fs.existsSync(path.join(racine, d))
+    ? []
+    : fs
+        .readdirSync(path.join(racine, d))
+        .filter((f) => r.test(f))
+        .map((f) => `${d}/${f}`);
+
 /** Le code tient sur plusieurs lignes : on le remet à la suite pour y chercher les textes. */
 const aplatir = (s) => s.replace(/\s*\n\s*/g, " ").replace(/([([]) /g, "$1");
+
 /** Clé d'un gabarit t`…` : chaque ${…} devient {0}, {1}… Les gabarits imbriqués sont relevés à part. */
 function gabarits(s) {
   const cles = [];
@@ -39,9 +44,11 @@ function gabarits(s) {
   }
   return cles;
 }
+
 const chaine = (x) => JSON.parse(`"${x}"`);
 const relever = (s, r) => [...s.matchAll(r)].map((m) => chaine(m[1]));
 const STR = '"((?:[^"\\\\]|\\\\.)*)"';
+
 function textes() {
   const o = new Set();
   const voir = (x) => {
@@ -50,6 +57,7 @@ function textes() {
   for (const f of [
     ...fichiers("src", /\.tsx?$/),
     ...fichiers("electron", /^main\.cjs$/),
+    ...fichiers("electron/appli", /\.cjs$/),
     ...fichiers("electron/lib", /\.cjs$/),
   ]) {
     const s = aplatir(lire(f));
@@ -90,7 +98,9 @@ function textes() {
     lire("src/Randomiser.tsx").match(/const FOURNIS[\s\S]*?\n\]/)[0],
     new RegExp(`(?:nom|aide): ${STR}`, "g"),
   ).forEach(voir);
-  relever(lire("src/pont.ts").match(/const ANCIENS.*/)[0], new RegExp(`: ${STR}`, "g")).forEach(voir);
+  relever(lire("src/pont.ts").match(/const ANCIENS[\s\S]*?;\n/)[0], new RegExp(`: ${STR}`, "g")).forEach(
+    voir,
+  );
   const c = JSON.parse(lire("electron/lib/catalogue.json"));
   c.conflits.forEach((x) => voir(x.texte));
   for (const g of c.categories) {
@@ -136,11 +146,14 @@ function textes() {
   ["mort", "run", "changement"].forEach(voir);
   return [...o];
 }
+
 const manquants = () => {
   const en = JSON.parse(lire("electron/lib/en.json"));
   return textes().filter((x) => !Object.hasOwn(en, x));
 };
+
 module.exports = { textes, manquants };
+
 if (require.main === module)
   console.log(
     manquants()

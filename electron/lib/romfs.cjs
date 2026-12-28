@@ -1,6 +1,7 @@
 // Lit des fichiers dans la ROM du joueur, sans jamais y écrire et sans la charger entière : NCSD, NCCH, RomFS, puis archives GARC.
 const fs = require("fs");
 const UNITE = 0x200;
+
 class Rom {
   constructor(chemin) {
     this.chemin = chemin;
@@ -98,6 +99,7 @@ class Rom {
     return g;
   }
 }
+
 /** Décompression LZ11 de Nintendo. Rend le bloc d'origine si ce n'en est pas un. */
 function lz11(s) {
   let taille = s.readUInt32LE(0) >>> 8;
@@ -142,4 +144,5 @@ function lz11(s) {
   }
   return r;
 }
+
 module.exports = { Rom, lz11 };

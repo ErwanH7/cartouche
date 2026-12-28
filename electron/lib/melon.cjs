@@ -12,7 +12,6 @@ const volume = require("./volume.cjs");
 const touches = require("./touches.cjs");
 const memoire = require("./memoire-ds.cjs");
 const { png } = require("./rendu.cjs");
-const { planDs } = require("./plan.cjs");
 const { attendre } = require("./util.cjs");
 
 /** Raccourcis de melonDS sur F13 à F24, absentes des claviers : seul Cartouche peut les envoyer. [code Windows, code Qt] */
@@ -23,6 +22,7 @@ const TROIS = F(20);
 const PLEIN = F(24);
 const F8 = 0x77;
 const PLACE = 8;
+
 /** Code Windows d'une touche du clavier, connue par son code Qt. */
 const VERS_WINDOWS = {
   16777235: 0x26,
@@ -43,9 +43,12 @@ const VERS_WINDOWS = {
   16777239: 0x22,
   32: 0x20,
 };
+
 const versWindows = (code) =>
   VERS_WINDOWS[code] ?? fenetre.codeDe(code >= 65 && code <= 90 ? code + 32 : code);
+
 const LANGUES = { fr: 2, en: 1 };
+
 /** melonDS n'ouvre pas de micro, ne met pas en pause hors du premier plan et n'écrit rien par-dessus l'image. */
 function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr" }, dossier) {
   const t = touches.completer(choix);
@@ -104,7 +107,9 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     ...fenetreDs(1),
   };
 }
+
 const DECIMAUX = new Set(["TargetFPS", "FastForwardFPS", "SlowmoFPS"]);
+
 const toml = (r) =>
   Object.entries(r)
     .map(
@@ -123,6 +128,7 @@ function suivreNom(dossier, base) {
   const l = fs.readdirSync(dossier).filter((x) => x.endsWith(".sav"));
   if (!fs.existsSync(f) && l.length === 1) fs.renameSync(path.join(dossier, l[0]), f);
 }
+
 const appuyer = async (moi, [vk], ms = 110) => {
   const h = moi.fenetres?.[0];
   if (!h) return;
@@ -131,8 +137,10 @@ const appuyer = async (moi, [vk], ms = 110) => {
   fenetre.presser(h, vk, false);
   await attendre(40);
 };
+
 /** Les raccourcis se suivent un par un : melonDS ne voit pas deux appuis dans la même image. */
 const enFile = (moi, f) => (moi.file = (moi.file ?? Promise.resolve()).then(f).catch(() => {}));
+
 /** Deux bascules, x2 et x3. La seconde l'emporte quand les deux sont mises. */
 const accorder = (moi) =>
   enFile(moi, async () => {
@@ -143,6 +151,7 @@ const accorder = (moi) =>
     if (de !== 1) await appuyer(moi, de === 2 ? DEUX : TROIS);
     if (v !== 1) await appuyer(moi, v === 2 ? DEUX : TROIS);
   });
+
 const transit = (moi) => path.join(runs.dossierUser(moi.run.id), "melon", `${moi.base}.ml${PLACE}`);
 
 /** Colle l'image de chaque écran à sa place, sans la fiche. */
@@ -167,6 +176,7 @@ function composer(images) {
   });
   return png({ l, h: g.h, px });
 }
+
 const visible = (x) => !!x;
 
 module.exports = {

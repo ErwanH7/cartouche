@@ -2,9 +2,11 @@
 const koffi = require("koffi");
 const ole = koffi.load("ole32.dll");
 const CoInitializeEx = ole.func("int __stdcall CoInitializeEx(void* r, uint32_t m)");
+
 const CoCreateInstance = ole.func(
   "int __stdcall CoCreateInstance(uint8_t* c, void* o, uint32_t ctx, uint8_t* i, _Out_ void** p)",
 );
+
 const guid = (s) => {
   const [a, b, c, d, e] = s.split("-");
   const r = Buffer.alloc(16);
@@ -14,11 +16,13 @@ const guid = (s) => {
   Buffer.from(d + e, "hex").copy(r, 8);
   return r;
 };
+
 const ENUM = guid("bcde0395-e52f-467c-8e3d-c4579291692e");
 const I_ENUM = guid("a95664d2-9614-4f35-a746-de8db63617e6");
 const I_GESTION = guid("77aa99a0-1bd6-484f-8bc7-2c654c9a9b6f");
 const I_SESSION = guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d");
 const I_VOLUME = guid("87ce5498-68d6-44e5-9215-6da47ef883d8");
+
 const P = {
   un: koffi.proto("int __stdcall ComObjet(void* t, _Out_ void** r)"),
   demander: koffi.proto("int __stdcall ComDemander(void* t, uint8_t* i, _Out_ void** r)"),
@@ -33,19 +37,23 @@ const P = {
   niveau: koffi.proto("int __stdcall ComNiveau(void* t, float v, void* c)"),
   muet: koffi.proto("int __stdcall ComMuet(void* t, bool v, void* c)"),
 };
+
 /** Appelle la fonction n° « i » d'un objet de Windows. */
 function appeler(o, i, proto, ...args) {
   const table = koffi.decode(o, "void*");
   const f = koffi.decode(table, i * 8, "void*");
   return koffi.call(f, proto, o, ...args);
 }
+
 function sortie(o, i, proto, ...args) {
   const r = [null];
   const e = appeler(o, i, proto, ...args, r);
   if (e < 0 || r[0] === null) throw new Error("Son : " + (e >>> 0).toString(16));
   return r[0];
 }
+
 const rendre = (o) => appeler(o, 2, P.rendre);
+
 /** « v » de 0 à 1. Rend vrai si le programme a bien une sortie de son à régler. */
 function regler(pid, v, muet) {
   if (process.env.CARTOUCHE_MUET) muet = true; // pendant les essais, rien ne remet le son
@@ -90,4 +98,5 @@ function regler(pid, v, muet) {
       } catch {}
   }
 }
+
 module.exports = { regler };

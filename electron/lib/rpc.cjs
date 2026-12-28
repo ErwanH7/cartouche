@@ -6,6 +6,7 @@ const PORT = 45987;
 const VERSION = 2;
 const TETE = 16;
 const MORCEAU = 32 * 1024;
+
 const T = {
   ReadMemory: 1,
   WriteMemory: 2,
@@ -62,6 +63,7 @@ async function mesures() {
     return null;
   }
 }
+
 // Pas de renvoi pour ces demandes : un doublon referait l'action.
 const accepte = (d) => d.length >= 4 && d.readUInt32LE(0) === 1;
 const sauverEtat = async (n) => accepte(await demander(T.SaveState, n, 0, { delai: 20000 }));
@@ -81,6 +83,7 @@ async function capture(echelle = 0) {
   }
   return Buffer.concat(blocs);
 }
+
 /** Programme à lire : il faut le désigner une fois par lancement. */
 async function choisirProcessus(titre) {
   const d = await demander(T.ProcessList, 0, 64, { essais: 3 });
@@ -93,6 +96,7 @@ async function choisirProcessus(titre) {
     }
   return false;
 }
+
 /** Lit la mémoire du jeu. Une lecture se répète sans risque, d'où les nouveaux essais. */
 async function lireMemoire(adresse, taille) {
   const blocs = [];
@@ -107,6 +111,8 @@ async function lireMemoire(adresse, taille) {
   }
   return Buffer.concat(blocs);
 }
+
 const ecrireMemoire = (adresse, donnees) =>
   demander(T.WriteMemory, adresse, donnees.length, { suite: donnees });
+
 module.exports = { choisirProcessus, lireMemoire, ecrireMemoire, mesures, sauverEtat, chargerEtat, capture };

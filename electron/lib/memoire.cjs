@@ -7,6 +7,7 @@ const DEBUT = 8;
 const FIN = DEBUT + 4 * BLOC;
 const PK = 232;
 const COMPLET = 260;
+
 /** Ordre des quatre blocs selon la clé du Pokémon : place de A, B, C et D dans les données mélangées. */
 const ORDRES = [
   "0123",
@@ -34,6 +35,7 @@ const ORDRES = [
   "2310",
   "3210",
 ];
+
 function chiffre(b, de, a, graine) {
   let s = graine;
   for (let i = de; i + 1 < a; i += 2) {
@@ -41,6 +43,7 @@ function chiffre(b, de, a, graine) {
     b.writeUInt16LE(b.readUInt16LE(i) ^ (s >>> 16), i);
   }
 }
+
 /** Déchiffre un Pokémon (format des générations 6 et 7). Rend null si l'emplacement est vide ou en cours d'écriture. */
 function dechiffrer(brut) {
   const cle = brut.readUInt32LE(0);
@@ -58,6 +61,7 @@ function dechiffrer(brut) {
   const espece = r.readUInt16LE(8);
   return somme === r.readUInt16LE(6) && espece > 0 && espece <= 807 ? r : null;
 }
+
 /** Champs utiles à la fiche. */
 function decrire(r) {
   const u16 = (i) => r.readUInt16LE(i);
@@ -88,17 +92,21 @@ function decrire(r) {
       : {}),
   };
 }
+
 /** « equipe » : premier emplacement. Combat, génération 7 : une seule liste, les adversaires à partir de la place 12. Génération 6 : une liste par sorte de combat, les adversaires juste après l'équipe. */
 const SIX = { pas: 580, tout: 24, boosts: 0xf8, attaques: 0x10a };
 const SEPT = { pas: 0x330, tout: 18, boosts: 0x1de, attaques: 0x1f0, rang: 12 };
+
 const JEUX = {
   xy: { equipe: 0x8ce1ce8, combat: { ...SIX, listes: [0x8203ed4, 0x82059e4] } },
   oras: { equipe: 0x8cf727c, combat: { ...SIX, listes: [0x8204200, 0x8205d10] } },
   sm: { equipe: 0x34195e10, combat: { ...SEPT, listes: [0x3000975c] } },
   usum: { equipe: 0x33f7fa44, combat: { ...SEPT, listes: [0x3000975c] } },
 };
+
 // En mémoire, 112 octets propres au jeu séparent le Pokémon de ses statistiques d'équipe.
 const STATS = PK + 112;
+
 const extraire = (b, i) =>
   dechiffrer(
     Buffer.concat([
@@ -106,6 +114,7 @@ const extraire = (b, i) =>
       b.subarray(i * PLACE + STATS, i * PLACE + STATS + COMPLET - PK),
     ]),
   );
+
 async function equipe(famille) {
   const b = await rpc.lireMemoire(JEUX[famille].equipe, PLACE * 6);
   return [0, 1, 2, 3, 4, 5]
@@ -113,6 +122,7 @@ async function equipe(famille) {
     .filter(Boolean)
     .map(decrire);
 }
+
 /** Un Pokémon au combat, ou null si la place est vide. Après un combat, le jeu réutilise cette mémoire : tout ce qui est invraisemblable est écarté. */
 function combattant(b, i, c) {
   const p = b.subarray(i * c.pas, (i + 1) * c.pas);
@@ -151,6 +161,7 @@ function combattant(b, i, c) {
     attaques,
   };
 }
+
 /** Trie les places lues : les miennes suivent l'ordre de l'équipe, puis viennent les adversaires. null si aucun combat n'est en cours. */
 function trier(b, c, equipe) {
   const l = Array.from({ length: Math.floor(b.length / c.pas) }, (_, i) => combattant(b, i, c));
@@ -167,6 +178,7 @@ function trier(b, c, equipe) {
   for (let i = debut; i < l.length && eux.length < 6 && l[i] && !premier(l[i]); i++) eux.push(l[i]);
   return eux.length ? { moi: l.slice(0, n), eux } : null;
 }
+
 async function combat(famille, equipe) {
   const c = JEUX[famille].combat;
   if (!c || !equipe.length) return null;
@@ -176,4 +188,5 @@ async function combat(famille, equipe) {
   }
   return null;
 }
+
 module.exports = { ORDRES, chiffre, combat, trier, JEUX, dechiffrer, decrire, extraire, equipe };

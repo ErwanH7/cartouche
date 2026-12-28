@@ -21,6 +21,7 @@ function ouvrir(pid, code) {
   processus.fermer(p);
   return null;
 }
+
 /** Déchiffre un Pokémon des générations 4 et 5. Rend null si l'emplacement est vide ou en cours d'écriture. */
 function dechiffrer(brut) {
   const pid = brut.readUInt32LE(0);
@@ -40,6 +41,7 @@ function dechiffrer(brut) {
   const niveau = r[0x8c];
   return s === somme && espece > 0 && espece < 650 && niveau > 0 && niveau <= 100 ? r : null;
 }
+
 function decrire(r, gen) {
   const u16 = (i) => r.readUInt16LE(i);
   const pid = r.readUInt32LE(0);
@@ -65,10 +67,12 @@ function decrire(r, gen) {
     stats: [0x90, 0x92, 0x94, 0x98, 0x9a, 0x96].map(u16),
   };
 }
+
 const maxPp = (a, donnees) => {
   const d = donnees?.attaques[a.id];
   return d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp;
 };
+
 /** Un Pokémon hors du terrain, comme un combattant sans changement de statistiques. */
 const enReserve = (p, donnees) => ({
   pid: p.pid,
@@ -84,6 +88,7 @@ const enReserve = (p, donnees) => ({
   boosts: [0, 0, 0, 0, 0, 0, 0],
   attaques: p.attaques.map((a) => ({ id: a.id, pp: a.pp, ppMax: maxPp(a, donnees) })),
 });
+
 const plausible = (c) =>
   c.espece > 0 &&
   c.espece < 650 &&
@@ -94,6 +99,7 @@ const plausible = (c) =>
   c.niveau <= 100 &&
   c.boosts.every((x) => x >= -6 && x <= 6) &&
   c.attaques.length > 0;
+
 /** Range les adversaires avec leur « actif » ; null si rien ne tient debout. */
 function monter(equipe, miens, eux, moiActif, euxActif) {
   const moi = equipe.map((p) => miens.find((x) => x.pid === p.pid));
@@ -133,8 +139,10 @@ const QUATRE = {
     sacCombat: 0x46ad8,
   },
 };
+
 const POKE4 = 236;
 const STRUCT = 0xc0;
+
 function quatre(j, lire) {
   let base = 0;
   const u32 = (a) => lire(a, 4).readUInt32LE(0);
@@ -215,6 +223,7 @@ function quatre(j, lire) {
     places: () => ({ base }),
   };
 }
+
 const poche = (b) =>
   Array.from({ length: b.length >> 2 }, (_, i) => ({
     id: b.readUInt16LE(i * 4),
@@ -226,8 +235,10 @@ const CINQ = {
   nb: { equipe: 0x2349b4, combat: 0x269838, sac: 0x234784 },
   nb2: { pointeur: 0x24, equipe: 0x19728, combat: 0x526a8, sac: 0x194f8 },
 };
+
 const POKE5 = 220;
 const CASES = 48 + 64;
+
 function cinq(j, lire) {
   let ici = 0;
   const ram = (a) => a >= 0x02000000 && a < 0x02400000;
@@ -315,6 +326,8 @@ function cinq(j, lire) {
     places: () => ({ equipe: ici, combat: vers(j.combat) }),
   };
 }
+
 const creer = (famille, lire) =>
   generation(famille) === 4 ? quatre(QUATRE[famille], lire) : cinq(CINQ[famille], lire);
+
 module.exports = { ouvrir, creer, dechiffrer, decrire };

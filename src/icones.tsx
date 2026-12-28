@@ -11,6 +11,7 @@ const T: Record<string, string> = {
   theme: "M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16",
   quitter: "M12 4v8M7.500 6.800a7 7 0 1 0 9 0",
 };
+
 export const Icone = ({ n }: { n: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={"icone i-" + n}>
     <path d={T[n]} />

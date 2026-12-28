@@ -5,6 +5,7 @@ const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui });
 const epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui });
 const ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
+
 const BOSS = {
   dp: [
     arene(1, "Pierrick", 0xf6),
@@ -116,10 +117,13 @@ const BOSS = {
     ligue("Tili", 489, 153, 149, 156, 494, 495, 496),
   ],
 };
+
 const demande = (famille) => BOSS[famille].map((b) => b.qui.join("+")).join(";");
+
 /** La limite ne redescend jamais, même si le combat suivant est plus facile. */
 function limites(niveaux) {
   let m = 0;
   return niveaux.map((n) => (m = Math.min(100, Math.max(m, n))));
 }
+
 module.exports = { BOSS, demande, limites };

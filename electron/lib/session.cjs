@@ -15,9 +15,11 @@ const { t } = require("./langue.cjs");
 const ev = new EventEmitter();
 let s = null; // { run, pilote, proc, pret, occupe, finVoulue, menu, image, dispo, inverse, attente }
 let hote = null; // { fen, fiche(run) } : la fenêtre qui accueille le jeu. Absente dans les essais du moteur.
+
 const accueillir = (h) => {
   hote = h;
 };
+
 const piloteDe = (run) => (rom.consoleDe(run.jeu) === "ds" ? melon : azahar);
 
 /** Relie le dossier de données de l'émulateur à la run : il ne voit alors qu'elle. */
@@ -35,6 +37,7 @@ function brancher(run, pilote = piloteDe(run)) {
   if (fs.realpathSync(lien).toLowerCase() !== fs.realpathSync(cible).toLowerCase())
     throw new Souci("Impossible d'isoler la run. Le jeu n'a pas été lancé, pour protéger tes sauvegardes.");
 }
+
 const dejaOuvert = (exe) =>
   new Promise((ok) =>
     execFile(
@@ -100,6 +103,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   integrer(moi);
   suivre(moi, etat);
 }
+
 /** Dès que les fenêtres de l'émulateur existent, elles entrent dans celle de Cartouche, invisibles jusqu'au début du jeu. */
 async function integrer(moi) {
   while (hote && s === moi) {
@@ -173,6 +177,7 @@ const enPause = async () => {
   const m = s && (await s.pilote.mesures(s));
   return !!m && !m.marche;
 };
+
 const refuserPause = async () => {
   if (await enPause()) throw new Souci("Le jeu est en pause. Reprends-le avec F4, puis recommence.");
 };
@@ -192,7 +197,9 @@ async function horsMenu(action, { rester }) {
     }
   }
 }
+
 const basculerPause = () => s.pilote.pause(s);
+
 /** L'émulateur n'écoute ses touches qu'au premier plan : on le vise, on envoie ce qui attendait, puis on lève la pause. */
 async function reveiller() {
   const moi = s;
@@ -211,6 +218,7 @@ async function reveiller() {
     await attendre(120);
   }
 }
+
 /** Le menu par-dessus le jeu : image figée, pause, puis la fenêtre du jeu s'efface. */
 async function ouvrirMenu() {
   const moi = s;
@@ -228,6 +236,7 @@ async function ouvrirMenu() {
   ev.emit("maj");
   return true;
 }
+
 async function reprendre() {
   const moi = s;
   if (!moi?.menu) return;
@@ -237,6 +246,7 @@ async function reprendre() {
   moi.menu = false;
   ev.emit("maj");
 }
+
 /** Passe d'une disposition des écrans à la suivante. */
 function changerDisposition() {
   const l = Object.keys(qt.DISPOSITIONS);
@@ -247,11 +257,13 @@ function changerDisposition() {
   ev.emit("maj");
   return v;
 }
+
 /** L'émulateur ne sait que passer à la disposition suivante : on avance jusqu'à la bonne. */
 function choisirDisposition(voulue) {
   if (!s?.pret || !Object.hasOwn(qt.DISPOSITIONS, voulue)) return;
   while (s.dispo !== voulue) changerDisposition();
 }
+
 /** Échange les deux écrans. */
 function inverser() {
   if (!s?.pret) return;
@@ -262,6 +274,7 @@ function inverser() {
 }
 
 const sauver = (n) => horsMenu(() => ecrireEtat(n), { rester: true });
+
 async function charger(n) {
   if (s) runs.verifierEtat(s.run, n);
   await horsMenu(() => lireEtat(n), { rester: false });
@@ -271,6 +284,7 @@ async function charger(n) {
     ev.emit("maj");
   }
 }
+
 async function ecrireEtat(n) {
   return seul(async (moi) => {
     await refuserPause();
@@ -305,6 +319,7 @@ async function ecrireEtat(n) {
     ev.emit("maj");
   });
 }
+
 async function lireEtat(n) {
   return seul(async (moi) => {
     await refuserPause();
@@ -316,6 +331,7 @@ async function lireEtat(n) {
     if (!bon) throw new Souci(t`${moi.pilote.nom} a refusé de charger cette sauvegarde.`);
   });
 }
+
 async function capturer(dossier) {
   if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
   await refuserPause();
@@ -338,16 +354,19 @@ const envoyer = (quoi, ...args) => {
   if (moi.menu) return void moi.attente.push(f);
   if (f() === false) throw new Souci("La fenêtre du jeu est introuvable.");
 };
+
 function mettreSon(actif) {
   if (!s?.pret || s.muet === !actif || process.env.CARTOUCHE_MUET) return;
   envoyer("son", actif);
   s.muet = !actif;
 }
+
 function mettreVolume(volume) {
   if (!s) return;
   s.volume = volume;
   if (s.pret && !process.env.CARTOUCHE_MUET) envoyer("volume");
 }
+
 function changerVitesse(v = (s?.vitesse % 3) + 1) {
   if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
   const avant = s.vitesse;
@@ -356,14 +375,17 @@ function changerVitesse(v = (s?.vitesse % 3) + 1) {
   ev.emit("maj");
   return v;
 }
+
 const pause = () => {
   if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
   envoyer("pause");
 };
+
 /** Boutons de manette tenus, lus par la page. Rien ne passe pendant le menu. */
 const boutons = (masque) => {
   if (s?.pret) s.pilote.boutons(s, s.menu ? 0 : masque);
 };
+
 /** De quoi lire l'équipe, le combat et le sac dans la mémoire du jeu, ou null. */
 const memoire = async (famille) => (s?.pret ? s.pilote.memoire(s, famille) : null);
 
@@ -397,6 +419,7 @@ async function quitter({ reprise = true } = {}) {
   for (let i = 0; i < 60 && s === moi; i++) await attendre(250);
   if (s === moi) moi.proc.kill();
 }
+
 const courante = () =>
   s && {
     run: s.run.id,
@@ -412,7 +435,9 @@ const courante = () =>
     inverse: s.inverse,
     console: s.pilote.ds ? "ds" : "3ds",
   };
+
 const image = () => s?.image ?? null;
+
 module.exports = {
   accueillir,
   ouvrirMenu,

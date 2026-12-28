@@ -41,6 +41,7 @@ const outils = {
     temoin: "UPR-FVX.jar",
   },
 };
+
 for (const [id, o] of Object.entries(outils)) {
   o.dossier = () => path.join(chemins.outils, `${id}-${o.version}`);
   o.pret = () => fs.existsSync(path.join(o.dossier(), o.temoin));
@@ -81,6 +82,7 @@ async function telecharger(o, zip, avance) {
 
 /** « console » : 3ds ou ds. Un émulateur n'est téléchargé que si un jeu en a besoin. */
 const utile = (o, console_) => !o.pour || o.pour === console_;
+
 async function installer(avance, console_) {
   for (const [id, o] of Object.entries(outils)) {
     if (!utile(o, console_) || o.pret()) continue;
@@ -115,6 +117,7 @@ async function installer(avance, console_) {
     }
   }
 }
+
 module.exports = {
   outils,
   installer,

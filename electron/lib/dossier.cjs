@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const rom = require("./rom.cjs");
 const { Souci } = require("./util.cjs");
 const { t } = require("./langue.cjs");
+
 const CONSOLES = [
   ["3ds", "3DS"],
   ["switch", "Switch"],
@@ -12,6 +13,7 @@ const CONSOLES = [
   ["gba", "GBA"],
   ["gb", "Game Boy"],
 ];
+
 const EXTENSIONS = {
   ".3ds": "3ds",
   ".cci": "3ds",
@@ -24,9 +26,11 @@ const EXTENSIONS = {
   ".nsp": "switch",
   ".xci": "switch",
 };
+
 const ARCHIVES = new Set([".zip", ".7z", ".rar"]);
 const MAX = 100000;
 const PROFONDEUR = 12;
+
 /** Trois premières lettres du code du jeu, relevées dans UPR FVX. La quatrième est la langue. */
 const CODES = {
   gba: {
@@ -38,12 +42,14 @@ const CODES = {
   },
   gb: { AAU: "Pokémon Or", AAX: "Pokémon Argent", BYT: "Pokémon Cristal", BXT: "Pokémon Cristal" },
 };
+
 const TITRES = [
   ["POKEMON RED", "Pokémon Rouge"],
   ["POKEMON GREEN", "Pokémon Vert"],
   ["POKEMON BLUE", "Pokémon Bleu"],
   ["POKEMON YEL", "Pokémon Jaune"],
 ];
+
 const POKEMON = /pok[eé]mon/i;
 const ordre = [...Object.values(CODES.gba), ...TITRES.map((x) => x[1]), ...Object.values(CODES.gb)];
 
@@ -56,6 +62,7 @@ function entete(fichier, n) {
     fs.closeSync(fd);
   }
 }
+
 /** « Pokemon_X (Europe) [b1].nds » devient « Pokémon X ». */
 const deFichier = (f) =>
   path
@@ -65,6 +72,7 @@ const deFichier = (f) =>
     .replace(/\s+/g, " ")
     .trim()
     .replace(POKEMON, "Pokémon");
+
 /** Nom d'un jeu que Cartouche ne lance pas encore, ou null si ce n'est pas un Pokémon. */
 function nommer(fichier, console_) {
   const nom = path.basename(fichier);
@@ -88,7 +96,9 @@ function nommer(fichier, console_) {
       ? { nom: deFichier(fichier), connu: false }
       : null;
 }
+
 const cleDe = (c, f) => `${c}-${crypto.createHash("sha256").update(f).digest("hex").slice(0, 12)}`;
+
 async function* fichiers(dossier) {
   const pile = [[dossier, 0]];
   let vus = 0;
@@ -111,6 +121,7 @@ async function* fichiers(dossier) {
     }
   }
 }
+
 /** @returns {{ roms: object[], autres: { cle: string, console: string, nom: string, chemin: string }[], soucis: { fichier: string, texte: string }[], ignores: number, archives: number, doubles: number }} */
 async function parcourir(dossier) {
   const r = { roms: [], autres: [], soucis: [], ignores: 0, archives: 0, doubles: 0 };
@@ -169,4 +180,5 @@ async function parcourir(dossier) {
   r.autres.sort((a, b) => k(a) - k(b) || rang(a) - rang(b) || a.nom.localeCompare(b.nom));
   return r;
 }
+
 module.exports = { CONSOLES, CODES, TITRES, parcourir, deFichier };

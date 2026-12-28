@@ -24,7 +24,7 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 3. Si tu veux, « Régler en détail » ouvre tous les réglages, par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
 4. « Créer la run et jouer ».
 
-La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes.
+La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf une run IronMon terminée : voir « Le disque se remplit ».
 
 ## Garder tes réglages
 
@@ -73,7 +73,7 @@ Cartouche se souvient de chaque espèce croisée pendant la run : combien de foi
 
 Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
 
-Elle s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, « Cacher la fiche ». Une run créée avant la version 1.3.0 affiche une fiche réduite.
+Elle s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, Paramètres. Une run créée avant la version 1.3.0 affiche une fiche réduite.
 
 Dans Options, « Images des Pokémon » choisit entre la 3D et la 2D. En 3D, l'image du Pokémon est son vrai modèle, tiré de ta cartouche : sexe, forme et couleurs chromatiques compris. La première fois, elle met environ une seconde à apparaître. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
 
@@ -113,18 +113,18 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 
 ## En jeu
 
-Échap met la partie en pause et ouvre le menu de Cartouche par-dessus : sauvegardes, vitesse, son, nouvelle tentative, retour à l'accueil. Échap encore pour reprendre.
+Échap met la partie en pause et ouvre le menu de Cartouche par-dessus : sauvegardes, nouvelle tentative, retour à l'accueil. « Paramètres » y règle le son, le volume, la vitesse, les écrans et la fiche sans quitter la partie. Échap encore pour reprendre.
 
 | Action | Clavier | Manette (en tenant Select) |
 | --- | --- | --- |
 | Compter une mort | F2 | Croix bas |
 | Boss battu, limite suivante | Maj + F2 | Croix haut |
-| Couper ou remettre le son | F3 | A |
-| Pause | F4 | B |
-| Sauvegarde rapide | F5 | R |
-| Vitesse x1, x2, x3 | F6 | X |
-| Capture | F8 | Y |
-| Chargement rapide | F9 | L |
+| Couper ou remettre le son | F3 | B |
+| Pause | F4 | A |
+| Sauvegarde rapide | F5 | RB |
+| Vitesse x1, x2, x3 | F6 | Y |
+| Capture | F8 | X |
+| Chargement rapide | F9 | LB |
 | Menu du jeu | Échap | Start |
 | Nouvelle tentative (deux fois) | Maj + F1 | Croix droite |
 | Retour à l'accueil | F1 | |
@@ -132,7 +132,7 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 | Changer la disposition des écrans | F10 | |
 | Plein écran | F11 | |
 
-Les touches de la console se changent dans Options.
+Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Paramètres montre ceux de ta manette (PlayStation et Nintendo aussi). Les touches de la console se changent dans Options.
 
 ## Pour tes vidéos
 
@@ -147,6 +147,6 @@ Les touches de la console se changent dans Options.
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
 - **Le jeu rame.** Dans Options, « Image du jeu », baisse la résolution, puis les contours lisses.
-- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
+- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Quand tu commences une nouvelle run, Cartouche efface les parties IronMon perdues et les tentatives abandonnées, sauf la dernière. Leurs statistiques restent. Les autres runs ne sont jamais effacées toutes seules : supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
 Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.

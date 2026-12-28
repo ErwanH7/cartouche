@@ -1,14 +1,17 @@
 // Dessine un modèle dans une image fixe à fond transparent. Tout se fait au processeur, une seule fois par Pokémon : rien ne tourne pendant la partie.
 const zlib = require("zlib");
+
 const norme = (v) => {
   const l = Math.hypot(...v) || 1;
   return v.map((x) => x / l);
 };
+
 const borne = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 /** Façons de mélanger une couleur à celle qui est derrière, dans l'ordre de la puce graphique. */
 const ZERO = () => 0;
 const UN = () => 1;
+
 const FACTEURS = [
   ZERO,
   UN,
@@ -29,6 +32,7 @@ function repere(t) {
     t.sy * (s * u + c * v + 0.5 * (1 - s - c) - t.ty),
   ];
 }
+
 const replier = (x, genre) =>
   genre === 2
     ? x - Math.floor(x)
@@ -39,6 +43,7 @@ const replier = (x, genre) =>
         : x > 1
           ? 1
           : x;
+
 function lireTexture(im, u, v, gu, gv, r, o) {
   const { l, h, px } = im;
   const x = replier(u, gu) * l - 0.5;
@@ -63,6 +68,7 @@ function lireTexture(im, u, v, gu, gv, r, o) {
       px[(yb + xa) * 4 + k] * c +
       px[(yb + xb) * 4 + k] * d;
 }
+
 /** Les six étages de couleur de la console. Le rouge, le vert ou le bleu pris seuls dans la couleur principale règlent des effets animés, laissés au repos. « s » : sources, quatre nombres chacune ; 13 = réserve, 14 = constante, 15 = étage précédent. */
 function preparer(mat) {
   const octets = (c) => [c & 255, (c >>> 8) & 255, (c >>> 16) & 255, c >>> 24].map((x) => x / 255);
@@ -137,6 +143,7 @@ function preparer(mat) {
     }
   };
 }
+
 /** « tour » et « hauteur » : angles de vue. Rend { l, h, px } en RVBA, recadré sur le modèle et réduit. */
 function dessiner({ parties, textures }, options = {}) {
   const { taille = 384, finesse = 2, tour = 0.6, hauteur = 0.16, cadre } = options;
@@ -366,6 +373,7 @@ function dessiner({ parties, textures }, options = {}) {
     }
   return { l, h, px: fin };
 }
+
 /** Écrit une image PNG en RVBA. */
 function png({ l, h, px }) {
   const bloc = (nom, d) => {
@@ -390,4 +398,5 @@ function png({ l, h, px }) {
     bloc("IEND", Buffer.alloc(0)),
   ]);
 }
+
 module.exports = { dessiner, png };

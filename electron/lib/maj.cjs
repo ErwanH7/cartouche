@@ -25,6 +25,7 @@ function plusRecent(a, b) {
   for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 }
+
 function creer({ version, installee, quitter, change }) {
   let etat = { version: null, notes: "", phase: "repos", part: 0, vuLe: 0 };
   let source = null;
@@ -129,9 +130,11 @@ function creer({ version, installee, quitter, change }) {
   }
   return { verifier, installer, etat: () => etat };
 }
+
 const nettoyer = () => {
   try {
     fs.rmSync(TRAVAIL, { recursive: true, force: true });
   } catch {}
 };
+
 module.exports = { creer, nettoyer, plusRecent, DEPOT };

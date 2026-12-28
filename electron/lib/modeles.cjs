@@ -6,6 +6,7 @@ const { Worker, isMainThread, parentPort } = require("worker_threads");
 const VERSION = 1;
 const TAILLE = 420;
 const GRAND = 1300;
+
 function dessinerVers(rom, famille, quoi, sortie) {
   const { Rom } = require("./romfs.cjs");
   const { charger } = require("./modele.cjs");
@@ -26,6 +27,7 @@ function dessinerVers(rom, famille, quoi, sortie) {
     r.fermer();
   }
 }
+
 if (!isMainThread && parentPort)
   parentPort.on("message", ({ n, args }) => {
     try {
@@ -35,12 +37,14 @@ if (!isMainThread && parentPort)
       parentPort.postMessage({ n, bien: false, erreur: String(e?.message ?? e) });
     }
   });
+
 let fil = null;
 let compte = 0;
 let repos = null;
 const attentes = new Map();
 const enCours = new Map();
 const rates = new Set();
+
 function arreter() {
   clearTimeout(repos);
   fil?.terminate();
@@ -48,6 +52,7 @@ function arreter() {
   for (const f of attentes.values()) f(false);
   attentes.clear();
 }
+
 function demander(args) {
   if (!fil) {
     const w = (fil = new Worker(__filename));
@@ -69,6 +74,7 @@ function demander(args) {
     fil.postMessage({ n: compte, args });
   });
 }
+
 /** « nom » : espece-forme-sexe-brillant, comme l'écrit la fiche, puis « -2d » pour le petit dessin ou « -grand » pour l'accueil. Rend le fichier de l'image, ou null si le jeu ne la donne pas. */
 async function image(dossier, jeu, famille, nom) {
   const m = /^(\d{1,4})-(\d{1,2})-([01])-([01])(-2d|-grand)?$/.exec(nom);
@@ -90,6 +96,7 @@ async function image(dossier, jeu, famille, nom) {
   rates.add(f);
   return null;
 }
+
 /** Jeux DS : les dessins sont faits d'avance (fvx.cjs). En 3D, le modèle vient d'un jeu 3DS du joueur, s'il en a un ; sinon, le dessin du jeu. « autres » : [jeu 3DS, famille]. */
 async function imageDs(dossier, jeu, nom, autres) {
   const m = /^(\d{1,4})-(\d{1,2})-([01])-([01])(-2d|-grand)?$/.exec(nom);
@@ -120,4 +127,5 @@ async function imageDs(dossier, jeu, nom, autres) {
       .find((f) => fs.existsSync(f)) ?? null
   );
 }
+
 module.exports = { imageDs, image, dessinerVers, arreter };

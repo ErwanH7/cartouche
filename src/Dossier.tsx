@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { agir, type Autre, type Bilan, type Etat } from "./pont";
+import { type Autre, type Bilan, type Etat } from "./pont";
 import { Icone } from "./icones";
-import { adresseLogo, Vignette } from "./App";
+import { adresseLogo, Vignette } from "./Vignette";
 import { t } from "../electron/lib/langue.cjs";
 
 export const CONSOLES: [string, string][] = [
@@ -11,9 +11,11 @@ export const CONSOLES: [string, string][] = [
   ["gba", "GBA"],
   ["gb", "Game Boy"],
 ];
+
 export const nomConsole = (c: string) => CONSOLES.find((x) => x[0] === c)?.[1] ?? c;
 /** Seulement les consoles qui ont au moins un jeu. */
 export const jeuxDe = (e: Etat, c: string) => e.jeux.filter((x) => x.console === c);
+
 export const consolesDe = (e: Etat) =>
   CONSOLES.map(([id, nom]) => ({
     id,
@@ -43,6 +45,7 @@ export function Onglets({
     </nav>
   );
 }
+
 /** Les jeux reconnus mais que Cartouche ne sait pas encore lancer. */
 export function Reconnus({
   etat,
@@ -101,6 +104,7 @@ export function Reconnus({
     </section>
   );
 }
+
 export function Dialogue({
   fermer,
   children,
@@ -119,6 +123,7 @@ export function Dialogue({
     </dialog>
   );
 }
+
 export function AjouterJeux({
   fermer,
   dossier,
@@ -162,6 +167,7 @@ export function AjouterJeux({
     </Dialogue>
   );
 }
+
 export function BilanDossier({ b, fermer }: { b: Bilan; fermer: () => void }) {
   return (
     <Dialogue fermer={fermer}>
@@ -207,6 +213,7 @@ export function BilanDossier({ b, fermer }: { b: Bilan; fermer: () => void }) {
     </Dialogue>
   );
 }
+
 export function LigneDossier({
   etat,
   choisir,

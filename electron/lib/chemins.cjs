@@ -1,8 +1,10 @@
 const path = require("path");
 const os = require("os");
+
 // CARTOUCHE_DATA_DIR sert aux essais, pour ne jamais toucher aux vraies parties.
 const base =
   process.env.CARTOUCHE_DATA_DIR || path.join(process.env.LOCALAPPDATA || os.homedir(), "Cartouche");
+
 module.exports = {
   base,
   outils: path.join(base, "outils"),

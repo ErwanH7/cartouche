@@ -1,4 +1,5 @@
 const { contextBridge, ipcRenderer, webUtils } = require("electron");
+
 contextBridge.exposeInMainWorld("cartouche", {
   action: (nom, ...args) => ipcRenderer.invoke("action", nom, ...args),
   cheminDe: (f) => webUtils.getPathForFile(f),

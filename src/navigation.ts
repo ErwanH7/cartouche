@@ -10,19 +10,23 @@ import {
 } from "../electron/lib/touches.cjs";
 import { t } from "../electron/lib/langue.cjs";
 type Sens = "haut" | "bas" | "gauche" | "droite";
+
 const couche = (): ParentNode =>
   document.querySelector("dialog[open]") ??
   document.querySelector("[data-couche]") ??
   document.querySelector("main") ??
   document;
+
 const cibles = () =>
   [...couche().querySelectorAll<HTMLElement>("button:not(:disabled), input, select")].filter(
     (e) => e.getClientRects().length > 0 && !e.closest("[inert]"),
   );
+
 export function premier() {
   const l = cibles();
   (couche().querySelector<HTMLElement>("[data-premier]:not(:disabled)") ?? l[0])?.focus();
 }
+
 export function bouger(s: Sens) {
   const a = document.activeElement as HTMLElement | null;
   const l = cibles();
@@ -69,10 +73,12 @@ export function bouger(s: Sens) {
     son("bouge");
   }
 }
+
 export function retour() {
   const b = [...couche().querySelectorAll<HTMLElement>("[data-retour]")].pop();
   if (b) b.click();
 }
+
 const valider = () => {
   const a = document.activeElement as HTMLElement | null;
   if (a && cibles().includes(a)) a.click();
@@ -86,16 +92,19 @@ const TOUCHES: Record<string, () => void> = {
   ArrowRight: () => bouger("droite"),
   Escape: retour,
 };
+
 let attend: ((n: number) => void) | null = null;
 let presente = false;
 export const manettePresente = () => presente;
 let marque: Marque = "xbox";
 /** Nom d'un bouton tel qu'il est écrit sur la manette branchée. */
 export const nomBouton = (n: number) => t(nomManette(n, marque));
+
 export const nomsMenu = () => {
   const { valider: v, retour: r } = boutonsMenu(marque);
   return { valider: nomBouton(v), retour: nomBouton(r), son: nomBouton(2) };
 };
+
 /** Le prochain bouton de manette va à cette fonction, et à rien d'autre. Renvoie de quoi arrêter. */
 export function attendreBouton(f: (n: number) => void) {
   attend = f;
@@ -103,6 +112,7 @@ export function attendreBouton(f: (n: number) => void) {
     attend = null;
   };
 }
+
 /** « enJeu » : le menu ne réagit plus, seules les combinaisons Select + bouton sont lues. */
 export function brancherNavigation(o: {
   enJeu: () => boolean;
