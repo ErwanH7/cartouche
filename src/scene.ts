@@ -102,30 +102,78 @@ void main(){
 }`;
 
 function preparer(c: HTMLCanvasElement) {
-  const g = c.getContext("webgl", { preserveDrawingBuffer: true, antialias: false, depth: false, powerPreference: "low-power" })!, p = g.createProgram()!;
-  for (const [type, src] of [[g.VERTEX_SHADER, SOMMET], [g.FRAGMENT_SHADER, RENDU]] as const) {
-    const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s);
+  const g = c.getContext("webgl", {
+      preserveDrawingBuffer: true,
+      antialias: false,
+      depth: false,
+      powerPreference: "low-power",
+    })!,
+    p = g.createProgram()!;
+  for (const [type, src] of [
+    [g.VERTEX_SHADER, SOMMET],
+    [g.FRAGMENT_SHADER, RENDU],
+  ] as const) {
+    const s = g.createShader(type)!;
+    g.shaderSource(s, src);
+    g.compileShader(s);
     if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s) ?? "shader");
     g.attachShader(p, s);
   }
-  g.linkProgram(p); g.useProgram(p);
-  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-  g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, "p"); g.vertexAttribPointer(g.getAttribLocation(p, "p"), 2, g.FLOAT, false, 0, 0);
+  g.linkProgram(p);
+  g.useProgram(p);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  g.enableVertexAttribArray(0);
+  g.bindAttribLocation(p, 0, "p");
+  g.vertexAttribPointer(g.getAttribLocation(p, "p"), 2, g.FLOAT, false, 0, 0);
   const u = (n: string) => g.getUniformLocation(p, n);
-  const l = { taille: u("taille"), t: u("t"), lune: u("lune"), console_: u("console_"), entree: u("entree"), vignette: u("vignette"), avec: u("avec"), heros: u("heros"), taimg: u("taimg") };
-  g.bindTexture(g.TEXTURE_2D, g.createTexture()); for (const x of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, x, g.NEAREST); for (const x of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x, g.CLAMP_TO_EDGE);
+  const l = {
+    taille: u("taille"),
+    t: u("t"),
+    lune: u("lune"),
+    console_: u("console_"),
+    entree: u("entree"),
+    vignette: u("vignette"),
+    avec: u("avec"),
+    heros: u("heros"),
+    taimg: u("taimg"),
+  };
+  g.bindTexture(g.TEXTURE_2D, g.createTexture());
+  for (const x of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, x, g.NEAREST);
+  for (const x of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x, g.CLAMP_TO_EDGE);
   g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   let vue: TexImageSource | null = null;
-  return (v: { t: number; lune: number; console: boolean; entree: number; vignette?: boolean; image?: HTMLCanvasElement | null; heros?: boolean; avec?: number }) => {
-    if (v.image && v.image !== vue) { vue = v.image; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v.image); g.uniform2f(l.taimg, v.image.width, v.image.height); }
-    g.uniform1f(l.avec, v.image ? v.avec ?? 1 : 0); g.uniform1f(l.heros, v.heros ? 1 : 0);
-    g.viewport(0, 0, c.width, c.height); g.uniform2f(l.taille, c.width, c.height); g.uniform1f(l.t, v.t); g.uniform1f(l.lune, v.lune);
-    g.uniform1f(l.console_, v.console ? 1 : 0); g.uniform1f(l.entree, v.entree); g.uniform1f(l.vignette, v.vignette ? 1 : 0); g.drawArrays(g.TRIANGLES, 0, 3);
+  return (v: {
+    t: number;
+    lune: number;
+    console: boolean;
+    entree: number;
+    vignette?: boolean;
+    image?: HTMLCanvasElement | null;
+    heros?: boolean;
+    avec?: number;
+  }) => {
+    if (v.image && v.image !== vue) {
+      vue = v.image;
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v.image);
+      g.uniform2f(l.taimg, v.image.width, v.image.height);
+    }
+    g.uniform1f(l.avec, v.image ? (v.avec ?? 1) : 0);
+    g.uniform1f(l.heros, v.heros ? 1 : 0);
+    g.viewport(0, 0, c.width, c.height);
+    g.uniform2f(l.taille, c.width, c.height);
+    g.uniform1f(l.t, v.t);
+    g.uniform1f(l.lune, v.lune);
+    g.uniform1f(l.console_, v.console ? 1 : 0);
+    g.uniform1f(l.entree, v.entree);
+    g.uniform1f(l.vignette, v.vignette ? 1 : 0);
+    g.drawArrays(g.TRIANGLES, 0, 3);
   };
 }
 
 export type Fond = { jeu: string; genre: "image" | "partie" | "heros"; version: number } | null;
-const adresse = (f: NonNullable<Fond>) => `etat://visuel/${f.jeu}/fond?${f.version}`, chargees = new Map<string, Promise<HTMLCanvasElement | null>>();
+const adresse = (f: NonNullable<Fond>) => `etat://visuel/${f.jeu}/fond?${f.version}`,
+  chargees = new Map<string, Promise<HTMLCanvasElement | null>>();
 /** Les illustrations des jeux font 220 à 400 pixels de large. Agrandies quatre fois puis lissées par zones (filtre de Kuwahara), elles ressemblent à une peinture au lieu de montrer leurs points. */
 const PEINTURE = `precision highp float; uniform sampler2D img; uniform vec2 taille;
 void main(){ vec2 u = vec2(gl_FragCoord.x, taille.y - gl_FragCoord.y) / taille; vec3 mieux = vec3(0.); float bas = 1e9;
@@ -137,66 +185,213 @@ function peindre(petite: HTMLCanvasElement) {
   let source = petite;
   try {
     for (const k of [4, 1]) {
-      const grand = document.createElement("canvas"); grand.width = petite.width * 4; grand.height = petite.height * 4; const d = grand.getContext("2d")!; d.imageSmoothingQuality = "high"; if (k === 4) d.filter = "blur(2px)"; d.drawImage(source, 0, 0, grand.width, grand.height);
-      const c = document.createElement("canvas"); c.width = grand.width; c.height = grand.height; const g = c.getContext("webgl", { preserveDrawingBuffer: true, antialias: false })!, p = g.createProgram()!;
-      for (const [type, src] of [[g.VERTEX_SHADER, SOMMET], [g.FRAGMENT_SHADER, PEINTURE]] as const) { const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(p, s); }
-      g.linkProgram(p); g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const l = g.getAttribLocation(p, "p"); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
-      g.bindTexture(g.TEXTURE_2D, g.createTexture()); for (const x of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, x, g.LINEAR); for (const x of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x, g.CLAMP_TO_EDGE);
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, grand); g.uniform2f(g.getUniformLocation(p, "taille"), c.width, c.height); g.viewport(0, 0, c.width, c.height); g.drawArrays(g.TRIANGLES, 0, 3);
-      const r = document.createElement("canvas"); r.width = c.width; r.height = c.height; r.getContext("2d")!.drawImage(c, 0, 0); g.getExtension("WEBGL_lose_context")?.loseContext(); source = r;
+      const grand = document.createElement("canvas");
+      grand.width = petite.width * 4;
+      grand.height = petite.height * 4;
+      const d = grand.getContext("2d")!;
+      d.imageSmoothingQuality = "high";
+      if (k === 4) d.filter = "blur(2px)";
+      d.drawImage(source, 0, 0, grand.width, grand.height);
+      const c = document.createElement("canvas");
+      c.width = grand.width;
+      c.height = grand.height;
+      const g = c.getContext("webgl", { preserveDrawingBuffer: true, antialias: false })!,
+        p = g.createProgram()!;
+      for (const [type, src] of [
+        [g.VERTEX_SHADER, SOMMET],
+        [g.FRAGMENT_SHADER, PEINTURE],
+      ] as const) {
+        const s = g.createShader(type)!;
+        g.shaderSource(s, src);
+        g.compileShader(s);
+        g.attachShader(p, s);
+      }
+      g.linkProgram(p);
+      g.useProgram(p);
+      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+      g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+      const l = g.getAttribLocation(p, "p");
+      g.enableVertexAttribArray(l);
+      g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
+      g.bindTexture(g.TEXTURE_2D, g.createTexture());
+      for (const x of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER])
+        g.texParameteri(g.TEXTURE_2D, x, g.LINEAR);
+      for (const x of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x, g.CLAMP_TO_EDGE);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, grand);
+      g.uniform2f(g.getUniformLocation(p, "taille"), c.width, c.height);
+      g.viewport(0, 0, c.width, c.height);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      const r = document.createElement("canvas");
+      r.width = c.width;
+      r.height = c.height;
+      r.getContext("2d")!.drawImage(c, 0, 0);
+      g.getExtension("WEBGL_lose_context")?.loseContext();
+      source = r;
     }
     return source;
-  } catch { return petite; }
+  } catch {
+    return petite;
+  }
 }
 /** Image du jeu prête à dessiner. D'une partie, on ne garde que l'écran du haut (400 x 240, à gauche). */
 function charger(f: NonNullable<Fond>, haut = 0) {
   const cle = adresse(f) + "#" + haut;
-  if (!chargees.has(cle)) chargees.set(cle, new Promise((ok) => {
-    const i = new Image(); i.crossOrigin = "anonymous"; i.onerror = () => ok(null);
-    i.onload = () => { const w = f.genre === "partie" ? Math.min(i.width, Math.round(i.height * 5 / 3)) : i.width, k = f.genre === "heros" ? Math.min(1, haut / Math.max(w, i.height)) : Math.min(1, 1600 / w), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(i.height * k); const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, w, i.height, 0, 0, c.width, c.height); ok(f.genre === "image" && w < 600 ? peindre(c) : c); };
-    i.src = adresse(f);
-  }));
+  if (!chargees.has(cle))
+    chargees.set(
+      cle,
+      new Promise((ok) => {
+        const i = new Image();
+        i.crossOrigin = "anonymous";
+        i.onerror = () => ok(null);
+        i.onload = () => {
+          const w = f.genre === "partie" ? Math.min(i.width, Math.round((i.height * 5) / 3)) : i.width,
+            k = f.genre === "heros" ? Math.min(1, haut / Math.max(w, i.height)) : Math.min(1, 1600 / w),
+            c = document.createElement("canvas");
+          c.width = Math.round(w * k);
+          c.height = Math.round(i.height * k);
+          const g = c.getContext("2d")!;
+          g.imageSmoothingQuality = "high";
+          g.drawImage(i, 0, 0, w, i.height, 0, 0, c.width, c.height);
+          ok(f.genre === "image" && w < 600 ? peindre(c) : c);
+        };
+        i.src = adresse(f);
+      }),
+    );
   return chargees.get(cle)!;
 }
-const NUIT = ["lune", "ultra-lune", "y"], estNuit = (jeu: string) => (NUIT.includes(jeu) ? 1 : 0);
+const NUIT = ["lune", "ultra-lune", "y"],
+  estNuit = (jeu: string) => (NUIT.includes(jeu) ? 1 : 0);
 const images = new Map<string, Promise<string>>();
 /** Image fixe d'un jeu, pour sa tuile et sa cartouche. */
 export function vignette(jeu: string, theme: string, fond: Fond) {
   // Une image de partie change sans arrêt : la tuile garde alors le dessin, avec le logo par-dessus.
-  const f = fond && fond.genre !== "partie" ? fond : null, cle = jeu + theme + (f ? f.genre + f.version : "");
-  if (!images.has(cle)) images.set(cle, (async () => {
-    const n = theme === "nuit", image = f && await charger(f, n ? 190 : 480), c = document.createElement("canvas"); c.width = c.height = n ? 190 : 480;
-    try { preparer(c)({ t: 3, lune: estNuit(jeu), console: !n, entree: 1, vignette: true, image, heros: f?.genre === "heros" }); } catch { return ""; }
-    const r = c.toDataURL(); c.getContext("webgl")?.getExtension("WEBGL_lose_context")?.loseContext(); return r;
-  })());
+  const f = fond && fond.genre !== "partie" ? fond : null,
+    cle = jeu + theme + (f ? f.genre + f.version : "");
+  if (!images.has(cle))
+    images.set(
+      cle,
+      (async () => {
+        const n = theme === "nuit",
+          image = f && (await charger(f, n ? 190 : 480)),
+          c = document.createElement("canvas");
+        c.width = c.height = n ? 190 : 480;
+        try {
+          preparer(c)({
+            t: 3,
+            lune: estNuit(jeu),
+            console: !n,
+            entree: 1,
+            vignette: true,
+            image,
+            heros: f?.genre === "heros",
+          });
+        } catch {
+          return "";
+        }
+        const r = c.toDataURL();
+        c.getContext("webgl")?.getExtension("WEBGL_lose_context")?.loseContext();
+        return r;
+      })(),
+    );
   return images.get(cle)!;
 }
 
 /** Décor animé, 24 images par seconde. Rien du tout quand « actif » est faux (jeu lancé, autre page), quand la fenêtre n'est plus devant ou après une minute sans rien toucher. */
-export function animer(c: HTMLCanvasElement, lire: () => { jeu: string; theme: string; actif: boolean; fixe: boolean; fond: Fond }) {
+export function animer(
+  c: HTMLCanvasElement,
+  lire: () => { jeu: string; theme: string; actif: boolean; fixe: boolean; fond: Fond },
+) {
   let dessiner: ReturnType<typeof preparer>;
-  try { dessiner = preparer(c); } catch { return () => {}; }
-  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches, debut = performance.now();
-  let fini = false, dernier = 0, lune = -1, entree = calme ? 1 : 0, touche = performance.now(), signature = "", voulue = "", image: HTMLCanvasElement | null = null, suivante: HTMLCanvasElement | null = null, avec = 0, legendaire = false, prochain = false;
+  try {
+    dessiner = preparer(c);
+  } catch {
+    return () => {};
+  }
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    debut = performance.now();
+  let fini = false,
+    dernier = 0,
+    lune = -1,
+    entree = calme ? 1 : 0,
+    touche = performance.now(),
+    signature = "",
+    voulue = "",
+    image: HTMLCanvasElement | null = null,
+    suivante: HTMLCanvasElement | null = null,
+    avec = 0,
+    legendaire = false,
+    prochain = false;
   const tour = (m: number) => {
     if (fini) return;
     // Pas de requestAnimationFrame : sur un écran 300 Hz, il réveillerait la page 300 fois par seconde.
-    const lu = lire(), repos = lu.fixe || !document.hasFocus() || m - touche > 60000; setTimeout(() => tour(performance.now()), repos ? 400 : 42);
-    const dt = Math.min(0.1, (m - dernier) / 1000), { jeu, theme, actif, fond } = lu; dernier = m;
+    const lu = lire(),
+      repos = lu.fixe || !document.hasFocus() || m - touche > 60000;
+    setTimeout(() => tour(performance.now()), repos ? 400 : 42);
+    const dt = Math.min(0.1, (m - dernier) / 1000),
+      { jeu, theme, actif, fond } = lu;
+    dernier = m;
     if (!actif || document.hidden || !c.clientHeight) return;
-    const pas = theme === "nuit" ? 2 : 1, w = Math.max(1, Math.round(c.clientWidth / pas)), h = Math.max(1, Math.round(c.clientHeight / pas)), but = estNuit(jeu), cle = fond ? adresse(fond) + fond.genre + theme : "";
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; signature = ""; }
-    if (cle !== voulue) { voulue = cle; suivante = null; if (fond) charger(fond, Math.round(h * (theme === "nuit" ? 1 : 1.45))).then((x) => { if (voulue === cle) { suivante = x; prochain = fond.genre === "heros"; } }); }
+    const pas = theme === "nuit" ? 2 : 1,
+      w = Math.max(1, Math.round(c.clientWidth / pas)),
+      h = Math.max(1, Math.round(c.clientHeight / pas)),
+      but = estNuit(jeu),
+      cle = fond ? adresse(fond) + fond.genre + theme : "";
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+      signature = "";
+    }
+    if (cle !== voulue) {
+      voulue = cle;
+      suivante = null;
+      if (fond)
+        charger(fond, Math.round(h * (theme === "nuit" ? 1 : 1.45))).then((x) => {
+          if (voulue === cle) {
+            suivante = x;
+            prochain = fond.genre === "heros";
+          }
+        });
+    }
     // Changement d'image : la première s'efface, l'autre apparaît. Entre les deux, on voit le dessin.
-    if (image !== suivante) { avec -= calme ? 1 : dt * 4; if (avec <= 0) { avec = 0; image = suivante; legendaire = prochain; } } else if (image) avec = Math.min(1, avec + (calme ? 1 : dt * 1.8));
+    if (image !== suivante) {
+      avec -= calme ? 1 : dt * 4;
+      if (avec <= 0) {
+        avec = 0;
+        image = suivante;
+        legendaire = prochain;
+      }
+    } else if (image) avec = Math.min(1, avec + (calme ? 1 : dt * 1.8));
     // Changement de jeu : l'astre plonge dans la mer, l'autre se lève.
     if (lune < 0 || calme) lune = but;
-    if (lune !== but) { entree -= dt * 3; if (entree <= 0) { entree = 0; lune = but; } } else entree = Math.min(1, entree + dt * 1.1);
-    const e = 1 - (1 - entree) ** 3, sig = `${theme}${lune}${w}${h}${voulue}${avec}`;
+    if (lune !== but) {
+      entree -= dt * 3;
+      if (entree <= 0) {
+        entree = 0;
+        lune = but;
+      }
+    } else entree = Math.min(1, entree + dt * 1.1);
+    const e = 1 - (1 - entree) ** 3,
+      sig = `${theme}${lune}${w}${h}${voulue}${avec}`;
     if ((calme || repos) && sig === signature && entree === 1 && avec % 1 === 0) return;
-    signature = sig; dessiner({ t: calme ? 3 : (m - debut) / 1000, lune, console: theme !== "nuit", entree: e, image, heros: legendaire, avec });
+    signature = sig;
+    dessiner({
+      t: calme ? 3 : (m - debut) / 1000,
+      lune,
+      console: theme !== "nuit",
+      entree: e,
+      image,
+      heros: legendaire,
+      avec,
+    });
   };
-  const bouge = () => { touche = performance.now(); }, GENRES = ["pointermove", "keydown", "focusin", "focus"] as const; GENRES.forEach((g) => addEventListener(g, bouge));
+  const bouge = () => {
+      touche = performance.now();
+    },
+    GENRES = ["pointermove", "keydown", "focusin", "focus"] as const;
+  GENRES.forEach((g) => addEventListener(g, bouge));
   tour(performance.now());
-  return () => { fini = true; GENRES.forEach((g) => removeEventListener(g, bouge)); };
+  return () => {
+    fini = true;
+    GENRES.forEach((g) => removeEventListener(g, bouge));
+  };
 }

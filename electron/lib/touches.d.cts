@@ -1,5 +1,10 @@
 export type Touches = { clavier: Record<string, number>; manette: Record<string, number>; deplacer: string };
-export const GROUPES: { nom: string; clavierSeul?: boolean; croix?: boolean; touches: [string, string, number, number?][] }[];
+export const GROUPES: {
+  nom: string;
+  clavierSeul?: boolean;
+  croix?: boolean;
+  touches: [string, string, number, number?][];
+}[];
 export const DEPLACER: [string, string][];
 export const DEPART: Touches;
 export const CROIX: string[];

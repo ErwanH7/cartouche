@@ -1,3 +1,14 @@
 type Zone = { x: number; y: number; l: number; h: number };
-export function plan(l: number, h: number, disposition: string, fiche: boolean): { jeu: Zone; fiche: Zone | null; trou?: boolean };
-export function planDs(l: number, h: number, disposition: string, fiche: boolean, inverse?: boolean): { ecrans: [Zone | null, Zone | null]; fiche: Zone | null };
+export function plan(
+  l: number,
+  h: number,
+  disposition: string,
+  fiche: boolean,
+): { jeu: Zone; fiche: Zone | null; trou?: boolean };
+export function planDs(
+  l: number,
+  h: number,
+  disposition: string,
+  fiche: boolean,
+  inverse?: boolean,
+): { ecrans: [Zone | null, Zone | null]; fiche: Zone | null };

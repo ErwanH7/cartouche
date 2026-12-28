@@ -1,11 +1,18 @@
-const fs = require("fs"), path = require("path"), { t } = require("./langue.cjs");
+const fs = require("fs"),
+  path = require("path"),
+  { t } = require("./langue.cjs");
 
 /** Erreur dont le message est destiné à l'utilisateur, dans sa langue. Un texte à trous se passe déjà traduit, avec t`…`. */
-class Souci extends Error { constructor(texte) { super(t(texte)); } }
+class Souci extends Error {
+  constructor(texte) {
+    super(t(texte));
+  }
+}
 
 function lire(fichier, defaut) {
-  try { return JSON.parse(fs.readFileSync(fichier, "utf8")); }
-  catch (e) {
+  try {
+    return JSON.parse(fs.readFileSync(fichier, "utf8"));
+  } catch (e) {
     if (e.code === "ENOENT") return defaut;
     throw new Souci(t`Le fichier ${fichier} est illisible. Rien n'a été modifié.`);
   }

@@ -1,10 +1,15 @@
-const fs = require("fs"), path = require("path");
+const fs = require("fs"),
+  path = require("path");
 module.exports = {
-  appId: "fr.ismalav.cartouche", productName: "Cartouche", directories: { output: "release" },
+  appId: "fr.ismalav.cartouche",
+  productName: "Cartouche",
+  directories: { output: "release" },
   files: ["dist/**", "electron/**", "package.json", "LICENSE", "!**/node_modules/**/*.{map,ts,mts,cts,md}"],
   // Java lit ce fichier directement : il doit rester hors de l'archive.
   asarUnpack: ["electron/outil-cartouche.jar", "**/*.node"],
   electronLanguages: ["fr", "en-US"],
   win: { target: ["dir"], icon: "build/icon.ico" },
-  afterPack: async (c) => { for (const f of ["dxcompiler.dll", "dxil.dll"]) fs.rmSync(path.join(c.appOutDir, f), { force: true }); },
+  afterPack: async (c) => {
+    for (const f of ["dxcompiler.dll", "dxil.dll"]) fs.rmSync(path.join(c.appOutDir, f), { force: true });
+  },
 };

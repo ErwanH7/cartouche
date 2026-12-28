@@ -2,7 +2,9 @@
 const { plusRecent } = require("./maj.cjs");
 const VERSIONS = require("./nouveautes.json");
 
-const dansLaLangue = (langue) => ({ version, fr, en }) => ({ version, points: langue === "fr" ? fr : en });
+const dansLaLangue =
+  (langue) =>
+  ({ version, fr, en }) => ({ version, points: langue === "fr" ? fr : en });
 
 /** Les versions sorties depuis la dernière lue. Si on ne sait pas laquelle c'était, seulement la version actuelle. */
 function nonLues(derniereLue, actuelle, langue) {

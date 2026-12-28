@@ -2,7 +2,13 @@ const { contextBridge, ipcRenderer, webUtils } = require("electron");
 contextBridge.exposeInMainWorld("cartouche", {
   action: (nom, ...args) => ipcRenderer.invoke("action", nom, ...args),
   cheminDe: (f) => webUtils.getPathForFile(f),
-  surEtat: (f) => { ipcRenderer.on("etat", (_e, v) => f(v)); },
-  surFiche: (f) => { ipcRenderer.on("fiche", (_e, v) => f(v)); },
-  surMessage: (f) => { ipcRenderer.on("message", (_e, v) => f(v)); },
+  surEtat: (f) => {
+    ipcRenderer.on("etat", (_e, v) => f(v));
+  },
+  surFiche: (f) => {
+    ipcRenderer.on("fiche", (_e, v) => f(v));
+  },
+  surMessage: (f) => {
+    ipcRenderer.on("message", (_e, v) => f(v));
+  },
 });

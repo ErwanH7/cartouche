@@ -4,45 +4,213 @@ import type { Touches } from "../electron/lib/touches.cjs";
 export type { Options };
 export type Emplacement = { n: number; date: number; temps: number; image: boolean; nom?: string };
 export type Limite = { rang: number; total: number; niveau: number; nom: string | null; lieu: string };
-export type Run = { id: string; jeu: string; nom: string; numero?: number; prereglage?: string; nomPrereglage?: string; options: Options | null; strict?: boolean; strictLeve?: boolean; morts: number; limite: Limite | null; creee: number; jouee: number | null; temps: number; reprise: boolean; emplacements: Emplacement[]; regles: { nom: string; regles: string[] }[] | null; finie?: boolean; allegee?: boolean; soins: { faits: number; max: number; plus: boolean; ligue: boolean | null } | null; meneur: { nom: string; niveau: number } | null };
-export type Jeu = { cle: string; nom: string; console: string; famille: string; intacte: boolean; depart: boolean; logo: string | null; choixFond: string; illustration: boolean; fond: { genre: "image" | "partie" | "heros"; version: number } | null };
+export type Run = {
+  id: string;
+  jeu: string;
+  nom: string;
+  numero?: number;
+  prereglage?: string;
+  nomPrereglage?: string;
+  options: Options | null;
+  strict?: boolean;
+  strictLeve?: boolean;
+  morts: number;
+  limite: Limite | null;
+  creee: number;
+  jouee: number | null;
+  temps: number;
+  reprise: boolean;
+  emplacements: Emplacement[];
+  regles: { nom: string; regles: string[] }[] | null;
+  finie?: boolean;
+  allegee?: boolean;
+  soins: { faits: number; max: number; plus: boolean; ligue: boolean | null } | null;
+  meneur: { nom: string; niveau: number } | null;
+};
+export type Jeu = {
+  cle: string;
+  nom: string;
+  console: string;
+  famille: string;
+  intacte: boolean;
+  depart: boolean;
+  logo: string | null;
+  choixFond: string;
+  illustration: boolean;
+  fond: { genre: "image" | "partie" | "heros"; version: number } | null;
+};
 /** Jeu reconnu dans le dossier, d'une console que Cartouche ne lance pas encore. */
 export type Autre = { cle: string; console: string; nom: string; logo: string | null };
-export type Bilan = { trouves: { console: string; noms: string[] }[]; soucis: { fichier: string; texte: string }[]; doubles: number; ignores: number; archives: number };
+export type Bilan = {
+  trouves: { console: string; noms: string[] }[];
+  soucis: { fichier: string; texte: string }[];
+  doubles: number;
+  ignores: number;
+  archives: number;
+};
 export type Prereglage = { id: string; nom: string; options: Options };
-export type Reglages = { son: boolean; volume: "faible" | "moyen" | "fort"; theme: "nuit" | "console"; disposition: string; commandes: string; obs: boolean; rendu: string; nettete: number; filtre: string; contours: number; fiche: boolean; images: "3d" | "2d"; langue: "auto" | "fr" | "en"; touches: Touches; favoris: number[] };
-export type Tirage = { favoris: { nom: string; place: number; origine: string }[]; hasard: { place: number; origine: string } };
-export type Maj = { version: string | null; notes: string; phase: "repos" | "telechargement" | "installation"; part: number; vuLe: number };
+export type Reglages = {
+  son: boolean;
+  volume: "faible" | "moyen" | "fort";
+  theme: "nuit" | "console";
+  disposition: string;
+  commandes: string;
+  obs: boolean;
+  rendu: string;
+  nettete: number;
+  filtre: string;
+  contours: number;
+  fiche: boolean;
+  images: "3d" | "2d";
+  langue: "auto" | "fr" | "en";
+  touches: Touches;
+  favoris: number[];
+};
+export type Tirage = {
+  favoris: { nom: string; place: number; origine: string }[];
+  hasard: { place: number; origine: string };
+};
+export type Maj = {
+  version: string | null;
+  notes: string;
+  phase: "repos" | "telechargement" | "installation";
+  part: number;
+  vuLe: number;
+};
 export type Nouveaute = { version: string; points: string[] };
 export type Etat = {
-  reglages: Reglages; langue: "fr" | "en"; version: string; maj: Maj; nouveautes: Nouveaute[]; carte: { rendu: string; nom: string | null } | null;
-  prets: boolean; tache: { texte: string; part: number | null; brasse?: boolean } | null; session: { run: string; pret: boolean; temps: number; vitesse: number; menu: boolean; fin: boolean; integre: boolean; fiche: boolean; disposition: string; inverse: boolean; console: "3ds" | "ds" } | null; tirage: Tirage | null; enchaine: boolean;
-  mesPrereglages: Prereglage[]; adresseObs: string; supprimees: { dossier: string; nom: string; jeu: string; date: number }[];
-  outils: { nom: string; version: string; licence: string; depot: string }[]; jeux: Jeu[]; dossier: string | null; absents: string[]; autres: Autre[]; runs: Run[];
+  reglages: Reglages;
+  langue: "fr" | "en";
+  version: string;
+  maj: Maj;
+  nouveautes: Nouveaute[];
+  carte: { rendu: string; nom: string | null } | null;
+  prets: boolean;
+  tache: { texte: string; part: number | null; brasse?: boolean } | null;
+  session: {
+    run: string;
+    pret: boolean;
+    temps: number;
+    vitesse: number;
+    menu: boolean;
+    fin: boolean;
+    integre: boolean;
+    fiche: boolean;
+    disposition: string;
+    inverse: boolean;
+    console: "3ds" | "ds";
+  } | null;
+  tirage: Tirage | null;
+  enchaine: boolean;
+  mesPrereglages: Prereglage[];
+  adresseObs: string;
+  supprimees: { dossier: string; nom: string; jeu: string; date: number }[];
+  outils: { nom: string; version: string; licence: string; depot: string }[];
+  jeux: Jeu[];
+  dossier: string | null;
+  absents: string[];
+  autres: Autre[];
+  runs: Run[];
 };
-export type Attaque = { nom: string; type: string | null; genre: string | null; puissance: number; precision: number; pp: number; ppMax: number; effet: number | null; ancienne?: boolean };
+export type Attaque = {
+  nom: string;
+  type: string | null;
+  genre: string | null;
+  puissance: number;
+  precision: number;
+  pp: number;
+  ppMax: number;
+  effet: number | null;
+  ancienne?: boolean;
+};
 export type Fiche = {
   jeu: string;
-  moi: { image: string; nom: string; niveau: number; pv: number; pvMax: number; types: string[]; talent: string; alerte: string | null; stats: number[]; total: number | null; nature: { haut: number; bas: number } | null; boosts: number[] | null; attaques: Attaque[]; evolution: string[]; prochaine: number | null; apprises: [number, number] | null; objet: string | null; natureNom: string | null; soins: { pv: number; objets: number; etats: number } | null };
+  moi: {
+    image: string;
+    nom: string;
+    niveau: number;
+    pv: number;
+    pvMax: number;
+    types: string[];
+    talent: string;
+    alerte: string | null;
+    stats: number[];
+    total: number | null;
+    nature: { haut: number; bas: number } | null;
+    boosts: number[] | null;
+    attaques: Attaque[];
+    evolution: string[];
+    prochaine: number | null;
+    apprises: [number, number] | null;
+    objet: string | null;
+    natureNom: string | null;
+    soins: { pv: number; objets: number; etats: number } | null;
+  };
   equipe: { nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
-  ennemi: { image: string; nom: string; niveau: number; types: string[]; total: number | null; boosts: number[]; attaques: Attaque[]; espece: number; evolution: string[]; prochaine: number | null; apprises: [number, number] | null; fois: number; avant: number | null; marques: number[] } | null;
+  ennemi: {
+    image: string;
+    nom: string;
+    niveau: number;
+    types: string[];
+    total: number | null;
+    boosts: number[];
+    attaques: Attaque[];
+    espece: number;
+    evolution: string[];
+    prochaine: number | null;
+    apprises: [number, number] | null;
+    fois: number;
+    avant: number | null;
+    marques: number[];
+  } | null;
 };
 export type Message = { texte: string; genre: "info" | "erreur" };
 declare global {
-  interface Window { cartouche: { action(nom: string, ...a: unknown[]): Promise<{ valeur?: any; erreur?: string }>; cheminDe(f: File): string; surEtat(f: (e: Etat) => void): void; surFiche(f: (x: Fiche | null) => void): void; surMessage(f: (m: Message) => void): void } }
+  interface Window {
+    cartouche: {
+      action(nom: string, ...a: unknown[]): Promise<{ valeur?: any; erreur?: string }>;
+      cheminDe(f: File): string;
+      surEtat(f: (e: Etat) => void): void;
+      surFiche(f: (x: Fiche | null) => void): void;
+      surMessage(f: (m: Message) => void): void;
+    };
+  }
 }
 let direErreur: (m: Message) => void = () => {};
-export const brancherErreurs = (f: typeof direErreur) => { direErreur = f; };
+export const brancherErreurs = (f: typeof direErreur) => {
+  direErreur = f;
+};
 /** Renvoie undefined et affiche le message si l'action échoue. */
 export async function agir(nom: string, ...a: unknown[]) {
   const r = await window.cartouche.action(nom, ...a);
-  if (r.erreur) { direErreur({ texte: r.erreur, genre: "erreur" }); return undefined; }
+  if (r.erreur) {
+    direErreur({ texte: r.erreur, genre: "erreur" });
+    return undefined;
+  }
   return r.valeur ?? true;
 }
-export const duree = (ms: number) => { const m = Math.floor(ms / 60000); return m < 1 ? t("moins d'une minute") : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+export const duree = (ms: number) => {
+  const m = Math.floor(ms / 60000);
+  return m < 1
+    ? t("moins d'une minute")
+    : m < 60
+      ? `${m} min`
+      : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+};
 /** 3:07:42, pour le chrono en direct. */
-export const chrono = (ms: number) => { const s = Math.floor(ms / 1000), d = (n: number) => String(n).padStart(2, "0"); return `${Math.floor(s / 3600)}:${d(Math.floor(s / 60) % 60)}:${d(s % 60)}`; };
+export const chrono = (ms: number) => {
+  const s = Math.floor(ms / 1000),
+    d = (n: number) => String(n).padStart(2, "0");
+  return `${Math.floor(s / 3600)}:${d(Math.floor(s / 60) % 60)}:${d(s % 60)}`;
+};
 export const pluriel = compter;
-const ANCIENS: Record<string, string> = { leger: "Léger", hardcore: "Hardcore", chaos: "Chaos", personnalise: "Personnalisé", normale: "Sans randomisation" };
+const ANCIENS: Record<string, string> = {
+  leger: "Léger",
+  hardcore: "Hardcore",
+  chaos: "Chaos",
+  personnalise: "Personnalisé",
+  normale: "Sans randomisation",
+};
 export const nomPrereglage = (r: Run) => t(r.nomPrereglage ?? ANCIENS[r.prereglage ?? ""] ?? "Personnalisé");
-export const quand = (t: number) => new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+export const quand = (t: number) =>
+  new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
