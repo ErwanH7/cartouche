@@ -19,7 +19,7 @@ function useTaille() {
   return x;
 }
 export function Partie({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
-  const s = etat.session!, [fiche, setFiche] = useState<Fiche | null>(null), [l, h] = useTaille(), p = s.console === "ds" ? planDs(l, h, s.disposition, etat.reglages.fiche, s.inverse) : plan(l, h, s.disposition, etat.reglages.fiche);
+  const s = etat.session!, [fiche, setFiche] = useState<Fiche | null>(null), [l, h] = useTaille(), p = s.console === "ds" ? planDs(l, h, s.disposition, s.fiche, s.inverse) : plan(l, h, s.disposition, s.fiche);
   useEffect(() => { window.cartouche.surFiche(setFiche); }, []);
   return (
     <div className="partie" data-couche>
@@ -83,7 +83,7 @@ function Starter({ x }: { x: Tirage }) {
 function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
   const r = etat.runs.find((x) => x.id === etat.session?.run), style = etat.reglages.images;
   const bas = <p className="pied"><Chrono temps={etat.session?.temps ?? 0} /><span>{r?.numero && r.options ? t`Tentative ${r.numero}` : r?.nom}</span>{r?.limite?.nom && <span>{t`Niveau max ${r.limite.niveau}`}</span>}<span><kbd>{t("Échap")}</kbd> {t("Menu")}</span></p>;
-  if (!f) return <div className="fiche"><h3>{r?.options && r.options.ironmon !== "non" ? `IronMon ${IRONMON[r.options.ironmon as string]}` : r?.nom}</h3>{etat.tirage && <Starter x={etat.tirage} />}{bas}</div>;
+  if (!f) return <div className="fiche"><h3>{`IronMon ${IRONMON[r?.options?.ironmon as string]}`}</h3>{etat.tirage && <Starter x={etat.tirage} />}{bas}</div>;
   // En combat, l'adversaire prend toute la place : mes PV et mes PP sont déjà à l'écran du jeu.
   if (f.ennemi) return <div key="ennemi" className="fiche" ref={(d) => cadrer(d)}><Adversaire f={f} e={f.ennemi} style={style} />{bas}</div>;
   const m = f.moi;
@@ -136,7 +136,7 @@ function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends
           <div className="commandes">
             <button onClick={() => agir("vitesse")}>{t`Vitesse x${s.vitesse}`}</button>
             <button aria-pressed={!g.son} onClick={() => regler("son", !g.son)}>{g.son ? t("Couper le son") : t("Remettre le son")}</button>
-            <button aria-pressed={g.fiche} onClick={() => regler("fiche", !g.fiche)}>{g.fiche ? t("Cacher la fiche") : t("Afficher la fiche")}</button>
+            {r?.regles && <button aria-pressed={g.fiche} onClick={() => regler("fiche", !g.fiche)}>{g.fiche ? t("Cacher la fiche") : t("Afficher la fiche")}</button>}
           </div>
           <div className="commandes">
             <select aria-label={t("Emplacement")} value={n} onChange={(e) => setN(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => <option key={x} value={x}>{occupe(x)}</option>)}</select>

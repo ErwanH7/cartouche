@@ -5,7 +5,7 @@ const { Souci, attendre, horodatage } = require("./util.cjs"), { t } = require("
 
 const ev = new EventEmitter();
 let s = null; // { run, pilote, proc, pret, occupe, finVoulue, menu, image, dispo, inverse, attente }
-let hote = null; // { fen, fiche() } : la fenêtre qui accueille le jeu. Absente dans les essais du moteur.
+let hote = null; // { fen, fiche(run) } : la fenêtre qui accueille le jeu. Absente dans les essais du moteur.
 const accueillir = (h) => { hote = h; };
 const piloteDe = (run) => (rom.consoleDe(run.jeu) === "ds" ? melon : azahar);
 
@@ -45,7 +45,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
 async function integrer(moi) {
   while (hote && s === moi) {
     const l = await moi.pilote.fenetres(moi, () => s === moi);
-    if (l) { if (s === moi) cadre.attacher(l, hote.fen, () => ({ disposition: moi.dispo, fiche: hote.fiche(), ds: !!moi.pilote.ds, inverse: moi.inverse })); return; }
+    if (l) { if (s === moi) cadre.attacher(l, hote.fen, () => ({ disposition: moi.dispo, fiche: hote.fiche(moi.run), ds: !!moi.pilote.ds, inverse: moi.inverse })); return; }
     await attendre(40);
   }
 }
@@ -101,12 +101,13 @@ async function horsMenu(action, { rester }) {
 const basculerPause = () => s.pilote.pause(s);
 /** L'émulateur n'écoute ses touches qu'au premier plan : on le vise, on envoie ce qui attendait, puis on lève la pause. */
 async function reveiller() {
-  const moi = s; cadre.viser(); await attendre(120);
+  const moi = s; await cadre.viser(); await attendre(120);
   for (const f of moi.attente.splice(0)) f();
   for (let essai = 0; essai < 3 && s === moi; essai++) {
     await basculerPause(); await enPause();
-    for (let i = 0; i < 8; i++) { await attendre(100); if (!(await enPause())) return; }
-    cadre.viser(); await attendre(120);
+    // Le compteur de l'émulateur ne change qu'une fois par seconde : rappuyer plus tôt remettrait la pause.
+    for (let i = 0; i < 18; i++) { await attendre(100); if (!(await enPause())) return; }
+    await cadre.viser(); await attendre(120);
   }
 }
 /** Le menu par-dessus le jeu : image figée, pause, puis la fenêtre du jeu s'efface. */
@@ -114,11 +115,11 @@ async function ouvrirMenu() {
   const moi = s; if (!moi?.pret || moi.menu || moi.occupe || !cadre.actif()) return false;
   moi.menu = true;
   if (!(await enPause())) { moi.image = await moi.pilote.capture(moi).catch(() => null); if (s !== moi) return false; await basculerPause(); await attendre(80); }
-  cadre.cacher(); hote.fen.focus(); ev.emit("maj"); return true;
+  await cadre.cacher(); if (s !== moi) return false; hote.fen.focus(); ev.emit("maj"); return true;
 }
 async function reprendre() {
   const moi = s; if (!moi?.menu) return;
-  cadre.montrer(); await reveiller(); if (s !== moi) return; moi.menu = false; ev.emit("maj");
+  await cadre.montrer(); await reveiller(); if (s !== moi) return; moi.menu = false; ev.emit("maj");
 }
 /** Passe d'une disposition des écrans à la suivante. */
 function changerDisposition() {
@@ -194,7 +195,7 @@ async function quitter({ reprise = true } = {}) {
   moi.finVoulue = true; ev.emit("maj");
   if (moi.pret && reprise) {
     // En pause, on relance le jeu le temps de créer la reprise.
-    if (await enPause()) await reveiller(); else if (moi.pilote.ds) moi.image = await moi.pilote.capture(moi).catch(() => null);
+    if (moi.menu || (await enPause())) await reveiller(); else if (moi.pilote.ds) moi.image = await moi.pilote.capture(moi).catch(() => null);
     cadre.cacher();
     try { await ecrireEtat(runs.REPRISE); runs.modifier(moi.run.id, { reprise: true }); }
     catch { ev.emit("souci", "La reprise automatique n'a pas pu être créée. Ta sauvegarde faite dans le jeu est intacte."); }
@@ -202,10 +203,10 @@ async function quitter({ reprise = true } = {}) {
   if (s !== moi) return;
   runs.modifier(moi.run.id, { temps: moi.run.temps });
   // Comme la croix de la fenêtre : l'émulateur termine proprement.
-  cadre.cacher(); cadre.detacher(); moi.pilote.fermer(moi);
+  cadre.cacher(); await cadre.detacher(); moi.pilote.fermer(moi);
   for (let i = 0; i < 60 && s === moi; i++) await attendre(250);
   if (s === moi) moi.proc.kill();
 }
-const courante = () => s && { run: s.run.id, pret: s.pret, pid: s.proc.pid, temps: s.run.temps, vitesse: s.vitesse, menu: s.menu, fin: !!s.finVoulue, integre: cadre.actif(), disposition: s.dispo, inverse: s.inverse, console: s.pilote.ds ? "ds" : "3ds" };
+const courante = () => s && { run: s.run.id, pret: s.pret, pid: s.proc.pid, temps: s.run.temps, vitesse: s.vitesse, menu: s.menu, fin: !!s.finVoulue, integre: cadre.actif(), fiche: !!hote?.fiche(s.run), disposition: s.dispo, inverse: s.inverse, console: s.pilote.ds ? "ds" : "3ds" };
 const image = () => s?.image ?? null;
 module.exports = { accueillir, ouvrirMenu, reprendre, changerDisposition, image, ev, lancer, sauver, charger, capturer, quitter, courante, inverser, boutons, memoire, brancher, mettreSon, changerVitesse, pause };

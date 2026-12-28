@@ -73,7 +73,7 @@ Cartouche se souvient de chaque espèce croisée pendant la run : combien de foi
 
 Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
 
-Pour la cacher : Échap, « Cacher la fiche ». Une run créée avant la version 1.3.0 affiche une fiche réduite.
+Elle s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, « Cacher la fiche ». Une run créée avant la version 1.3.0 affiche une fiche réduite.
 
 Dans Options, « Images des Pokémon » choisit entre la 3D et la 2D. En 3D, l'image du Pokémon est son vrai modèle, tiré de ta cartouche : sexe, forme et couleurs chromatiques compris. La première fois, elle met environ une seconde à apparaître. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
 

@@ -88,12 +88,12 @@ module.exports = {
   },
   async sauver(moi, n, f) {
     const de = transit(moi); fs.rmSync(de, { force: true });
-    let parti = false; for (let i = 0; i < 10 && !parti; i++) { cadre.viser(); await attendre(80); parti = fenetre.avecMaj(moi.proc.pid, F8); }
+    let parti = false; for (let i = 0; i < 10 && !parti; i++) { await cadre.viser(); await attendre(80); parti = fenetre.avecMaj(moi.proc.pid, F8); }
     if (!parti || !(await module.exports.attendreFichier(de))) return false;
     fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(de, f); return true;
   },
   async attendreFichier(f) { let taille = -1; for (let i = 0; i < 60; i++) { await attendre(100); try { const t = fs.statSync(f).size; if (t > 1 << 20 && t === taille) return true; taille = t; } catch {} } return false; },
-  async charger(moi, n) { fs.copyFileSync(runs.fichierEtat(moi.run, n), transit(moi)); cadre.viser(); await attendre(60); await enFile(moi, () => appuyer(moi, [F8])); return true; },
+  async charger(moi, n) { fs.copyFileSync(runs.fichierEtat(moi.run, n), transit(moi)); await cadre.viser(); await attendre(60); await enFile(moi, () => appuyer(moi, [F8])); return true; },
   son: (moi, actif) => { volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], !actif); },
   vitesse: (moi) => { accorder(moi); },
   disposition() {}, inverser() {},

@@ -461,7 +461,7 @@ else {
       if (session.courante()) { e.preventDefault(); dire("Une partie est en cours. Appuie sur Échap, puis Retour à l'accueil, avant de fermer Cartouche.", "erreur"); }
       else if (tache) { e.preventDefault(); dire("Une opération est en cours. Attends qu'elle se termine.", "erreur"); }
     });
-    session.accueillir({ fen, fiche: () => reglages().fiche });
+    session.accueillir({ fen, fiche: (run) => reglages().fiche && !!reglesDe(run) }); // sans IronMon, le jeu prend toute la place
     // Un clic sur la fiche ne doit pas priver le jeu du clavier.
     fen.on("focus", () => { const c = session.courante(); if (c?.pret && !c.menu && !c.fin) setTimeout(() => cadre.viser(), 30); });
     for (const x of ["move", "resize", "restore", "enter-full-screen", "leave-full-screen"]) fen.on(x, () => cadre.poser());

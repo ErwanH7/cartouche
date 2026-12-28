@@ -47,13 +47,6 @@ const ETENDUES = new Set([0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2d, 
 /** Appuie sur une touche d'une fenêtre, ou la relâche. */
 function presser(h, vk, bas) { const l = 1 | (MapVirtualKeyW(vk, 0) << 16) | (ETENDUES.has(vk) ? 1 << 24 : 0); return PostMessageW(h, bas ? 0x100 : 0x101, vk, bas ? l : l | 0xc0000000); }
 const keybd_event = u.func("void __stdcall keybd_event(uint8_t vk, uint8_t scan, uint32_t f, uintptr_t x)"), VkKeyScanW = u.func("int16_t __stdcall VkKeyScanW(uint16_t c)");
-const SetForegroundWindow = u.func("bool __stdcall SetForegroundWindow(void* h)"), AttachThreadInput = u.func("bool __stdcall AttachThreadInput(uint32_t a, uint32_t b, bool oui)"), GetCurrentThreadId = koffi.load("kernel32.dll").func("uint32_t __stdcall GetCurrentThreadId()");
-/** Met une fenêtre au premier plan. Windows le refuse à un programme qui n'y est pas, sauf s'il partage l'entrée de celui qui y est. */
-function viser(h) {
-  SetForegroundWindow(h); const p = [0]; GetWindowThreadProcessId(h, p); if (pid() === p[0]) return true;
-  const devant = GetForegroundWindow(), fil = devant ? GetWindowThreadProcessId(devant, [0]) : 0, moi = GetCurrentThreadId(); if (!fil || fil === moi) return false;
-  AttachThreadInput(moi, fil, true); try { SetForegroundWindow(h); } finally { AttachThreadInput(moi, fil, false); } return pid() === p[0];
-}
 /** Un vrai appui avec Maj, comme au clavier. Il va à la fenêtre au premier plan : rien ne part si ce n'est pas celle du jeu. */
 function avecMaj(cible, vk) {
   if (pid() !== cible) return false; for (const [k, f] of [[0x10, 0], [vk, 0], [vk, 2], [0x10, 2]]) keybd_event(k, MapVirtualKeyW(k, 0), f, 0);
@@ -63,4 +56,4 @@ const codeDe = (c) => { const v = VkKeyScanW(c); return v === -1 ? null : v & 0x
 /** Demande la fermeture, comme la croix de la fenêtre. */
 const fermer = (cible) => { const h = principale(cible); return !!h && fermerFenetre(h); }, fermerFenetre = (h) => PostMessageW(h, 0x10, 0, 0);
 const F4 = 0x73, F17 = 0x80, F18 = 0x81, F19 = 0x82, F20 = 0x83, F21 = 0x84, F22 = 0x85, F23 = 0x86, F7 = 0x76;
-module.exports = { viser, aBordure, toutes, titre, presser, avecMaj, codeDe, fermerFenetre, F7, pid, principale, touche, fermer, F23, F4, F17, F18, F19, F20, F21, F22 };
+module.exports = { aBordure, toutes, titre, presser, avecMaj, codeDe, fermerFenetre, F7, pid, principale, touche, fermer, F23, F4, F17, F18, F19, F20, F21, F22 };
