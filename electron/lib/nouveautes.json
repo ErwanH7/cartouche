@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.11.0",
+    "fr": [
+      "La fiche reprend l'affichage d'Ironmon-Tracker, pour les jeux DS et 3DS",
+      "Clique sur un Pokémon ou une attaque pour ses détails",
+      "Une roue pour régler la fiche et ses couleurs"
+    ],
+    "en": [
+      "The tracker now uses the Ironmon-Tracker layout, for DS and 3DS games",
+      "Click a Pokémon or a move for its details",
+      "A gear to change the tracker and its colors"
+    ]
+  },
+  {
     "version": "1.10.1",
     "fr": [
       "Menu du jeu : une page Paramètres (son, volume, vitesse, écrans, fiche)",

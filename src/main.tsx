@@ -5,5 +5,6 @@ import "@fontsource/m-plus-rounded-1c/latin-800.css";
 import "./styles.css";
 import "./nuit.css";
 import "./console.css";
+import "./tracker.css";
 import { App } from "./App";
 createRoot(document.getElementById("root")!).render(<App />);

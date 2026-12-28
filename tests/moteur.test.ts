@@ -357,6 +357,36 @@ describe("Fiche", () => {
     expect(vue.moi.image).toBe("25-1-1-0");
     expect(vue.ennemi).toBe(null);
   });
+  it("détaille chaque Pokémon pour la fiche", () => {
+    const vol = {
+      n: ["Vol", "Fly"],
+      t: ["FIRE", "FLYING"],
+      s: [1, 1, 1, 1, 1, 1],
+      l: 0,
+      a: [
+        [1, 1],
+        [8, 2],
+        [8, 1],
+      ],
+      e: [16],
+    };
+    const d = {
+      especes: { 6: vol, 25: vol },
+      attaques: { 1: ["Charge", "Tackle", "NORMAL", "PHYSICAL", 40, 100, 35] },
+      talents: {},
+    };
+    const combat = { moi: [p({ espece: 6 })], eux: [p({ espece: 25, pv: 0 }), p({ espece: 25, pv: 5 })] };
+    const vue = s.decrire({ equipe: [p({ espece: 6 })], combat }, d, true, s.nouvelle(), {
+      famille: "usum",
+      rencontres: { 25: { fois: 2, avant: 4, attaques: [1], marques: [0, 0, 0, 0, 0, 0] } },
+    });
+    expect(vue.moi.niveaux).toEqual([8]);
+    expect(vue.moi.defenses[0]).toEqual(["ROCK", 4]);
+    expect(vue.moi.defenses.at(-1)).toEqual(["GROUND", 0]);
+    expect(vue.moi.defenses.some((x: any) => x[1] === 1)).toBe(false);
+    expect(vue.ennemi.equipe).toEqual([false, true]);
+    expect(vue.ennemi.vues).toEqual(["Charge"]);
+  });
   it("se souvient des adversaires et de leurs attaques", () => {
     const m = s.nouvelle();
     const r: any = {};

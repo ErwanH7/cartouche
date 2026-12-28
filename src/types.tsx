@@ -66,23 +66,3 @@ export const IconeType = ({ n }: { n: string }) => (
     <path fillRule="evenodd" d={D[n] ?? D.NORMAL} />
   </svg>
 );
-
-const G: Record<string, string> = {
-  PHYSICAL:
-    "M12 2l2 5.500L19 5l-2.500 5L22 12l-5.500 2L19 19l-5-2.500L12 22l-2-5.500L5 19l2.500-5L2 12l5.500-2L5 5l5 2.500z",
-  SPECIAL:
-    "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 3.200a5.800 5.800 0 1 1 0 11.600a5.800 5.800 0 0 1 0-11.600zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z",
-  STATUS: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 2.500v13a6.500 6.500 0 0 0 0-13z",
-};
-
-export const IconeGenre = ({ n }: { n: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    role="img"
-    aria-label={t(GENRES[n] ?? "")}
-    className={"ic-genre g-" + n.toLowerCase()}
-  >
-    <title>{t(GENRES[n] ?? "")}</title>
-    <path fillRule="evenodd" d={G[n]} />
-  </svg>
-);

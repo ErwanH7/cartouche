@@ -417,78 +417,11 @@
   .touches button {
     padding: 7px 9px 7px 22px;
   }
-  .type {
-    border-radius: 99px;
-    font-weight: 800;
-  }
   .partie {
     background: #000;
   }
   .partie aside {
     padding: 6px;
-  }
-  .fiche {
-    --texte: #fff;
-    --doux: #aab2be;
-    --trait: #3a404a;
-    --fond: #23272e;
-    border-radius: 10px;
-  }
-  .fiche kbd {
-    background: #3a404a;
-    color: #fff;
-  }
-  .fiche h3 {
-    font-weight: 800;
-  }
-  .vie {
-    background: var(--trait);
-    border-radius: 99px;
-  }
-  .vie i {
-    background: #2fc478;
-    border-radius: 99px;
-  }
-  .vie i.bas {
-    background: #e8503a;
-  }
-  .attaques tbody tr {
-    border-top: 1.5px solid var(--trait);
-    border-bottom: 0;
-  }
-  .objet,
-  .carnet {
-    color: #ffd166;
-  }
-  .plus,
-  .m1 {
-    color: #6fe0a0;
-  }
-  .moins,
-  .m2 {
-    color: #ff8f7d;
-  }
-  .fiche .note {
-    background: var(--fond);
-    box-shadow: none;
-    border-radius: 0.35em;
-  }
-  .fiche .note:focus {
-    outline-width: 2px;
-    outline-offset: 1px;
-    animation: none;
-  }
-  .fiche dl .total {
-    border-top: 1.5px solid var(--trait);
-  }
-  .attaques thead tr {
-    border: 0;
-  }
-  .fort-effet {
-    color: #6fe0a0;
-  }
-  .faible-effet {
-    color: #ff8f7d;
   }
   .preset.p-ironmon {
     --c: #a3541a;

@@ -4,7 +4,14 @@ module.exports = {
   appId: "fr.ismalav.cartouche",
   productName: "Cartouche",
   directories: { output: "release" },
-  files: ["dist/**", "electron/**", "package.json", "LICENSE", "!**/node_modules/**/*.{map,ts,mts,cts,md}"],
+  files: [
+    "dist/**",
+    "electron/**",
+    "package.json",
+    "LICENSE",
+    "LICENCES-TIERCES.md",
+    "!**/node_modules/**/*.{map,ts,mts,cts,md}",
+  ],
   // Java lit ce fichier directement : il doit rester hors de l'archive.
   asarUnpack: ["electron/outil-cartouche.jar", "**/*.node"],
   electronLanguages: ["fr", "en-US"],

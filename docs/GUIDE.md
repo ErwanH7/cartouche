@@ -65,17 +65,25 @@ La version suivante se prépare pendant que tu joues. Il faut 6 Go de mémoire l
 
 ## La fiche du Pokémon
 
-Elle est à côté du jeu, au-dessus du petit écran. Elle montre ton Pokémon : PV, objet, talent, nature, statistiques, attaques (type, PP, puissance, précision), niveau de la prochaine attaque et de l'évolution. « Soins 938 PV (8) » veut dire que les 8 objets de soin de ton sac rendraient 938 PV en tout. ▲ et ▼ indiquent ce que sa nature monte et baisse.
+Elle est à côté du jeu et reprend l'affichage d'[Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker), le tracker d'origine de l'IronMon.
 
-En combat, l'adversaire prend la place de ton Pokémon, qui revient à la fin. Elle ne montre que ce que tu peux savoir : son espèce, son niveau, ses types et les attaques qu'il a déjà utilisées. Une attaque s'ajoute dès qu'il la lance. ×2 ou ×½ à côté d'une attaque dit si elle est efficace, sans compter les talents.
+**Ton Pokémon.** PV, niveau et niveau d'évolution entre parenthèses, objet, talent, statistiques et attaques. La statistique montée par sa nature est en vert, celle qui baisse en rouge. « Soins dans le sac : 83 % PV (1) » veut dire qu'un objet de soin rendrait 83 % de ses PV. En Survival, le cœur compte les passages au Centre qui restent ; + et – le corrigent.
 
-Cartouche se souvient de chaque espèce croisée pendant la run : combien de fois, à quel niveau la dernière fois, et ses attaques. Une attaque suivie de * date d'une rencontre passée. Clique sur la case à côté d'une statistique de l'adversaire pour la noter : + forte, – faible, = moyenne. La note revient à la prochaine rencontre.
+**Ses attaques.** « 6/9 (34) » : il a déjà passé 6 des 9 attaques de sa liste, la suivante vient au niveau 34. Le nom a la couleur du type. L'étoile est une attaque physique, la cible une attaque spéciale. La puissance est verte quand l'attaque est du même type que lui.
+
+**L'adversaire.** Il prend la place de ton Pokémon en combat ; ⇄ passe de l'un à l'autre. Tu vois seulement ce que tu peux savoir : espèce, niveau, types et attaques déjà utilisées. Un chevron vert vers le haut dit que l'attaque est très efficace, un rouge vers le bas qu'elle l'est peu, un X qu'elle ne fait rien, sans compter les talents. Une attaque suivie de * date d'une rencontre passée. Contre un dresseur, une ligne de Balls montre les Pokémon encore debout.
+
+**Tes notes.** Clique sur la case à côté d'une statistique de l'adversaire : + forte, – faible, = moyenne. La note revient à la prochaine rencontre.
+
+**Les détails.** Clique sur le Pokémon pour ses faiblesses, ses résistances et les niveaux où il apprend une attaque. Clique sur une attaque pour sa page.
+
+**Les réglages.** La roue change les couleurs et ce qui s'affiche.
 
 Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
 
-Elle s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, Paramètres. Une run créée avant la version 1.3.0 affiche une fiche réduite.
+La fiche s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, Paramètres. Une run créée avant la version 1.3.0 affiche une fiche réduite.
 
-Dans Options, « Images des Pokémon » choisit entre la 3D et la 2D. En 3D, l'image du Pokémon est son vrai modèle, tiré de ta cartouche : sexe, forme et couleurs chromatiques compris. La première fois, elle met environ une seconde à apparaître. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
+L'image du Pokémon vient de ta cartouche. En 3D, c'est son vrai modèle : sexe, forme et couleurs chromatiques compris. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
 
 ## L'arrière-plan de l'accueil
 

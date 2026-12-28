@@ -23,6 +23,12 @@ const DEFAUTS = {
   images: "3d",
   favoris: [],
   prevenir: true,
+  trackerTheme: "classique",
+  trackerAdversaire: true,
+  trackerEffets: true,
+  trackerIcones: true,
+  trackerCouleurs: true,
+  trackerSoins: "pourcent",
 };
 
 const PERMIS = {
@@ -35,6 +41,12 @@ const PERMIS = {
   commandes: ["auto", "clavier", "manette"],
   obs: [true, false],
   prevenir: [true, false],
+  trackerTheme: ["classique", "violet", "clair"],
+  trackerAdversaire: [true, false],
+  trackerEffets: [true, false],
+  trackerIcones: [true, false],
+  trackerCouleurs: [true, false],
+  trackerSoins: ["pourcent", "pv"],
   rendu: ["auto", "vulkan", "opengl"],
   nettete: [1, 2, 4, 6, 8],
   filtre: ["aucun", "anime4k", "xbrz", "bicubique"],

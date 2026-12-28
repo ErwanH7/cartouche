@@ -384,68 +384,6 @@
   .partie aside {
     padding: 6px;
   }
-  .fiche h3 {
-    color: var(--accent);
-    font-weight: 900;
-    font-stretch: 112%;
-  }
-  .fiche h3 small {
-    color: var(--texte);
-  }
-  .type {
-    border-radius: 0 0 0.6em 0;
-  }
-  .vie {
-    background: var(--trait);
-    border-radius: 0 0 0.5em 0;
-  }
-  .vie i {
-    background: var(--accent);
-  }
-  .vie i.bas {
-    background: #ff9fc4;
-  }
-  .attaques tbody tr {
-    border-top: 1.5px solid var(--trait);
-    border-bottom: 0;
-  }
-  .attaques thead tr {
-    border: 0;
-  }
-  .objet,
-  .carnet {
-    color: #ffd98a;
-  }
-  .plus,
-  .m1 {
-    color: #86f0b4;
-  }
-  .moins,
-  .m2 {
-    color: #ff9fc4;
-  }
-  .fiche .note,
-  .fiche .note:hover:not(:disabled) {
-    border: 1.5px solid var(--trait);
-    border-radius: 0 0 0.35em 0;
-    background: #000;
-    font-stretch: 100%;
-  }
-  .fiche .note:focus {
-    outline-width: 1.5px;
-    outline-offset: 1px;
-    box-shadow: none;
-    font-stretch: 100%;
-  }
-  .fiche dl .total {
-    border-top: 1.5px solid var(--trait);
-  }
-  .fort-effet {
-    color: #fff;
-  }
-  .faible-effet {
-    color: var(--doux);
-  }
   .regles h3 {
     color: var(--accent);
     font-weight: 900;

@@ -180,6 +180,15 @@ function decrire(
               .sort((a, b) => a - b)[0] ?? null,
         }
       : { apprises: null, prochaine: null };
+  const niveauxDe = (x) => (sur ? [...new Set((x?.a ?? []).map((a) => a[0]))].filter((n) => n > 1) : []);
+  /** Les types qui font plus ou moins mal que la normale, du pire au plus inoffensif. */
+  const defensesDe = (x) =>
+    sur && x
+      ? TYPES.filter((a) => a !== "FAIRY" || generation(famille) >= 6 || !ancienne(famille, ironmon))
+          .map((a) => [a, effet(a, x.t)])
+          .filter((d) => d[1] !== 1)
+          .sort((a, b) => b[1] - a[1])
+      : [];
   const evolue = (x) => (sur ? (x?.e ?? []).map(String).slice(0, 2) : []);
   const pvMax = c?.pvMax ?? p.stats[0];
   const objet = c?.objet ?? p.objet;
@@ -195,16 +204,18 @@ function decrire(
       nom: nom(p),
       niveau: c?.niveau ?? p.niveau,
       pv: c?.pv ?? p.pv,
-      pvMax: c?.pvMax ?? p.stats[0],
+      pvMax,
       types: sur ? (f?.t ?? []) : [],
       talent: donnees.talents[c?.talent ?? p.talent]?.[l] ?? "",
-      stats: p.stats,
+      stats: [pvMax, ...p.stats.slice(1)],
       base: sur && f ? f.s : null,
       total: sur && f ? total(f.s) : null,
       nature: nature(p.nature),
       boosts: c?.boosts ?? null,
       attaques: (c?.attaques ?? p.attaques).map((a) => attaque(a, fe?.t)),
       evolution: evolue(f),
+      niveaux: niveauxDe(f),
+      defenses: defensesDe(f),
       ...apprend(f, c?.niveau ?? p.niveau),
       alerte:
         sur && f
@@ -221,13 +232,6 @@ function decrire(
       natureNom: objets?.natures[p.nature]?.[l] ?? null,
       soins: sac && objets ? compter(sac, objets.soins, pvMax) : null,
     },
-    equipe: equipe.map((x, k) => ({
-      nom: nom(x),
-      niveau: x.niveau,
-      pv: combat?.moi[k]?.pv ?? x.pv,
-      pvMax: combat?.moi[k]?.pvMax ?? x.stats[0],
-      actif: k === i,
-    })),
     ennemi: e
       ? {
           image: image(e),
@@ -238,6 +242,10 @@ function decrire(
           boosts: e.boosts,
           espece: e.espece,
           evolution: evolue(fe),
+          niveaux: niveauxDe(fe),
+          defenses: defensesDe(fe),
+          equipe: combat.eux.map((x) => x.pv > 0),
+          vues: (vu?.attaques ?? []).map((id) => donnees.attaques[id]?.[l]).filter(Boolean),
           ...apprend(fe, e.niveau),
           fois: vu?.fois ?? 1,
           avant: vu?.avant ?? null,

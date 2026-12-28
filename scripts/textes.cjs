@@ -89,9 +89,12 @@ function textes() {
       .forEach(voir);
   const app = lire("src/App.tsx");
   const partie = lire("src/Partie.tsx");
-  for (const m of partie.match(/const (LISTE|TYPES|STATS|PLACES)\b[\s\S]*?;\n/g))
+  const tracker = lire("src/Tracker.tsx");
+  for (const m of (partie + tracker).match(
+    /const (LISTE|TYPES|STATS|PLACES|NOMS_MARQUES|THEMES)\b[\s\S]*?;\n/g,
+  ))
     relever(m, new RegExp(STR, "g"))
-      .filter((x) => !/^(F\d+|Start|[A-Z]+)$/.test(x))
+      .filter((x) => !/^(F\d+|Start|[A-Z]+|trackerTheme|classique|violet|clair)$/.test(x))
       .forEach(voir);
   relever(aplatir(app), /(?:\? "|: ")(Son [^"]+)"/g).forEach(voir);
   relever(
@@ -126,7 +129,6 @@ function textes() {
     .filter((x) => /[a-zà-ÿ]/.test(x))
     .forEach(voir);
   T.NOMS.forEach((x) => voir(x));
-  relever(partie, /"((?:Préc|Esq)\.)"/g).forEach(voir);
   relever(
     lire("src/Randomiser.tsx").match(/const AIDES_IRONMON[\s\S]*?\n}/)[0],
     new RegExp(`: ${STR}`, "g"),

@@ -73,6 +73,12 @@ export type Reglages = {
   langue: "auto" | "fr" | "en";
   touches: Touches;
   favoris: number[];
+  trackerTheme: "classique" | "violet" | "clair";
+  trackerAdversaire: boolean;
+  trackerEffets: boolean;
+  trackerIcones: boolean;
+  trackerCouleurs: boolean;
+  trackerSoins: "pourcent" | "pv";
   /** Demander avant d'effacer l'ancienne run. */
   prevenir: boolean;
 };
@@ -156,13 +162,15 @@ export type Fiche = {
     boosts: number[] | null;
     attaques: Attaque[];
     evolution: string[];
+    niveaux: number[];
+    /** Type d'attaque et ce qu'il multiplie, sans ceux qui font ×1. */
+    defenses: [string, number][];
     prochaine: number | null;
     apprises: [number, number] | null;
     objet: string | null;
     natureNom: string | null;
     soins: { pv: number; objets: number; etats: number } | null;
   };
-  equipe: { nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
   ennemi: {
     image: string;
     nom: string;
@@ -173,6 +181,11 @@ export type Fiche = {
     attaques: Attaque[];
     espece: number;
     evolution: string[];
+    niveaux: number[];
+    defenses: [string, number][];
+    /** Un par Pokémon du dresseur : encore debout ou non. */
+    equipe: boolean[];
+    vues: string[];
     prochaine: number | null;
     apprises: [number, number] | null;
     fois: number;

@@ -1,0 +1,676 @@
+/* La fiche à côté du jeu, d'après Ironmon-Tracker (Besteon et ses contributeurs, licence MIT). Ses couleurs ne suivent pas le thème de l'appli. */
+.tracker {
+  --page: #000;
+  --cadre: #222;
+  --bord: #aaa;
+  --texte: #fff;
+  --doux: #b9b9b9;
+  --plus: #0f0;
+  --moins: #ff5a5a;
+  --moyen: #ff0;
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  background: var(--page);
+  color: var(--texte);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+
+  &.th-violet {
+    --cadre: #100a24;
+    --bord: #6a4fc4;
+    --texte: #ece6ff;
+    --doux: #a99bd6;
+    --plus: #86f0b4;
+    --moins: #ff9fc4;
+    --moyen: #ffd98a;
+  }
+  &.th-clair {
+    --page: #c9ced6;
+    --cadre: #fff;
+    --bord: #7b8492;
+    --texte: #1c2026;
+    --doux: #5d6470;
+    --plus: #0a7a34;
+    --moins: #c4261d;
+    --moyen: #8a5a00;
+  }
+
+  p,
+  dl,
+  h3,
+  h4 {
+    margin: 0;
+    max-width: none;
+    color: inherit;
+  }
+  h3 {
+    font-size: 1.15em;
+    font-weight: 800;
+    font-stretch: 100%;
+    line-height: 1.2;
+  }
+  h4 {
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--doux);
+    margin-top: 0.4em;
+  }
+  b {
+    font-weight: 750;
+  }
+  button,
+  button:hover:not(:disabled) {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    color: inherit;
+    font-weight: inherit;
+    font-stretch: 100%;
+    text-align: left;
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--texte);
+    outline-offset: 1px;
+    animation: none;
+  }
+  .plus {
+    color: var(--plus);
+  }
+  .moins {
+    color: var(--moins);
+  }
+  .moyen {
+    color: var(--moyen);
+  }
+  .cadre {
+    background: var(--cadre);
+    border: 1.5px solid var(--bord);
+  }
+
+  .haut {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.6em;
+    grid-template-rows: 7.75em 3.1em;
+  }
+  .stats {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-left: -1.5px;
+  }
+  .haut .sous {
+    margin-top: -1.5px;
+  }
+  .identite {
+    position: relative;
+    display: flex;
+    gap: 0.6em;
+    padding: 0.3em 0.45em;
+  }
+  .infos {
+    line-height: 1.38;
+  }
+  .infos p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .portrait {
+    flex: none;
+    width: 6em;
+  }
+  .modele {
+    display: block;
+    height: 4.5em;
+  }
+  .modele img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .modele .dessin {
+    image-rendering: pixelated;
+  }
+  .infos {
+    flex: 1;
+    min-width: 0;
+  }
+  .infos h3 {
+    font-size: 1em;
+    line-height: inherit;
+    font-weight: 750;
+    padding-right: 1.5em;
+  }
+  .roue,
+  .echanger {
+    position: absolute;
+    right: 0.3em;
+    width: 1.5em;
+    height: 1.5em;
+    display: grid;
+    place-items: center;
+    color: var(--doux);
+    line-height: 1;
+  }
+  .roue {
+    top: 0.3em;
+  }
+  .echanger {
+    bottom: 0.3em;
+    font-size: 1.1em;
+  }
+  .roue:hover,
+  .echanger:hover {
+    color: var(--texte);
+  }
+  .roue .pixels {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .sous {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2em 0.45em;
+  }
+  .centre {
+    display: grid;
+    justify-items: end;
+    align-content: space-between;
+  }
+  .centre p {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    line-height: 1;
+  }
+  .centre span {
+    display: grid;
+  }
+  .centre button {
+    width: 1.6em;
+    height: 0.85em;
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: 900;
+    line-height: 0.8;
+  }
+
+  .stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.3em 0.5em;
+  }
+  .stats div,
+  .stats dd {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    margin: 0;
+  }
+  .stats div {
+    justify-content: space-between;
+    min-height: 1.45em;
+  }
+  .stats dt {
+    color: inherit;
+  }
+  .stats dd {
+    font-weight: 700;
+  }
+  .stats sup {
+    font-size: 0.8em;
+    line-height: 0;
+    margin-left: 0.1em;
+  }
+  .note,
+  .note:hover:not(:disabled) {
+    width: 1.5em;
+    height: 1.25em;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--bord);
+    font-weight: 900;
+    line-height: 1;
+  }
+  .note.m1 {
+    color: var(--plus);
+  }
+  .note.m2 {
+    color: var(--moins);
+  }
+  .note.m3 {
+    color: var(--moyen);
+  }
+  .chevrons {
+    width: 0.72em;
+    height: 1em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .chevrons.intense {
+    stroke-width: 3.2;
+  }
+  .sans-effet {
+    font-size: 0.85em;
+  }
+
+  .alerte {
+    color: var(--moins);
+    font-weight: 700;
+    font-size: 0.92em;
+  }
+
+  .attaques {
+    width: 100%;
+    margin: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .attaques tr {
+    border: 0;
+  }
+  .attaques :is(th, td) {
+    width: 3.1em;
+    padding: 0.14em 0.45em 0.14em 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .attaques :is(th, td):first-child {
+    width: auto;
+    padding-left: 0.45em;
+    text-align: left;
+  }
+  .attaques th {
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--texte);
+    width: 3.45em;
+  }
+  .attaques td:nth-child(3) .chevrons {
+    vertical-align: -0.12em;
+    margin-right: 0.25em;
+  }
+  .attaques .sans-effet {
+    margin-right: 0.3em;
+  }
+  .attaque {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    width: 100%;
+  }
+  .attaques .attaque {
+    color: var(--c, inherit);
+    font-weight: 700;
+  }
+  .attaque span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .attaque:hover span {
+    text-decoration: underline;
+  }
+  .pixels,
+  .sans-genre {
+    width: 0.95em;
+    height: 0.95em;
+    flex: none;
+    fill: currentColor;
+  }
+  .attaque .pixels {
+    color: var(--texte);
+  }
+  .detail .pixels {
+    vertical-align: -0.1em;
+  }
+  .px-coeur {
+    width: 1.1em;
+    height: 1em;
+
+    .p1 {
+      fill: #f04037;
+    }
+    .p2 {
+      fill: #f00;
+    }
+    .p3 {
+      fill: #fff;
+    }
+  }
+  .vide-pp {
+    opacity: 0.5;
+  }
+  .vide-attaque {
+    color: var(--doux);
+  }
+
+  .soude {
+    margin-top: calc(-0.4em / 0.86 - 1.5px);
+  }
+  .pied {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.7em;
+    padding: 0.35em 0.5em;
+    font-size: 0.86em;
+    white-space: nowrap;
+  }
+
+  .page-t {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    padding: 0.5em 0.6em;
+  }
+  .page-t > .types,
+  .defense .types {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .entete {
+    display: flex;
+    align-items: start;
+    margin: 0;
+    justify-content: space-between;
+    gap: 0.8em;
+  }
+  .entete > div:first-child {
+    flex: 1;
+  }
+  .detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8em;
+  }
+  .detail span:first-child {
+    color: var(--doux);
+  }
+  .niveaux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em;
+  }
+  .niveaux i {
+    font-style: normal;
+    min-width: 1.9em;
+    text-align: center;
+    border: 1px solid var(--bord);
+  }
+  .defense {
+    display: flex;
+    gap: 0.6em;
+  }
+  .defense > b {
+    width: 1.6em;
+    flex: none;
+  }
+  .retour,
+  .retour:hover:not(:disabled) {
+    align-self: end;
+    margin-top: 0.3em;
+    padding: 0.1em 0.7em;
+    border: 1px solid var(--bord);
+    font-weight: 700;
+  }
+  .case-t {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+  .case-t i {
+    font-style: normal;
+    width: 1.2em;
+    height: 1.2em;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--bord);
+    color: var(--plus);
+    font-weight: 900;
+    line-height: 1;
+  }
+  .themes-t {
+    display: flex;
+    gap: 0.4em;
+    margin-bottom: 0.2em;
+  }
+  .themes-t button,
+  .themes-t button:hover:not(:disabled) {
+    flex: 1;
+    text-align: center;
+    padding: 0.15em 0;
+    border: 1px solid var(--bord);
+  }
+  .themes-t [aria-checked="true"],
+  .themes-t [aria-checked="true"]:hover:not(:disabled) {
+    background: var(--texte);
+    color: var(--cadre);
+    font-weight: 750;
+  }
+}
+
+/* Le tirage du starter : aussi dans les règles du menu. */
+.starter {
+  padding: 0.5em 0.6em;
+}
+.boules {
+  display: flex;
+  gap: 0.3em;
+  margin: 0.2em 0;
+}
+.boules i {
+  width: 0.85em;
+  height: 0.85em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(#e2483d 42%, currentColor 42% 58%, #fff 58%);
+}
+.boules .ko {
+  background: none;
+  opacity: 0.45;
+}
+.boules.grandes {
+  display: flex;
+  gap: 0.6em;
+  font-size: 1.7em;
+}
+
+/* Un type : son fond pour l'étiquette, sa version claire pour écrire un nom d'attaque sur du noir. */
+.types {
+  display: grid;
+  gap: 0.2em;
+  font-size: 0.82em;
+}
+.type {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.04em 0.5em 0.04em 0.15em;
+  background: var(--t);
+  color: #fff;
+  font-style: normal;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.ic-type {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+}
+.ic-type circle {
+  fill: var(--t);
+}
+.ic-type path {
+  fill: #fff;
+}
+.t-normal {
+  --t: #77776d;
+}
+.c-normal {
+  --c: #c6c6a0;
+}
+.th-clair .c-normal {
+  --c: #77776d;
+}
+.t-fire {
+  --t: #d0491c;
+}
+.c-fire {
+  --c: #f08030;
+}
+.th-clair .c-fire {
+  --c: #d0491c;
+}
+.t-water {
+  --t: #2468c4;
+}
+.c-water {
+  --c: #7d9ef5;
+}
+.th-clair .c-water {
+  --c: #2468c4;
+}
+.t-electric {
+  --t: #a87e00;
+}
+.c-electric {
+  --c: #f8d030;
+}
+.th-clair .c-electric {
+  --c: #a87e00;
+}
+.t-grass {
+  --t: #2f8a34;
+}
+.c-grass {
+  --c: #78c850;
+}
+.th-clair .c-grass {
+  --c: #2f8a34;
+}
+.t-ice {
+  --t: #20849a;
+}
+.c-ice {
+  --c: #98d8d8;
+}
+.th-clair .c-ice {
+  --c: #20849a;
+}
+.t-fighting {
+  --t: #b03226;
+}
+.c-fighting {
+  --c: #f0705e;
+}
+.th-clair .c-fighting {
+  --c: #b03226;
+}
+.t-poison {
+  --t: #8f3fa8;
+}
+.c-poison {
+  --c: #d07ad0;
+}
+.th-clair .c-poison {
+  --c: #8f3fa8;
+}
+.t-ground {
+  --t: #98682a;
+}
+.c-ground {
+  --c: #e0c068;
+}
+.th-clair .c-ground {
+  --c: #98682a;
+}
+.t-flying {
+  --t: #5b77c4;
+}
+.c-flying {
+  --c: #b3a0f5;
+}
+.th-clair .c-flying {
+  --c: #5b77c4;
+}
+.t-psychic {
+  --t: #cc3a6d;
+}
+.c-psychic {
+  --c: #f87ba0;
+}
+.th-clair .c-psychic {
+  --c: #cc3a6d;
+}
+.t-bug {
+  --t: #6b820f;
+}
+.c-bug {
+  --c: #b5c632;
+}
+.th-clair .c-bug {
+  --c: #6b820f;
+}
+.t-rock {
+  --t: #85713a;
+}
+.c-rock {
+  --c: #cbb354;
+}
+.th-clair .c-rock {
+  --c: #85713a;
+}
+.t-ghost {
+  --t: #67529f;
+}
+.c-ghost {
+  --c: #a68fd2;
+}
+.th-clair .c-ghost {
+  --c: #67529f;
+}
+.t-dragon {
+  --t: #5a3fd0;
+}
+.c-dragon {
+  --c: #a07dff;
+}
+.th-clair .c-dragon {
+  --c: #5a3fd0;
+}
+.t-dark {
+  --t: #62513f;
+}
+.c-dark {
+  --c: #b59a84;
+}
+.th-clair .c-dark {
+  --c: #62513f;
+}
+.t-steel {
+  --t: #5f7180;
+}
+.c-steel {
+  --c: #b8b8d0;
+}
+.th-clair .c-steel {
+  --c: #5f7180;
+}
+.t-fairy {
+  --t: #c04d93;
+}
+.c-fairy {
+  --c: #f2a6bd;
+}
+.th-clair .c-fairy {
+  --c: #c04d93;
+}
