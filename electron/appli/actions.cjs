@@ -26,7 +26,8 @@ const { consolesUtiles, leDossier, fDossier, jeux, jeu } = require("./jeux.cjs")
 const { ajouterRom, lireDossier, rattraperVisuels } = require("./dossier.cjs");
 const { nouvelleRun, jouer, charger, batimentsOrigine, relancer } = require("./parties.cjs");
 const { morts, boss, soins, soinPlus } = require("./compteurs.cjs");
-const { marquer } = require("./fiche.cjs");
+const { marquer, noter } = require("./fiche.cjs");
+const cadre = require("../lib/cadre.cjs");
 const {
   fReglages,
   DEFAUTS,
@@ -96,6 +97,14 @@ const actions = {
   batimentsOrigine,
   relancer,
   marquer,
+  noter,
+  /** Écrire dans la fiche demande le clavier : le jeu le reprend quand c'est fini. */
+  saisir: (oui) => {
+    commun.saisie = !!oui;
+    const c = session.courante();
+    if (oui) commun.fen.focus();
+    else if (c?.pret && !c.menu && !c.fin && commun.fen.isFocused()) cadre.viser();
+  },
   soins,
   soinPlus,
   ouvrirRegles: (i) => shell.openExternal([REGLES.source, REGLES.jeux.source][i ? 1 : 0]),

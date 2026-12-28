@@ -354,16 +354,112 @@
     color: var(--doux);
   }
 
-  .soude {
-    margin-top: calc(-0.4em / 0.86 - 1.5px);
+  .barre-t {
+    height: 2em;
+    margin-top: calc(-0.4em - 1.5px);
   }
+  .barre-t button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0 0.45em;
+    overflow: hidden;
+    white-space: nowrap;
+    outline-offset: -3px;
+  }
+  .barre-t .vide {
+    color: var(--doux);
+  }
+  .barre-t .badges {
+    justify-content: space-between;
+  }
+  .badges span {
+    display: flex;
+  }
+  .badges .ic-type {
+    width: 1.45em;
+    height: 1.45em;
+  }
+  .badges .manque {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .equipe-t {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 0.2em;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .equipe-t .modele {
+    height: 2.4em;
+  }
+  .equipe-t .actif {
+    font-weight: 800;
+  }
+  .equipe-t .ko {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  .favoris-t,
+  .favoris-t:hover:not(:disabled) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+    padding: 0.3em 0.6em;
+    background: var(--cadre);
+    border: 1.5px solid var(--bord);
+  }
+  .favoris-t span {
+    display: flex;
+    align-items: center;
+    min-height: 2.6em;
+  }
+  .favoris-t .modele {
+    width: 2.6em;
+    height: 2.6em;
+  }
+  .favoris-t i {
+    font-style: normal;
+    font-size: 1.4em;
+  }
+  input {
+    width: 100%;
+    padding: 0.25em 0.5em;
+    border: 1.5px solid var(--bord);
+    border-radius: 0;
+    background: var(--page);
+    color: var(--texte);
+    outline: none;
+  }
+  .trouves-t {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+  }
+  .trouves-t button,
+  .trouves-t button:hover:not(:disabled) {
+    border: 1px solid var(--bord);
+    padding: 0.05em 0.5em;
+  }
+  .boutons-t {
+    display: flex;
+    justify-content: space-between;
+  }
+
   .pied {
     display: flex;
     justify-content: space-between;
     gap: 0.7em;
-    padding: 0.35em 0.5em;
+    padding: 0 0.2em;
     font-size: 0.86em;
     white-space: nowrap;
+    color: #fff;
+  }
+  &.th-clair .pied {
+    color: var(--texte);
   }
 
   .page-t {

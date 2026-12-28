@@ -3,13 +3,23 @@ import { agir } from "./pont";
 import { combien, refus } from "../electron/lib/favoris.cjs";
 import { t } from "../electron/lib/langue.cjs";
 
-type Espece = { id: number; nom: string; total: number; legendaire: boolean };
+export type Espece = { id: number; nom: string; total: number; legendaire: boolean };
 
 const simple = (s: string) =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+
+/** Huit Pokémon au plus dont le nom contient ce qui est écrit, ceux qui commencent pareil d'abord. */
+export const chercher = (l: Espece[], texte: string, sauf: number[]) => {
+  const v = simple(texte.trim());
+  if (!v) return [];
+  return l
+    .filter((e) => simple(e.nom).includes(v) && !sauf.includes(e.id))
+    .sort((a, b) => Number(simple(b.nom).startsWith(v)) - Number(simple(a.nom).startsWith(v)))
+    .slice(0, 8);
+};
 
 /** Les favoris d'IronMon : si l'un d'eux est proposé en starter, on a le droit de le choisir. */
 export function Favoris({
@@ -36,16 +46,7 @@ export function Favoris({
   const par = new Map(tout?.l.map((e) => [e.id, e]));
   const leg = choisis.some((n) => par.get(n)?.legendaire);
   const plein = choisis.length >= max;
-  const trouves =
-    v.trim() && tout
-      ? tout.l
-          .filter((e) => simple(e.nom).includes(simple(v.trim())) && !choisis.includes(e.id))
-          .sort(
-            (a, b) =>
-              Number(simple(b.nom).startsWith(simple(v))) - Number(simple(a.nom).startsWith(simple(v))),
-          )
-          .slice(0, 8)
-      : [];
+  const trouves = tout ? chercher(tout.l, v, choisis) : [];
   const poser = (l: number[]) => agir("reglerFavoris", l);
   const image = (e: Espece) => <img alt="" src={`etat://modele/${tout!.jeu}/${e.id}-0-0-0`} />;
   return (

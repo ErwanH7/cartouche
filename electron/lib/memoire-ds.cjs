@@ -2,6 +2,7 @@
 // Places relevées dans NDS-Ironmon-Tracker (Brian0255, GPL-3.0) pour les cartouches américaines. Selon la langue, tout se décale : le décalage est mesuré ici.
 const processus = require("./processus.cjs");
 const { ORDRES, chiffre } = require("./memoire.cjs");
+const { bits } = require("./badges.cjs");
 const { generation } = require("./familles.cjs");
 const TAILLE = 0x400000;
 const TITRE = 0x3ffe00;
@@ -52,6 +53,7 @@ function decrire(r, gen) {
     espece: u16(8),
     forme: r[0x40] >> 3,
     femelle: !!(r[0x40] & 2),
+    sansSexe: !!(r[0x40] & 4),
     brillant: (u16(0x0c) ^ u16(0x0e) ^ u16(0) ^ u16(2)) < 8,
     objet: u16(0x0a),
     exp: r.readUInt32LE(0x10),
@@ -79,6 +81,7 @@ const enReserve = (p, donnees) => ({
   espece: p.espece,
   forme: p.forme,
   femelle: p.femelle,
+  sansSexe: p.sansSexe,
   brillant: p.brillant,
   pv: p.pv,
   pvMax: p.stats[0],
@@ -114,6 +117,7 @@ const QUATRE = {
   dp: {
     pointeur: 0xb70,
     equipe: 0x2ac,
+    badges: [0x292],
     miens: 0x4c7d8,
     eux: 0x4cd88,
     terrain: 0x48580,
@@ -123,6 +127,7 @@ const QUATRE = {
   pt: {
     pointeur: 0xba8,
     equipe: 0xb4,
+    badges: [0x96],
     miens: 0x4b8ac,
     eux: 0x4be5c,
     terrain: 0x475b8,
@@ -132,6 +137,7 @@ const QUATRE = {
   hgss: {
     pointeur: 0xba8,
     equipe: 0xa8,
+    badges: [0x8e, 0x93],
     miens: 0x4ea98,
     eux: 0x4f068,
     terrain: 0x49e14,
@@ -220,6 +226,7 @@ function quatre(j, lire) {
     sac(combat) {
       return base ? poche(lire(base + (combat ? j.sacCombat : j.sac), (40 + 64) * 4)) : null;
     },
+    badges: () => (base ? j.badges.flatMap((o) => bits(lire(base + o, 1))) : null),
     places: () => ({ base }),
   };
 }
@@ -232,8 +239,8 @@ const poche = (b) =>
 
 /* ---- Génération 5 : places fixes dans Noir et Blanc, derrière un pointeur dans Noir 2 et Blanc 2. ---- */
 const CINQ = {
-  nb: { equipe: 0x2349b4, combat: 0x269838, sac: 0x234784 },
-  nb2: { pointeur: 0x24, equipe: 0x19728, combat: 0x526a8, sac: 0x194f8 },
+  nb: { equipe: 0x2349b4, combat: 0x269838, sac: 0x234784, badges: 0x23cdb0 },
+  nb2: { pointeur: 0x24, equipe: 0x19728, combat: 0x526a8, sac: 0x194f8, badges: 0x21a24 },
 };
 
 const POKE5 = 220;
@@ -323,6 +330,7 @@ function cinq(j, lire) {
     sac() {
       return ici ? poche(lire(vers(j.sac), CASES * 4)) : null;
     },
+    badges: () => (ici ? bits(lire(vers(j.badges), 1)) : null),
     places: () => ({ equipe: ici, combat: vers(j.combat) }),
   };
 }

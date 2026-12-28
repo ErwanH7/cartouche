@@ -387,6 +387,55 @@ describe("Fiche", () => {
     expect(vue.ennemi.equipe).toEqual([false, true]);
     expect(vue.ennemi.vues).toEqual(["Charge"]);
   });
+  it("lit les badges et les cristaux des épreuves", () => {
+    const b = req("../electron/lib/badges.cjs");
+    const { BOSS } = req("../electron/lib/boss.cjs");
+    expect(b.bits(Buffer.from([5])).slice(0, 4)).toEqual([true, false, true, false]);
+    const sac = Buffer.alloc(35 * 4);
+    [807, 813].forEach((id, i) => sac.writeUInt32LE(id | (1 << 10), i * 4));
+    const pris = b.depuisSac("usum", sac);
+    expect(pris.filter(Boolean).length).toBe(2);
+    expect(b.bossBattus("usum", pris)).toBe(2);
+    expect(b.bossBattus("usum", Array(12).fill(true))).toBe(13);
+    expect(b.bossBattus("hgss", Array(16).fill(true))).toBe(8);
+    for (const [famille, types] of Object.entries<string>(b.ARENES)) {
+      const l = b.decrire(famille, []);
+      expect(l.length).toBe(types.split(" ").length);
+      expect(l.slice(0, 8).every((x: any) => x.nom && !x.pris)).toBe(true);
+      expect(b.bossBattus(famille, Array(l.length).fill(true))).toBeLessThanOrEqual(BOSS[famille].length);
+    }
+  });
+  it("retient la dernière attaque reçue", () => {
+    const m = s.nouvelle();
+    const d = { attaques: { 1: ["", "", "FIRE", "PHYSICAL"], 2: ["", "", "NORMAL", "STATUS"] } };
+    const tour = (pv: number, a: number, b: number) =>
+      s.noterCoup(
+        {
+          moi: [{ pv, boosts: [], attaques: [] }],
+          eux: [
+            {
+              pv: 9,
+              boosts: [],
+              attaques: [
+                { id: 1, pp: a },
+                { id: 2, pp: b },
+              ],
+            },
+          ],
+        },
+        d,
+        m,
+      );
+    tour(20, 5, 5);
+    tour(20, 4, 5);
+    tour(12, 4, 5);
+    expect(m.coup).toEqual({ id: "1", degats: 8 });
+    tour(12, 4, 4);
+    tour(9, 4, 4);
+    expect(m.coup.degats).toBe(8);
+    s.noterCoup(null, d, m);
+    expect(m.coup).toBe(null);
+  });
   it("se souvient des adversaires et de leurs attaques", () => {
     const m = s.nouvelle();
     const r: any = {};

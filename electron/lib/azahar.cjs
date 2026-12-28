@@ -10,6 +10,7 @@ const fenetre = require("./premier-plan.cjs");
 const consoles = require("./console.cjs");
 const memoire = require("./memoire.cjs");
 const objets = require("./objets.cjs");
+const badges = require("./badges.cjs");
 const { attendre } = require("./util.cjs");
 const modele = () => path.join(chemins.commun, "qt-config.ini");
 const confRun = (id) => path.join(runs.dossierUser(id), "config", "qt-config.ini");
@@ -110,6 +111,7 @@ module.exports = {
       equipe: () => memoire.equipe(famille),
       combat: (equipe) => memoire.combat(famille, equipe),
       sac: () => objets.sac(famille),
+      badges: () => badges.lire3ds(famille),
     };
   },
 };

@@ -91,10 +91,10 @@ function textes() {
   const partie = lire("src/Partie.tsx");
   const tracker = lire("src/Tracker.tsx");
   for (const m of (partie + tracker).match(
-    /const (LISTE|TYPES|STATS|PLACES|NOMS_MARQUES|THEMES)\b[\s\S]*?;\n/g,
+    /const (LISTE|TYPES|STATS|PLACES|NOMS_MARQUES|THEMES|CASES)\b[\s\S]*?;\n/g,
   ))
     relever(m, new RegExp(STR, "g"))
-      .filter((x) => !/^(F\d+|Start|[A-Z]+|trackerTheme|classique|violet|clair)$/.test(x))
+      .filter((x) => !/^(F\d+|Start|[A-Z]+|tracker\w+|classique|violet|clair)$/.test(x))
       .forEach(voir);
   relever(aplatir(app), /(?:\? "|: ")(Son [^"]+)"/g).forEach(voir);
   relever(

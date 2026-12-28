@@ -926,5 +926,21 @@
   "ASP": "SPA",
   "DSP": "SPD",
   "VIT": "SPE",
-  "L'affichage du tracker": "The tracker layout"
+  "L'affichage du tracker": "The tracker layout",
+  "{0} : {1} dégâts": "{0}: {1} damage",
+  "Note sur {0}": "Note on {0}",
+  "Laisser une note": "Leave a note",
+  "gagné": "earned",
+  "pas encore": "not yet",
+  "Note": "Note",
+  "Mes favoris": "My favorites",
+  "Affichage": "Display",
+  "Types de l'adversaire": "Opponent's types",
+  "Sexe du Pokémon": "Pokémon gender",
+  "En bas": "At the bottom",
+  "Badges": "Badges",
+  "Note sur l'adversaire": "Note on the opponent",
+  "Dernière attaque reçue": "Last attack taken",
+  "Mon équipe": "My team",
+  "Chrono et tentative": "Timer and attempt"
 }

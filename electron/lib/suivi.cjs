@@ -1,6 +1,7 @@
 // La fiche affichée à côté du jeu : relie ce qui est lu en mémoire aux données du jeu (types, attaques, évolutions).
 // De l'adversaire, elle ne montre que ce qu'un joueur peut savoir : espèce, niveau, types, et les attaques déjà utilisées.
-const { langue } = require("./langue.cjs");
+const { langue, t } = require("./langue.cjs");
+const { decrire: decrireBadges } = require("./badges.cjs");
 const { compter } = require("./objets.cjs");
 const { alerte } = require("./interdits.cjs");
 const { generation } = require("./familles.cjs");
@@ -130,13 +131,38 @@ function rencontrer(r, combat, m) {
   return change;
 }
 
+/** La dernière attaque reçue et ce qu'elle a fait perdre. Une perte sans attaque (poison, météo) ne compte pas. */
+function noterCoup(combat, donnees, m) {
+  if (!combat) {
+    m.coup = null;
+    m.suite = null;
+    return;
+  }
+  const i = surLeTerrain(m, 0, combat.moi);
+  const j = surLeTerrain(m, 1, combat.eux);
+  const e = combat.eux[j];
+  const pv = combat.moi[i]?.pv;
+  const pp = Object.fromEntries((e?.attaques ?? []).map((a) => [a.id, a.pp]));
+  const avant = m.suite;
+  const suite = { i, j, pv, pp, lancee: null };
+  if (avant && avant.i === i && avant.j === j) {
+    const id = Object.keys(pp).find((x) => pp[x] < avant.pp[x]);
+    suite.lancee = id && donnees.attaques[id]?.[3] !== "STATUS" ? id : id ? null : avant.lancee;
+    if (pv < avant.pv && suite.lancee) {
+      m.coup = { id: suite.lancee, degats: avant.pv - pv };
+      suite.lancee = null;
+    }
+  } else if (avant && avant.i !== i) m.coup = null;
+  m.suite = suite;
+}
+
 /** « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu d'origine. */
 function decrire(
   { equipe, combat, sac },
   donnees,
   sur,
   m,
-  { objets, rencontres = {}, famille, ironmon } = {},
+  { objets, rencontres = {}, famille, ironmon, badges = null } = {},
 ) {
   const l = langue() === "en" ? 1 : 0;
   const sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece];
@@ -198,8 +224,25 @@ function decrire(
   const anciennes = (vu?.debut ?? [])
     .filter((id) => !servies.some((a) => a.id === id))
     .slice(0, 4 - servies.length);
+  const sexe = (x) => (x.femelle === undefined || x.sansSexe ? null : x.femelle ? "♀" : "♂");
   return {
+    badges: badges && decrireBadges(famille, badges).map((b) => ({ ...b, nom: b.nom && t(b.nom) })),
+    coup: m.coup ? { nom: donnees.attaques[m.coup.id]?.[l] ?? "?", degats: m.coup.degats } : null,
+    equipe: equipe
+      .filter((x) => !x.oeuf)
+      .map((x) => {
+        const k = equipe.indexOf(x);
+        return {
+          image: image(x),
+          nom: nom(x),
+          niveau: combat?.moi[k]?.niveau ?? x.niveau,
+          pv: combat?.moi[k]?.pv ?? x.pv,
+          pvMax: combat?.moi[k]?.pvMax ?? x.stats[0],
+          actif: k === i,
+        };
+      }),
     moi: {
+      sexe: sexe(p),
       image: image(p),
       nom: nom(p),
       niveau: c?.niveau ?? p.niveau,
@@ -249,6 +292,8 @@ function decrire(
           ...apprend(fe, e.niveau),
           fois: vu?.fois ?? 1,
           avant: vu?.avant ?? null,
+          sexe: sexe(e),
+          note: vu?.note ?? "",
           marques: vu?.marques ?? [0, 0, 0, 0, 0, 0],
           attaques: [
             ...servies.map((a) => ({ ...attaque(a, sur ? f?.t : null), ancienne: false })),
@@ -315,6 +360,7 @@ module.exports = {
   nature,
   nouvelle,
   rencontrer,
+  noterCoup,
   decrire,
   nomDe,
   tombes,

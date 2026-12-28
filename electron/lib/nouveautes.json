@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.12.0",
+    "fr": [
+      "La fiche montre tes badges, et un badge gagné fait monter ta limite de niveau.",
+      "Écris une note sur chaque adversaire, et vois la dernière attaque reçue.",
+      "Tes favoris se choisissent aussi dans la fiche.",
+      "Nouveaux réglages : équipe, sexe, types cachés, chrono."
+    ],
+    "en": [
+      "The tracker shows your badges, and a new badge raises your level cap.",
+      "Write a note on each opponent, and see the last attack you took.",
+      "You can also pick your favorites in the tracker.",
+      "New settings: party, gender, hidden types, timer."
+    ]
+  },
+  {
     "version": "1.11.0",
     "fr": [
       "La fiche reprend l'affichage d'Ironmon-Tracker, pour les jeux DS et 3DS",

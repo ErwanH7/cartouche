@@ -8,6 +8,8 @@ module.exports = {
   enchaine: false,
   /** Une manette est-elle branchée ? C'est la page qui le dit. */
   manette: false,
+  /** Vrai pendant que le joueur écrit dans la fiche : le jeu ne reprend pas le clavier. */
+  saisie: false,
   /** La carte graphique à utiliser, une fois détectée. */
   carte: null,
   /** Les mises à jour de Cartouche. */

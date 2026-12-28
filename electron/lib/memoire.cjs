@@ -73,6 +73,7 @@ function decrire(r) {
     espece: u16(8),
     forme: r[0x1d] >> 3,
     femelle: ((r[0x1d] >> 1) & 3) === 1,
+    sansSexe: ((r[0x1d] >> 1) & 3) === 2,
     brillant: (u16(0x0c) ^ u16(0x0e) ^ u16(0x18) ^ u16(0x1a)) < 16,
     objet: u16(0x0a),
     exp: r.readUInt32LE(0x10),

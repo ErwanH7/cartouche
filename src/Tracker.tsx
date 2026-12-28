@@ -1,5 +1,5 @@
 // La fiche à côté du jeu. Sa disposition, ses couleurs et ses pages de détails suivent Ironmon-Tracker (Besteon et ses contributeurs, licence MIT).
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IRONMON } from "../electron/lib/catalogue.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import {
@@ -12,12 +12,19 @@ import {
   type Run,
   type Tirage,
 } from "./pont";
+import { chercher, type Espece } from "./Favoris";
+import { combien, refus } from "../electron/lib/favoris.cjs";
 import { GENRES, IconeType, TYPES } from "./types";
 
 type Regler = <K extends keyof Reglages>(k: K, v: Reglages[K]) => void;
 type Moi = Fiche["moi"];
 type Ennemi = NonNullable<Fiche["ennemi"]>;
-type Page = { genre: "pokemon" } | { genre: "attaque"; attaque: Attaque } | { genre: "reglages" };
+type Page =
+  | { genre: "pokemon" }
+  | { genre: "attaque"; attaque: Attaque }
+  | { genre: "reglages" }
+  | { genre: "favoris" }
+  | { genre: "note"; espece: number; nom: string; texte: string };
 
 const STATS = ["PV", "ATQ", "DÉF", "ASP", "DSP", "VIT"];
 const PLACES = ["à gauche", "au milieu", "à droite"];
@@ -358,7 +365,9 @@ function Principal({
             <Types l={p.types} />
           </button>
           <div className="infos">
-            <h3>{p.nom}</h3>
+            <h3>
+              {p.nom} {reglages.trackerSexe && p.sexe}
+            </h3>
             {p === m ? (
               <>
                 <p>
@@ -420,8 +429,229 @@ function Principal({
   );
 }
 
+/** Les badges, la note sur l'adversaire et la dernière attaque reçue, chacun son tour. Un clic passe au suivant. */
+function Barre({
+  f,
+  moi,
+  reglages,
+  ecrire,
+}: {
+  f: Fiche;
+  moi: boolean;
+  reglages: Reglages;
+  ecrire: (e: Ennemi) => void;
+}) {
+  const [tour, setTour] = useState(0);
+  const e = moi ? null : f.ennemi;
+  const l: ReactNode[] = [];
+  const suivant = () => setTour((n) => n + 1);
+  if (f.coup && f.ennemi && reglages.trackerCoup)
+    l.push(
+      <button key="coup" onClick={suivant} className={f.coup.degats >= f.moi.pv ? "moins" : undefined}>
+        {t`${f.coup.nom} : ${f.coup.degats} dégâts`}
+      </button>,
+    );
+  if (e && reglages.trackerNote)
+    l.push(
+      <button key="note" onClick={() => ecrire(e)} className={e.note ? undefined : "vide"}>
+        {e.note || t("Laisser une note")}
+      </button>,
+    );
+  if (f.badges && reglages.trackerBadges)
+    l.push(
+      <button key="badges" onClick={suivant} className="badges">
+        {f.badges.map((b, i) => (
+          <span
+            key={i}
+            className={b.pris ? undefined : "manque"}
+            title={b.nom ?? undefined}
+            role="img"
+            aria-label={`${b.nom ?? t(TYPES[b.type])} : ${b.pris ? t("gagné") : t("pas encore")}`}
+          >
+            <IconeType n={b.type} />
+          </span>
+        ))}
+      </button>,
+    );
+  const nombre = l.length;
+  useEffect(() => {
+    if (nombre < 2) return;
+    const m = setInterval(suivant, 6000);
+    return () => clearInterval(m);
+  }, [nombre, tour]);
+  // Une attaque reçue passe devant tout de suite.
+  useEffect(() => setTour(0), [f.coup?.nom, f.coup?.degats]);
+  return nombre ? <div className="cadre barre-t">{l[tour % nombre]}</div> : null;
+}
+
+/** Toute l'équipe en petit, avec les niveaux. */
+const MonEquipe = ({ f, style }: { f: Fiche; style: string }) => (
+  <div className="cadre equipe-t">
+    {f.equipe.map((x, i) => (
+      <span key={i} className={x.pv ? (x.actif ? "actif" : undefined) : "ko"} title={x.nom}>
+        <Modele jeu={f.jeu} nom={x.image} texte={x.nom} style={style} />
+        {x.niveau}
+      </span>
+    ))}
+  </div>
+);
+
+/** Garde le clavier pour la page tant qu'elle est ouverte. */
+function useClavier() {
+  useEffect(() => {
+    agir("saisir", true);
+    return () => {
+      agir("saisir", false);
+    };
+  }, []);
+}
+
+function PageNote({
+  espece,
+  nom,
+  texte,
+  fermer,
+}: {
+  espece: number;
+  nom: string;
+  texte: string;
+  fermer: () => void;
+}) {
+  const [v, setV] = useState(texte);
+  useClavier();
+  const garder = () => {
+    agir("noter", espece, v);
+    fermer();
+  };
+  return (
+    <div className="cadre page-t">
+      <h3>{t`Note sur ${nom}`}</h3>
+      <input
+        type="text"
+        maxLength={80}
+        aria-label={t("Note")}
+        value={v}
+        autoFocus
+        onChange={(e) => setV(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.stopPropagation();
+          garder();
+        }}
+      />
+      <div className="boutons-t">
+        <Retour fermer={fermer} />
+        <button className="retour" onClick={garder}>
+          {t("Garder")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** La liste des Pokémon ne change pas pendant une partie : une seule lecture suffit. */
+let toutes: { jeu: string; l: Espece[] } | null = null;
+
+function useEspeces() {
+  const [x, setX] = useState(toutes);
+  useEffect(() => {
+    if (!toutes)
+      agir("especes").then((r) => {
+        if (r?.l) setX((toutes = r));
+      });
+  }, []);
+  return x;
+}
+
+const famille = (etat: Etat) => {
+  const run = etat.runs.find((x) => x.id === etat.session?.run);
+  return { run, famille: etat.jeux.find((j) => j.cle === run?.jeu)?.famille ?? "usum" };
+};
+
+/** Sur l'écran de départ, comme dans Ironmon-Tracker : un clic les change. */
+function MesFavoris({ etat, ouvrir }: { etat: Etat; ouvrir: () => void }) {
+  const tout = useEspeces();
+  const l = etat.reglages.favoris.slice(0, combien(famille(etat).famille));
+  return (
+    <button className="cadre favoris-t" onClick={ouvrir}>
+      {t("Mes favoris")}
+      <span>
+        {tout && l.map((n) => <Modele key={n} jeu={tout.jeu} nom={`${n}-0-0-0`} texte="" style="3d" />)}
+        {!l.length && <i>+</i>}
+      </span>
+    </button>
+  );
+}
+
+function PageFavoris({ etat, fermer }: { etat: Etat; fermer: () => void }) {
+  const tout = useEspeces();
+  const [v, setV] = useState("");
+  const champ = useRef<HTMLInputElement>(null);
+  useClavier();
+  const x = famille(etat);
+  const niveau = String(x.run?.options?.ironmon);
+  const choisis = etat.reglages.favoris;
+  const max = combien(x.famille);
+  const par = new Map(tout?.l.map((e) => [e.id, e]));
+  const legendaire = choisis.some((n) => par.get(n)?.legendaire);
+  const poser = (l: number[]) => {
+    agir("reglerFavoris", l);
+    setV("");
+    champ.current?.focus();
+  };
+  return (
+    <div className="cadre page-t">
+      <h3>{t`Mes favoris (${Math.min(choisis.length, max)} sur ${max})`}</h3>
+      {choisis.map((n, i) => {
+        const e = par.get(n);
+        const non = e && refus(x.famille, niveau, i, e);
+        return (
+          e && (
+            <p className="detail" key={n}>
+              <b>{e.nom}</b>
+              {non && <span className="moins">{t(non)}</span>}
+              <button
+                aria-label={t`Retirer ${e.nom} des favoris`}
+                onClick={() => poser(choisis.filter((y) => y !== n))}
+              >
+                ×
+              </button>
+            </p>
+          )
+        );
+      })}
+      {choisis.length < max && (
+        <input
+          ref={champ}
+          type="text"
+          aria-label={t("Chercher un Pokémon")}
+          placeholder={t("Chercher un Pokémon")}
+          value={v}
+          spellCheck={false}
+          autoFocus
+          onChange={(e) => setV(e.target.value)}
+        />
+      )}
+      {tout && choisis.length < max && (
+        <div className="trouves-t">
+          {chercher(tout.l, v, choisis).map((e) => (
+            <button
+              key={e.id}
+              disabled={e.legendaire && legendaire}
+              onClick={() => poser([...choisis, e.id])}
+            >
+              {e.nom}
+            </button>
+          ))}
+        </div>
+      )}
+      <Retour fermer={fermer} />
+    </div>
+  );
+}
+
 const Retour = ({ fermer }: { fermer: () => void }) => (
-  <button className="retour" onClick={fermer}>
+  <button className="retour" data-retour onClick={fermer}>
     {t("Retour")}
   </button>
 );
@@ -547,14 +777,42 @@ export const THEMES: [Reglages["trackerTheme"], string][] = [
   ["clair", "Clair"],
 ];
 
+type Oui = { [K in keyof Reglages]: Reglages[K] extends boolean ? K : never }[keyof Reglages];
+
+const CASES: [string, [Oui, string][]][] = [
+  [
+    "Affichage",
+    [
+      ["trackerAdversaire", "Montrer l'adversaire en combat"],
+      ["trackerTypes", "Types de l'adversaire"],
+      ["trackerEffets", "Efficacité des attaques"],
+      ["trackerIcones", "Icônes physique et spéciale"],
+      ["trackerCouleurs", "Attaques à la couleur du type"],
+      ["trackerSexe", "Sexe du Pokémon"],
+    ],
+  ],
+  [
+    "En bas",
+    [
+      ["trackerBadges", "Badges"],
+      ["trackerNote", "Note sur l'adversaire"],
+      ["trackerCoup", "Dernière attaque reçue"],
+      ["trackerEquipe", "Mon équipe"],
+      ["trackerTemps", "Chrono et tentative"],
+    ],
+  ],
+];
+
 function PageReglages({
   reglages: g,
   regler,
   fermer,
+  favoris,
 }: {
   reglages: Reglages;
   regler: Regler;
   fermer: () => void;
+  favoris: () => void;
 }) {
   return (
     <div className="cadre page-t">
@@ -571,37 +829,34 @@ function PageReglages({
           </button>
         ))}
       </div>
-      <Case
-        nom={t("Montrer l'adversaire en combat")}
-        valeur={g.trackerAdversaire}
-        changer={(v) => regler("trackerAdversaire", v)}
-      />
-      <Case
-        nom={t("Efficacité des attaques")}
-        valeur={g.trackerEffets}
-        changer={(v) => regler("trackerEffets", v)}
-      />
-      <Case
-        nom={t("Icônes physique et spéciale")}
-        valeur={g.trackerIcones}
-        changer={(v) => regler("trackerIcones", v)}
-      />
-      <Case
-        nom={t("Attaques à la couleur du type")}
-        valeur={g.trackerCouleurs}
-        changer={(v) => regler("trackerCouleurs", v)}
-      />
-      <Case
-        nom={t("Soins en pourcentage")}
-        valeur={g.trackerSoins === "pourcent"}
-        changer={(v) => regler("trackerSoins", v ? "pourcent" : "pv")}
-      />
-      <Case
-        nom={t("Pokémon en 3D")}
-        valeur={g.images === "3d"}
-        changer={(v) => regler("images", v ? "3d" : "2d")}
-      />
-      <Retour fermer={fermer} />
+      {CASES.map(([titre, l], i) => (
+        <section key={titre}>
+          <h4>{t(titre)}</h4>
+          {l.map(([id, nom]) => (
+            <Case key={id} nom={t(nom)} valeur={g[id]} changer={(v) => regler(id, v)} />
+          ))}
+          {i === 0 && (
+            <>
+              <Case
+                nom={t("Soins en pourcentage")}
+                valeur={g.trackerSoins === "pourcent"}
+                changer={(v) => regler("trackerSoins", v ? "pourcent" : "pv")}
+              />
+              <Case
+                nom={t("Pokémon en 3D")}
+                valeur={g.images === "3d"}
+                changer={(v) => regler("images", v ? "3d" : "2d")}
+              />
+            </>
+          )}
+        </section>
+      ))}
+      <div className="boutons-t">
+        <button className="retour" onClick={favoris}>
+          {t("Mes favoris")}
+        </button>
+        <Retour fermer={fermer} />
+      </div>
     </div>
   );
 }
@@ -647,15 +902,23 @@ function cadrer(d: HTMLDivElement | null) {
   for (let n = 97; n >= 60 && d.scrollHeight > d.clientHeight; n -= 3) d.style.fontSize = n + "%";
 }
 
-export function Tracker({ f, etat, regler }: { f: Fiche | null; etat: Etat; regler: Regler }) {
+/** L'adversaire sans ses types : on ne les connaît pas, ni ce qui en découle. */
+const sansTypes = (f: Fiche): Fiche => ({
+  ...f,
+  moi: { ...f.moi, attaques: f.moi.attaques.map((a) => ({ ...a, effet: null })) },
+  ennemi: f.ennemi && { ...f.ennemi, types: [], defenses: [] },
+});
+
+export function Tracker({ f: lue, etat, regler }: { f: Fiche | null; etat: Etat; regler: Regler }) {
   const { reglages, session, tirage } = etat;
+  const f = lue && !reglages.trackerTypes ? sansTypes(lue) : lue;
   const r = etat.runs.find((x) => x.id === session?.run);
   const [page, setPage] = useState<Page | null>(null);
   const [echange, setEchange] = useState(false);
   const adversaire = f?.ennemi?.espece;
   // Un nouvel adversaire ferme la page ouverte et remet la vue habituelle.
   useEffect(() => {
-    setPage((p) => (p?.genre === "reglages" ? p : null));
+    setPage((p) => (p?.genre === "pokemon" || p?.genre === "attaque" ? null : p));
     setEchange(false);
   }, [adversaire]);
 
@@ -665,7 +928,16 @@ export function Tracker({ f, etat, regler }: { f: Fiche | null; etat: Etat; regl
   return (
     <div className={"tracker th-" + reglages.trackerTheme} ref={(d) => cadrer(d)}>
       {page?.genre === "reglages" ? (
-        <PageReglages reglages={reglages} regler={regler} fermer={fermer} />
+        <PageReglages
+          reglages={reglages}
+          regler={regler}
+          fermer={fermer}
+          favoris={() => setPage({ genre: "favoris" })}
+        />
+      ) : page?.genre === "favoris" ? (
+        <PageFavoris etat={etat} fermer={fermer} />
+      ) : page?.genre === "note" ? (
+        <PageNote {...page} fermer={fermer} />
       ) : !f || !p ? (
         <>
           <div className="cadre identite">
@@ -675,6 +947,7 @@ export function Tracker({ f, etat, regler }: { f: Fiche | null; etat: Etat; regl
             <Roue ouvrir={() => setPage({ genre: "reglages" })} />
           </div>
           {tirage && <Starter x={tirage} />}
+          <MesFavoris etat={etat} ouvrir={() => setPage({ genre: "favoris" })} />
         </>
       ) : page?.genre === "pokemon" ? (
         <PagePokemon f={f} p={p} reglages={reglages} fermer={fermer} />
@@ -694,12 +967,25 @@ export function Tracker({ f, etat, regler }: { f: Fiche | null; etat: Etat; regl
           echanger={() => setEchange(!echange)}
         />
       )}
-      <p className={"cadre pied" + (page || !f ? "" : " soude")}>
-        <Chrono temps={session?.temps ?? 0} />
-        <span>{r?.numero && r.options ? t`Tentative ${r.numero}` : r?.nom}</span>
-        <span>{t`${r?.morts ?? 0} K.O.`}</span>
-        {r?.limite?.nom && <span>{t`Niveau max ${r.limite.niveau}`}</span>}
-      </p>
+      {f && p && !page && (
+        <>
+          <Barre
+            f={f}
+            moi={moi}
+            reglages={reglages}
+            ecrire={(e) => setPage({ genre: "note", espece: e.espece, nom: e.nom, texte: e.note })}
+          />
+          {reglages.trackerEquipe && f.equipe.length > 1 && <MonEquipe f={f} style={reglages.images} />}
+        </>
+      )}
+      {reglages.trackerTemps && (
+        <p className="pied">
+          <Chrono temps={session?.temps ?? 0} />
+          <span>{r?.numero && r.options ? t`Tentative ${r.numero}` : r?.nom}</span>
+          <span>{t`${r?.morts ?? 0} K.O.`}</span>
+          {r?.limite?.nom && <span>{t`Niveau max ${r.limite.niveau}`}</span>}
+        </p>
+      )}
     </div>
   );
 }

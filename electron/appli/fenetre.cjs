@@ -62,7 +62,7 @@ function ouvrirFenetre() {
   // Un clic sur la fiche ne doit pas priver le jeu du clavier.
   fen.on("focus", () => {
     const c = session.courante();
-    if (c?.pret && !c.menu && !c.fin) setTimeout(() => cadre.viser(), 30);
+    if (c?.pret && !c.menu && !c.fin) setTimeout(() => commun.saisie || cadre.viser(), 60);
   });
   for (const x of ["move", "resize", "restore", "enter-full-screen", "leave-full-screen"])
     fen.on(x, () => cadre.poser());

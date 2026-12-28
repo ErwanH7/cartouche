@@ -79,6 +79,14 @@ export type Reglages = {
   trackerIcones: boolean;
   trackerCouleurs: boolean;
   trackerSoins: "pourcent" | "pv";
+  trackerBadges: boolean;
+  trackerNote: boolean;
+  trackerCoup: boolean;
+  trackerTemps: boolean;
+  trackerEquipe: boolean;
+  trackerSexe: boolean;
+  /** Montrer les types de l'adversaire, même tirés au hasard. */
+  trackerTypes: boolean;
   /** Demander avant d'effacer l'ancienne run. */
   prevenir: boolean;
 };
@@ -147,7 +155,11 @@ export type Attaque = {
 
 export type Fiche = {
   jeu: string;
+  badges: { type: string; nom: string | null; pris: boolean }[] | null;
+  coup: { nom: string; degats: number } | null;
+  equipe: { image: string; nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
   moi: {
+    sexe: string | null;
     image: string;
     nom: string;
     niveau: number;
@@ -186,6 +198,8 @@ export type Fiche = {
     /** Un par Pokémon du dresseur : encore debout ou non. */
     equipe: boolean[];
     vues: string[];
+    sexe: string | null;
+    note: string;
     prochaine: number | null;
     apprises: [number, number] | null;
     fois: number;

@@ -16,7 +16,8 @@ const { jeu } = require("./jeux.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { direEnJeu } = require("./messages.cjs");
 const { soins } = require("./compteurs.cjs");
-const { reglesDe } = require("./defi.cjs");
+const { reglesDe, limiteDe, phraseLimite } = require("./defi.cjs");
+const { bossBattus } = require("../lib/badges.cjs");
 
 /* ---- Fiche du Pokémon à côté du jeu ---- */
 let lecture = null; // { pid, donnees, sur, m, dernier }
@@ -47,6 +48,28 @@ function marquer(espece, stat) {
   f.marques[stat] = (f.marques[stat] + 1) % 4;
   ecrire(lecture.carnet, lecture.rencontres);
   montrerFiche(lecture);
+}
+
+/** Note libre sur une espèce adverse, gardée pour toute la run. */
+function noter(espece, texte) {
+  const f = lecture?.rencontres?.[espece];
+  if (!f || typeof texte !== "string") return;
+  f.note = texte.trim().slice(0, 80);
+  ecrire(lecture.carnet, lecture.rencontres);
+  montrerFiche(lecture);
+}
+
+/** Un badge de plus : le niveau à ne pas dépasser passe au boss suivant. Une correction faite à la main reste. */
+function suivreBadges(run, l) {
+  const n = l.badges.filter(Boolean).length;
+  if (n === (run.badges ?? 0)) return;
+  runs.modifier(run.id, { badges: n });
+  const limite = limiteDe(run);
+  const battus = bossBattus(l.famille, l.badges);
+  if (n < (run.badges ?? 0) || !limite || battus <= limite.rang) return;
+  runs.modifier(run.id, { boss: Math.min(limite.total, battus) });
+  pousser();
+  direEnJeu(phraseLimite(limiteDe(runs.obtenir(run.id))));
 }
 
 async function lireFiche() {
@@ -95,12 +118,18 @@ async function lireFiche() {
   try {
     if (equipe.length) sac = await l.lecteur.sac(!!combat);
   } catch {}
+  try {
+    // Un combat efface une partie de cette mémoire sur certains jeux : on garde la dernière lecture.
+    if (equipe.length && !combat) l.badges = await l.lecteur.badges();
+  } catch {}
   if (session.courante()?.pid !== l.pid) return;
   const vu = { equipe, combat, sac };
   l.vu = vu;
   if (suivi.rencontrer(l.rencontres, combat, l.m)) ecrire(l.carnet, l.rencontres);
+  suivi.noterCoup(combat, l.donnees, l.m);
   montrerFiche(l);
   const run = runs.obtenir(c.run);
+  if (l.badges) suivreBadges(run, l);
   noterMeneur(run, vu, l);
   if (l.sur && suivi.soigne(vu, l.donnees, l.m) && l.ironmon === "survie") direEnJeu(soins(run.id, 1));
   const tombes = suivi.tombes(vu, l.m, run.tombes ?? []);
@@ -145,4 +174,4 @@ async function tourFiche(pid) {
   if (!session.courante()) lecture = null;
 }
 
-module.exports = { marquer, tourFiche };
+module.exports = { marquer, noter, tourFiche };

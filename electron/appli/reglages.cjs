@@ -29,6 +29,13 @@ const DEFAUTS = {
   trackerIcones: true,
   trackerCouleurs: true,
   trackerSoins: "pourcent",
+  trackerBadges: true,
+  trackerNote: true,
+  trackerCoup: true,
+  trackerTemps: true,
+  trackerEquipe: false,
+  trackerSexe: false,
+  trackerTypes: true,
 };
 
 const PERMIS = {
@@ -47,6 +54,13 @@ const PERMIS = {
   trackerIcones: [true, false],
   trackerCouleurs: [true, false],
   trackerSoins: ["pourcent", "pv"],
+  trackerBadges: [true, false],
+  trackerNote: [true, false],
+  trackerCoup: [true, false],
+  trackerTemps: [true, false],
+  trackerEquipe: [true, false],
+  trackerSexe: [true, false],
+  trackerTypes: [true, false],
   rendu: ["auto", "vulkan", "opengl"],
   nettete: [1, 2, 4, 6, 8],
   filtre: ["aucun", "anime4k", "xbrz", "bicubique"],
