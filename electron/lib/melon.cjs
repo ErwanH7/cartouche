@@ -19,7 +19,7 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     Emu: { ConsoleType: 0, DirectBoot: true, ExternalBIOSEnable: false }, Mic: { InputType: 0 }, Mouse: { Hide: true, HideSeconds: 3 }, Audio: { BitDepth: 0, Interpolation: 0 }, JIT: { Enable: true },
     Screen: { UseGL: true, VSync: false }, "3D": { Renderer: 1 }, "3D.GL": { ScaleFactor: nettete, BetterPolygons: nettete > 1, HiresCoordinates: true },
     Instance0: { SaveFilePath: ou("saves"), SavestatePath: ou("melon"), CheatFilePath: ou("melon"), EnableCheats: false, JoystickID: 0 },
-    "Instance0.Audio": { Volume: 256 }, "Instance0.Firmware": { OverrideSettings: true, Username: "Joueur", Language: LANGUES[langue] ?? 1 },
+    "Instance0.Audio": { Volume: process.env.CARTOUCHE_MUET ? 0 : 256 }, "Instance0.Firmware": { OverrideSettings: true, Username: "Joueur", Language: LANGUES[langue] ?? 1 },
     "Instance0.Keyboard": { ...clavier, HK_Pause: PAUSE[1], HK_FastForwardToggle: DEUX[1], HK_SlowMoToggle: TROIS[1], HK_FullscreenToggle: PLEIN[1] },
     ...fenetreDs(0), ...fenetreDs(1),
   };

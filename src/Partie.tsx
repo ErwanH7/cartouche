@@ -122,7 +122,8 @@ function Parametres({ etat, regler, fermer }: { etat: Etat; regler: <K extends k
   const enIronmon = !!etat.runs.find((r) => r.id === session.run)?.regles;
   const ecrans: [string, string][] = [["large", t("Grand et petit")], ["cote", t("Côte à côte")], ["hybride", session.console === "ds" ? t("L'un sur l'autre") : t("Hybride")], ["unique", t("Un seul")]];
   return (
-    <div className="parametres">
+    <>
+      <div>
       <h2>{t("Paramètres")}</h2>
       <Choix premier nom={t("Son")} valeur={reglages.son} choix={[[true, t("Activé")], [false, t("Coupé")]]} changer={(v) => regler("son", v)} />
       <Choix nom={t("Volume")} valeur={reglages.volume} choix={[["faible", t("Faible")], ["moyen", t("Moyen")], ["fort", t("Fort")]]} changer={(v) => regler("volume", v)} />
@@ -130,22 +131,23 @@ function Parametres({ etat, regler, fermer }: { etat: Etat; regler: <K extends k
       <Choix nom={t("Écrans du jeu")} valeur={session.disposition} choix={ecrans} changer={(v) => regler("disposition", v)} />
       {enIronmon && <Choix nom={t("Fiche du Pokémon")} valeur={reglages.fiche} choix={[[true, t("Affichée")], [false, t("Cachée")]]} changer={(v) => regler("fiche", v)} />}
       {enIronmon && <Choix nom={t("Images des Pokémon")} valeur={reglages.images} choix={[["3d", "3D"], ["2d", "2D"]]} changer={(v) => regler("images", v)} />}
-      <Raccourcis />
       <div className="barre"><button data-retour onClick={fermer}>{t("Retour")}</button></div>
-    </div>
+      </div>
+      <Raccourcis />
+    </>
   );
 }
 /** Le menu de pause : l'image figée du jeu derrière, Échap ou B pour reprendre. */
 function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
   const s = etat.session!, r = etat.runs.find((x) => x.id === s.run), j = etat.jeux.find((x) => x.cle === r?.jeu), g = etat.reglages, [n, setN] = useState(() => premierLibre(r?.emplacements ?? [])), [parametres, setParametres] = useState(false), [image] = useState(() => `etat://ecran/${Date.now()}`), [vu, setVu] = useState(false);
   const enregistrer = async () => { if (await agir("sauver", n)) dire(t("Partie sauvegardée.")); };
-  const sauvegarder = () => (plein ? demander({ titre: t`Remplacer ${occupe(n)} ?`, texte: t("L'ancienne sauvegarde sera perdue."), oui: t("Remplacer"), faire: enregistrer }) : enregistrer());
+  const sauvegarder = () => (plein ? demander({ titre: t("Remplacer cette sauvegarde ?"), texte: `${occupe(n)}. ${t("L'ancienne sera perdue.")}`, oui: t("Remplacer"), faire: enregistrer }) : enregistrer());
   const occupe = (x: number) => { const e = r?.emplacements.find((y) => y.n === x); return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : nomEtat(x); }, plein = r?.emplacements.some((e) => e.n === n);
   const relancer = () => (r?.finie ? agir("relancer") : demander({ titre: t("Lancer une nouvelle tentative ?"), texte: t("Cette run est gardée dans Sauvegardes."), oui: t("Nouvelle tentative"), faire: () => agir("relancer") }));
   return (
     <div className="pause">
       <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: vu ? undefined : 0 }} />
-      {parametres && <div className="boite"><Parametres etat={etat} regler={regler} fermer={() => { setParametres(false); requestAnimationFrame(premier); }} /></div>}
+      {parametres && <div className="boite large-boite parametres"><Parametres etat={etat} regler={regler} fermer={() => { setParametres(false); requestAnimationFrame(premier); }} /></div>}
       {!parametres && <div className={"boite" + (r?.regles ? " large-boite" : "")}>
         <div>
           <h2>{r?.finie ? t`${r.nom} est terminée` : r?.nom}</h2>

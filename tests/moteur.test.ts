@@ -323,6 +323,6 @@ describe("manettes", () => {
     expect(marqueManette("Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)")).toBe("nintendo");
     expect(nomManette(boutonsMenu("nintendo").valider, "nintendo")).toBe("A");
     expect(nomManette(boutonsMenu("xbox").valider, "xbox")).toBe("A");
-    expect(nomManette(boutonsMenu("playstation").valider, "playstation")).toBe("✕");
+    expect(nomManette(boutonsMenu("playstation").valider, "playstation")).toBe("×");
   });
 });

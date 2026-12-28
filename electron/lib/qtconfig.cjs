@@ -50,7 +50,7 @@ const FILTRES = { aucun: 0, anime4k: 1, bicubique: 2, scaleforce: 3, xbrz: 4, mm
 function imposes({ son = true, volume = "moyen", disposition = "large", fond = [0.05, 0.03, 0.1], carte = { rendu: "vulkan", numero: 0 }, nettete = 4, filtre = "aucun", contours = 0, langue = "fr" } = {}) {
   const r = [
     // Volume à zéro au départ si le son est coupé : pas un bruit, même pendant le chargement.
-    ["Audio", "volume", son ? String(VOLUMES[volume][0]) : "0"],
+    ["Audio", "volume", son && !process.env.CARTOUCHE_MUET ? String(VOLUMES[volume][0]) : "0"],
     // Vulkan : en plein écran, le rendu OpenGL d'Azahar décale l'image de 39 px sur carte AMD.
     ["Renderer", "graphics_api", carte.rendu === "opengl" ? "1" : "2"], ["Renderer", "physical_device", String(carte.numero)],
     ["Renderer", "resolution_factor", String(nettete)], ["Renderer", "texture_filter", String(FILTRES[filtre] ?? 0)], ["Renderer", "antialiasing", String(CONTOURS[contours] ?? 0)],

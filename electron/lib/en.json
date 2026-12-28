@@ -875,13 +875,16 @@
   "Quoi de neuf": "What's new",
   "Version {0}": "Version {0}",
   "Voir": "View",
-  "Remplacer {0} ?": "Replace {0}?",
   "Paramètres": "Settings",
   "Vitesse": "Speed",
-  "L'ancienne sauvegarde sera perdue.": "The old save will be lost.",
   "Remplacer": "Replace",
   "Cette run est terminée. Il n'en reste que les statistiques.": "This run is over. Only its statistics are left.",
   "{0} s'est fermé tout seul. Tes sauvegardes sont toujours là.": "{0} closed by itself. Your saves are still there.",
   "Préréglage : {0}.": "Preset: {0}.",
-  "Share": "Share"
+  "Share": "Share",
+  "Remplacer cette sauvegarde ?": "Replace this save?",
+  "L'ancienne sera perdue.": "The old one will be lost.",
+  "Rond": "Circle",
+  "Carré": "Square",
+  "Triangle": "Triangle"
 }

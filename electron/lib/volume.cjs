@@ -10,6 +10,7 @@ function sortie(o, i, proto, ...args) { const r = [null]; const e = appeler(o, i
 const rendre = (o) => appeler(o, 2, P.rendre);
 /** « v » de 0 à 1. Rend vrai si le programme a bien une sortie de son à régler. */
 function regler(pid, v, muet) {
+  if (process.env.CARTOUCHE_MUET) muet = true; // pendant les essais, rien ne remet le son
   const pile = []; const garder = (o) => { pile.push(o); return o; };
   try {
     CoInitializeEx(null, 2); const r = [null]; if (CoCreateInstance(ENUM, null, 23, I_ENUM, r) < 0) return false; const enumerateur = garder(r[0]);

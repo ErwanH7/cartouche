@@ -17,7 +17,7 @@ function codeClavier({ key, code }) {
 const BOUTONS_COMMUNS = ["Clic stick gauche", "Clic stick droit", "Croix haut", "Croix bas", "Croix gauche", "Croix droite"];
 const NOMS_MANETTE = {
   xbox: ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", ...BOUTONS_COMMUNS],
-  playstation: ["✕", "○", "□", "△", "L1", "R1", "L2", "R2", "Share", "Options", ...BOUTONS_COMMUNS],
+  playstation: ["×", "Rond", "Carré", "Triangle", "L1", "R1", "L2", "R2", "Share", "Options", ...BOUTONS_COMMUNS],
   nintendo: ["B", "A", "Y", "X", "L", "R", "ZL", "ZR", "-", "+", ...BOUTONS_COMMUNS],
 };
 const nomManette = (n, marque = "xbox") => NOMS_MANETTE[marque][n];

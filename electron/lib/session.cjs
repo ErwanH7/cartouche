@@ -184,11 +184,11 @@ async function capturer(dossier) {
 
 /** Demande au pilote de l'émulateur ; pendant le menu, la demande attend la reprise. */
 const envoyer = (quoi, ...args) => { const moi = s, f = () => moi.pilote[quoi](moi, ...args); if (moi.menu) return void moi.attente.push(f); if (f() === false) throw new Souci("La fenêtre du jeu est introuvable."); };
-function mettreSon(actif) { if (!s?.pret || s.muet === !actif) return; envoyer("son", actif); s.muet = !actif; }
+function mettreSon(actif) { if (!s?.pret || s.muet === !actif || process.env.CARTOUCHE_MUET) return; envoyer("son", actif); s.muet = !actif; }
 function mettreVolume(volume) {
   if (!s) return;
   s.volume = volume;
-  if (s.pret) envoyer("volume");
+  if (s.pret && !process.env.CARTOUCHE_MUET) envoyer("volume");
 }
 function changerVitesse(v = (s?.vitesse % 3) + 1) {
   if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
