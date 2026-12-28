@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.10.1",
+    "fr": [
+      "Menu du jeu : une page Paramètres (son, volume, vitesse, écrans, fiche)",
+      "Une sauvegarde est remplacée seulement si tu dis oui",
+      "Les boutons affichés sont ceux de ta manette : Xbox, PlayStation ou Nintendo",
+      "IronMon : une nouvelle run efface l’ancienne après confirmation, les statistiques restent"
+    ],
+    "en": [
+      "In-game menu: a Settings page (sound, volume, speed, screens, sheet)",
+      "A save is replaced only if you say yes",
+      "Button names now match your controller: Xbox, PlayStation or Nintendo",
+      "IronMon: a new run deletes the old one after asking, statistics stay"
+    ]
+  },
+  {
     "version": "1.10.0",
     "fr": [
       "Quoi de neuf s'affiche après chaque mise à jour",
