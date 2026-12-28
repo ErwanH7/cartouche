@@ -48,7 +48,8 @@ async function randomiser(j, id, options, seed) {
   });
 }
 
-async function nouvelleRun({ cle, options: choix, prereglage, normale }) {
+/** « remplace » : la run IronMon que celle-ci remplace, avec l'accord du joueur. */
+async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
   const j = jeu(cle);
   const famille = rom.famille(cle);
@@ -59,7 +60,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale }) {
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
     await outils.installer(avance, rom.consoleDe(cle));
     const derniere = runs.lister().find((r) => r.jeu === cle);
-    if (derniere?.jouee && !derniere.finie && !derniere.allegee) {
+    if (derniere?.jouee && !derniere.finie && !derniere.allegee && derniere.id !== remplace) {
       avance({ texte: "Copie de sécurité de la run précédente", part: null });
       runs.copier(derniere);
     }
@@ -120,6 +121,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale }) {
       throw e;
     }
   });
+  if (remplace) runs.modifier(remplace, { abandonnee: true });
   allegerAnciennes(cle);
   await session.lancer(run, j.chemin, await choixJeu());
 }
@@ -135,7 +137,7 @@ function allegerAnciennes(cle) {
   }
 }
 
-/** Nouvelle tentative avec les mêmes réglages, sans repasser par l'accueil. La run quittée reste dans Sauvegardes. */
+/** Nouvelle tentative avec les mêmes réglages, sans repasser par l'accueil. Une run IronMon est effacée dès que la suivante est créée. */
 async function relancer() {
   const c = session.courante();
   if (!c?.pret || c.fin) throw new Souci("Le jeu n'est pas encore prêt.");
@@ -144,8 +146,12 @@ async function relancer() {
   commun.enchaine = true;
   try {
     await session.quitter({ reprise: !run.finie });
-    if (!run.finie) runs.modifier(run.id, { abandonnee: true });
-    await nouvelleRun({ cle: run.jeu, options: optionsDe(run), prereglage: run.nomPrereglage });
+    await nouvelleRun({
+      cle: run.jeu,
+      options: optionsDe(run),
+      prereglage: run.nomPrereglage,
+      remplace: runs.estEphemere(run) ? run.id : undefined,
+    });
   } finally {
     commun.enchaine = false;
   }
@@ -160,7 +166,9 @@ async function relancerEnJeu() {
   if (!r.options) throw new Souci("La relance rapide sert aux runs randomisées.");
   if (!r.finie && maintenant - demandeRelance > 4000) {
     demandeRelance = maintenant;
-    return "Appuie encore une fois pour lancer une nouvelle tentative";
+    return runs.estEphemere(r)
+      ? t`Appuie encore une fois : ${r.nom} sera effacée`
+      : t("Appuie encore une fois pour lancer une nouvelle tentative");
   }
   demandeRelance = 0;
   await relancer();

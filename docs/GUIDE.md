@@ -24,7 +24,7 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 3. Si tu veux, « Régler en détail » ouvre tous les réglages, par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
 4. « Créer la run et jouer ».
 
-La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf une run IronMon terminée : voir « Le disque se remplit ».
+La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf en IronMon : elle est effacée, après confirmation, et ses statistiques restent. Pour garder une run IronMon, renomme-la dans Sauvegardes. « Ne plus demander » passe la confirmation ; elle se remet dans Options.
 
 ## Garder tes réglages
 
@@ -147,6 +147,6 @@ Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Param�
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
 - **Le jeu rame.** Dans Options, « Image du jeu », baisse la résolution, puis les contours lisses.
-- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Quand tu commences une nouvelle run, Cartouche efface les parties IronMon perdues et les tentatives abandonnées, sauf la dernière. Leurs statistiques restent. Les autres runs ne sont jamais effacées toutes seules : supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
+- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Les runs IronMon remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
 Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.

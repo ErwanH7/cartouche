@@ -121,6 +121,7 @@ export function Aide({ entree, accueil }: { entree: Entree; accueil: boolean }) 
 
 export function Confirmer({ q, fermer }: { q: Question; fermer: () => void }) {
   const d = useRef<HTMLDialogElement>(null);
+  const [nePlus, setNePlus] = useState(false);
   // showModal choisit le premier bouton : on remet le choix sans risque.
   useEffect(() => {
     d.current?.showModal();
@@ -130,11 +131,18 @@ export function Confirmer({ q, fermer }: { q: Question; fermer: () => void }) {
     <dialog ref={d} onClose={fermer}>
       <h2>{q.titre}</h2>
       <p>{q.texte}</p>
+      {q.nePlus && (
+        <label className="case">
+          <input type="checkbox" checked={nePlus} onChange={(e) => setNePlus(e.target.checked)} />
+          {t("Ne plus demander")}
+        </label>
+      )}
       <div className="barre">
         <button
           className="fort"
           onClick={() => {
             fermer();
+            if (nePlus) q.nePlus?.();
             q.faire();
           }}
         >

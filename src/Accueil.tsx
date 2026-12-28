@@ -1,6 +1,16 @@
 // L'accueil, et la cartouche qui s'insère au lancement d'un jeu.
 import { useEffect } from "react";
-import { agir, duree, nomPrereglage, pluriel, type Etat, type Jeu, type Question, type Vue } from "./pont";
+import {
+  phraseEffacer,
+  agir,
+  duree,
+  nomPrereglage,
+  pluriel,
+  type Etat,
+  type Jeu,
+  type Question,
+  type Vue,
+} from "./pont";
 import { t } from "../electron/lib/langue.cjs";
 import { adresseLogo, court, Vignette } from "./Vignette";
 import { jeuxDe } from "./Dossier";
@@ -27,18 +37,27 @@ export function Accueil({
   const r = [...jouables].sort((a, b) => (b.jouee ?? 0) - (a.jouee ?? 0))[0];
   const modele = runs.find((x) => x.options);
   const tentatives = Math.max(0, ...runs.map((x) => (x.options ? (x.numero ?? 0) : 0)));
-  const nouvelle = () =>
-    modele
-      ? demander({
-          titre: t("Commencer une nouvelle run ?"),
-          texte: r?.finie
-            ? t`Préréglage : ${nomPrereglage(modele)}.`
-            : t`Préréglage : ${nomPrereglage(modele)}. Ta run actuelle est gardée.`,
-          oui: t("Nouvelle run"),
-          faire: () =>
-            agir("nouvelleRun", { cle: jeu.cle, options: modele.options, prereglage: nomPrereglage(modele) }),
-        })
-      : aller("randomiser");
+  const nouvelle = () => {
+    if (!modele) return aller("randomiser");
+    const prereglage = nomPrereglage(modele);
+    const remplace = r?.ephemere ? r.id : undefined;
+    const lancer = () => agir("nouvelleRun", { cle: jeu.cle, options: modele.options, prereglage, remplace });
+    if (!remplace)
+      return demander({
+        titre: t("Commencer une nouvelle run ?"),
+        texte: t`Préréglage : ${prereglage}. Ta run actuelle est gardée.`,
+        oui: t("Nouvelle run"),
+        faire: lancer,
+      });
+    if (!etat.reglages.prevenir) return lancer();
+    demander({
+      titre: t("Commencer une nouvelle run ?"),
+      texte: phraseEffacer(r.nom),
+      oui: t("Nouvelle run"),
+      faire: lancer,
+      nePlus: () => agir("regler", "prevenir", false),
+    });
+  };
   const actions: [string, string, boolean, () => void][] = [
     ["continuer", t("Continuer"), !!r, () => agir("jouer", r.id)],
     ["nouvelle", t("Nouvelle run"), true, nouvelle],

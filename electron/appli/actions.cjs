@@ -8,6 +8,7 @@ const premierPlan = require("../lib/premier-plan.cjs");
 const chemins = require("../lib/chemins.cjs");
 const runs = require("../lib/runs.cjs");
 const REGLES = require("../lib/regles.json");
+const CREDITS = require("../lib/credits.json");
 const relance = require("../lib/relance.cjs");
 const rom = require("../lib/rom.cjs");
 const prereglages = require("../lib/prereglages.cjs");
@@ -237,6 +238,7 @@ const actions = {
     fs.mkdirSync(dossierCaptures(), { recursive: true });
     await shell.openPath(dossierCaptures());
   },
+  ouvrirCredit: (i) => shell.openExternal(CREDITS[i].lien),
   ouvrirDepot: (i) => shell.openExternal(Object.values(outils.outils)[i].depot),
 };
 

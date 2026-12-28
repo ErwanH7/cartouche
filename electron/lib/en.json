@@ -880,11 +880,21 @@
   "Remplacer": "Replace",
   "Cette run est terminée. Il n'en reste que les statistiques.": "This run is over. Only its statistics are left.",
   "{0} s'est fermé tout seul. Tes sauvegardes sont toujours là.": "{0} closed by itself. Your saves are still there.",
-  "Préréglage : {0}.": "Preset: {0}.",
   "Share": "Share",
   "Remplacer cette sauvegarde ?": "Replace this save?",
   "L'ancienne sera perdue.": "The old one will be lost.",
   "Rond": "Circle",
   "Carré": "Square",
-  "Triangle": "Triangle"
+  "Triangle": "Triangle",
+  "{0} sera effacée. Ses statistiques restent. Pour garder une run, renomme-la.": "{0} will be deleted. Its statistics stay. To keep a run, rename it.",
+  "Appuie encore une fois : {0} sera effacée": "Press once more: {0} will be deleted",
+  "Ne plus demander": "Don't ask again",
+  "Prévenir avant d'effacer une run IronMon": "Ask before deleting an IronMon run",
+  "Merci à": "Thanks to",
+  "Le défi": "The challenge",
+  "Les règles d'IronMon": "The IronMon rules",
+  "Les réglages d'IronMon pour chaque jeu": "The IronMon settings for each game",
+  "La lecture des jeux DS": "Reading DS games",
+  "La lecture des jeux 3DS": "Reading 3DS games",
+  "Les modèles 3D": "The 3D models"
 }

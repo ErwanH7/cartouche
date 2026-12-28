@@ -1,4 +1,5 @@
 // La page Options.
+import CREDITS from "../electron/lib/credits.json";
 import { useState } from "react";
 import { agir, pluriel, quand, type Etat, type Jeu, type Nouveaute, type Question } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
@@ -101,6 +102,15 @@ export function OptionsPage({
           ["2d", "2D"],
         ]}
         changer={(v) => regler("images", v)}
+      />
+      <Choix
+        nom={t("Prévenir avant d'effacer une run IronMon")}
+        valeur={g.prevenir}
+        choix={[
+          [true, t("Oui")],
+          [false, t("Non")],
+        ]}
+        changer={(v) => regler("prevenir", v)}
       />
       <Choix
         nom={t("Commandes en jeu")}
@@ -297,6 +307,16 @@ export function OptionsPage({
             <p>{t`Logiciel libre, licence ${o.licence}`}</p>
           </div>
           <button onClick={() => agir("ouvrirDepot", i)}>{t("Voir le projet")}</button>
+        </div>
+      ))}
+      <h2>{t("Merci à")}</h2>
+      {CREDITS.map((c, i) => (
+        <div className="ligne" key={c.nom}>
+          <div>
+            <strong>{c.nom}</strong>
+            <p>{t(c.role)}</p>
+          </div>
+          <button onClick={() => agir("ouvrirCredit", i)}>{t("Voir le projet")}</button>
         </div>
       ))}
       <div className="barre">

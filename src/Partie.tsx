@@ -4,7 +4,7 @@ import { plan, planDs } from "../electron/lib/plan.cjs";
 import { IRONMON } from "../electron/lib/catalogue.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { nomEtat } from "./Sauvegardes";
-import { type Question } from "./pont";
+import { phraseEffacer, type Question } from "./pont";
 import { agir, chrono, type Attaque, type Etat, type Fiche, type Tirage, type Reglages } from "./pont";
 import { Choix } from "./Choix";
 import { nomBouton, premier } from "./navigation";
@@ -526,6 +526,7 @@ function Menu({
   const s = etat.session!;
   const r = etat.runs.find((x) => x.id === s.run);
   const j = etat.jeux.find((x) => x.cle === r?.jeu);
+  const g = etat.reglages;
   const [n, setN] = useState(() => premierLibre(r?.emplacements ?? []));
   const [parametres, setParametres] = useState(false);
   const [image] = useState(() => `etat://ecran/${Date.now()}`);
@@ -547,15 +548,17 @@ function Menu({
     return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : nomEtat(x);
   };
   const plein = r?.emplacements.some((e) => e.n === n);
-  const relancer = () =>
-    r?.finie
-      ? agir("relancer")
-      : demander({
-          titre: t("Lancer une nouvelle tentative ?"),
-          texte: t("Cette run est gardée dans Sauvegardes."),
-          oui: t("Nouvelle tentative"),
-          faire: () => agir("relancer"),
-        });
+  const relancer = () => {
+    const lancer = () => agir("relancer");
+    if (r?.ephemere ? !g.prevenir : r?.finie) return lancer();
+    demander({
+      titre: t("Lancer une nouvelle tentative ?"),
+      texte: r?.ephemere ? phraseEffacer(r.nom) : t("Cette run est gardée dans Sauvegardes."),
+      oui: t("Nouvelle tentative"),
+      faire: lancer,
+      nePlus: r?.ephemere ? () => regler("prevenir", false) : undefined,
+    });
+  };
   return (
     <div className="pause">
       <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: vu ? undefined : 0 }} />

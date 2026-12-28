@@ -168,14 +168,13 @@ function alleger(run) {
   modifier(run.id, { allegee: true, reprise: false });
 }
 
-/** Les runs IronMon perdues ou abandonnées d'un jeu, sauf la dernière abandonnée : une erreur se rattrape encore. */
-function aAlleger(cle, liste = lister()) {
-  const miennes = liste.filter(
-    (r) => r.jeu === cle && r.options?.ironmon && r.options.ironmon !== "non" && !r.allegee,
-  );
-  const abandonnees = miennes.filter((r) => r.abandonnee && !r.finie).sort((a, b) => b.jouee - a.jouee);
-  return [...miennes.filter((r) => r.finie), ...abandonnees.slice(1)];
-}
+/** Une run IronMon s'efface quand la suivante la remplace. Si le joueur l'a renommée, il y tient : elle reste. */
+const estEphemere = (r) =>
+  !!r.options?.ironmon && r.options.ironmon !== "non" && !r.allegee && r.nom === `Run ${r.numero}`;
+
+/** Les runs perdues ou abandonnées d'un jeu, dont il ne faut garder que les statistiques. */
+const aAlleger = (cle, liste = lister()) =>
+  liste.filter((r) => r.jeu === cle && estEphemere(r) && (r.finie || r.abandonnee));
 
 /** Supprimer = déplacer la run entière dans les copies. Rien n'est effacé. */
 function supprimer(id) {
@@ -237,6 +236,7 @@ module.exports = {
   empreinteMod,
   alleger,
   aAlleger,
+  estEphemere,
   emplacements,
   verifierEtat,
   noterEtat,

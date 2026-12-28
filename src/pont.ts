@@ -25,6 +25,8 @@ export type Run = {
   regles: { nom: string; regles: string[] }[] | null;
   finie?: boolean;
   allegee?: boolean;
+  /** S'efface quand la run suivante la remplace. */
+  ephemere: boolean;
   soins: { faits: number; max: number; plus: boolean; ligue: boolean | null } | null;
   meneur: { nom: string; niveau: number } | null;
 };
@@ -71,6 +73,8 @@ export type Reglages = {
   langue: "auto" | "fr" | "en";
   touches: Touches;
   favoris: number[];
+  /** Demander avant d'effacer l'ancienne run. */
+  prevenir: boolean;
 };
 
 export type Tirage = {
@@ -240,6 +244,10 @@ export const quand = (t: number) =>
 
 export type Vue = "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques";
 
-export type Question = { titre: string; texte: string; oui: string; faire: () => void };
+export const phraseEffacer = (nom: string) =>
+  t`${nom} sera effacée. Ses statistiques restent. Pour garder une run, renomme-la.`;
+
+/** « nePlus » : ce que fait la case « Ne plus demander », si la question peut être passée. */
+export type Question = { titre: string; texte: string; oui: string; faire: () => void; nePlus?: () => void };
 
 export type Entree = "clavier" | "manette" | "souris";

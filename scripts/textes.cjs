@@ -143,6 +143,7 @@ function textes() {
   for (const j of Object.values(require("../electron/lib/rom.cjs").JEUX)) voir(j.nom);
   const D = require("../electron/lib/dossier.cjs");
   [...Object.values(D.CODES).flatMap((x) => Object.values(x)), ...D.TITRES.map((x) => x[1])].forEach(voir);
+  require("../electron/lib/credits.json").forEach((x) => voir(x.role));
   ["mort", "run", "changement"].forEach(voir);
   return [...o];
 }

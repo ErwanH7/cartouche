@@ -72,6 +72,7 @@ function etat() {
     // La seed et le journal restent hors de l'interface tant que l'utilisateur ne les demande pas.
     runs: liste.map(({ seed, mod, niveaux, tombes, ...r }) => ({
       ...r,
+      ephemere: runs.estEphemere(r),
       options: optionsDe(r),
       morts: r.morts ?? 0,
       limite: limiteDe({ ...r, niveaux }),

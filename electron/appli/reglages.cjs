@@ -22,6 +22,7 @@ const DEFAUTS = {
   fiche: true,
   images: "3d",
   favoris: [],
+  prevenir: true,
 };
 
 const PERMIS = {
@@ -33,6 +34,7 @@ const PERMIS = {
   disposition: ["large", "cote", "hybride", "unique"],
   commandes: ["auto", "clavier", "manette"],
   obs: [true, false],
+  prevenir: [true, false],
   rendu: ["auto", "vulkan", "opengl"],
   nettete: [1, 2, 4, 6, 8],
   filtre: ["aucun", "anime4k", "xbrz", "bicubique"],

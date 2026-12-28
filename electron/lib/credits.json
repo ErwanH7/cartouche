@@ -1,0 +1,32 @@
+[
+  {
+    "nom": "IronMon, de iateyourpie",
+    "role": "Le défi",
+    "lien": "https://www.twitch.tv/iateyourpie"
+  },
+  {
+    "nom": "valiant-code",
+    "role": "Les règles d'IronMon",
+    "lien": "https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1"
+  },
+  {
+    "nom": "UTDZac",
+    "role": "Les réglages d'IronMon pour chaque jeu",
+    "lien": "https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621"
+  },
+  {
+    "nom": "NDS-Ironmon-Tracker, de Brian0255",
+    "role": "La lecture des jeux DS",
+    "lien": "https://github.com/Brian0255/NDS-Ironmon-Tracker"
+  },
+  {
+    "nom": "Citra-Tracker-v2, de kcblack42",
+    "role": "La lecture des jeux 3DS",
+    "lien": "https://github.com/kcblack42/Citra-Tracker-v2"
+  },
+  {
+    "nom": "SPICA, de gdkchan",
+    "role": "Les modèles 3D",
+    "lien": "https://github.com/gdkchan/SPICA"
+  }
+]

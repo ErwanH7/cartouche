@@ -767,6 +767,8 @@ describe("place sur le disque", () => {
       titre: "0004",
       options: { ironmon: "kaizo" },
       temps: 1000,
+      nom: "Run 1",
+      numero: 1,
       creee: 1,
       jouee: 1,
       ...champs,
@@ -778,11 +780,16 @@ describe("place sur le disque", () => {
       poser("abandon-1", { abandonnee: true, jouee: 10 }),
       poser("abandon-2", { abandonnee: true, jouee: 20 }),
       poser("en-cours", {}),
+      poser("renommee", { finie: true, nom: "Pour ma vidéo" }),
       poser("nuzlocke", { finie: true, options: { ironmon: "non" } }),
       poser("normale", { finie: true, options: null }),
       poser("autre-jeu", { finie: true, jeu: "y" }),
     ];
-    expect(runs.aAlleger("usum-a", liste).map((r: any) => r.id)).toEqual(["finie-1", "abandon-1"]);
+    expect(runs.aAlleger("usum-a", liste).map((r: any) => r.id)).toEqual([
+      "finie-1",
+      "abandon-1",
+      "abandon-2",
+    ]);
   });
   it("garde les statistiques et le dossier commun des effets", () => {
     const run = poser("finie-2", { finie: true });
