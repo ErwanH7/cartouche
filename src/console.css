@@ -1,0 +1,47 @@
+/* Console : clair, rond, coloré. Le décor occupe le haut, les commandes sont posées sur une grande plaque claire. */
+[data-theme="console"] {
+  --fond: #eef0f3; --plan: #fff; --texte: #2a2e35; --doux: #5d6470; --accent: #0b8fb0; --anneau: #19b3d6; --trait: #d5dae1; --coque: #3b414b; --police: "M PLUS Rounded 1c", sans-serif; --rebond: cubic-bezier(.34,1.56,.64,1);
+  color-scheme: light;
+}
+[data-theme="console"] {
+  body { font-weight: 500; }
+  .decor { height: 62vh; } main:not(.vue-accueil) .decor { height: 0; }
+  .contenu { padding-top: 24px; }
+  .marque { font-weight: 800; font-size: 25px; background: var(--plan); border-radius: 99px; padding: 6px 22px; } time { background: var(--plan); border-radius: 99px; padding: 8px 18px; margin: 0; font-weight: 800; font-size: 18px; }
+  h1 { font-weight: 800; font-size: 46px; line-height: 1.1; } h2 { font-weight: 800; font-size: 24px; } strong, th { font-weight: 800; }
+  button, select { background: var(--plan); border: 0; border-radius: 99px; padding: 10px 22px; font-weight: 800; box-shadow: 0 3px 0 var(--trait); transition: translate .12s, scale .25s var(--rebond), background .15s; } button:active:not(:disabled) { translate: 0 3px; box-shadow: 0 0 0 var(--trait); }
+  .rond { padding: 0; } .rond[aria-pressed="true"] { background: #e8503a; color: #fff; }
+  .fort { background: var(--accent); color: #fff; box-shadow: 0 3px 0 #076c86; }
+  /* Anneau de sélection : il claque en place, puis reste fixe. */
+  button:focus, select:focus, input[type="range"]:focus { outline: 5px solid var(--anneau); outline-offset: 5px; animation: c-anneau .3s var(--rebond); } .nom:focus { outline: 4px solid var(--anneau); outline-offset: 6px; border-radius: 8px; }
+  kbd { background: var(--texte); color: #fff; border-radius: 99px; } footer { justify-content: flex-end; font-weight: 800; border-top: 2px solid var(--trait); margin-top: auto; padding: 18px 0; }
+
+  .accueil { padding-top: calc(62vh - 24px - 48px - 150px); } .accueil::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 62vh; bottom: 0; background: var(--fond); }
+  .tuiles { gap: 30px; order: 1; } .titre h1 img { display: none; } .tuile { padding: 0; width: clamp(200px, 27vh, 340px); height: clamp(200px, 27vh, 340px); border-radius: 26px; border: 7px solid var(--plan); box-shadow: 0 8px 0 rgb(30 40 60 / .16); } .tuile[aria-current="true"] { scale: 1.06; } .tuile > b, .etiquette > b { background: var(--plan); font-weight: 800; font-size: 19px; padding: 7px 6px 3px; } .etiquette > b { font-size: 15px; } .ajout { color: var(--doux); background: var(--fond); } .tuile:focus { outline-width: 7px; outline-offset: 3px; }
+  .contenu:has(.tuiles) .accueil { padding-top: calc(62vh - 27vh + 40px - 72px); }
+  .titre { order: 2; margin-top: 30px; animation: c-titre .4s var(--rebond); } .titre h1 { color: var(--accent); } .titre p { font-size: 19px; }
+  .actions { order: 3; gap: 26px; margin: 22px 0 14px; } .action { background: none; box-shadow: none; padding: 0; width: 124px; display: grid; justify-items: center; gap: 9px; border-radius: 20px; font-size: 16px; } .action i { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; color: #fff; background: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 72%, #000); transition: scale .25s var(--rebond); }
+  .a-continuer { --c: #e8503a; } .a-nouvelle { --c: #e08a00; } .a-randomiser { --c: #7a5bd6; } .a-sauvegardes { --c: #1c9a5b; } .a-options { --c: #66707e; }
+  .action:focus { outline: 0; animation: none; } .action:focus i { outline: 5px solid var(--anneau); outline-offset: 5px; scale: 1.08; animation: c-anneau .3s var(--rebond); } .action:active:not(:disabled) { box-shadow: none; }
+
+  .page { padding-bottom: 30px; } .preset { border-radius: 24px; padding: 15px 20px; } .preset span { font-weight: 500; color: var(--doux); } .preset strong { color: var(--c); } .p-leger { --c: #14804a; } .p-hardcore { --c: #cf3a25; } .p-chaos { --c: #6b4bc9; } .p-personnalise { --c: #56606d; } .preset[aria-checked="true"] { background: var(--c); color: #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 72%, #000); } .preset[aria-checked="true"] :is(strong, span) { color: #fff; }
+  .ligne { border-bottom: 2px solid var(--trait); } .ligne strong { font-size: 19px; } .segments { background: var(--trait); border-radius: 99px; padding: 4px; } .segments button { background: none; box-shadow: none; padding: 8px 17px; } .segments [aria-checked="true"] { background: var(--accent); color: #fff; } .segments button:focus { outline-offset: 2px; outline-width: 4px; }
+  .champ { background: var(--fond); border: 0; border-radius: 18px; } .champ:focus { outline: 4px solid var(--anneau); } .fixe { border-top: 2px solid var(--trait); } .sous { border-left: 5px solid var(--trait); padding-left: 22px; }
+  [role="switch"][aria-checked="true"] { background: var(--accent); color: #fff; box-shadow: 0 3px 0 #076c86; } .segments { border-radius: 26px; } .cats .runs button { padding: 9px 18px; } .cats .runs strong { font-size: 17px; } .p-mien { --c: #0b6f8a; }
+  .runs button { border-radius: 20px; padding: 12px 20px; } .runs strong { font-size: 19px; } .runs [aria-current="true"] { background: var(--accent); color: #fff; box-shadow: 0 3px 0 #076c86; }
+  .etat img, .sansimage { border-radius: 18px; border: 5px solid var(--plan); } .etat strong { font-size: 19px; } .etat button { padding: 6px 15px; font-size: 15px; } tr { border-bottom: 2px solid var(--trait); }
+  .voile { background: #eef0f3f2; } .boite, dialog { background: var(--plan); border: 0; border-radius: 34px; box-shadow: 0 10px 0 rgb(30 40 60 / .13); animation: c-ouvre .32s var(--rebond); } :is(.boite, dialog) button:not(.fort), .boite select { background: var(--fond); }
+  .cartouche { border-radius: 18px 0 0 0; } .etiquette { border-radius: 10px; } .fente { background: #e8503a; border-radius: 24px 24px 0 0; box-shadow: inset 0 12px 0 #b93826; } .machine h2 { font-weight: 800; }
+  progress { appearance: none; border: 0; } progress::-webkit-progress-bar { background: var(--trait); border-radius: 99px; } progress::-webkit-progress-value { background: var(--accent); border-radius: 99px; } progress:indeterminate::-webkit-progress-bar { background: repeating-linear-gradient(120deg, var(--anneau) 0 14px, var(--trait) 14px 28px); }
+  .message { background: var(--texte); color: #fff; font-weight: 800; border-radius: 99px; animation: c-monte .35s var(--rebond); } .message.erreur { background: #b93826; border-radius: 26px; } .message button { color: var(--texte); }
+  .maj { background: var(--plan); border-radius: 99px; font-weight: 800; box-shadow: 0 3px 0 var(--trait); } .maj button:not(.fort) { background: var(--fond); } .touches button { padding: 7px 9px 7px 22px; }
+  .type { border-radius: 99px; font-weight: 800; }
+  .partie { background: #000; } .partie aside { padding: 6px; } .fiche { --texte: #fff; --doux: #aab2be; --trait: #3a404a; --fond: #23272e; border-radius: 10px; } .fiche kbd { background: #3a404a; color: #fff; } .fiche h3 { font-weight: 800; } .vie { background: var(--trait); border-radius: 99px; } .vie i { background: #2fc478; border-radius: 99px; } .vie i.bas { background: #e8503a; } .attaques tbody tr { border-top: 1.5px solid var(--trait); border-bottom: 0; } .objet, .carnet { color: #ffd166; } .plus, .m1 { color: #6fe0a0; } .moins, .m2 { color: #ff8f7d; } .fiche .note { background: var(--fond); box-shadow: none; border-radius: .35em; } .fiche .note:focus { outline-width: 2px; outline-offset: 1px; animation: none; } .fiche dl .total { border-top: 1.5px solid var(--trait); } .attaques thead tr { border: 0; } .fort-effet { color: #6fe0a0; } .faible-effet { color: #ff8f7d; } .preset.p-ironmon { --c: #a3541a; } .regles h3 { font-weight: 800; }
+  .survol::after { background: #eef0f3ee; border: 6px dashed var(--anneau); border-radius: 40px; color: var(--accent); }
+  .coupe i { position: absolute; left: var(--x); top: var(--y); width: 260vmax; height: 260vmax; margin: -130vmax; border-radius: 50%; background: var(--anneau); animation: c-disque .7s cubic-bezier(.6,0,.3,1) both; } .coupe i:last-child { background: var(--fond); animation-delay: .06s; }
+}
+@keyframes c-anneau { from { outline-offset: 16px; } }
+@keyframes c-titre { from { opacity: 0; translate: 26px 0; } }
+@keyframes c-ouvre { from { opacity: 0; scale: .86; } }
+@keyframes c-monte { from { opacity: 0; translate: -50% 40px; } }
+@keyframes c-disque { 0% { scale: 0; opacity: 1; } 45% { scale: 1; opacity: 1; } 60% { scale: 1; opacity: 1; } 100% { scale: 1; opacity: 0; } }

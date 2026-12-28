@@ -1,0 +1,43 @@
+{
+ "source": "https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1",
+ "standard": [
+  "Une seule capture ou un seul K.O. sauvage par route. Le reste de l'expérience vient des dresseurs.",
+  "Un Pokémon K.O. ne sert plus. Son objet est perdu avec lui.",
+  "Toute l'équipe K.O. : la run est finie, on repart avec un nouveau jeu.",
+  "Pas de boutique, sauf les Balls et les Repousses.",
+  "Le starter se choisit au hasard, sans regarder, sauf si l'un de tes favoris est proposé.",
+  "Pas de légendaire, sauf un seul parmi tes favoris.",
+  "Œuf Chance et Cendre Sacrée interdits.",
+  "Pas de deuxième combat contre un même dresseur."
+ ],
+ "ultimate": [
+  "Pas d'attaque de CS au combat.",
+  "Une fois entré dans une arène, tu bats tous les dresseurs ou tu perds.",
+  "Un donjon ne se visite qu'une fois, sauf si l'histoire t'y renvoie.",
+  "6 Pokémon en tout pour la run entière.",
+  "Style de combat « Défini » dans les options du jeu.",
+  "Restes, Rosée Âme et Pierre Stase interdits. On ne bloque pas une évolution."
+ ],
+ "kaizo": [
+  "Un seul Pokémon à la fois. Si tu en changes, décide avant de voir ses statistiques.",
+  "Aucun K.O. sauvage : on capture ou on fuit.",
+  "Ni CT ni Maître des capacités, sauf les CT gagnées contre les champions.",
+  "On ne capture pas plus de 4 niveaux au-dessus du plus fort de l'équipe.",
+  "Attaques de soin, Spore et Assistance interdites.",
+  "Pas de soin par objet hors combat, ni de soigneur dans les donjons.",
+  "Objets tenus : seulement ceux qui se consomment, sauf la Ceinture Force."
+ ],
+ "survie": [
+  "10 soins au Centre Pokémon, plus un après le 8e badge.",
+  "20 Potions à acheter avant la première arène, puis plus de boutique.",
+  "Un seul PP Plus par attaque, jamais de PP Max.",
+  "5 tours d'attente au plus par combat.",
+  "Soins hors combat permis, sauf dans une arène ou à la Ligue.",
+  "À la Ligue : pas d'objet de boost, et une seule attaque de boost par combat."
+ ],
+ "talents": {
+  "xy": "Coloforce et Force Pure interdits au-dessus de 450 au total des stats. Pas de Pokémon à 601 ou plus.",
+  "oras": "Coloforce et Force Pure interdits au-dessus de 450 au total des stats. Pas de Pokémon à 601 ou plus.",
+  "sm": "Pas de Pokémon à plus de 655 au total des stats de base."
+ }
+}

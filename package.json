@@ -1,0 +1,38 @@
+{
+  "name": "cartouche",
+  "version": "1.6.0",
+  "description": "Menu de console pour jouer à ses propres jeux 3DS et les randomiser",
+  "main": "electron/main.cjs",
+  "author": "Ismalav",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build:java": "node scripts/java.cjs",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "vite build && electron .",
+    "release": "node scripts/publier.cjs",
+    "dist": "npm run typecheck && npm test && vite build && electron-builder --win dir --config electron-builder.config.cjs && node scripts/installateur.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/m-plus-rounded-1c": "^6.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  },
+  "allowScripts": {
+    "electron@45.8.2": true,
+    "koffi@3.5.1": true
+  }
+}

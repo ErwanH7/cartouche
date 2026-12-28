@@ -1,0 +1,54 @@
+// Téléchargement des outils depuis leurs dépôts officiels, versions et empreintes figées.
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFile } = require("child_process");
+const chemins = require("./chemins.cjs"), { Souci } = require("./util.cjs"), { t } = require("./langue.cjs");
+
+const outils = {
+  azahar: {
+    nom: "Azahar", version: "2127.1.1", licence: "GPL-3.0", depot: "https://github.com/azahar-emu/azahar",
+    url: "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-windows-msvc-2127.1.1.zip",
+    sha256: "8112649fa70d582d3df3659991b369b50278c37782cd2881d52cc462fbad22d1",
+    racine: "azahar-windows-msvc-2127.1.1", temoin: "azahar.exe",
+  },
+  fvx: {
+    nom: "UPR FVX", version: "1.6.3", licence: "GPL-3.0", depot: "https://github.com/upr-fvx/universal-pokemon-randomizer-fvx",
+    url: "https://github.com/upr-fvx/universal-pokemon-randomizer-fvx/releases/download/vFVX1.6.3/UPR_FVX-v1_6_3-Windows.zip",
+    sha256: "43bf2badbaa06b35bdab10ef438a1b2db4a78dd66d2683ec3c60e1f18edc60e9",
+    racine: "", temoin: "UPR-FVX.jar",
+  },
+};
+for (const [id, o] of Object.entries(outils)) {
+  o.dossier = () => path.join(chemins.outils, `${id}-${o.version}`);
+  o.pret = () => fs.existsSync(path.join(o.dossier(), o.temoin));
+}
+
+async function telecharger(o, zip, avance) {
+  let rep;
+  try { rep = await fetch(o.url); }
+  catch { throw new Souci(t`Impossible de télécharger ${o.nom}. Vérifie ta connexion Internet, puis réessaie.`); }
+  if (!rep.ok) throw new Souci(t`GitHub a refusé le téléchargement de ${o.nom} (code ${rep.status}). Réessaie dans quelques minutes.`);
+  const total = Number(rep.headers.get("content-length")) || 0, h = crypto.createHash("sha256"), fd = fs.openSync(zip, "w");
+  let recu = 0;
+  try {
+    for await (const bloc of rep.body) { fs.writeSync(fd, bloc); h.update(bloc); recu += bloc.length; avance(total ? recu / total : 0); }
+  } catch { throw new Souci(t`Le téléchargement de ${o.nom} s'est interrompu. Réessaie.`); }
+  finally { fs.closeSync(fd); }
+  if (h.digest("hex") !== o.sha256) throw new Souci(t`Le fichier reçu pour ${o.nom} n'est pas celui attendu. Il a été supprimé par sécurité.`);
+}
+
+async function installer(avance) {
+  for (const [id, o] of Object.entries(outils)) {
+    if (o.pret()) continue;
+    fs.mkdirSync(chemins.outils, { recursive: true });
+    const zip = path.join(chemins.outils, `${id}.zip`), tmp = path.join(chemins.outils, `${id}.tmp`);
+    try {
+      await telecharger(o, zip, (p) => avance({ texte: t`Téléchargement de ${o.nom}`, part: p }));
+      avance({ texte: t`Installation de ${o.nom}`, part: null });
+      fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
+      await new Promise((ok, non) => execFile(path.join(process.env.SystemRoot, "System32", "tar.exe"), ["-xf", zip, "-C", tmp], { windowsHide: true },
+        (e) => (e ? non(new Souci(t`Impossible d'extraire ${o.nom}. Vérifie qu'il reste de la place sur le disque.`)) : ok())));
+      fs.rmSync(o.dossier(), { recursive: true, force: true });
+      fs.renameSync(path.join(tmp, o.racine), o.dossier());
+    } finally { fs.rmSync(zip, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); }
+  }
+}
+module.exports = { outils, installer, prets: () => Object.values(outils).every((o) => o.pret()) };

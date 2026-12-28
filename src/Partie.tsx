@@ -1,0 +1,144 @@
+// Pendant une partie : la fiche à côté du jeu, et le menu qui s'ouvre par-dessus avec Échap.
+import { useEffect, useState } from "react";
+import { plan } from "../electron/lib/plan.cjs";
+import { t } from "../electron/lib/langue.cjs";
+import { nomEtat, type Question } from "./App";
+import { agir, chrono, type Attaque, type Etat, type Fiche, type Reglages } from "./pont";
+import { IconeGenre, IconeType, TYPES } from "./types";
+
+const STATS = ["PV", "Atq", "Déf", "A.Spé", "D.Spé", "Vit"];
+/** Les boosts viennent dans l'ordre du jeu, sans les PV ; la précision et l'esquive ferment la liste. */
+const signe = (n: number) => (n > 0 ? `+${n}` : String(n));
+const EFFETS: Record<string, string> = { "0": "×0", "0.25": "×¼", "0.5": "×½", "2": "×2", "4": "×4" };
+
+/** Taille de la page : la fiche se place exactement dans le trou laissé par la fenêtre du jeu. */
+function useTaille() {
+  const lire = () => [innerWidth, innerHeight] as const, [x, setX] = useState(lire);
+  useEffect(() => { const f = () => setX(lire()); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
+  return x;
+}
+export function Partie({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
+  const s = etat.session!, [fiche, setFiche] = useState<Fiche | null>(null), [l, h] = useTaille(), p = plan(l, h, s.disposition, etat.reglages.fiche);
+  useEffect(() => { window.cartouche.surFiche(setFiche); }, []);
+  return (
+    <div className="partie" data-couche>
+      {!s.menu && s.integre && p.fiche && <aside style={{ left: p.fiche.x, top: p.fiche.y, width: p.fiche.l, height: p.fiche.h, fontSize: Math.max(11.5, Math.min(p.fiche.l / 31, p.fiche.h / 34)) }}><LaFiche f={fiche} etat={etat} /></aside>}
+      {(s.menu || !s.integre) && <Menu etat={etat} regler={regler} demander={demander} dire={dire} />}
+    </div>
+  );
+}
+
+const Types = ({ l }: { l: string[] }) => <span className="types">{l.map((x) => <i key={x} className={"type t-" + x.toLowerCase()}><IconeType n={x} />{t(TYPES[x] ?? x)}</i>)}</span>;
+const Boost = ({ n }: { n?: number }) => (n ? <b className={n > 0 ? "plus" : "moins"}>{signe(n)}</b> : null);
+/** Une ligne par attaque : type, nom, efficacité, puis PP, puissance et précision en colonnes. */
+function Attaques({ l, apprises, prochaine }: { l: Attaque[]; apprises?: [number, number] | null; prochaine?: number | null }) {
+  return <table className="attaques">
+    <thead><tr><th>{apprises ? t`Attaques ${apprises[0]}/${apprises[1]}` : t("Attaques")}{!!prochaine && <small> {t`suivante N. ${prochaine}`}</small>}</th><th>{t("PP")}</th><th>{t("Puiss.")}</th><th>{t("Préc.")}</th></tr></thead>
+    <tbody>{l.map((a, i) => <tr key={i} className={a.ancienne ? "ancienne" : a.pp ? undefined : "vide-pp"}>
+      <td><span>{a.type && <IconeType n={a.type} />}<strong>{a.nom}{a.ancienne && "*"}</strong>{a.genre && <IconeGenre n={a.genre} />}{a.effet !== null && a.effet !== 1 && <b className={a.effet > 1 ? "fort-effet" : "faible-effet"}>{EFFETS[a.effet] ?? `×${a.effet}`}</b>}</span></td>
+      <td>{a.ancienne ? a.ppMax : <>{a.pp}<small>/{a.ppMax}</small></>}</td><td>{a.puissance > 1 ? a.puissance : "–"}</td><td>{a.precision > 0 && a.precision <= 100 ? a.precision : "–"}</td>
+    </tr>)}</tbody>
+  </table>;
+}
+/** Le chrono avance ici seconde par seconde ; chaque nouvel état le remet à l'heure exacte. */
+function Chrono({ temps }: { temps: number }) {
+  const [plus, setPlus] = useState(0);
+  useEffect(() => { const debut = Date.now(); setPlus(0); const m = setInterval(() => setPlus(Date.now() - debut), 1000); return () => clearInterval(m); }, [temps]);
+  return <span>{chrono(temps + plus)}</span>;
+}
+/** Le Pokémon, en 3D ou en petit dessin. L'ancien reste affiché jusqu'à ce que le nouveau soit prêt ; rien ne s'affiche si le jeu ne le donne pas. */
+function Modele({ jeu, nom, texte, style }: { jeu: string; nom: string; texte: string; style: Reglages["images"] }) {
+  const src = `etat://modele/${jeu}/${nom}${style === "2d" ? "-2d" : ""}`, [vu, setVu] = useState<string | null>(null);
+  useEffect(() => { let la = true; const i = new Image(); i.onload = () => la && setVu(src); i.onerror = () => la && setVu(null); i.src = src; return () => { la = false; }; }, [src]);
+  return <div className="modele">{vu && <img src={vu} alt={texte} className={vu.endsWith("-2d") ? "dessin" : undefined} />}</div>;
+}
+/** Réduit le texte juste ce qu'il faut quand une fiche chargée (équipe complète, noms longs) dépasse sa place. */
+function cadrer(d: HTMLDivElement | null) {
+  if (!d) return; d.style.fontSize = "";
+  for (let n = 97; n >= 60 && d.scrollHeight > d.clientHeight; n -= 3) d.style.fontSize = n + "%";
+}
+const Niveau = ({ n, evolution }: { n: number; evolution: string[] }) => <p className="niv"><b>{t`N. ${n}`}</b>{!!evolution.length && <span>{/^\d+$/.test(evolution[0]) ? t`évolue au ${evolution[0]}` : t("évolue autrement")}</span>}</p>;
+const MARQUES = ["", "+", "–", "="], NOMS_MARQUES = ["Sans note", "Forte", "Faible", "Moyenne"];
+function Adversaire({ f, e, style }: { f: Fiche; e: NonNullable<Fiche["ennemi"]>; style: Reglages["images"] }) {
+  return <section className="ennemi">
+    <div className="carte">
+      <div><Modele jeu={f.jeu} nom={e.image} texte={e.nom} style={style} /><Types l={e.types} /></div>
+      <div><h3>{e.nom}</h3><Niveau n={e.niveau} evolution={e.evolution} />
+        <p className="carnet">{t`Total vu : ${e.fois}`}</p><p className="carnet">{e.avant ? t`Dernier niveau : ${e.avant}` : t("Première rencontre")}</p>
+        {!!(e.boosts[5] || e.boosts[6]) && <p className="ligne-infos"><span>{t("Préc.")} <b>{signe(e.boosts[5])}</b></span><span>{t("Esq.")} <b>{signe(e.boosts[6])}</b></span></p>}</div>
+      <dl>{STATS.map((s, i) => <div key={s}><dt>{t(s)}</dt><dd>{i > 0 && <Boost n={e.boosts[i - 1]} />}<button className={"note m" + e.marques[i]} aria-label={`${t(s)} : ${t(NOMS_MARQUES[e.marques[i]])}`} onClick={() => agir("marquer", e.espece, i)}>{MARQUES[e.marques[i]]}</button></dd></div>)}<div className="total"><dt>{t("Total")}</dt><dd>{e.total ?? "–"}</dd></div></dl>
+    </div>
+    <Attaques l={e.attaques} apprises={e.apprises} prochaine={e.prochaine} />
+    {!e.attaques.length ? <p className="ligne-infos">{t("Aucune attaque vue pour le moment.")}</p> : e.attaques.some((a) => a.ancienne) && <p className="ligne-infos renvoi">{t("* vue lors d'une rencontre passée")}</p>}
+  </section>;
+}
+function LaFiche({ f, etat }: { f: Fiche | null; etat: Etat }) {
+  const r = etat.runs.find((x) => x.id === etat.session?.run), style = etat.reglages.images;
+  const bas = <p className="pied"><Chrono temps={etat.session?.temps ?? 0} /><span>{r?.numero && r.options ? t`Tentative ${r.numero}` : r?.nom}</span>{r?.limite?.nom && <span>{t`Niveau max ${r.limite.niveau}`}</span>}<span><kbd>{t("Échap")}</kbd> {t("Menu")}</span></p>;
+  if (!f) return <div className="fiche"><p className="attend">{t("La fiche arrive avec ton premier Pokémon.")}</p>{bas}</div>;
+  // En combat, l'adversaire prend toute la place : mes PV et mes PP sont déjà à l'écran du jeu.
+  if (f.ennemi) return <div key="ennemi" className="fiche" ref={(d) => cadrer(d)}><Adversaire f={f} e={f.ennemi} style={style} />{bas}</div>;
+  const m = f.moi;
+  return (
+    <div key="moi" className="fiche" ref={(d) => cadrer(d)}>
+      <section className="moi">
+        <div className="carte">
+          <div><Modele jeu={f.jeu} nom={m.image} texte={m.nom} style={style} /><Types l={m.types} /></div>
+          <div><h3>{m.nom}</h3><Niveau n={m.niveau} evolution={m.evolution} />
+            <div className="vie"><i style={{ width: `${(100 * m.pv) / m.pvMax}%` }} className={m.pv * 5 <= m.pvMax ? "bas" : undefined} /></div>
+            <p className="pv"><b>{m.pv}/{m.pvMax}</b>{t("PV")}</p>
+            <p className="objet">{m.objet ?? t("Sans objet")}</p><p>{m.talent}</p><p>{m.natureNom}</p></div>
+          <dl>{m.stats.map((v, i) => <div key={i}><dt>{t(STATS[i])}</dt><dd className={m.nature?.haut === i ? "haut" : m.nature?.bas === i ? "bas" : undefined}>{v}</dd></div>)}<div className="total"><dt>{t("Total")}</dt><dd>{m.total ?? "–"}</dd></div></dl>
+        </div>
+        {m.soins && <p className="ligne-infos soins"><span>{t("Soins")} <b>{t`${m.soins.pv} PV (${m.soins.objets})`}</b></span><span>{t("Contre les statuts")} <b>{m.soins.etats}</b></span></p>}
+        <Attaques l={m.attaques} apprises={m.apprises} prochaine={m.prochaine} />
+        {f.equipe.length > 1 && <p className="equipe">{f.equipe.map((x, i) => <span key={i} className={x.pv ? (x.actif ? "actif" : undefined) : "ko"}>{x.nom} {x.niveau}</span>)}</p>}
+      </section>
+      {bas}
+    </div>
+  );
+}
+
+/** Le menu de pause : l'image figée du jeu derrière, Échap ou B pour reprendre. */
+function Menu({ etat, regler, demander, dire }: { etat: Etat; regler: <K extends keyof Reglages>(k: K, v: Reglages[K]) => void; demander: (q: Question) => void; dire: (x: string) => void }) {
+  const s = etat.session!, r = etat.runs.find((x) => x.id === s.run), j = etat.jeux.find((x) => x.cle === r?.jeu), g = etat.reglages, [n, setN] = useState(1), [image] = useState(() => `etat://ecran/${Date.now()}`), [vu, setVu] = useState(false);
+  const occupe = (x: number) => { const e = r?.emplacements.find((y) => y.n === x); return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : t`${nomEtat(x)} (occupé)`; }, plein = r?.emplacements.some((e) => e.n === n);
+  const relancer = () => (r?.finie ? agir("relancer") : demander({ titre: t("Lancer une nouvelle tentative ?"), texte: t("Mêmes réglages, nouveau jeu. Cette run reste dans Sauvegardes, avec une reprise à cet endroit."), oui: t("Nouvelle tentative"), faire: () => agir("relancer") }));
+  return (
+    <div className="pause">
+      <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: vu ? undefined : 0 }} />
+      <div className={"boite" + (r?.regles ? " large-boite" : "")}>
+        <div>
+          <h2>{r?.finie ? t`${r.nom} est terminée` : r?.nom}</h2>
+          <div className="menu-jeu">
+            {r?.finie && <button className="fort" data-premier onClick={relancer}>{t("Nouvelle tentative")}</button>}
+            {s.integre && <button className={r?.finie ? undefined : "fort"} data-retour data-premier={r?.finie ? undefined : ""} onClick={() => agir("reprendre")}>{t("Reprendre")}</button>}
+            {!r?.finie && r?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
+            <button onClick={() => agir("quitter")}>{t("Retour à l'accueil")}</button>
+          </div>
+          <div className="compteurs"><div><strong>{chrono(s.temps)}</strong><span>{t("Temps de jeu")}</span></div><div><strong>{r?.morts}</strong><span>{(r?.morts ?? 0) > 1 ? t("Morts") : t("Mort")}</span></div>
+            <div className="commandes"><button aria-label={t("Enlever une mort")} disabled={!r?.morts} onClick={() => agir("morts", s.run, -1)}>−1</button><button aria-label={t("Ajouter une mort")} onClick={() => agir("morts", s.run, 1)}>{t("+1 mort")}</button></div></div>
+          {r?.limite && <div className="compteurs"><div><strong>{r.limite.nom ? t`Niveau ${r.limite.niveau}` : t("Terminé")}</strong><span>{r.limite.nom ? t`Maximum avant ${r.limite.nom}, ${r.limite.lieu.toLowerCase()}` : t("Dernier boss battu")}</span></div>
+            <div className="commandes"><button aria-label={t("Revenir au boss précédent")} disabled={!r.limite.rang} onClick={() => agir("boss", s.run, -1)}>−1</button><button disabled={!r.limite.nom} onClick={() => agir("boss", s.run, 1)}>{t("Boss battu")}</button></div></div>}
+          <div className="commandes">
+            <button onClick={() => agir("vitesse")}>{t`Vitesse x${s.vitesse}`}</button>
+            <button aria-pressed={!g.son} onClick={() => regler("son", !g.son)}>{g.son ? t("Couper le son") : t("Remettre le son")}</button>
+            <button aria-pressed={g.fiche} onClick={() => regler("fiche", !g.fiche)}>{g.fiche ? t("Cacher la fiche") : t("Afficher la fiche")}</button>
+          </div>
+          <div className="commandes">
+            <select aria-label={t("Emplacement")} value={n} onChange={(e) => setN(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => <option key={x} value={x}>{occupe(x)}</option>)}</select>
+            <button onClick={async () => { if (await agir("sauver", n)) dire(t("Partie sauvegardée.")); }}>{t("Sauvegarder")}</button><button disabled={!plein || r?.strict} onClick={() => agir("charger", n)}>{t("Charger")}</button>
+          </div>
+          {r?.strict && <p>{t("Mode strict : le chargement est bloqué.")}</p>}
+          {r?.options && <div className="depart"><p>{j?.depart ? t("Tes nouvelles tentatives partent de ta sauvegarde de départ.") : t("Pour sauter l'introduction : sauvegarde dans le jeu juste avant le starter, puis garde ce départ.")}</p>
+            <div className="commandes"><button onClick={async () => { if (await agir("garderDepart")) dire(t("Départ gardé. Les prochaines tentatives commenceront ici.")); }}>{j?.depart ? t("Remplacer le départ") : t("Garder ce départ")}</button>{j?.depart && <button onClick={() => agir("oublierDepart", j.cle)}>{t("Oublier")}</button>}</div></div>}
+          {!r?.regles && <Raccourcis />}
+        </div>
+        {r?.regles && <div className="regles">{r.regles.map((x) => <section key={x.nom}><h3>{t`Règles ${x.nom}`}</h3><ul>{x.regles.map((y) => <li key={y}>{y}</li>)}</ul></section>)}</div>}
+      </div>
+    </div>
+  );
+}
+
+const LISTE: [string, string, string][] = [["Échap", "Start", "Menu du jeu"], ["F5", "R", "Sauvegarde rapide"], ["F9", "L", "Chargement rapide"], ["F6", "X", "Vitesse x1, x2, x3"], ["F4", "B", "Pause"], ["F3", "A", "Son"], ["F8", "Y", "Capture"], ["F2", "Bas", "Compter une mort"], ["Maj + F2", "Haut", "Boss battu, limite suivante"], ["Maj + F1", "Droite", "Nouvelle tentative (deux fois)"], ["F1", "", "Retour à l'accueil"], ["F10", "", "Changer la disposition"], ["F7", "", "Inverser les écrans"], ["F11", "", "Plein écran"]];
+export const Raccourcis = () => <table><thead><tr><th>{t("En jeu")}</th><th>{t("Clavier")}</th><th>{t("Manette")}</th></tr></thead><tbody>{LISTE.map(([k, m, nom]) => <tr key={k}><td>{t(nom)}</td><td><kbd>{t(k)}</kbd></td><td>{m && <><kbd>Select</kbd> + <kbd>{t(m)}</kbd></>}</td></tr>)}</tbody></table>;

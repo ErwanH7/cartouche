@@ -1,0 +1,60 @@
+// Ce que la fiche du Pokémon affiche en jeu : tout vient de la ROM du joueur, après la randomisation.
+import com.uprfvx.romio.gamedata.Evolution;
+import com.uprfvx.romio.gamedata.Move;
+import com.uprfvx.romio.gamedata.MoveLearnt;
+import com.uprfvx.romio.gamedata.Species;
+import com.uprfvx.romio.gamedata.Type;
+import com.uprfvx.romio.gamedata.basestats.BaseStats;
+import com.uprfvx.romio.romhandlers.RomHandler;
+import text.N3DSTextHandler;
+
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+final class Fiche {
+    /** Par sorte de jeu (xy, oras, sm, usum) : textes français, puis place des noms de Pokémon, talents, attaques et objets (romentries d'UPR FVX). */
+    private record Places(String anglais, String francais, int type, int pokemon, int talents, int attaques) {}
+    private static final Map<String, Places> PLACES = Map.of(
+        "xy", new Places("a/0/7/4", "a/0/7/5", 0, 80, 34, 13), "oras", new Places("a/0/7/3", "a/0/7/4", 1, 98, 37, 14),
+        "sm", new Places("a/0/3/2", "a/0/3/3", 2, 55, 96, 113), "usum", new Places("a/0/3/2", "a/0/3/3", 3, 60, 101, 118));
+
+    private static String txt(String s) {
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : (s == null ? "" : s).toCharArray()) if (c == '"' || c == '\\') b.append('\\').append(c); else if (c < 32) b.append(' '); else b.append(c);
+        return b.append('"').toString();
+    }
+    private static String type(Type t) { return t == null ? "null" : txt(t.name()); }
+
+    static void ecrire(RomHandler rh, String famille, String sortie) throws Exception {
+        Places p = PLACES.get(famille);
+        var en = Monde.garc(rh, p.anglais, true); var fr = Monde.garc(rh, p.francais, true);
+        List<List<String>> noms = new ArrayList<>();
+        for (int place : new int[] {p.pokemon, p.talents, p.attaques}) for (var g : List.of(fr, en)) noms.add(N3DSTextHandler.readTexts(g.getFile(place), true, p.type));
+        try (PrintStream o = new PrintStream(sortie, "UTF-8")) {
+            o.print("{\"especes\":{");
+            Map<Integer, List<MoveLearnt>> apprises = rh.getMovesLearnt(); boolean suite = false;
+            for (Species s : rh.getSpeciesInclFormes()) {
+                if (s == null) continue;
+                int n = s.getBaseNumber(), f = s.getFormeNumber(); BaseStats b = s.getBaseStats();
+                o.print((suite ? ",\n" : "\n") + txt(f == 0 ? "" + n : n + "-" + f) + ":{\"n\":[" + txt(noms.get(0).get(n)) + "," + txt(noms.get(1).get(n)) + "],\"t\":[" + type(s.getPrimaryType(false)) + (s.getSecondaryType(false) == null ? "" : "," + type(s.getSecondaryType(false))) + "]");
+                o.print(",\"s\":[" + b.getHp() + "," + b.getAttack() + "," + b.getDefense() + "," + b.getSpatk() + "," + b.getSpdef() + "," + b.getSpeed() + "],\"l\":" + (s.isLegendary() ? 1 : 0));
+                o.print(",\"a\":["); String v = "";
+                for (MoveLearnt m : apprises.getOrDefault(s.getNumber(), List.of())) { o.print(v + "[" + m.level + "," + m.move + "]"); v = ","; }
+                // Seulement la façon d'évoluer : l'espèce obtenue reste une surprise.
+                o.print("],\"e\":["); v = "";
+                for (Evolution e : s.getEvolutionsFrom()) { o.print(v + (e.getType().usesLevelThreshold() ? "" + e.getExtraInfo() : txt(e.getType().name()))); v = ","; }
+                o.print("]}"); suite = true;
+            }
+            o.print("},\n\"attaques\":{"); suite = false;
+            for (Move m : rh.getMoves()) {
+                if (m == null) continue;
+                o.print((suite ? ",\n" : "\n") + txt("" + m.number) + ":[" + txt(noms.get(4).get(m.number)) + "," + txt(noms.get(5).get(m.number)) + "," + type(m.type) + "," + txt(m.category.name()) + "," + m.power + "," + (int) Math.round(m.hitratio) + "," + m.pp + "]"); suite = true;
+            }
+            o.print("},\n\"talents\":[");
+            for (int i = 0; i < noms.get(2).size(); i++) o.print((i == 0 ? "" : ",") + "[" + txt(noms.get(2).get(i)) + "," + txt(noms.get(3).get(i)) + "]");
+            o.print("]}\n");
+        }
+    }
+}

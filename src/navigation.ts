@@ -1,0 +1,67 @@
+// Une seule navigation pour le clavier, la manette et la souris : on déplace le focus vers l'élément le plus proche dans la direction voulue.
+import { son } from "./sons";
+type Sens = "haut" | "bas" | "gauche" | "droite";
+const couche = (): ParentNode => document.querySelector("dialog[open]") ?? document.querySelector("[data-couche]") ?? document.querySelector("main") ?? document;
+const cibles = () => [...couche().querySelectorAll<HTMLElement>("button:not(:disabled), input, select")].filter((e) => e.getClientRects().length > 0 && !e.closest("[inert]"));
+export function premier() { const l = cibles(); (couche().querySelector<HTMLElement>("[data-premier]:not(:disabled)") ?? l[0])?.focus(); }
+export function bouger(s: Sens) {
+  const a = document.activeElement as HTMLElement | null, l = cibles();
+  if (!a || !l.includes(a)) return premier();
+  if (a instanceof HTMLInputElement && a.type === "range" && (s === "gauche" || s === "droite")) { s === "droite" ? a.stepUp() : a.stepDown(); a.dispatchEvent(new Event("input", { bubbles: true })); return son("bouge"); }
+  const r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = s === "gauche" || s === "droite";
+  let mieux: HTMLElement | null = null, note = Infinity;
+  for (const e of l) {
+    if (e === a) continue;
+    const b = e.getBoundingClientRect(), dx = b.x + b.width / 2 - x, dy = b.y + b.height / 2 - y;
+    const devant = s === "droite" ? b.left - r.right : s === "gauche" ? r.left - b.right : s === "bas" ? b.top - r.bottom : r.top - b.bottom;
+    if (devant < -4 || (h ? (s === "droite" ? dx : -dx) : (s === "bas" ? dy : -dy)) <= 0) continue;
+    // Écart hors de l'axe : nul si les deux éléments se recouvrent sur l'autre axe.
+    const ecart = h ? Math.max(0, b.top - r.bottom, r.top - b.bottom) : Math.max(0, b.left - r.right, r.left - b.right);
+    if (h && ecart > 30) continue;
+    const n = Math.max(0, devant) + ecart * 3 + (h ? Math.abs(dy) * 0.4 : Math.abs(dx) * 0.15);
+    if (n < note) { note = n; mieux = e; }
+  }
+  if (mieux) { mieux.focus({ preventScroll: true }); mieux.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); son("bouge"); }
+}
+export function retour() { const b = [...couche().querySelectorAll<HTMLElement>("[data-retour]")].pop(); if (b) b.click(); }
+const valider = () => { const a = document.activeElement as HTMLElement | null; if (a && cibles().includes(a)) a.click(); else premier(); };
+
+const TOUCHES: Record<string, () => void> = { ArrowUp: () => bouger("haut"), ArrowDown: () => bouger("bas"), ArrowLeft: () => bouger("gauche"), ArrowRight: () => bouger("droite"), Escape: retour };
+let attend: ((n: number) => void) | null = null, presente = false;
+export const manettePresente = () => presente;
+/** Le prochain bouton de manette va à cette fonction, et à rien d'autre. Renvoie de quoi arrêter. */
+export function attendreBouton(f: (n: number) => void) { attend = f; return () => { attend = null; }; }
+/** « enJeu » : le menu ne réagit plus, seules les combinaisons Select + bouton sont lues. */
+export function brancherNavigation(o: { enJeu: () => boolean; raccourci: (n: string) => void; surManette: (nom: string | null) => void; surEntree: (genre: "clavier" | "manette" | "souris") => void; basculerSon: () => void }) {
+  addEventListener("keydown", (e) => {
+    o.surEntree("clavier");
+    if (e.key === "F3") { e.preventDefault(); return o.basculerSon(); }
+    if (e.key === "Enter" && e.target instanceof HTMLInputElement && e.target.type !== "text") return;
+    const saisie = e.target instanceof HTMLInputElement && e.target.type === "text";
+    if (e.target instanceof HTMLSelectElement || (saisie && (e.key === "ArrowLeft" || e.key === "ArrowRight"))) return;
+    if (TOUCHES[e.key]) { e.preventDefault(); TOUCHES[e.key](); }
+  });
+  addEventListener("pointermove", () => o.surEntree("souris"));
+  // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select, 9 Start.
+  const COMBOS: Record<number, string> = { 5: "sauver", 4: "charger", 3: "vitesse", 2: "capture", 1: "son", 0: "pause", 9: "pauseMenu", 13: "mort", 12: "boss", 15: "relancer" };
+  let avant: boolean[] = [], repete = 0, sensVu = "", present: string | null = null;
+  const lire = () => {
+    const g = navigator.getGamepads().find((x) => x?.connected && x.mapping === "standard") ?? null;
+    if ((g?.id ?? null) !== present) { present = g?.id ?? null; presente = !!g; o.surManette(present); }
+    if (!g) { avant = []; return; }
+    const b = g.buttons.map((x) => x.pressed), neuf = (i: number) => b[i] && !avant[i], t = performance.now();
+    if (b.some((x, i) => x && !avant[i])) o.surEntree("manette");
+    if (attend) { const n = b.findIndex((_, i) => neuf(i)); avant = b; if (n >= 0) attend(n); return; }
+    if (o.enJeu()) { if (b[8]) for (const [i, n] of Object.entries(COMBOS)) if (neuf(Number(i))) o.raccourci(n); }
+    else if (document.hasFocus()) {
+      const [x, y] = g.axes, s = b[12] || y < -0.55 ? "haut" : b[13] || y > 0.55 ? "bas" : b[14] || x < -0.55 ? "gauche" : b[15] || x > 0.55 ? "droite" : "";
+      if (s && (s !== sensVu || t > repete)) { repete = t + (s !== sensVu ? 380 : 110); o.surEntree("manette"); bouger(s as Sens); }
+      sensVu = s;
+      if (neuf(1)) valider(); if (neuf(0)) retour(); if (neuf(2)) o.basculerSon();
+    }
+    avant = b;
+  };
+  // Sans manette, un regard par seconde suffit. Avec, on lit vite seulement quand quelqu'un peut s'en servir.
+  const boucle = () => { lire(); setTimeout(boucle, !presente ? 1000 : o.enJeu() ? 33 : document.hasFocus() ? 16 : 500); };
+  addEventListener("gamepadconnected", lire); boucle();
+}

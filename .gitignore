@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+*.3ds
+*.cci
+*.cxi
+*.cia
+*.class
+.jdk/

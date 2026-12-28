@@ -1,0 +1,1468 @@
+{
+ "categories": [
+  {
+   "id": "pokemon",
+   "nom": "Pokémon",
+   "aide": "Types, statistiques et talents de chaque espèce.",
+   "options": [
+    {
+     "id": "SpeciesTypesMod",
+     "nom": "Types",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM_FOLLOW_EVOLUTIONS",
+       "Par famille"
+      ],
+      [
+       "COMPLETELY_RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Par famille : une évolution garde le type de son Pokémon de base."
+    },
+    {
+     "id": "BaseStatisticsMod",
+     "nom": "Répartition des statistiques",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SHUFFLE",
+       "Échangées"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Le total ne change pas : un Pokémon rapide peut devenir solide."
+    },
+    {
+     "id": "BaseStatsFollowEvolutions",
+     "nom": "Statistiques par famille",
+     "type": "oui",
+     "defaut": true,
+     "aide": "Les évolutions gardent la répartition de leur base. Impossible si les totaux ou les évolutions changent.",
+     "si": "BaseStatisticsMod",
+     "sauf": [
+      "BSTMod",
+      "EvolutionsMod"
+     ]
+    },
+    {
+     "id": "BSTMod",
+     "nom": "Puissance totale",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM_BUFF_NERF",
+       "Ajustée"
+      ],
+      [
+       "SHUFFLE",
+       "Échangée"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Ajustée : un peu plus ou un peu moins. Échangée : les totaux passent d'une espèce à l'autre."
+    },
+    {
+     "id": "BSTBuffNerfMaxPercentage",
+     "nom": "Écart maximal",
+     "type": "nombre",
+     "min": 5,
+     "max": 50,
+     "pas": 5,
+     "unite": " %",
+     "defaut": 20,
+     "si": "BSTMod=RANDOM_BUFF_NERF"
+    },
+    {
+     "id": "AbilitiesMod",
+     "nom": "Talents",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOMIZE",
+       "Au hasard"
+      ]
+     ]
+    },
+    {
+     "id": "AbilitiesFollowEvolutions",
+     "nom": "Talents par famille",
+     "type": "oui",
+     "defaut": true,
+     "aide": "Une évolution garde le talent de sa base.",
+     "si": "AbilitiesMod"
+    },
+    {
+     "id": "AllowWonderGuard",
+     "nom": "Autoriser Garde Mystik",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Certains Pokémon deviennent presque invincibles.",
+     "si": "AbilitiesMod"
+    },
+    {
+     "id": "BanTrappingAbilities",
+     "nom": "Interdire les talents pièges",
+     "type": "oui",
+     "defaut": true,
+     "aide": "Marque Ombre, Piège, Magnépiège.",
+     "si": "AbilitiesMod"
+    },
+    {
+     "id": "BanNegativeAbilities",
+     "nom": "Interdire les talents handicapants",
+     "type": "oui",
+     "defaut": true,
+     "aide": "Absentéisme, Début Calme, Défaitiste…",
+     "si": "AbilitiesMod"
+    },
+    {
+     "id": "BanBadAbilities",
+     "nom": "Interdire les talents inutiles",
+     "type": "oui",
+     "defaut": true,
+     "si": "AbilitiesMod"
+    },
+    {
+     "id": "StandardizeEXPCurves",
+     "nom": "Même vitesse de niveau pour tous",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Les légendaires gardent la leur.",
+     "sauf": [
+      "EvolutionsMod"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evolutions",
+   "nom": "Évolutions",
+   "aide": "En quoi et quand les Pokémon évoluent.",
+   "options": [
+    {
+     "id": "EvolutionsMod",
+     "nom": "Évolutions",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Tous les Pokémon gagnent alors leurs niveaux à la même vitesse : sans cela, le randomizer échoue souvent."
+    },
+    {
+     "id": "EvosSimilarStrength",
+     "nom": "Force proche de l'original",
+     "type": "oui",
+     "defaut": true,
+     "si": "EvolutionsMod"
+    },
+    {
+     "id": "EvosSameTyping",
+     "nom": "Garder un type en commun",
+     "type": "oui",
+     "defaut": false,
+     "si": "EvolutionsMod"
+    },
+    {
+     "id": "EvosMaxThreeStages",
+     "nom": "Trois stades maximum",
+     "type": "oui",
+     "defaut": true,
+     "si": "EvolutionsMod"
+    },
+    {
+     "id": "EvosForceChange",
+     "nom": "Jamais l'évolution d'origine",
+     "type": "oui",
+     "defaut": false,
+     "si": "EvolutionsMod"
+    },
+    {
+     "id": "ChangeImpossibleEvolutions",
+     "nom": "Évolutions par échange possibles seul",
+     "type": "oui",
+     "defaut": true,
+     "aide": "Remplacées par un niveau ou un objet."
+    },
+    {
+     "id": "MakeEvolutionsEasier",
+     "nom": "Évoluer plus tôt",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Les évolutions très tardives arrivent plus bas."
+    },
+    {
+     "id": "MakeEvolutionsEasierLvl",
+     "nom": "Dernier stade au plus tard au niveau",
+     "type": "nombre",
+     "min": 30,
+     "max": 65,
+     "pas": 5,
+     "unite": "",
+     "defaut": 40,
+     "si": "MakeEvolutionsEasier"
+    },
+    {
+     "id": "RemoveTimeBasedEvolutions",
+     "nom": "Ignorer l'heure de la journée",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Pour les évolutions de jour ou de nuit."
+    }
+   ]
+  },
+  {
+   "id": "attaques",
+   "nom": "Attaques",
+   "aide": "Les attaques elles-mêmes : type, puissance, précision.",
+   "options": [
+    {
+     "id": "RandomizeMoveTypes",
+     "nom": "Types au hasard",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Lance-Flammes peut devenir de type Eau."
+    },
+    {
+     "id": "RandomizeMovePowers",
+     "nom": "Puissances au hasard",
+     "type": "oui",
+     "defaut": false,
+     "aide": "En général entre 20 et 150."
+    },
+    {
+     "id": "RandomizeMoveAccuracies",
+     "nom": "Précisions au hasard",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "RandomizeMovePPs",
+     "nom": "PP au hasard",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Entre 5 et 40."
+    },
+    {
+     "id": "RandomizeMoveCategory",
+     "nom": "Physique ou spéciale au hasard",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "TypeEffectivenessMod",
+     "nom": "Table des types",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "KEEP_IDENTITIES",
+       "Remaniée"
+      ],
+      [
+       "RANDOM_BALANCED",
+       "Équilibrée"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ],
+      [
+       "INVERSE",
+       "Inversée"
+      ]
+     ],
+     "aide": "Qui est fort contre qui. Inversée : les résistances deviennent des faiblesses."
+    },
+    {
+     "id": "InverseTypesRandomImmunities",
+     "nom": "Garder des immunités, au hasard",
+     "type": "oui",
+     "defaut": false,
+     "si": "TypeEffectivenessMod=INVERSE"
+    }
+   ]
+  },
+  {
+   "id": "apprises",
+   "nom": "Attaques apprises",
+   "aide": "Ce que chaque Pokémon peut apprendre, par niveau, CT ou donneur.",
+   "options": [
+    {
+     "id": "MovesetsMod",
+     "nom": "Par niveau",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM_PREFER_SAME_TYPE",
+       "Plutôt de son type"
+      ],
+      [
+       "COMPLETELY_RANDOM",
+       "Au hasard"
+      ],
+      [
+       "METRONOME_ONLY",
+       "Métronome seul"
+      ]
+     ]
+    },
+    {
+     "id": "MovesetsForceGoodDamaging",
+     "nom": "Garantir de bonnes attaques",
+     "type": "oui",
+     "defaut": true,
+     "si": "MovesetsMod"
+    },
+    {
+     "id": "MovesetsGoodDamagingPercent",
+     "nom": "Part de bonnes attaques",
+     "type": "nombre",
+     "min": 0,
+     "max": 100,
+     "pas": 10,
+     "unite": " %",
+     "defaut": 50,
+     "si": "MovesetsForceGoodDamaging"
+    },
+    {
+     "id": "ReorderDamagingMoves",
+     "nom": "Les plus faibles d'abord",
+     "type": "oui",
+     "defaut": true,
+     "si": "MovesetsMod"
+    },
+    {
+     "id": "StartWithGuaranteedMoves",
+     "nom": "Plusieurs attaques dès le niveau 1",
+     "type": "oui",
+     "defaut": false,
+     "si": "MovesetsMod"
+    },
+    {
+     "id": "GuaranteedMoveCount",
+     "nom": "Nombre d'attaques au départ",
+     "type": "nombre",
+     "min": 2,
+     "max": 4,
+     "pas": 1,
+     "unite": "",
+     "defaut": 4,
+     "si": "StartWithGuaranteedMoves"
+    },
+    {
+     "id": "BlockBrokenMovesetMoves",
+     "nom": "Interdire les attaques qui cassent le jeu",
+     "type": "oui",
+     "defaut": true,
+     "si": "MovesetsMod"
+    },
+    {
+     "id": "TmsMod",
+     "nom": "Contenu des CT",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ]
+    },
+    {
+     "id": "BlockBrokenTMMoves",
+     "nom": "CT : interdire les attaques qui cassent le jeu",
+     "type": "oui",
+     "defaut": true,
+     "si": "TmsMod"
+    },
+    {
+     "id": "TmsHmsCompatibilityMod",
+     "nom": "Qui peut apprendre les CT",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM_PREFER_TYPE",
+       "Plutôt de son type"
+      ],
+      [
+       "COMPLETELY_RANDOM",
+       "Au hasard"
+      ],
+      [
+       "FULL",
+       "Tout le monde"
+      ]
+     ]
+    },
+    {
+     "id": "MoveTutorMovesMod",
+     "nom": "Attaques des donneurs",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "pour": [
+      "oras",
+      "usum"
+     ]
+    },
+    {
+     "id": "BlockBrokenTutorMoves",
+     "nom": "Donneurs : interdire les attaques qui cassent le jeu",
+     "type": "oui",
+     "defaut": true,
+     "si": "MoveTutorMovesMod",
+     "pour": [
+      "oras",
+      "usum"
+     ]
+    },
+    {
+     "id": "MoveTutorsCompatibilityMod",
+     "nom": "Qui peut apprendre des donneurs",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM_PREFER_TYPE",
+       "Plutôt de son type"
+      ],
+      [
+       "COMPLETELY_RANDOM",
+       "Au hasard"
+      ],
+      [
+       "FULL",
+       "Tout le monde"
+      ]
+     ],
+     "pour": [
+      "oras",
+      "usum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "starters",
+   "nom": "Starters et cadeaux",
+   "aide": "Les trois starters, les Pokémon offerts, les échanges.",
+   "options": [
+    {
+     "id": "StartersMod",
+     "nom": "Starters",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM_WITH_TWO_EVOLUTIONS",
+       "Trois stades"
+      ],
+      [
+       "RANDOM_BASIC",
+       "De base"
+      ],
+      [
+       "COMPLETELY_RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Trois stades : ils évoluent deux fois, comme les vrais."
+    },
+    {
+     "id": "StartersTypeMod",
+     "nom": "Types des starters",
+     "type": "choix",
+     "choix": [
+      [
+       "NONE",
+       "Libres"
+      ],
+      [
+       "FIRE_WATER_GRASS",
+       "Feu, Eau, Plante"
+      ],
+      [
+       "TRIANGLE",
+       "En triangle"
+      ],
+      [
+       "UNIQUE",
+       "Tous différents"
+      ]
+     ],
+     "si": "StartersMod"
+    },
+    {
+     "id": "StartersNoLegendaries",
+     "nom": "Pas de starter légendaire",
+     "type": "oui",
+     "defaut": true,
+     "si": "StartersMod"
+    },
+    {
+     "id": "RandomizeStartersHeldItems",
+     "nom": "Objet tenu au hasard",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "StaticPokemonMod",
+     "nom": "Cadeaux, légendaires et rencontres fixes",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SIMILAR_STRENGTH",
+       "Force proche"
+      ],
+      [
+       "RANDOM_MATCHING",
+       "Entre égaux"
+      ],
+      [
+       "COMPLETELY_RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Entre égaux : un légendaire est remplacé par un légendaire."
+    },
+    {
+     "id": "SwapStaticMegaEvos",
+     "nom": "Cadeaux : garder des Méga-Évolutions",
+     "type": "oui",
+     "defaut": false,
+     "si": "StaticPokemonMod",
+     "pour": [
+      "xy",
+      "oras"
+     ]
+    },
+    {
+     "id": "StaticLevelModifier",
+     "nom": "Niveau de ces Pokémon",
+     "type": "nombre",
+     "min": -50,
+     "max": 100,
+     "pas": 5,
+     "unite": " %",
+     "defaut": 0,
+     "actif": "StaticLevelModified"
+    },
+    {
+     "id": "InGameTradesMod",
+     "nom": "Échanges avec les personnages",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOMIZE_GIVEN",
+       "Pokémon reçu"
+      ],
+      [
+       "RANDOMIZE_GIVEN_AND_REQUESTED",
+       "Reçu et demandé"
+      ]
+     ]
+    },
+    {
+     "id": "RandomizeInGameTradesItems",
+     "nom": "Échanges : objet tenu au hasard",
+     "type": "oui",
+     "defaut": false,
+     "si": "InGameTradesMod"
+    },
+    {
+     "id": "RandomizeInGameTradesIVs",
+     "nom": "Échanges : potentiel au hasard",
+     "type": "oui",
+     "defaut": false,
+     "si": "InGameTradesMod"
+    },
+    {
+     "id": "RandomizeIntroMon",
+     "nom": "Pokémon de l'introduction",
+     "type": "oui",
+     "defaut": false,
+     "pour": [
+      "xy"
+     ],
+     "aide": "Celui que le professeur montre au début."
+    }
+   ]
+  },
+  {
+   "id": "sauvages",
+   "nom": "Pokémon sauvages",
+   "aide": "Ce qui sort des hautes herbes, de l'eau et des grottes.",
+   "options": [
+    {
+     "id": "RandomizeWildPokemon",
+     "nom": "Pokémon sauvages au hasard",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "WildPokemonZoneMod",
+     "nom": "Un Pokémon est remplacé",
+     "type": "choix",
+     "choix": [
+      [
+       "ENCOUNTER_SET",
+       "Par coin d'herbe"
+      ],
+      [
+       "MAP",
+       "Par carte"
+      ],
+      [
+       "NAMED_LOCATION",
+       "Par lieu"
+      ],
+      [
+       "GAME",
+       "Partout pareil"
+      ],
+      [
+       "NONE",
+       "À chaque fois"
+      ]
+     ],
+     "aide": "Plus la zone est petite, plus il y a de variété.",
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "SimilarStrengthEncounters",
+     "nom": "Force proche de l'original",
+     "type": "oui",
+     "defaut": true,
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "WildPokemonTypeMod",
+     "nom": "Types",
+     "type": "choix",
+     "choix": [
+      [
+       "NONE",
+       "Libres"
+      ],
+      [
+       "RANDOM_THEMES",
+       "Un type par zone"
+      ],
+      [
+       "KEEP_PRIMARY",
+       "Même type"
+      ]
+     ],
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "WildPokemonEvolutionMod",
+     "nom": "Stade d'évolution",
+     "type": "choix",
+     "choix": [
+      [
+       "NONE",
+       "Libre"
+      ],
+      [
+       "BASIC_ONLY",
+       "De base"
+      ],
+      [
+       "KEEP_STAGE",
+       "Même stade"
+      ]
+     ],
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "CatchEmAllEncounters",
+     "nom": "Tous les Pokémon trouvables",
+     "type": "oui",
+     "defaut": false,
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "BlockWildLegendaries",
+     "nom": "Pas de légendaire dans l'herbe",
+     "type": "oui",
+     "defaut": true,
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "AllowWildAltFormes",
+     "nom": "Formes alternatives",
+     "type": "oui",
+     "defaut": false,
+     "si": "RandomizeWildPokemon"
+    },
+    {
+     "id": "WildLevelModifier",
+     "nom": "Niveau des sauvages",
+     "type": "nombre",
+     "min": -50,
+     "max": 100,
+     "pas": 5,
+     "unite": " %",
+     "defaut": 0,
+     "actif": "WildLevelsModified"
+    },
+    {
+     "id": "RandomizeWildPokemonHeldItems",
+     "nom": "Objets tenus au hasard",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "UseMinimumCatchRate",
+     "nom": "Capture plus facile",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "MinimumCatchRateLevel",
+     "nom": "Aide à la capture",
+     "type": "nombre",
+     "min": 1,
+     "max": 5,
+     "pas": 1,
+     "unite": "",
+     "defaut": 1,
+     "aide": "5 : capture assurée.",
+     "si": "UseMinimumCatchRate"
+    }
+   ]
+  },
+  {
+   "id": "dresseurs",
+   "nom": "Dresseurs",
+   "aide": "Équipes, niveaux et noms des dresseurs.",
+   "options": [
+    {
+     "id": "TrainersMod",
+     "nom": "Équipes",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ],
+      [
+       "DISTRIBUTED",
+       "Variées"
+      ],
+      [
+       "TYPE_THEMED",
+       "Un type chacun"
+      ],
+      [
+       "KEEP_THEMED",
+       "Thèmes gardés"
+      ]
+     ],
+     "aide": "Variées : toutes les espèces reviennent autant. Thèmes gardés : un spécialiste Eau reste Eau."
+    },
+    {
+     "id": "TrainersUsePokemonOfSimilarStrength",
+     "nom": "Force proche de l'original",
+     "type": "oui",
+     "defaut": true,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "TrainersBlockLegendaries",
+     "nom": "Pas de légendaires",
+     "type": "oui",
+     "defaut": true,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "TrainersAvoidDuplicates",
+     "nom": "Pas de doublon dans une équipe",
+     "type": "oui",
+     "defaut": false,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "TrainersUseLocalPokemon",
+     "nom": "Seulement des Pokémon trouvables",
+     "type": "oui",
+     "defaut": false,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "RivalCarriesStarterThroughout",
+     "nom": "Le rival garde son starter",
+     "type": "oui",
+     "defaut": true,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "AllowTrainerAlternateFormes",
+     "nom": "Formes alternatives",
+     "type": "oui",
+     "defaut": false,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "SwapTrainerMegaEvos",
+     "nom": "Garder des Méga-Évolutions",
+     "type": "oui",
+     "defaut": false,
+     "si": "TrainersMod=RANDOM",
+     "aide": "Un dresseur qui méga-évolue le fait encore, avec un autre Pokémon.",
+     "sauf": [
+      "TrainersUseLocalPokemon"
+     ]
+    },
+    {
+     "id": "ShinyChance",
+     "nom": "Une chance de chromatique",
+     "type": "oui",
+     "defaut": false,
+     "si": "TrainersMod"
+    },
+    {
+     "id": "BattleStyle",
+     "nom": "Type de combat",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED:SINGLE_BATTLE",
+       "D'origine"
+      ],
+      [
+       "SINGLE_STYLE:DOUBLE_BATTLE",
+       "Tous en duo"
+      ],
+      [
+       "RANDOM:SINGLE_BATTLE",
+       "Au hasard"
+      ]
+     ],
+     "aide": "En duo : deux Pokémon contre deux, partout."
+    },
+    {
+     "id": "TrainersLevelModifier",
+     "nom": "Niveau des dresseurs",
+     "type": "nombre",
+     "min": -50,
+     "max": 100,
+     "pas": 5,
+     "unite": " %",
+     "defaut": 0,
+     "actif": "TrainersLevelModified"
+    },
+    {
+     "id": "TrainersEvolveTheirPokemon",
+     "nom": "Pokémon évolués dès que possible",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "AdditionalBossTrainerPokemon",
+     "nom": "Pokémon en plus : boss",
+     "type": "nombre",
+     "min": 0,
+     "max": 5,
+     "pas": 1,
+     "unite": "",
+     "defaut": 0,
+     "aide": "Champions, Doyens et Ligue."
+    },
+    {
+     "id": "AdditionalImportantTrainerPokemon",
+     "nom": "Pokémon en plus : dresseurs importants",
+     "type": "nombre",
+     "min": 0,
+     "max": 5,
+     "pas": 1,
+     "unite": "",
+     "defaut": 0
+    },
+    {
+     "id": "AdditionalRegularTrainerPokemon",
+     "nom": "Pokémon en plus : autres dresseurs",
+     "type": "nombre",
+     "min": 0,
+     "max": 5,
+     "pas": 1,
+     "unite": "",
+     "defaut": 0
+    },
+    {
+     "id": "BetterBossTrainerMovesets",
+     "nom": "Meilleures attaques : boss",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "BetterImportantTrainerMovesets",
+     "nom": "Meilleures attaques : dresseurs importants",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "BetterRegularTrainerMovesets",
+     "nom": "Meilleures attaques : autres dresseurs",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "RandomizeHeldItemsForBossTrainerPokemon",
+     "nom": "Objets tenus : boss",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "RandomizeHeldItemsForImportantTrainerPokemon",
+     "nom": "Objets tenus : dresseurs importants",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "RandomizeHeldItemsForRegularTrainerPokemon",
+     "nom": "Objets tenus : autres dresseurs",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "RandomizeTrainerNames",
+     "nom": "Noms au hasard",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Noms choisis dans une liste en anglais."
+    },
+    {
+     "id": "RandomizeTrainerClassNames",
+     "nom": "Métiers au hasard",
+     "type": "oui",
+     "defaut": false,
+     "aide": "Choisis dans une liste en anglais."
+    }
+   ]
+  },
+  {
+   "id": "dominants",
+   "nom": "Pokémon dominants",
+   "aide": "Les boss des épreuves et leurs renforts.",
+   "options": [
+    {
+     "id": "TotemPokemonMod",
+     "nom": "Dominants",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SIMILAR_STRENGTH",
+       "Force proche"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ]
+    },
+    {
+     "id": "AllyPokemonMod",
+     "nom": "Renforts",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SIMILAR_STRENGTH",
+       "Force proche"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ]
+    },
+    {
+     "id": "AuraMod",
+     "nom": "Aura",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SAME_STRENGTH",
+       "Même force"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "La statistique augmentée au début du combat."
+    },
+    {
+     "id": "RandomizeTotemHeldItems",
+     "nom": "Objets tenus au hasard",
+     "type": "oui",
+     "defaut": false
+    },
+    {
+     "id": "AllowTotemAltFormes",
+     "nom": "Formes alternatives",
+     "type": "oui",
+     "defaut": false,
+     "si": "TotemPokemonMod"
+    },
+    {
+     "id": "TotemLevelModifier",
+     "nom": "Niveau des dominants",
+     "type": "nombre",
+     "min": -50,
+     "max": 100,
+     "pas": 5,
+     "unite": " %",
+     "defaut": 0,
+     "actif": "TotemLevelsModified"
+    }
+   ],
+   "pour": [
+    "sm",
+    "usum"
+   ]
+  },
+  {
+   "id": "objets",
+   "nom": "Objets et boutiques",
+   "aide": "Objets au sol, magasins et ramassage.",
+   "options": [
+    {
+     "id": "FieldItemsMod",
+     "nom": "Objets au sol",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SHUFFLE",
+       "Mélangés"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ],
+      [
+       "RANDOM_EVEN",
+       "Variés"
+      ]
+     ],
+     "aide": "Mélangés : les mêmes objets, à d'autres endroits."
+    },
+    {
+     "id": "BanBadRandomFieldItems",
+     "nom": "Pas d'objets inutiles au sol",
+     "type": "oui",
+     "defaut": true,
+     "si": "FieldItemsMod"
+    },
+    {
+     "id": "ShopItemsMod",
+     "nom": "Boutiques spéciales",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "SHUFFLE",
+       "Mélangées"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ],
+     "aide": "Les boutiques ordinaires ne changent pas."
+    },
+    {
+     "id": "BanBadRandomShopItems",
+     "nom": "Pas d'objets inutiles en boutique",
+     "type": "oui",
+     "defaut": true,
+     "si": "ShopItemsMod=RANDOM"
+    },
+    {
+     "id": "BanOPShopItems",
+     "nom": "Pas d'objets trop puissants en boutique",
+     "type": "oui",
+     "defaut": true,
+     "si": "ShopItemsMod=RANDOM"
+    },
+    {
+     "id": "GuaranteeEvolutionItems",
+     "nom": "Toutes les pierres d'évolution en vente",
+     "type": "oui",
+     "defaut": true,
+     "si": "ShopItemsMod=RANDOM"
+    },
+    {
+     "id": "PickupItemsMod",
+     "nom": "Talent Ramassage",
+     "type": "choix",
+     "choix": [
+      [
+       "UNCHANGED",
+       "D'origine"
+      ],
+      [
+       "RANDOM",
+       "Au hasard"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monde",
+   "nom": "Monde et dialogues",
+   "aide": "Les bâtiments et ce que disent les personnages.",
+   "options": [
+    {
+     "id": "portes",
+     "nom": "Bâtiments",
+     "type": "choix",
+     "choix": [
+      [
+       "origine",
+       "D'origine"
+      ],
+      [
+       "ville",
+       "Mélangés par ville"
+      ],
+      [
+       "ile",
+       "Mélangés par île",
+       "Mélangés partout"
+      ]
+     ],
+     "aide": "Tu entres dans une maison et tu arrives dans une autre. En ressortant, tu reviens là où tu étais. Plus le mélange est large, plus un bâtiment important risque d'être hors d'atteinte.",
+     "moteur": "cartouche",
+     "pour": [
+      "xy",
+      "oras",
+      "usum"
+     ]
+    },
+    {
+     "id": "dialogues",
+     "nom": "Dialogues",
+     "type": "choix",
+     "choix": [
+      [
+       "origine",
+       "D'origine"
+      ],
+      [
+       "scene",
+       "Mélangés par scène"
+      ],
+      [
+       "partout",
+       "Mélangés partout"
+      ]
+     ],
+     "aide": "Les répliques passent d'un personnage à l'autre. Les consignes de l'histoire deviennent fausses.",
+     "moteur": "cartouche"
+    }
+   ]
+  },
+  {
+   "id": "regles",
+   "nom": "Règles de la run",
+   "aide": "Pour les défis et les Nuzlockes. Les tentatives, le temps et les morts sont toujours comptés.",
+   "options": [
+    {
+     "id": "ironmon",
+     "nom": "Règles IronMon",
+     "type": "choix",
+     "choix": [
+      [
+       "non",
+       "Non"
+      ],
+      [
+       "standard",
+       "Standard"
+      ],
+      [
+       "ultimate",
+       "Ultimate"
+      ],
+      [
+       "kaizo",
+       "Kaizo"
+      ],
+      [
+       "survie",
+       "Survival"
+      ]
+     ],
+     "moteur": "regle",
+     "aide": "Ajoute les réglages officiels du défi et affiche ses règles pendant la partie. Pour tout avoir d'un coup, prends un préréglage IronMon."
+    },
+    {
+     "id": "strict",
+     "nom": "Mode strict",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "regle",
+     "aide": "Aucun retour en arrière : charger une sauvegarde instantanée est bloqué. Quitter et reprendre reste possible."
+    },
+    {
+     "id": "limites",
+     "nom": "Limites de niveau",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "regle",
+     "aide": "Cartouche affiche le niveau à ne pas dépasser avant chaque boss : celui de son Pokémon le plus fort dans ta run. À toi de le respecter, le jeu ne bloque rien."
+    },
+    {
+     "id": "bonbons",
+     "nom": "Super Bonbons à volonté",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "regle",
+     "aide": "999 Super Bonbons dans la poche Soins du sac, gratuits, et le compte ne descend jamais. Ils arrivent avec ton premier Pokémon.",
+     "pour": [
+      "xy",
+      "oras",
+      "usum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "confort",
+   "nom": "Confort",
+   "aide": "Sans effet sur le hasard.",
+   "options": [
+    {
+     "id": "FASTEST_TEXT",
+     "nom": "Texte instantané",
+     "type": "oui",
+     "defaut": true,
+     "moteur": "tweak"
+    },
+    {
+     "id": "SOS_BATTLES_FOR_ALL",
+     "nom": "Tous les Pokémon peuvent appeler à l'aide",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "tweak",
+     "pour": [
+      "sm",
+      "usum"
+     ]
+    },
+    {
+     "id": "FAST_EGG_HATCHING",
+     "nom": "Œufs qui éclosent vite",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "tweak",
+     "pour": [
+      "xy",
+      "sm",
+      "usum"
+     ]
+    },
+    {
+     "id": "RETAIN_ALT_FORMES",
+     "nom": "Garder les Méga-Évolutions au rechargement",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "tweak"
+    },
+    {
+     "id": "BAN_LUCKY_EGG",
+     "nom": "Pas d'Œuf Chance dans les objets au hasard",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "tweak"
+    },
+    {
+     "id": "NATIONAL_DEX_AT_START",
+     "nom": "Pokédex National dès le début",
+     "type": "oui",
+     "defaut": false,
+     "pour": [
+      "xy",
+      "oras"
+     ],
+     "moteur": "tweak"
+    }
+   ]
+  }
+ ],
+ "prereglages": {
+  "leger": {
+   "StartersMod": "RANDOM_WITH_TWO_EVOLUTIONS",
+   "RandomizeWildPokemon": true,
+   "StaticPokemonMod": "SIMILAR_STRENGTH",
+   "FieldItemsMod": "SHUFFLE"
+  },
+  "nuzlocke": {
+   "StartersMod": "RANDOM_WITH_TWO_EVOLUTIONS",
+   "RandomizeWildPokemon": true,
+   "StaticPokemonMod": "SIMILAR_STRENGTH",
+   "FieldItemsMod": "RANDOM",
+   "TrainersMod": "RANDOM",
+   "TotemPokemonMod": "SIMILAR_STRENGTH",
+   "AllyPokemonMod": "SIMILAR_STRENGTH",
+   "strict": true,
+   "limites": true,
+   "bonbons": true
+  },
+  "hardcore": {
+   "StartersMod": "RANDOM_WITH_TWO_EVOLUTIONS",
+   "RandomizeWildPokemon": true,
+   "StaticPokemonMod": "SIMILAR_STRENGTH",
+   "FieldItemsMod": "RANDOM",
+   "TrainersMod": "RANDOM",
+   "TotemPokemonMod": "SIMILAR_STRENGTH",
+   "AllyPokemonMod": "SIMILAR_STRENGTH",
+   "AbilitiesMod": "RANDOMIZE",
+   "MovesetsMod": "RANDOM_PREFER_SAME_TYPE",
+   "TmsMod": "RANDOM",
+   "TrainersLevelModifier": 30,
+   "TotemLevelModifier": 30
+  },
+  "chaos": {
+   "StartersMod": "COMPLETELY_RANDOM",
+   "RandomizeWildPokemon": true,
+   "StaticPokemonMod": "COMPLETELY_RANDOM",
+   "FieldItemsMod": "RANDOM",
+   "TrainersMod": "RANDOM",
+   "TotemPokemonMod": "RANDOM",
+   "AllyPokemonMod": "RANDOM",
+   "AbilitiesMod": "RANDOMIZE",
+   "MovesetsMod": "COMPLETELY_RANDOM",
+   "TmsMod": "RANDOM",
+   "TrainersLevelModifier": 20,
+   "TotemLevelModifier": 20,
+   "StartersNoLegendaries": false,
+   "SimilarStrengthEncounters": false,
+   "BlockWildLegendaries": false,
+   "TrainersUsePokemonOfSimilarStrength": false,
+   "TrainersBlockLegendaries": false,
+   "AuraMod": "RANDOM",
+   "AbilitiesFollowEvolutions": false,
+   "AllowWonderGuard": true,
+   "BanTrappingAbilities": false,
+   "BanNegativeAbilities": false,
+   "BanBadAbilities": false,
+   "MovesetsForceGoodDamaging": false,
+   "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM",
+   "MoveTutorMovesMod": "RANDOM",
+   "SpeciesTypesMod": "COMPLETELY_RANDOM",
+   "BaseStatisticsMod": "RANDOM",
+   "EvolutionsMod": "RANDOM",
+   "EvosSimilarStrength": false,
+   "RandomizeMoveTypes": true,
+   "RandomizeMovePowers": true,
+   "ShopItemsMod": "RANDOM",
+   "PickupItemsMod": "RANDOM",
+   "InGameTradesMod": "RANDOMIZE_GIVEN_AND_REQUESTED",
+   "portes": "ville",
+   "dialogues": "scene"
+  }
+ },
+ "conflits": [
+  {
+   "si": [
+    "BSTMod=SHUFFLE",
+    "EvolutionsMod"
+   ],
+   "texte": "Une puissance totale « Échangée » ne marche pas avec des évolutions changées. Choisis « Ajustée » ou « Au hasard »."
+  }
+ ]
+}

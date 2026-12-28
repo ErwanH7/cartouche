@@ -1,0 +1,298 @@
+{
+ "source": "https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621",
+ "prereglages": {
+  "xy": {
+   "tous": {
+    "BaseStatisticsMod": "RANDOM",
+    "BaseStatsFollowEvolutions": false,
+    "AbilitiesMod": "RANDOMIZE",
+    "AbilitiesFollowEvolutions": false,
+    "BanNegativeAbilities": false,
+    "BanBadAbilities": false,
+    "EvolutionsMod": "RANDOM",
+    "EvosSameTyping": true,
+    "EvosMaxThreeStages": false,
+    "EvosForceChange": true,
+    "RemoveTimeBasedEvolutions": true,
+    "MovesetsMod": "COMPLETELY_RANDOM",
+    "MovesetsForceGoodDamaging": false,
+    "MovesetsGoodDamagingPercent": 0,
+    "ReorderDamagingMoves": false,
+    "StartWithGuaranteedMoves": true,
+    "BlockBrokenMovesetMoves": false,
+    "TmsMod": "RANDOM",
+    "BlockBrokenTMMoves": false,
+    "StartersMod": "COMPLETELY_RANDOM",
+    "StartersNoLegendaries": false,
+    "StaticPokemonMod": "COMPLETELY_RANDOM",
+    "InGameTradesMod": "RANDOMIZE_GIVEN",
+    "RandomizeIntroMon": true,
+    "RandomizeWildPokemon": true,
+    "SimilarStrengthEncounters": false,
+    "BlockWildLegendaries": false,
+    "AllowWildAltFormes": true,
+    "WildLevelModifier": 50,
+    "MinimumCatchRateLevel": 4,
+    "TrainersMod": "RANDOM",
+    "TrainersUsePokemonOfSimilarStrength": false,
+    "TrainersBlockLegendaries": false,
+    "AllowTrainerAlternateFormes": true,
+    "SwapTrainerMegaEvos": true,
+    "TrainersLevelModifier": 42,
+    "RandomizeTrainerNames": true,
+    "RandomizeTrainerClassNames": true,
+    "FieldItemsMod": "RANDOM",
+    "BanBadRandomShopItems": false,
+    "BanOPShopItems": false,
+    "GuaranteeEvolutionItems": false,
+    "PickupItemsMod": "RANDOM",
+    "RETAIN_ALT_FORMES": true,
+    "BAN_LUCKY_EGG": true,
+    "NATIONAL_DEX_AT_START": true
+   },
+   "standard": {
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM"
+   },
+   "ultimate": {
+    "StandardizeEXPCurves": true,
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM"
+   },
+   "kaizo": {
+    "StandardizeEXPCurves": true,
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM",
+    "AdditionalBossTrainerPokemon": 3
+   },
+   "survie": {
+    "StandardizeEXPCurves": true,
+    "TmsHmsCompatibilityMod": "FULL",
+    "AdditionalBossTrainerPokemon": 3,
+    "RandomizeHeldItemsForBossTrainerPokemon": true,
+    "RandomizeHeldItemsForImportantTrainerPokemon": true
+   }
+  },
+  "oras": {
+   "tous": {
+    "BaseStatisticsMod": "RANDOM",
+    "BaseStatsFollowEvolutions": false,
+    "AbilitiesMod": "RANDOMIZE",
+    "AbilitiesFollowEvolutions": false,
+    "BanNegativeAbilities": false,
+    "BanBadAbilities": false,
+    "EvolutionsMod": "RANDOM",
+    "EvosSameTyping": true,
+    "EvosMaxThreeStages": false,
+    "EvosForceChange": true,
+    "RemoveTimeBasedEvolutions": true,
+    "MovesetsMod": "COMPLETELY_RANDOM",
+    "MovesetsForceGoodDamaging": false,
+    "MovesetsGoodDamagingPercent": 0,
+    "ReorderDamagingMoves": false,
+    "StartWithGuaranteedMoves": true,
+    "BlockBrokenMovesetMoves": false,
+    "TmsMod": "RANDOM",
+    "BlockBrokenTMMoves": false,
+    "MoveTutorMovesMod": "RANDOM",
+    "BlockBrokenTutorMoves": false,
+    "MoveTutorsCompatibilityMod": "COMPLETELY_RANDOM",
+    "StartersMod": "COMPLETELY_RANDOM",
+    "StartersNoLegendaries": false,
+    "StaticPokemonMod": "COMPLETELY_RANDOM",
+    "SwapStaticMegaEvos": true,
+    "InGameTradesMod": "RANDOMIZE_GIVEN",
+    "RandomizeWildPokemon": true,
+    "SimilarStrengthEncounters": false,
+    "BlockWildLegendaries": false,
+    "AllowWildAltFormes": true,
+    "WildLevelModifier": 50,
+    "MinimumCatchRateLevel": 5,
+    "TrainersMod": "RANDOM",
+    "TrainersUsePokemonOfSimilarStrength": false,
+    "TrainersBlockLegendaries": false,
+    "AllowTrainerAlternateFormes": true,
+    "SwapTrainerMegaEvos": true,
+    "TrainersLevelModifier": 50,
+    "RandomizeTrainerNames": true,
+    "RandomizeTrainerClassNames": true,
+    "FieldItemsMod": "RANDOM",
+    "BanBadRandomShopItems": false,
+    "BanOPShopItems": false,
+    "GuaranteeEvolutionItems": false,
+    "PickupItemsMod": "RANDOM",
+    "RETAIN_ALT_FORMES": true,
+    "BAN_LUCKY_EGG": true,
+    "NATIONAL_DEX_AT_START": true
+   },
+   "standard": {
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM"
+   },
+   "ultimate": {
+    "StandardizeEXPCurves": true,
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM"
+   },
+   "kaizo": {
+    "StandardizeEXPCurves": true,
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM",
+    "AdditionalBossTrainerPokemon": 3
+   },
+   "survie": {
+    "StandardizeEXPCurves": true,
+    "TmsHmsCompatibilityMod": "FULL",
+    "AdditionalBossTrainerPokemon": 3,
+    "RandomizeHeldItemsForBossTrainerPokemon": true,
+    "RandomizeHeldItemsForImportantTrainerPokemon": true
+   }
+  },
+  "sm": {
+   "tous": {
+    "BaseStatisticsMod": "RANDOM",
+    "BaseStatsFollowEvolutions": false,
+    "AbilitiesMod": "RANDOMIZE",
+    "AbilitiesFollowEvolutions": false,
+    "BanNegativeAbilities": false,
+    "StandardizeEXPCurves": true,
+    "EvolutionsMod": "RANDOM",
+    "EvosSameTyping": true,
+    "EvosForceChange": true,
+    "RemoveTimeBasedEvolutions": true,
+    "MovesetsMod": "COMPLETELY_RANDOM",
+    "MovesetsForceGoodDamaging": false,
+    "MovesetsGoodDamagingPercent": 0,
+    "ReorderDamagingMoves": false,
+    "StartWithGuaranteedMoves": true,
+    "BlockBrokenMovesetMoves": false,
+    "TmsMod": "RANDOM",
+    "BlockBrokenTMMoves": false,
+    "MoveTutorMovesMod": "RANDOM",
+    "BlockBrokenTutorMoves": false,
+    "MoveTutorsCompatibilityMod": "COMPLETELY_RANDOM",
+    "StartersMod": "COMPLETELY_RANDOM",
+    "StartersNoLegendaries": false,
+    "StaticPokemonMod": "COMPLETELY_RANDOM",
+    "InGameTradesMod": "RANDOMIZE_GIVEN",
+    "RandomizeWildPokemon": true,
+    "SimilarStrengthEncounters": false,
+    "BlockWildLegendaries": false,
+    "AllowWildAltFormes": true,
+    "WildLevelModifier": 50,
+    "MinimumCatchRateLevel": 4,
+    "TrainersMod": "RANDOM",
+    "TrainersUsePokemonOfSimilarStrength": false,
+    "TrainersBlockLegendaries": false,
+    "AllowTrainerAlternateFormes": true,
+    "ShinyChance": true,
+    "AdditionalBossTrainerPokemon": 3,
+    "RandomizeHeldItemsForBossTrainerPokemon": true,
+    "RandomizeTrainerNames": true,
+    "RandomizeTrainerClassNames": true,
+    "TotemPokemonMod": "RANDOM",
+    "AllyPokemonMod": "RANDOM",
+    "RandomizeTotemHeldItems": true,
+    "AllowTotemAltFormes": true,
+    "TotemLevelModifier": 28,
+    "FieldItemsMod": "RANDOM",
+    "BanBadRandomShopItems": false,
+    "BanOPShopItems": false,
+    "GuaranteeEvolutionItems": false,
+    "PickupItemsMod": "RANDOM",
+    "RETAIN_ALT_FORMES": true,
+    "BAN_LUCKY_EGG": true
+   },
+   "standard": {
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM",
+    "TrainersLevelModifier": 30,
+    "AuraMod": "SAME_STRENGTH"
+   },
+   "ultimate": {
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM",
+    "TrainersLevelModifier": 30,
+    "AuraMod": "SAME_STRENGTH"
+   },
+   "kaizo": {
+    "TmsHmsCompatibilityMod": "COMPLETELY_RANDOM",
+    "StaticLevelModifier": 10,
+    "TrainersLevelModifier": 36,
+    "AuraMod": "RANDOM"
+   },
+   "survie": {
+    "TmsHmsCompatibilityMod": "FULL",
+    "StaticLevelModifier": 10,
+    "TrainersLevelModifier": 36,
+    "RandomizeHeldItemsForImportantTrainerPokemon": true,
+    "AuraMod": "RANDOM"
+   }
+  }
+ },
+ "moteur": {
+  "xy": {
+   "tous": {
+    "AllowStarterAltFormes": "true",
+    "AllowStaticAltFormes": "true",
+    "BanBadRandomPickupItems": "true",
+    "FullHMCompat": "true",
+    "KeepFieldMoveTMs": "true",
+    "SelectedEXPCurve": "MEDIUM_SLOW",
+    "UpdateBaseStatsToGeneration": "7",
+    "UpdateMovesToGeneration": "7",
+    "UpdateTypeEffectiveness": "true",
+    "WeighDuplicateAbilitiesTogether": "true"
+   },
+   "standard": {},
+   "ultimate": {
+    "ExpCurveMod": "STRONG_LEGENDARIES"
+   },
+   "kaizo": {
+    "ExpCurveMod": "STRONG_LEGENDARIES"
+   },
+   "survie": {
+    "ExpCurveMod": "STRONG_LEGENDARIES",
+    "SensibleItemsOnlyForTrainers": "true"
+   }
+  },
+  "oras": {
+   "tous": {
+    "AllowStarterAltFormes": "true",
+    "AllowStaticAltFormes": "true",
+    "BanBadRandomPickupItems": "true",
+    "FullHMCompat": "true",
+    "SelectedEXPCurve": "FLUCTUATING",
+    "UpdateBaseStatsToGeneration": "7",
+    "UpdateMovesToGeneration": "7",
+    "UpdateTypeEffectiveness": "true",
+    "WeighDuplicateAbilitiesTogether": "true"
+   },
+   "standard": {},
+   "ultimate": {
+    "ExpCurveMod": "STRONG_LEGENDARIES"
+   },
+   "kaizo": {
+    "ExpCurveMod": "STRONG_LEGENDARIES"
+   },
+   "survie": {
+    "ExpCurveMod": "STRONG_LEGENDARIES",
+    "SensibleItemsOnlyForTrainers": "true"
+   }
+  },
+  "sm": {
+   "tous": {
+    "AllowStarterAltFormes": "true",
+    "AllowStaticAltFormes": "true",
+    "BanBadRandomPickupItems": "true",
+    "EvolutionMovesForAll": "true",
+    "EvosAllowAltFormes": "true",
+    "ExpCurveMod": "ALL",
+    "Limit600": "true",
+    "SelectedEXPCurve": "MEDIUM_SLOW",
+    "UpdateBaseStatsToGeneration": "8",
+    "UpdateMovesToGeneration": "8",
+    "UpdateTypeEffectiveness": "true",
+    "WeighDuplicateAbilitiesTogether": "true"
+   },
+   "standard": {},
+   "ultimate": {},
+   "kaizo": {},
+   "survie": {
+    "SensibleItemsOnlyForTrainers": "true"
+   }
+  }
+ }
+}

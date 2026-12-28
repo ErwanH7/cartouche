@@ -1,0 +1,190 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { createRequire } from "node:module";
+const base = fs.mkdtempSync(path.join(os.tmpdir(), "cartouche-"));
+process.env.CARTOUCHE_DATA_DIR = base;
+const req = createRequire(import.meta.url);
+const rom = req("../electron/lib/rom.cjs"), runs = req("../electron/lib/runs.cjs"), qt = req("../electron/lib/qtconfig.cjs"), options = req("../electron/lib/options.cjs");
+afterAll(() => fs.rmSync(base, { recursive: true, force: true }));
+
+/** Fausse ROM : seulement des en-têtes, aucun contenu de jeu. */
+function fausse(nom: string, { titre = 0x00040000001b5000n, dechiffree = true, tronquee = false } = {}) {
+  const b = Buffer.alloc(0x4000 + 0x2000);
+  b.write("NCSD", 0x100); b.writeUInt32LE(0x20, 0x120);
+  b.write("NCCH", 0x4100); b.writeUInt32LE(tronquee ? 0x9999 : 0x10, 0x4104); b.writeBigUInt64LE(titre, 0x4118);
+  b[0x418f] = dechiffree ? 4 : 0;
+  const f = path.join(base, nom); fs.writeFileSync(f, b); return f;
+}
+describe("ROM", () => {
+  it("reconnaît les huit jeux", () => {
+    for (const [t, j] of Object.entries<any>(rom.JEUX)) expect(rom.analyser(fausse("j.3ds", { titre: BigInt("0x" + t) })).cle).toBe(j.cle);
+    expect(rom.analyser(fausse("us.3ds")).cle).toBe("ultra-soleil");
+    expect(rom.analyser(fausse("ul.cci", { titre: 0x00040000001b5100n })).cle).toBe("ultra-lune");
+  });
+  it("refuse avec un message clair", () => {
+    expect(() => rom.analyser(fausse("c.3ds", { dechiffree: false }))).toThrow(/chiffrée/);
+    expect(() => rom.analyser(fausse("t.3ds", { tronquee: true }))).toThrow(/incomplète/);
+    expect(() => rom.analyser(fausse("x.3ds", { titre: 1n }))).toThrow(/pas pris en charge/);
+    expect(() => rom.analyser(fausse("y.cia"))).toThrow(/cia/);
+  });
+  it("repère une ROM remplacée", () => {
+    const f = fausse("z.3ds"), j = rom.analyser(f); rom.controler(j);
+    fausse("z.3ds", { titre: 0x00040000001b5100n });
+    expect(() => rom.controler(j)).toThrow(/changé/);
+  });
+});
+describe("Isolation des runs", () => {
+  const titre = "00040000001B5000";
+  const creer = (id: string, contenu: string) => {
+    const m = path.join(runs.dossierMod(id, titre), "romfs"); fs.mkdirSync(m, { recursive: true }); fs.writeFileSync(path.join(m, "a"), contenu);
+    return runs.enregistrer({ id, jeu: "ultra-soleil", titre, nom: id, mod: runs.empreinteMod(id, titre), temps: 0, creee: 1 });
+  };
+  const poser = (r: any, n: number) => { const f = runs.fichierEtat(r, n); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, "CST"); runs.noterEtat(r, n, null); };
+  let a: any, b: any;
+  beforeAll(() => { a = creer("run-a", "un"); b = creer("run-b", "deux"); poser(a, 1); });
+  it("donne une empreinte différente à chaque mod", () => expect(a.mod).not.toBe(b.mod));
+  it("accepte la sauvegarde de la même run", () => expect(runs.verifierEtat(a, 1).run).toBe("run-a"));
+  it("refuse une sauvegarde copiée d'une autre run", () => {
+    fs.cpSync(path.join(base, "runs/run-a/emplacements"), path.join(base, "runs/run-b/emplacements"), { recursive: true });
+    fs.cpSync(path.join(base, "runs/run-a/user/states"), path.join(base, "runs/run-b/user/states"), { recursive: true });
+    expect(() => runs.verifierEtat(b, 1)).toThrow(/autre version/);
+  });
+  it("renomme une sauvegarde sans la rendre illisible", () => {
+    runs.renommerEtat(a, 1, "  Avant l'arène  "); expect(runs.emplacements(a)[0].nom).toBe("Avant l'arène"); expect(runs.verifierEtat(a, 1)).toBeTruthy();
+    runs.renommerEtat(a, 1, " "); expect(runs.emplacements(a)[0].nom).toBeUndefined(); expect(() => runs.renommerEtat(a, 5, "x")).toThrow(/vide/);
+  });
+  it("supprime sans effacer, puis restaure", () => {
+    runs.supprimer("run-a"); expect(runs.lister().length).toBe(1);
+    runs.restaurer(runs.supprimees()[0].dossier); expect(runs.verifierEtat(runs.obtenir("run-a"), 1)).toBeTruthy();
+  });
+  it("refuse un identifiant qui sort du dossier", () => expect(() => runs.dossier("../x")).toThrow());
+});
+describe("Réglages d'Azahar", () => {
+  it("remplace sans perdre le reste", () => {
+    const t = qt.appliquer("[UI]\nfullscreen\\default=true\nfullscreen=false\nautre=1\n", [["UI", "fullscreen", "true"], ["Debugging", "enable_rpc_server", "true"]]);
+    expect(t).toContain("fullscreen\\default=false\nfullscreen=true\nautre=1"); expect(t).toContain("[Debugging]\nenable_rpc_server\\default=false\nenable_rpc_server=true");
+  });
+  it("coupe la touche de chargement d'Azahar", () => expect(qt.imposes()).toContainEqual(["UI", "Shortcuts\\Main%20Window\\Quick%20Load\\KeySeq", ""]));
+});
+it("préréglages valides", () => { for (const p of Object.values(options.PREREGLAGES)) expect(options.valider(p)).toEqual(p); expect(() => options.valider({ StartersMod: "x" })).toThrow(); });
+describe("Options", () => {
+  it("garde un préréglage écrit par une autre version", () => { const o = options.valider({ RandomizeWildPokemon: true, AncienneOption: 3 }); expect(o.RandomizeWildPokemon).toBe(true); expect(o).not.toHaveProperty("AncienneOption"); expect(o.portes).toBe("origine"); });
+  it("n'envoie que ce qui existe dans le jeu", () => {
+    const o = options.valider({ TotemPokemonMod: "RANDOM", MoveTutorMovesMod: "RANDOM" }), dit = (f: string, x: string) => options.traduire(o, f).fvx.some((a: string) => a.startsWith(x));
+    expect(dit("usum", "TotemPokemonMod")).toBe(true); expect(dit("xy", "TotemPokemonMod")).toBe(false); expect(dit("xy", "MoveTutorMovesMod")).toBe(false); expect(dit("oras", "MoveTutorMovesMod")).toBe(true);
+  });
+  it("refuse une association qui bloque le moteur", () => expect(() => options.traduire(options.valider({ BSTMod: "SHUFFLE", EvolutionsMod: "RANDOM" }), "xy")).toThrow());
+  it("prépare chaque préréglage pour chaque jeu", () => { for (const p of Object.values(options.PREREGLAGES)) for (const f of ["xy", "oras", "sm", "usum"]) expect(options.traduire(p, f).fvx.length).toBeGreaterThan(20); });
+});
+describe("Mes préréglages", () => {
+  const mes = req("../electron/lib/prereglages.cjs");
+  it("enregistre, renomme, ajoute et supprime", () => {
+    const o = { StartersMod: "RANDOM_BASIC" }, id = mes.garder({ nom: "Vidéo", options: o });
+    expect(() => mes.garder({ nom: "vidéo", options: {} })).toThrow(/déjà/);
+    mes.garder({ id, nom: "Vidéo 1" }); expect(mes.lister()[0]).toMatchObject({ nom: "Vidéo 1", options: o });
+    expect(mes.ajouter({ nom: "Vidéo 1", options: options.valider(o) })).toBe(id);
+    mes.ajouter({ nom: "Vidéo 1", options: options.valider({}) }); expect(mes.lister().map((p: any) => p.nom)).toEqual(["Vidéo 1", "Vidéo 1 2"]);
+    mes.supprimer(id); expect(mes.lister().length).toBe(1);
+  });
+});
+describe("Codes à partager", () => {
+  const { ecrireCode, lireCode, h16 } = req("../electron/lib/codes.cjs");
+  it("n'a aucune empreinte en double", () => {
+    const seuls = (l: string[]) => expect(new Set(l.map(h16)).size).toBe(l.length);
+    seuls(options.TOUTES.map((d: any) => d.id)); for (const d of options.TOUTES) if (d.choix) seuls(d.choix.map(([v]: string[]) => v));
+  });
+  it("rend chaque réglage à l'identique, même le plus rare", () => {
+    for (const d of options.TOUTES) for (const v of d.choix ? d.choix.map(([x]: string[]) => x) : d.type === "oui" ? [true, false] : [d.min, d.max]) { const o = options.valider({ [d.id]: v }); expect(lireCode(ecrireCode({ nom: "Été ★", options: o }))).toEqual({ nom: "Été ★", options: o }); }
+    for (const p of Object.values(options.PREREGLAGES)) expect(lireCode(ecrireCode({ nom: "x", options: p })).options).toEqual(p);
+  });
+  it("supporte un copier-coller sale et ne contient jamais de seed", () => {
+    const c = ecrireCode({ nom: "Chaos", options: options.PREREGLAGES.chaos, jeu: "y", seed: 123 } as any);
+    expect(lireCode(`  ${c.slice(0, 40)}\n ${c.slice(40)} `)).toEqual({ nom: "Chaos", options: options.PREREGLAGES.chaos });
+  });
+  it("refuse un code abîmé", () => {
+    const c = ecrireCode({ nom: "x", options: options.PREREGLAGES.leger });
+    expect(() => lireCode(c.slice(0, -4))).toThrow(/abîmé/); expect(() => lireCode("bonjour")).toThrow(/CARTOUCHE-/); expect(() => lireCode(c.slice(0, 20) + (c[20] === "A" ? "B" : "A") + c.slice(21))).toThrow(/abîmé/);
+  });
+});
+describe("Touches", () => {
+  const t = req("../electron/lib/touches.cjs"), dit = (mode: string, choix: any, k: string) => qt.commandes(mode, choix).find((x: string[]) => x[1] === `profiles\\1\\${k}`)[2];
+  it("part des bonnes touches", () => { expect(dit("clavier", undefined, "button_a")).toBe('"code:68,engine:keyboard"'); expect(dit("manette", undefined, "button_l")).toContain("button:9,"); });
+  it("échange au lieu de laisser une action sans touche", () => { const c = t.changer(t.DEPART.clavier, "button_a", 83); expect([c.button_a, c.button_b]).toEqual([83, 68]); });
+  it("fait marcher avec la croix", () => { const c = t.deplacerAvec(t.DEPART, "croix"); expect(dit("manette", c, "circle_pad")).toContain("up:api$0controller$1button$011"); expect(dit("manette", c, "button_up")).toContain("axis:1,direction:-,threshold:-0.5"); });
+  it("lit les touches d'un clavier français", () => { const k = (key: string, code = "") => t.codeClavier({ key, code }); expect([k("é"), k("&"), k("z"), k("Enter", "NumpadEnter"), k("F5"), k("Dead"), k("Tab"), k("Escape")]).toEqual([0xc9, 38, 90, 16777221, null, null, null, null]); });
+  it("ignore des touches illisibles ou en double", () => { expect(t.completer({ clavier: { button_a: 83 }, manette: 3, deplacer: "x" })).toEqual(t.DEPART); });
+});
+describe("Carte graphique", () => {
+  const { choisir } = req("../electron/lib/carte.cjs"), v = (1 << 22) | (3 << 12);
+  it("préfère la vraie carte à la puce du processeur", () => expect(choisir([{ version: v, genre: 1, nom: "Intel UHD" }, { version: v, genre: 2, nom: "NVIDIA GeForce RTX 3060" }])).toEqual({ rendu: "vulkan", numero: 1, nom: "NVIDIA GeForce RTX 3060", dediee: true }));
+  it("passe en OpenGL sans Vulkan récent", () => { expect(choisir([]).rendu).toBe("opengl"); expect(choisir([{ version: 1 << 22, genre: 2, nom: "x" }]).rendu).toBe("opengl"); });
+});
+it("compare les versions", () => { const { plusRecent } = req("../electron/lib/maj.cjs"); expect(plusRecent("1.10.0", "1.9.9")).toBe(true); expect(plusRecent("v1.1.0", "1.1.0")).toBe(false); expect(plusRecent("1.0.9", "1.1.0")).toBe(false); });
+describe("Nuzlocke", () => {
+  const { BOSS, demande, limites } = req("../electron/lib/boss.cjs");
+  it("a des boss pour chaque jeu", () => { for (const f of ["xy", "oras", "sm", "usum"]) { expect(demande(f).split(";").length).toBe(BOSS[f].length); } });
+  it("ne baisse jamais la limite", () => expect(limites([12, 21, 20, 120, 60])).toEqual([12, 21, 21, 100, 100]));
+  it("n'écrit le code des bonbons que si on les demande", () => {
+    const b = req("../electron/lib/bonbons.cjs"), d = path.join(base, "bonbons"), f = path.join(d, "cheats", "T.txt"); b.preparer(d, "T", "oras", true);
+    // Code essayé dans le vrai jeu : le moindre changement doit être volontaire.
+    expect(fs.readFileSync(f, "utf8").split("\n").slice(2, 6)).toEqual(["68CF7DF0 00000000", "C0000000 0000003F", "98C6B5F0 FC000000", "08C6B5F0 03E70032"]);
+    b.preparer(d, "T", "oras", false); expect(fs.existsSync(f)).toBe(false); b.preparer(d, "T", "sm", true); expect(fs.existsSync(f)).toBe(false);
+  });
+});
+describe("IronMon", () => {
+  const { reglesIronmon, conflits, TOUTES } = req("../electron/lib/catalogue.cjs");
+  it("a quatre niveaux valables pour chaque jeu", () => { for (const f of ["xy", "oras", "sm", "usum"]) { const l = reglesIronmon(f); expect(l.length).toBe(4); for (const p of l) { expect(conflits(p.options, f)).toEqual([]); expect(Object.keys(p.options).length).toBe(TOUTES.length); expect(options.traduire(options.valider(p.options), f).fvx.some((x: string) => x.startsWith("UpdateMovesToGeneration="))).toBe(true); } } });
+  it("n'ajoute rien aux autres runs", () => expect(options.traduire(options.valider({}), "xy").fvx.some((x: string) => x.startsWith("UpdateMovesToGeneration"))).toBe(false));
+});
+describe("Fiche", () => {
+  const s = req("../electron/lib/suivi.cjs"), { trier } = req("../electron/lib/memoire.cjs"), { plan } = req("../electron/lib/plan.cjs");
+  const p = (x: any) => ({ pid: 1, espece: 1, forme: 0, pv: 20, niveau: 5, stats: [20, 1, 1, 1, 1, 1], nature: 0, talent: 0, attaques: [], oeuf: false, ...x });
+  it("connaît les types", () => { expect(s.efficacite("FIRE", ["GRASS", "STEEL"])).toBe(4); expect(s.efficacite("GROUND", ["FLYING", "ROCK"])).toBe(0); expect(s.efficacite("FAIRY", ["FIRE"])).toBe(0.5); });
+  it("compte chaque mort une seule fois", () => {
+    const m = s.nouvelle(); expect(s.tombes({ equipe: [p({ pv: 0 })] }, m, [])).toEqual([]);
+    s.tombes({ equipe: [p({})] }, m, []); expect(s.tombes({ equipe: [p({ pv: 0 })] }, m, []).length).toBe(1); expect(s.tombes({ equipe: [p({ pv: 0 })] }, m, [1])).toEqual([]);
+  });
+  it("sait quand la run est finie", () => { expect(s.fini({ equipe: [p({ pv: 0 }), p({ pv: 3 })] })).toBe(false); expect(s.fini({ equipe: [p({ pv: 0 }), p({ oeuf: true })] })).toBe(true); expect(s.fini({ equipe: [] })).toBe(false); });
+  it("lit un combat, et s'arrête à la copie de la liste", () => {
+    const c = { pas: 580, boosts: 0xf8, attaques: 0x10a }, b = Buffer.alloc(580 * 5), poser = (i: number, e: number) => { const o = i * 580; b.writeUInt16LE(e, o); b.writeUInt16LE(20, o + 2); b.writeUInt16LE(9, o + 4); b[o + 12] = 5; b.fill(6, o + 0xf8, o + 0xff); b.writeUInt16LE(10, o + 0x10a); b[o + 0x10c] = 34; b[o + 0x10d] = 35; };
+    [1, 7, 1, 7].forEach((e, i) => poser(i, e)); const r = trier(b, c, [p({})]); expect(r.eux.map((x: any) => x.espece)).toEqual([7]); expect(r.moi[0].pv).toBe(9);
+    expect(trier(b, c, [p({ espece: 4 })])).toBe(null); b[12] = 200; expect(trier(b, c, [p({})])).toBe(null);
+  });
+  it("nomme l'image du Pokémon", () => {
+    const d = { especes: {}, attaques: {}, talents: {} }, vue = s.decrire({ equipe: [p({ espece: 25, forme: 1, femelle: true })], combat: null }, d, false, s.nouvelle());
+    expect(vue.moi.image).toBe("25-1-1-0"); expect(vue.ennemi).toBe(null);
+  });
+  it("se souvient des adversaires et de leurs attaques", () => {
+    const m = s.nouvelle(), r: any = {}, at = (id: number, pp: number) => ({ id, pp, ppMax: 15 }), face = (espece: number, niveau: number, attaques: any[]) => ({ moi: [p({ pid: 1 })], eux: [p({ pid: 9, espece, niveau, attaques })] }), fin = () => { for (let i = 0; i < 3; i++) s.rencontrer(r, null, m); };
+    s.rencontrer(r, face(145, 21, [at(9, 15), at(8, 15)]), m); expect(r[145]).toMatchObject({ fois: 1, niveau: 21, avant: null, attaques: [] });
+    expect(s.rencontrer(r, face(145, 21, [at(9, 14), at(8, 15)]), m)).toBe(true); expect(s.rencontrer(r, face(145, 21, [at(9, 14), at(8, 15)]), m)).toBe(false); expect(r[145].attaques).toEqual([9]); expect(r[145].fois).toBe(1);
+    s.rencontrer(r, null, m); s.rencontrer(r, face(145, 21, []), m); expect(r[145].fois).toBe(1);
+    fin(); s.rencontrer(r, face(145, 48, [at(7, 14)]), m); expect(r[145]).toMatchObject({ fois: 2, niveau: 48, avant: 21, attaques: [7, 9], debut: [9] });
+  });
+  it("compte les soins du sac", () => { const { compter } = req("../electron/lib/objets.cjs"); expect(compter([{ id: 17, n: 3 }, { id: 23, n: 1 }, { id: 1, n: 9 }], { 17: [20, 0], 23: [255, 1] }, 100)).toEqual({ pv: 160, objets: 4, etats: 1 }); });
+  it("refuse un nom d'image inventé", async () => { const mo = req("../electron/lib/modeles.cjs"), j = { cle: "y", chemin: "absent.3ds" }; expect(await mo.image(base, j, "xy", "../../a")).toBe(null); expect(await mo.image(base, j, "xy", "25-0-0-0")).toBe(null); mo.arreter(); });
+  it("compte les espèces d'après la table du jeu", () => { const { nombre, ARCHIVES } = req("../electron/lib/modele.cjs"); expect(nombre({ length: 4 * 808 + 2 * 1100 }, 1 + 9 * 1100, ARCHIVES.usum)).toBe(807); });
+  it("place la fiche au-dessus du petit écran", () => { const r = plan(1920, 1080, "large", true); expect(r.trou).toBe(true); expect(r.fiche.x).toBeGreaterThan(1400); expect(r.fiche.h).toBeLessThan(600); expect(plan(1920, 1080, "cote", true).jeu.l).toBe(1440); expect(plan(1920, 1080, "large", false).fiche).toBe(null); });
+});
+describe("Préréglages et codes", () => {
+  const pr = req("../electron/lib/prereglages.cjs"), codes = req("../electron/lib/codes.cjs"), op = req("../electron/lib/options.cjs"), fvx = req("../electron/lib/fvx.cjs");
+  it("modifie un préréglage fourni, puis rend l'original", () => {
+    const avant = pr.lister().length; expect(pr.garder({ id: "leger", options: op.PREREGLAGES.chaos })).toBe("leger");
+    const mien = pr.lister().find((x: any) => x.id === "leger"); expect(mien.nom).toBe("Léger"); expect(mien.options).toEqual(op.completer(op.PREREGLAGES.chaos));
+    pr.garder({ id: "leger", nom: "Doux" }); expect(pr.lister().filter((x: any) => x.id === "leger").map((x: any) => x.nom)).toEqual(["Doux"]);
+    pr.supprimer("leger"); expect(pr.lister().length).toBe(avant); expect(() => pr.garder({ id: "toString", nom: "x" })).toThrow();
+  });
+  it("le même code donne les mêmes réglages, jamais le même hasard", () => {
+    const c = codes.ecrireCode({ nom: "Vidéo", options: op.PREREGLAGES.chaos }), lu = codes.lireCode(c); expect(codes.ecrireCode({ nom: "Vidéo", options: op.PREREGLAGES.chaos })).toBe(c);
+    expect(Object.keys(lu).sort()).toEqual(["nom", "options"]); expect(new Set(Array.from({ length: 50 }, () => String(fvx.nouvelleSeed()))).size).toBe(50);
+  });
+});
+describe("Langue", () => {
+  const l = req("../electron/lib/langue.cjs"), { reglerLangue, OU } = req("../electron/lib/console.cjs");
+  it("a une traduction pour chaque texte", () => expect(req("../scripts/textes.cjs").manquants()).toEqual([]));
+  it("garde les mêmes trous", () => { const trous = (x: string) => (x.match(/\{\d\}/g) ?? []).sort(); for (const [fr, en] of Object.entries<string>(l.EN)) expect(trous(en)).toEqual(trous(fr)); });
+  it("traduit, puis revient au français", () => { l.definir("en"); expect(l.t`Arène ${2}`).toBe("Gym 2"); expect(l.compter(0, "mort")).toBe("0 deaths"); expect(() => rom.analyser("x.cia")).toThrow(/not supported/); l.definir("fr"); expect(l.compter(0, "mort")).toBe("0 mort"); expect(l.t("Inconnu")).toBe("Inconnu"); });
+  it("règle la langue de la console sans toucher au reste", () => {
+    const d = path.join(base, "console"), f = path.join(d, ...OU); reglerLangue(d, "fr"); const b = fs.readFileSync(f); expect([b.length, b[8]]).toEqual([0x8000, 2]);
+    b[500] = 7; fs.writeFileSync(f, b); reglerLangue(d, "en"); const c = fs.readFileSync(f); expect([c[8], c[500]]).toEqual([1, 7]);
+  });
+});

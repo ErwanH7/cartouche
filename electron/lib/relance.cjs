@@ -1,0 +1,54 @@
+// Relance rapide : la version suivante est préparée pendant que tu joues, et peut repartir d'une sauvegarde faite juste avant le starter.
+const fs = require("fs"), path = require("path"), os = require("os");
+const chemins = require("./chemins.cjs"), runs = require("./runs.cjs"), fvx = require("./fvx.cjs"), { outils } = require("./outils.cjs"), { Souci, lire, ecrire } = require("./util.cjs");
+const prete = path.join(chemins.base, "prete"), info = path.join(prete, "prete.json");
+const cleDe = (cle, options) => JSON.stringify([cle, options, outils.fvx.version]);
+/** Mémoire libre exigée : Java en prend jusqu'à 4,5 Go, et le jeu tourne en même temps. */
+const MEMOIRE = 6 * 2 ** 30;
+let travail = null; // { cle, fin }
+
+/** Crée une version randomisée dans un dossier. Avec certaines évolutions au hasard, FVX échoue pour une seed et réussit avec la suivante. */
+async function creer({ rom, titre, famille, options, dossier, calme }) {
+  let seed = fvx.nouvelleSeed();
+  for (let essai = 1; ; essai++) {
+    try { return { seed, niveaux: await fvx.randomiser({ rom, titre, famille, options, seed, dossierRun: dossier, dossierMod: path.join(dossier, "user", "load", "mods", titre), calme }) }; }
+    catch (e) { if (essai === 3 || !(e instanceof Souci)) throw e; seed = fvx.nouvelleSeed(); }
+  }
+}
+const estPrete = (cle, options) => lire(info, null)?.cle === cleDe(cle, options);
+/** Prépare la version suivante sans gêner le jeu. Sans gravité si cela échoue : la relance sera seulement plus longue. */
+function preparer(jeu, famille, options) {
+  const cle = cleDe(jeu.cle, options);
+  if (travail || estPrete(jeu.cle, options) || os.freemem() < MEMOIRE) return;
+  const fin = (async () => {
+    fs.rmSync(prete, { recursive: true, force: true }); fs.mkdirSync(prete, { recursive: true });
+    const r = await creer({ rom: jeu.chemin, titre: jeu.titre, famille, options, dossier: prete, calme: true });
+    ecrire(info, { cle, ...r });
+  })().catch((e) => { console.error("Préparation :", e.message); fs.rmSync(prete, { recursive: true, force: true }); }).finally(() => { travail = null; });
+  travail = { cle, fin };
+}
+/** Installe la version prête dans le dossier d'une nouvelle run, ou rend null. */
+async function prendre(cle, options, dossier) {
+  if (travail) await travail.fin; // même destinée à autre chose : le randomizer ne fait qu'une chose à la fois
+  if (!estPrete(cle, options)) return null;
+  const { seed, niveaux } = lire(info, {});
+  fs.mkdirSync(path.dirname(dossier), { recursive: true }); fs.renameSync(prete, dossier); fs.rmSync(path.join(dossier, "prete.json"), { force: true });
+  return { seed, niveaux };
+}
+
+/* ---- Sauvegarde de départ : la sauvegarde du jeu lui-même, valable pour toutes les versions d'un même jeu. ---- */
+const depart = (cle) => path.join(chemins.base, "departs", cle);
+const sauvegarde = (id, titre) => path.join(runs.dossierUser(id), "sdmc", "Nintendo 3DS", "0".repeat(32), "0".repeat(32), "title", titre.slice(0, 8).toLowerCase(), titre.slice(8).toLowerCase(), "data");
+const aDepart = (cle) => fs.existsSync(path.join(depart(cle), "00000001", "main"));
+/** Place du nom du joueur dans la sauvegarde. Le jeu crée le fichier dès le premier démarrage : sans nom, la partie n'a jamais été sauvegardée. */
+const NOM = { xy: 0x14048, oras: 0x14048, sm: 0x1238, usum: 0x1438 };
+function sauvegardee(f, famille) { try { return fs.readFileSync(f).readUInt16LE(NOM[famille]) !== 0; } catch { return false; } }
+function garderDepart(run, famille) {
+  const de = sauvegarde(run.id, run.titre);
+  if (!sauvegardee(path.join(de, "00000001", "main"), famille)) throw new Souci("Sauvegarde d'abord dans le jeu, juste avant de choisir ton starter.");
+  fs.rmSync(depart(run.jeu), { recursive: true, force: true }); fs.cpSync(de, depart(run.jeu), { recursive: true });
+}
+const oublierDepart = (cle) => fs.rmSync(depart(cle), { recursive: true, force: true });
+function poserDepart(run) { if (aDepart(run.jeu)) fs.cpSync(depart(run.jeu), sauvegarde(run.id, run.titre), { recursive: true }); }
+const attendre = () => travail?.fin;
+module.exports = { attendre, creer, preparer, prendre, estPrete, aDepart, garderDepart, oublierDepart, poserDepart };

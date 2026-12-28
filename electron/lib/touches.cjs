@@ -1,0 +1,47 @@
+// Touches du jeu : liste, valeurs de départ, noms et règles. Partagé avec l'interface, sans dépendance à Node.
+// Clavier : numéros de touches de Qt. Une lettre vaut son caractère majuscule, comme dans Azahar.
+const ch = (c) => c.charCodeAt(0);
+const SPECIALES = { ArrowUp: [16777235, "Flèche haut"], ArrowDown: [16777237, "Flèche bas"], ArrowLeft: [16777234, "Flèche gauche"], ArrowRight: [16777236, "Flèche droite"], Enter: [16777220, "Entrée"], NumpadEnter: [16777221, "Entrée (pavé)"],
+  Backspace: [16777219, "Retour arrière"], Shift: [16777248, "Maj"], Control: [16777249, "Ctrl"], CapsLock: [16777252, "Verr. Maj"], Insert: [16777222, "Inser"], Delete: [16777223, "Suppr"], Home: [16777232, "Début"], End: [16777233, "Fin"], PageUp: [16777238, "Page haut"], PageDown: [16777239, "Page bas"], " ": [32, "Espace"] };
+const NOMS = new Map(Object.values(SPECIALES));
+const nomClavier = (code) => NOMS.get(code) ?? String.fromCharCode(code);
+/** Numéro Qt d'un appui, ou null si la touche ne peut pas servir au jeu (F1 à F12, Échap, Tab, Alt, Windows, accents seuls). */
+function codeClavier({ key, code }) {
+  if (key === "Enter" && code === "NumpadEnter") return SPECIALES.NumpadEnter[0];
+  if (Object.hasOwn(SPECIALES, key)) return SPECIALES[key][0];
+  if (key.length !== 1) return null;
+  const m = key.toUpperCase();
+  return m.length === 1 && ch(m) < 256 ? ch(m) : null;
+}
+// Manette : boutons de la disposition « standard » du navigateur, par position.
+const NOMS_MANETTE = ["A / Croix", "B / Rond", "X / Carré", "Y / Triangle", "LB / L1", "RB / R1", "LT / L2", "RT / R2", "Select", "Start", "Clic stick gauche", "Clic stick droit", "Croix haut", "Croix bas", "Croix gauche", "Croix droite"];
+const nomManette = (n) => NOMS_MANETTE[n];
+
+const GROUPES = [
+  { nom: "Se déplacer", clavierSeul: true, touches: [["pad_haut", "Haut", 16777235], ["pad_bas", "Bas", 16777237], ["pad_gauche", "Gauche", 16777234], ["pad_droite", "Droite", 16777236], ["pad_lent", "Marcher doucement", 16777248]] },
+  { nom: "Boutons", touches: [["button_a", "A", ch("D"), 1], ["button_b", "B", ch("S"), 0], ["button_x", "X", ch("Z"), 3], ["button_y", "Y", ch("Q"), 2], ["button_l", "L", ch("A"), 4], ["button_r", "R", ch("E"), 5], ["button_zl", "ZL", ch("W"), 6], ["button_zr", "ZR", ch("C"), 7], ["button_start", "Start", 16777220, 9], ["button_select", "Select", 16777219, 8]] },
+  { nom: "Croix", croix: true, touches: [["button_up", "Haut", ch("I"), 12], ["button_down", "Bas", ch("K"), 13], ["button_left", "Gauche", ch("J"), 14], ["button_right", "Droite", ch("L"), 15]] },
+  { nom: "Petit stick C", clavierSeul: true, touches: [["c_haut", "Haut", ch("T")], ["c_bas", "Bas", ch("G")], ["c_gauche", "Gauche", ch("F")], ["c_droite", "Droite", ch("H")]] },
+];
+const DEPLACER = [["gauche", "Stick gauche"], ["droit", "Stick droit"], ["croix", "Croix"]];
+const DEPART = {
+  clavier: Object.fromEntries(GROUPES.flatMap((g) => g.touches.map(([id, , c]) => [id, c]))),
+  manette: Object.fromEntries(GROUPES.filter((g) => !g.clavierSeul).flatMap((g) => g.touches.map(([id, , , b]) => [id, b]))),
+  deplacer: "gauche",
+};
+const permise = (mode, v) => Number.isInteger(v) && (mode === "manette" ? v >= 0 && v < 16 : NOMS.has(v) || (v > 32 && v < 256));
+/** Donne une touche à une action. Si elle servait déjà, les deux actions échangent : aucune ne reste sans touche. */
+function changer(carte, id, v) {
+  const autre = Object.keys(carte).find((k) => k !== id && carte[k] === v);
+  return { ...carte, [id]: v, ...(autre ? { [autre]: carte[id] } : {}) };
+}
+/** La croix sert à marcher : ses quatre directions ne peuvent plus servir de boutons. */
+const CROIX = ["button_up", "button_down", "button_left", "button_right"];
+function deplacerAvec(t, v) { return { ...t, deplacer: v, manette: v === "croix" ? CROIX.reduce((m, id, i) => changer(m, id, 12 + i), t.manette) : t.manette }; }
+/** Reprend ce qui est lisible, le reste revient aux touches de départ. */
+function completer(t) {
+  const un = (mode) => { const d = DEPART[mode], m = Object.fromEntries(Object.keys(d).map((k) => [k, permise(mode, t?.[mode]?.[k]) ? t[mode][k] : d[k]])); return new Set(Object.values(m)).size === Object.keys(m).length ? m : d; };
+  const r = { clavier: un("clavier"), manette: un("manette"), deplacer: DEPLACER.some(([v]) => v === t?.deplacer) ? t.deplacer : "gauche" };
+  return r.deplacer === "croix" ? deplacerAvec(r, "croix") : r;
+}
+module.exports = { NOMS, GROUPES, DEPLACER, DEPART, CROIX, codeClavier, nomClavier, nomManette, changer, deplacerAvec, completer };

@@ -1,0 +1,48 @@
+/* Nuit violette : noir, un seul violet, une police étirée. Repris de Cap. */
+[data-theme="nuit"] {
+  --fond: #000; --texte: #dcd1ff; --doux: #a99bd6; --accent: #a488ff; --trait: #3d2c78; --coque: #a488ff; --police: "Archivo Variable", sans-serif; --vite: cubic-bezier(.16,1,.3,1);
+  --etoile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z'/%3E%3C/svg%3E");
+  color-scheme: dark; scrollbar-color: var(--trait) #000;
+}
+[data-theme="nuit"] {
+  .decor { image-rendering: pixelated; }
+  main:not(.vue-accueil) .decor { opacity: .16; }
+  .marque { color: var(--accent); font-weight: 900; font-stretch: 125%; font-size: 26px; display: flex; align-items: center; gap: 12px; } .marque::before { content: ""; width: 25px; height: 25px; background: currentColor; mask: var(--etoile) center / contain no-repeat; }
+  h1 { font-weight: 900; font-stretch: 125%; letter-spacing: -.025em; line-height: .9; color: var(--accent); font-size: 56px; } h2 { font-weight: 850; font-stretch: 118%; font-size: 23px; }
+  button, select { background: #000; border: 1.5px solid var(--accent); border-radius: 0 0 13px 0; padding: 9px 18px; font-weight: 750; font-stretch: 108%; transition: font-stretch .4s var(--vite), background .15s, color .15s; }
+  .rond { border-color: var(--trait); padding: 0; border-radius: 0 0 14px 0; } .rond[aria-pressed="true"] { color: #000; background: var(--accent); }
+  .fort { background: var(--accent); color: #000; } button:hover:not(:disabled) { font-stretch: 118%; background: #1a1033; } .fort:hover:not(:disabled) { background: var(--texte); }
+  :focus { outline: 3px solid #fff; outline-offset: 3px; } button:focus { font-stretch: 122%; box-shadow: 0 0 26px #8c64ff; }
+  kbd { border: 1.5px solid var(--trait); border-radius: 0 0 8px 0; background: #000; color: var(--accent); } footer { color: var(--doux); } .vue-accueil :is(footer span, time) { background: #000; padding: 2px 10px 2px 0; }
+
+  .titre { margin-top: 5vh; } .titre h1 { font-size: clamp(60px, 7.2vw, 138px); max-width: 44vw; overflow-wrap: normal; text-shadow: 0 0 34px rgba(130,90,255,.6); animation: n-titre .9s var(--vite); } .titre p { color: var(--texte); font-size: 21px; margin-top: 18px; background: #000; width: fit-content; padding: 2px 10px 2px 0; }
+  .accueil { justify-content: flex-end; padding-top: 10px; } .titre { margin-bottom: auto; }
+  .tuiles { gap: 16px; margin-bottom: 26px; } .tuile > b, .etiquette > b { background: #000; font-size: 18px; font-stretch: 88%; padding: 5px 3px 6px; } .titre .avec-logo span { display: none; }
+  .tuile { padding: 0; width: 164px; height: 164px; border-radius: 40px 0 13px 0; border-color: var(--trait); image-rendering: pixelated; font-size: 14px; } .tuile[aria-current="true"] { border-color: var(--accent); border-width: 3px; } .ajout { color: var(--doux); border-style: dashed; background: #000; } .ajout span { font-stretch: 90%; line-height: 1.15; } .tuile:focus { font-stretch: 100%; }
+  /* Actions en liste, comme le menu de Cap : une étoile marque celle qui est choisie. */
+  .actions { flex-direction: column; align-items: flex-start; }
+  .action { background: none; border: 0; padding: 3px 0; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.2; font-weight: 700; font-stretch: 100%; color: var(--doux); display: flex; align-items: center; } .action i { width: 0; height: .7em; background: #fff; mask: var(--etoile) center / contain no-repeat; transition: width .3s var(--vite), margin .3s var(--vite), rotate .6s var(--vite); rotate: -180deg; } .action i svg { display: none; }
+  .action:hover:not(:disabled) { background: none; color: var(--texte); } .action:focus { outline: 0; box-shadow: none; color: #fff; font-weight: 900; font-stretch: 125%; text-shadow: 0 0 22px #8c64ff; } .action:focus i { width: .7em; margin-right: .35em; rotate: 0deg; }
+
+  .preset { padding: 14px 18px; } .preset span { font-weight: 500; font-stretch: 100%; color: var(--doux); } .preset strong { font-weight: 900; } .p-leger { border-radius: 40px 0 13px 0; } .champ { background: #000; border: 1.5px solid var(--accent); border-radius: 0 0 13px 0; } .fixe { border-top: 1.5px solid var(--trait); } .sous { border-left: 3px solid var(--trait); }
+  .cats .runs button { padding: 8px 14px; } .cats .runs strong { font-size: 17px; }
+  .preset { border-color: var(--trait); }
+  [aria-checked="true"], .runs [aria-current="true"] { background: var(--accent) !important; color: #000; border-color: var(--accent); font-weight: 850; } [aria-checked="true"].preset span { color: #1c1140; }
+  .ligne { border-bottom: 1.5px solid var(--trait); } .segments { gap: 8px; } .segments button { border-color: var(--trait); padding: 8px 15px; } .ligne strong { font-weight: 850; font-size: 19px; }
+  .runs button { border-color: var(--trait); padding: 11px 16px; } .runs strong { font-size: 20px; font-weight: 900; } .nom { font-weight: 900; font-stretch: 120%; color: var(--accent); }
+  .etat img, .sansimage { border: 1.5px solid var(--accent); border-radius: 34px 0 13px 0; } .etat strong { font-weight: 850; font-size: 19px; } .etat button { padding: 5px 13px; font-size: 15px; }
+  tr { border-bottom: 1px solid var(--trait); }
+  .voile { background: rgb(0 0 0 / .86); } .boite, dialog { background: #000; border: 1.5px solid var(--accent); border-radius: 52px 0 18px 0; box-shadow: 0 0 80px rgba(120,80,255,.4); animation: n-ouvre .45s var(--vite); } .boite h2, dialog h2, .machine h2 { font-weight: 900; font-stretch: 122%; color: var(--accent); }
+  .etiquette img:not(.logo) { image-rendering: pixelated; } .fente { background: #000; border: 1.5px solid var(--accent); border-bottom: 0; border-radius: 30px 0 0 0; } .insere .port { filter: drop-shadow(0 0 26px #8c64ff); }
+  progress { appearance: none; border: 1.5px solid var(--accent); border-radius: 0 0 9px 0; background: #000; } progress::-webkit-progress-bar { background: #000; } progress::-webkit-progress-value { background: repeating-linear-gradient(120deg, var(--accent) 0 8px, #000 8px 14px); } progress:indeterminate::-webkit-progress-bar { background: repeating-linear-gradient(120deg, var(--trait) 0 8px, #000 8px 14px); }
+  .message { background: var(--texte); color: #000; font-weight: 750; border-radius: 0 0 13px 0; animation: n-monte .4s var(--vite); } .message.erreur { background: #2b1b5c; color: #fff; border: 1.5px solid #ff9fc4; }
+  .maj { background: var(--texte); color: #000; font-weight: 800; border-radius: 0 0 18px 0; } .maj .fort { background: #000; color: var(--texte); } .maj button:not(.fort) { background: none; border-color: #000; } .touches button { border-color: var(--trait); padding: 6px 8px 6px 16px; }
+  .partie { background: #000; } .partie aside { padding: 6px; } .fiche h3 { color: var(--accent); font-weight: 900; font-stretch: 112%; } .fiche h3 small { color: var(--texte); } .type { border-radius: 0 0 .6em 0; } .vie { background: var(--trait); border-radius: 0 0 .5em 0; } .vie i { background: var(--accent); } .vie i.bas { background: #ff9fc4; } .attaques tbody tr { border-top: 1.5px solid var(--trait); border-bottom: 0; } .attaques thead tr { border: 0; } .objet, .carnet { color: #ffd98a; } .plus, .m1 { color: #86f0b4; } .moins, .m2 { color: #ff9fc4; } .fiche .note, .fiche .note:hover:not(:disabled) { border: 1.5px solid var(--trait); border-radius: 0 0 .35em 0; background: #000; font-stretch: 100%; } .fiche .note:focus { outline-width: 1.5px; outline-offset: 1px; box-shadow: none; font-stretch: 100%; } .fiche dl .total { border-top: 1.5px solid var(--trait); } .fort-effet { color: #fff; } .faible-effet { color: var(--doux); } .regles h3 { color: var(--accent); font-weight: 900; font-stretch: 115%; }
+  .survol::after { background: rgb(0 0 0 / .85); border: 3px dashed var(--accent); color: var(--accent); font-stretch: 125%; }
+  .coupe { inset: -20%; rotate: -9deg; } .coupe i { position: absolute; left: 0; right: 0; height: 50.2%; background: #000; animation: n-haut .68s var(--vite) both; } .coupe i:first-child { top: 0; border-bottom: 3px solid #fff; box-shadow: 0 0 30px 3px #8c64ff; } .coupe i:last-child { bottom: 0; animation-name: n-bas; }
+}
+@keyframes n-titre { from { font-stretch: 62%; opacity: 0; translate: 0 50px; } }
+@keyframes n-monte { from { opacity: 0; translate: -50% 30px; } }
+@keyframes n-ouvre { from { opacity: 0; clip-path: polygon(0 49%, 100% 45%, 100% 47%, 0 51%); } to { clip-path: polygon(-20% -20%, 120% -20%, 120% 120%, -20% 120%); } }
+@keyframes n-haut { 0% { translate: -110% 0; } 40%, 48% { translate: 0 0; } 100% { translate: 0 -110%; } }
+@keyframes n-bas { 0% { translate: 110% 0; } 40%, 48% { translate: 0 0; } 100% { translate: 0 110%; } }

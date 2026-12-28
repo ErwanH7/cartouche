@@ -1,0 +1,132 @@
+# Guide de Cartouche
+
+## Installer
+
+1. Ouvre `Installer-Cartouche` et clique sur Installer. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée : clique sur « Informations complémentaires », puis « Exécuter quand même ».
+2. Lance Cartouche depuis le Bureau.
+3. Dépose ta ROM dans la fenêtre. Cartouche télécharge alors l'émulateur Azahar et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
+
+Il te faut l'image **déchiffrée** de ta propre cartouche, en `.3ds`, `.cci` ou `.cxi`. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
+
+## Commencer une run
+
+1. Choisis ton jeu, puis Randomiser.
+2. Prends un préréglage : Léger, Nuzlocke, Hardcore, Chaos, ou l'un des quatre IronMon.
+3. Si tu veux, change des réglages catégorie par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
+4. « Créer la run et jouer ».
+
+La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes.
+
+## Garder tes réglages
+
+Dans Randomiser, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
+
+## Partager tes réglages
+
+Dans Randomiser, « Partager un code » copie un code à envoyer par message. Ton ami ouvre Randomiser, puis « Entrer un code ». Il a les mêmes réglages que toi et peut les changer, mais sa propre run : le code ne contient jamais le hasard, donc vous n'avez ni les mêmes starters ni les mêmes Pokémon.
+
+## Faire un Nuzlocke
+
+Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de la run » :
+
+- **Limites de niveau** : Cartouche affiche le niveau à ne pas dépasser avant le prochain boss. C'est celui de son Pokémon le plus fort dans ta run, même si tu as monté le niveau des dresseurs. Une fois le boss battu, appuie sur Maj + F2 (ou Select + croix haut) pour passer au suivant. Le jeu lui-même ne bloque rien.
+- **Super Bonbons à volonté** : 999 Super Bonbons dans la poche Soins de ton sac dès que tu as ton premier Pokémon. Ils sont gratuits et le compte ne descend jamais. Pas disponible dans Soleil et Lune.
+- **Mode strict** : pas de retour en arrière.
+
+Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
+
+## Jouer à IronMon
+
+IronMon est un défi très dur : presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. On perd souvent, et on recommence.
+
+1. Dans Randomiser, prends IronMon Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
+2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter.
+3. Quand toute ton équipe est K.O., Cartouche le voit et te propose « Nouvelle tentative ». Tu peux aussi relancer à tout moment avec Maj + F1, deux fois.
+
+**Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Garder ce départ ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
+
+La version suivante se prépare pendant que tu joues. Il faut 6 Go de mémoire libre ; sinon elle se crée au moment de relancer, en une dizaine de secondes.
+
+## La fiche du Pokémon
+
+Elle est à côté du jeu, au-dessus du petit écran. Elle montre ton Pokémon : PV, objet, talent, nature, statistiques, attaques (type, PP, puissance, précision), niveau de la prochaine attaque et de l'évolution. « Soins 938 PV (8) » veut dire que les 8 objets de soin de ton sac rendraient 938 PV en tout. ▲ et ▼ indiquent ce que sa nature monte et baisse.
+
+En combat, l'adversaire prend la place de ton Pokémon, qui revient à la fin. Elle ne montre que ce que tu peux savoir : son espèce, son niveau, ses types et les attaques qu'il a déjà utilisées. Une attaque s'ajoute dès qu'il la lance. ×2 ou ×½ à côté d'une attaque dit si elle est efficace, sans compter les talents.
+
+Cartouche se souvient de chaque espèce croisée pendant la run : combien de fois, à quel niveau la dernière fois, et ses attaques. Une attaque suivie de * date d'une rencontre passée. Clique sur la case à côté d'une statistique de l'adversaire pour la noter : + forte, – faible, = moyenne. La note revient à la prochaine rencontre.
+
+Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corriger le nombre dans le menu.
+
+Pour la cacher : Échap, « Cacher la fiche ». Dans Soleil et Lune, elle ne montre pas l'adversaire. Une run créée avant la version 1.3.0 affiche une fiche réduite.
+
+Dans Options, « Images des Pokémon » choisit entre la 3D et la 2D. En 3D, l'image du Pokémon est son vrai modèle, tiré de ta cartouche : sexe, forme et couleurs chromatiques compris. La première fois, elle met environ une seconde à apparaître. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
+
+## L'arrière-plan de l'accueil
+
+Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 3D, l'illustration 2D du jeu, ta dernière partie, ton image, ou un simple paysage.
+
+## Embellir l'image
+
+Options, « Image du jeu » :
+
+- **Résolution** : de x1 (la vraie console) à x8. x4 suffit pour un écran 1080p.
+- **Lissage des dessins** : les visages, textes et décors dessinés. « Net » garde les détails, « Très lisse » en efface.
+- **Contours lisses** : enlève les marches d'escalier autour des personnages.
+
+Les changements s'appliquent au prochain lancement du jeu.
+
+## Changer la langue
+
+Options, « Langue ». Automatique donne le français si Windows est en français, l'anglais sinon. Au premier démarrage d'une partie, le jeu propose lui-même sa langue ; elle ne peut plus changer ensuite dans cette partie.
+
+## Renommer
+
+Dans Sauvegardes, clique sur le nom d'une run ou d'une sauvegarde et écris le tien.
+
+## Changer les touches
+
+Options, puis « Changer les touches ». Choisis une action, appuie sur la touche ou le bouton voulu. À la manette, tu choisis aussi avec quoi te déplacer : stick gauche, stick droit ou croix.
+
+## Mettre à jour
+
+Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Cartouche se ferme, s'installe et se relance. Tes runs ne bougent pas.
+
+## En jeu
+
+Échap met la partie en pause et ouvre le menu de Cartouche par-dessus : sauvegardes, vitesse, son, nouvelle tentative, retour à l'accueil. Échap encore pour reprendre.
+
+| Action | Clavier | Manette (en tenant Select) |
+| --- | --- | --- |
+| Compter une mort | F2 | Croix bas |
+| Boss battu, limite suivante | Maj + F2 | Croix haut |
+| Couper ou remettre le son | F3 | A |
+| Pause | F4 | B |
+| Sauvegarde rapide | F5 | R |
+| Vitesse x1, x2, x3 | F6 | X |
+| Capture | F8 | Y |
+| Chargement rapide | F9 | L |
+| Menu du jeu | Échap | Start |
+| Nouvelle tentative (deux fois) | Maj + F1 | Croix droite |
+| Retour à l'accueil | F1 | |
+| Inverser les écrans | F7 | |
+| Changer la disposition | F10 | |
+| Plein écran | F11 | |
+
+Les touches de la console se changent dans Options.
+
+## Pour tes vidéos
+
+- **Affichage OBS** : active-le dans Options. Dans OBS, ajoute une source « Navigateur » avec l'adresse `http://127.0.0.1:47823/`. La tentative, le chrono, les morts et la limite de niveau s'affichent sur fond transparent.
+- **Filmer le jeu** : dans OBS, prends une « Capture d'écran ». Une « Capture de fenêtre » ne prendrait que le jeu ou que la fiche.
+- **Mode strict** : dans Randomiser, « Règles de la run ». Charger une sauvegarde instantanée devient impossible. Quitter et reprendre où tu en étais marche toujours.
+- **Journal** : dans Sauvegardes. Il contient toutes les rencontres et toutes les équipes, donc des spoilers. Cartouche ne le montre jamais sans te prévenir.
+
+## En cas de souci
+
+- **Je suis bloqué par un bâtiment mélangé.** Sauvegarde dans le jeu, quitte, puis dans Sauvegardes choisis « Je suis bloqué ». Les bâtiments reprennent leur place, le reste de la run ne change pas.
+- **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
+- **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
+- **Le jeu rame.** Dans Options, « Image du jeu », baisse la résolution, puis les contours lisses.
+- **Le disque se remplit.** Une run pèse environ 500 Mo. Supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
+
+Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.

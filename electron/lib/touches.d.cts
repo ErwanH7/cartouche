@@ -1,0 +1,11 @@
+export type Touches = { clavier: Record<string, number>; manette: Record<string, number>; deplacer: string };
+export const GROUPES: { nom: string; clavierSeul?: boolean; croix?: boolean; touches: [string, string, number, number?][] }[];
+export const DEPLACER: [string, string][];
+export const DEPART: Touches;
+export const CROIX: string[];
+export function codeClavier(e: { key: string; code: string }): number | null;
+export function nomClavier(code: number): string;
+export function nomManette(n: number): string;
+export function changer(carte: Record<string, number>, id: string, v: number): Record<string, number>;
+export function deplacerAvec(t: Touches, v: string): Touches;
+export function completer(t: unknown): Touches;
