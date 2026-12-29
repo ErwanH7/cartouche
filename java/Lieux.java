@@ -1,73 +1,123 @@
-// Le nom de chaque carte du jeu, lu dans la ROM du joueur. Les tables sont celles que FVX utilise pour nommer les rencontres.
+// Le nom de chaque carte du jeu, lu dans la ROM du joueur. Les tables sont celles que FVX utilise pour
+// nommer les rencontres.
 import com.uprfvx.romio.ctr.GARCArchive;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler;
+import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
-
 import java.io.PrintStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 
 final class Lieux {
+
     /** Où trouver, pour la carte n, le numéro de son nom : debut + n * pas, sur « masque ». */
     private record Table(byte[] octets, int cartes, int debut, int pas, int masque) {
         int nom(int n) {
             int p = debut + n * pas;
-            return (octets[p] & 0xFF | (octets[p + 1] & 0xFF) << 8) & masque;
+            return ((octets[p] & 0xFF) | ((octets[p + 1] & 0xFF) << 8)) & masque;
         }
     }
 
-    private static Object valeur(RomHandler h, String cle) throws Exception { return Monde.fiche(h, "getIntValue", cle); }
-    private static String fichier(RomHandler h, String cle) throws Exception { return (String) Monde.fiche(h, "getFile", cle); }
+    private static Object valeur(RomHandler handler, String cle) throws Exception {
+        return Monde.fiche(handler, "getIntValue", cle);
+    }
 
-    private static Table table(RomHandler h) throws Exception {
-        switch (h.generationOfPokemon()) {
+    private static String fichier(RomHandler handler, String cle) throws Exception {
+        return (String) Monde.fiche(handler, "getFile", cle);
+    }
+
+    private static Table table(RomHandler handler) throws Exception {
+        switch (handler.generationOfPokemon()) {
             case 4: {
-                Field f = AbstractDSRomHandler.class.getDeclaredField("arm9");
-                Method m = AbstractDSRomHandler.class.getDeclaredMethod("readFile", String.class);
-                f.setAccessible(true);
-                m.setAccessible(true);
-                int cartes = ((byte[]) m.invoke(h, fichier(h, "MapTableFile"))).length / 16;
-                int masque = (Integer) valeur(h, "MapTableNameIndexSize") == 2 ? 0xFFFF : 0xFF;
-                return new Table((byte[]) f.get(h), cartes, (Integer) valeur(h, "MapTableARM9Offset") + 18, 24, masque);
+                Field attribut = AbstractDSRomHandler.class.getDeclaredField("arm9");
+                Method methode = AbstractDSRomHandler.class.getDeclaredMethod("readFile", String.class);
+                attribut.setAccessible(true);
+                methode.setAccessible(true);
+                int cartes = ((byte[]) methode.invoke(handler, fichier(handler, "MapTableFile"))).length / 16;
+                int masque = (Integer) valeur(handler, "MapTableNameIndexSize") == 2 ? 0xFFFF : 0xFF;
+                return new Table(
+                    (byte[]) attribut.get(handler),
+                    cartes,
+                    (Integer) valeur(handler, "MapTableARM9Offset") + 18,
+                    24,
+                    masque
+                );
             }
             case 5: {
-                byte[] t = ((AbstractDSRomHandler) h).readNARC(fichier(h, "MapTableFile")).files.getFirst();
-                return new Table(t, t.length / 48, 26, 48, 0xFF);
+                byte[] octets = ((AbstractDSRomHandler) handler)
+                    .readNARC(fichier(handler, "MapTableFile"))
+                    .files.getFirst();
+                return new Table(octets, octets.length / 48, 26, 48, 0xFF);
             }
             case 6: {
-                int cartes = (Integer) valeur(h, "MapTableFileOffset");
-                GARCArchive g = Monde.garc(h, fichier(h, "WildPokemon"), false);
-                return new Table(g.getFile(cartes), cartes, 0x1C, 56, 0x1FF);
+                int cartes = (Integer) valeur(handler, "MapTableFileOffset");
+                GARCArchive archive = Monde.garc(handler, fichier(handler, "WildPokemon"), false);
+                return new Table(archive.getFile(cartes), cartes, 0x1C, 56, 0x1FF);
             }
             default: {
-                byte[] t = Monde.garc(h, fichier(h, "ZoneData"), false).getFile(0);
+                byte[] t = Monde.garc(handler, fichier(handler, "ZoneData"), false).getFile(0);
                 return new Table(t, t.length / 0x54, 0x1C, 0x54, 0xFFFF);
             }
         }
     }
 
     @SuppressWarnings("unchecked")
-    private static List<String> nomsDs(RomHandler h, int place) throws Exception {
-        boolean quatre = h.generationOfPokemon() == 4;
-        Method m = quatre ? h.getClass().getDeclaredMethod("getStrings", int.class) : h.getClass().getDeclaredMethod("getStrings", boolean.class, int.class);
-        m.setAccessible(true);
-        return (List<String>) (quatre ? m.invoke(h, place) : m.invoke(h, false, place));
+    private static List<String> nomsDs(RomHandler handler, int place) throws Exception {
+        boolean quatre = handler.generationOfPokemon() == 4;
+        Method methode = quatre
+            ? handler.getClass().getDeclaredMethod("getStrings", int.class)
+            : handler.getClass().getDeclaredMethod("getStrings", boolean.class, int.class);
+        methode.setAccessible(true);
+        return (List<String>) (
+            quatre ? methode.invoke(handler, place) : methode.invoke(handler, false, place)
+        );
     }
 
-    /** Français puis anglais pour chaque carte, dans l'ordre du jeu. Une cartouche DS n'a qu'une langue : elle sert deux fois. */
-    static void ecrire(RomHandler h, String famille, String sortie) throws Exception {
-        Table t = table(h);
-        int place = (Integer) valeur(h, "MapNamesTextOffset");
-        List<List<String>> noms = h.generationOfPokemon() < 6 ? List.of(nomsDs(h, place)) : Fiche.textes3ds(h, famille, place);
-        try (PrintStream o = new PrintStream(sortie, "UTF-8")) {
-            o.print("[");
+    /** Une carte GBA porte deux numéros, son groupe et sa place dedans : groupe × 256 + place. */
+    private static void gba(RomHandler handler, String sortie) throws Exception {
+        Field attribut = Gen3RomHandler.class.getDeclaredField("mapNames");
+        attribut.setAccessible(true);
+        String[][] noms = (String[][]) attribut.get(handler);
+        try (PrintStream ecrit = new PrintStream(sortie, "UTF-8")) {
+            ecrit.print("{");
+            String v = "";
+            for (int i = 0; i < noms.length; i++) {
+                for (int j = 0; j < noms[i].length; j++) {
+                    if (noms[i][j] == null) continue;
+                    String n = Fiche.txt(Fiche.gba(handler, noms[i][j]));
+                    ecrit.print(v + "\"" + (i * 256 + j) + "\":[" + n + "," + n + "]");
+                    v = ",\n";
+                }
+            }
+            ecrit.print("}\n");
+        }
+    }
+
+    /**
+     * Français puis anglais pour chaque carte, dans l'ordre du jeu. Une cartouche DS n'a qu'une langue :
+     * elle sert deux fois.
+     */
+    static void ecrire(RomHandler handler, String famille, String sortie) throws Exception {
+        if (handler.generationOfPokemon() == 3) {
+            gba(handler, sortie);
+            return;
+        }
+        Table t = table(handler);
+        int place = (Integer) valeur(handler, "MapNamesTextOffset");
+        List<List<String>> noms =
+            handler.generationOfPokemon() < 6
+                ? List.of(nomsDs(handler, place))
+                : Fiche.textes3ds(handler, famille, place);
+        try (PrintStream ecrit = new PrintStream(sortie, "UTF-8")) {
+            ecrit.print("[");
             for (int i = 0; i < t.cartes; i++) {
                 int n = t.nom(i);
-                String fr = n < noms.getFirst().size() ? noms.getFirst().get(n) : "", en = n < noms.getLast().size() ? noms.getLast().get(n) : "";
-                o.print((i == 0 ? "" : ",\n") + "[" + Fiche.txt(fr) + "," + Fiche.txt(en) + "]");
+                String fr = n < noms.getFirst().size() ? noms.getFirst().get(n) : "",
+                    en = n < noms.getLast().size() ? noms.getLast().get(n) : "";
+                ecrit.print((i == 0 ? "" : ",\n") + "[" + Fiche.txt(fr) + "," + Fiche.txt(en) + "]");
             }
-            o.print("]\n");
+            ecrit.print("]\n");
         }
     }
 }

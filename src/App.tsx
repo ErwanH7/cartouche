@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   agir,
-  brancherErreurs,
-  phraseEffacer,
-  remplacees,
   type Bilan,
   type Entree,
   type Etat,
@@ -12,37 +9,38 @@ import {
   type Reglages,
   type Vue,
 } from "./pont";
-import { AjouterJeux, BilanDossier, consolesDe, jeuxDe, Onglets, Reconnus } from "./Dossier";
+import { AjouterJeux, BilanDossier, consolesDe, jeuxDe, Reconnus } from "./Dossier";
 import { reglerSons, son } from "./sons";
-import { brancherNavigation, premier } from "./navigation";
+import { premier } from "./navigation";
 import { definir, t } from "../electron/lib/langue.cjs";
-import { BandeauMaj, Confirmer, couper, Decor, Horloge, QuoiDeNeuf } from "./Habillage";
+import { BandeauMaj, Confirmer, couper, Decor, QuoiDeNeuf } from "./Habillage";
 import { fondDe } from "./Vignette";
 import { Barre } from "./Barre";
-import { Icone } from "./icones";
+import { brancherPage } from "./branchements";
+import { commencerRun } from "./nouvelleRun";
+import { Entete } from "./Entete";
 import { Accueil, Machine } from "./Accueil";
 import { Randomiser } from "./Randomiser";
 import { Sauvegardes } from "./Sauvegardes";
 import { Statistiques } from "./Statistiques";
+import { PageSucces } from "./Succes";
 import { OptionsPage } from "./Options";
 import { PageTouches } from "./Touches";
 import { Partie } from "./Partie";
-
-const THEMES: Reglages["theme"][] = ["nuit", "console", "pixel"];
 
 export function App() {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [vue, setVue] = useState<Vue>("accueil");
   const [cle, setCle] = useState<string>(localStorage.jeu ?? "");
-  const [msg, setMsg] = useState<Message | null>(null);
-  const [q, setQ] = useState<Question | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
   const [survol, setSurvol] = useState(false);
-  const [console_, setConsole] = useState<string>(localStorage.console ?? "3ds");
+  const [consoleChoisie, setConsoleChoisie] = useState<string>(localStorage.console ?? "3ds");
   const [autre, setAutre] = useState("");
   const [ajout, setAjout] = useState(false);
   const [bilan, setBilan] = useState<Bilan | null>(null);
   const [entree, setEntree] = useState<Entree>("clavier");
-  const vivant = useRef<{ etat: Etat | null; cle: string; vue: Vue; console: string }>({
+  const courant = useRef<{ etat: Etat | null; cle: string; vue: Vue; console: string }>({
     etat: null,
     cle: "",
     vue: "accueil",
@@ -50,10 +48,10 @@ export function App() {
   });
   // Une console disparaît de l'accueil quand son dernier jeu n'est plus dans le dossier.
   const lesConsoles = etat ? consolesDe(etat) : [];
-  const laConsole = lesConsoles.find((c) => c.id === console_)?.id ?? lesConsoles[0]?.id ?? "3ds";
+  const laConsole = lesConsoles.find((c) => c.id === consoleChoisie)?.id ?? lesConsoles[0]?.id ?? "3ds";
   const siens = etat ? jeuxDe(etat, laConsole) : [];
   const jeu = siens.find((j) => j.cle === cle) ?? siens[0];
-  vivant.current = { etat, cle: jeu?.cle ?? "", vue, console: laConsole };
+  courant.current = { etat, cle: jeu?.cle ?? "", vue, console: laConsole };
   const theme = etat?.reglages.theme ?? "nuit";
   const rattrape = useRef(false);
   useEffect(() => {
@@ -75,44 +73,18 @@ export function App() {
     if (jeu) localStorage.jeu = jeu.cle;
   }, [jeu?.cle]);
   useEffect(() => {
-    brancherErreurs(setMsg);
-    window.cartouche.surEtat(setEtat);
-    window.cartouche.surMessage(setMsg);
-    window.cartouche
-      .action("etat")
-      .then((r) => (r.erreur ? setMsg({ texte: r.erreur, genre: "erreur" }) : setEtat(r.valeur)));
-    brancherNavigation({
-      enJeu: () => !!vivant.current.etat?.session?.pret && !document.hasFocus(),
-      relais: () => {
-        const e = vivant.current.etat;
-        return e?.session?.relais && !e.session.menu && e.reglages.commandes !== "clavier"
-          ? { touches: e.reglages.touches, ds: e.session.console === "ds" }
-          : null;
-      },
-      tenir: (m) => agir("boutons", m),
-      combinaisons: () => vivant.current.etat?.reglages.raccourcis.manette ?? {},
-      raccourci: (n) => agir("raccourci", n),
-      surManette: (n) => {
-        if (n) setMsg({ genre: "info", texte: t("Manette branchée.") });
-      },
-      servie: (oui) => agir("manette", oui),
-      surEntree: setEntree,
-      basculerSon: () => {
-        const e = vivant.current.etat;
-        if (e) regler("son", !e.reglages.son);
-      },
-    });
+    brancherPage({ courant, setEtat, setMessage, setEntree });
   }, []);
   useEffect(() => {
-    if (msg?.genre === "erreur") son("erreur");
-    if (msg?.genre === "info") {
-      const m = setTimeout(() => setMsg(null), 5000);
+    if (message?.genre === "erreur") son("erreur");
+    if (message?.genre === "info") {
+      const m = setTimeout(() => setMessage(null), 5000);
       return () => clearTimeout(m);
     }
-  }, [msg]);
+  }, [message]);
   // Le focus suit l'écran affiché : la manette n'a jamais à le chercher.
   useEffect(() => {
-    if (etat && !q) requestAnimationFrame(premier);
+    if (etat && !question) requestAnimationFrame(premier);
   }, [
     vue,
     !!etat,
@@ -121,34 +93,36 @@ export function App() {
     etat?.session?.pret,
     !!etat?.session,
     etat?.session?.menu,
-    !!q,
+    !!question,
   ]);
 
   definir(etat?.langue ?? "fr");
   document.documentElement.lang = etat?.langue ?? "fr";
-  if (!etat) return <main className="attente">{msg?.texte}</main>;
-  const aller = (v: Vue) =>
+  if (!etat) return <main className="attente">{message?.texte}</main>;
+  const aller = (nouvelle: Vue) =>
     couper(() => {
-      setVue(v);
+      setVue(nouvelle);
       scrollTo(0, 0);
     });
   const accueil = () => {
     if (vue !== "accueil") aller("accueil");
   };
-  const recu = (r: any) => {
-    if (r?.bilan) setBilan(r.bilan);
-    else if (r?.nom)
-      setMsg({
+  const recu = (resultat: any) => {
+    if (resultat?.bilan) setBilan(resultat.bilan);
+    else if (resultat?.nom)
+      setMessage({
         genre: "info",
-        texte: r.intacte ? t`${r.nom} est prêt.` : t`${r.nom} est ajouté, mais cette ROM a été modifiée.`,
+        texte: resultat.intacte
+          ? t`${resultat.nom} est prêt.`
+          : t`${resultat.nom} est ajouté, mais cette ROM a été modifiée.`,
       });
   };
   const choisir = async () => recu(await agir("choisirRom"));
   const dossier = async () => recu(await agir("choisirDossier"));
-  const deposer = async (e: React.DragEvent) => {
-    e.preventDefault();
+  const deposer = async (evenement: React.DragEvent) => {
+    evenement.preventDefault();
     setSurvol(false);
-    const f = e.dataTransfer.files[0];
+    const f = evenement.dataTransfer.files[0];
     if (f) recu(await agir("ajouterRom", window.cartouche.cheminDe(f)));
   };
   const occupe = !!etat.tache || !!etat.session || etat.enchaine;
@@ -174,69 +148,23 @@ export function App() {
     >
       <Decor
         lire={() => ({
-          jeu: vivant.current.cle,
-          theme: vivant.current.etat?.reglages.theme ?? "nuit",
-          actif: !vivant.current.etat?.session?.pret,
-          fixe: vivant.current.vue !== "accueil",
-          fond: fondDe(vivant.current.etat?.jeux.find((j) => j.cle === vivant.current.cle)),
+          jeu: courant.current.cle,
+          theme: courant.current.etat?.reglages.theme ?? "nuit",
+          actif: !courant.current.etat?.session?.pret,
+          fixe: courant.current.vue !== "accueil",
+          fond: fondDe(courant.current.etat?.jeux.find((j) => j.cle === courant.current.cle)),
         })}
       />
       <div className="contenu" inert={occupe}>
-        <header>
-          <span className="marque">Cartouche</span>
-          {vue === "accueil" && (
-            <Onglets
-              etat={etat}
-              valeur={laConsole}
-              changer={(c) => {
-                setConsole(c);
-                localStorage.console = c;
-              }}
-            />
-          )}
-          <div className="outils">
-            <Horloge />
-            <button
-              className="rond"
-              aria-label={t("Rejoindre le Discord")}
-              title={t("Rejoindre le Discord")}
-              onClick={() => agir("ouvrirDiscord")}
-            >
-              <Icone n="discord" />
-            </button>
-            <button
-              className="rond"
-              aria-label={etat.reglages.son ? t("Couper le son") : t("Remettre le son")}
-              aria-pressed={!etat.reglages.son}
-              onClick={() => regler("son", !etat.reglages.son)}
-            >
-              <Icone n={etat.reglages.son ? "son" : "muet"} />
-            </button>
-            <button
-              className="rond"
-              aria-label={t("Changer de thème")}
-              onClick={() =>
-                couper(() => regler("theme", THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]))
-              }
-            >
-              <Icone n="theme" />
-            </button>
-            <button
-              className="rond"
-              aria-label={t("Quitter Cartouche")}
-              onClick={() =>
-                setQ({
-                  titre: t("Quitter Cartouche ?"),
-                  texte: t("Tout est enregistré."),
-                  oui: t("Quitter"),
-                  faire: () => agir("fermer"),
-                })
-              }
-            >
-              <Icone n="quitter" />
-            </button>
-          </div>
-        </header>
+        <Entete
+          etat={etat}
+          console={vue === "accueil" ? laConsole : undefined}
+          changerConsole={(choisie) => {
+            setConsoleChoisie(choisie);
+            localStorage.console = choisie;
+          }}
+          demander={setQuestion}
+        />
         <BandeauMaj etat={etat} />
         {vue === "accueil" &&
           (lesConsoles.length > 0 && !jeu ? (
@@ -254,7 +182,7 @@ export function App() {
               jeu={jeu}
               setCle={setCle}
               aller={aller}
-              demander={setQ}
+              demander={setQuestion}
               choisir={() => setAjout(true)}
             />
           ) : (
@@ -274,24 +202,18 @@ export function App() {
             key={jeu.cle}
             etat={etat}
             jeu={jeu}
-            demander={setQ}
+            demander={setQuestion}
             fermer={accueil}
-            lancer={(prereglage, options) => {
-              const perdues = remplacees(etat.runs, jeu.cle, options);
-              const remplace = perdues.map((x) => x.id);
-              const faire = () => {
-                setVue("accueil");
-                agir("nouvelleRun", { cle: jeu.cle, options, prereglage, remplace });
-              };
-              if (!perdues.length || !etat.reglages.prevenir) return faire();
-              setQ({
-                titre: t("Commencer une nouvelle run ?"),
-                texte: phraseEffacer(perdues.map((x) => x.nom)),
-                oui: t("Nouvelle run"),
-                faire,
-                nePlus: () => agir("regler", "prevenir", false),
-              });
-            }}
+            lancer={(prereglage, options) =>
+              commencerRun({
+                etat,
+                cle: jeu.cle,
+                options,
+                prereglage,
+                demander: setQuestion,
+                avant: () => setVue("accueil"),
+              })
+            }
           />
         )}
         {vue === "sauvegardes" && jeu && (
@@ -299,19 +221,20 @@ export function App() {
             etat={etat}
             jeu={jeu}
             fermer={accueil}
-            demander={setQ}
+            demander={setQuestion}
             statistiques={() => aller("statistiques")}
           />
         )}
         {vue === "statistiques" && jeu && (
           <Statistiques etat={etat} jeu={jeu} fermer={() => aller("sauvegardes")} />
         )}
+        {vue === "succes" && jeu && <PageSucces jeu={jeu} fermer={accueil} demander={setQuestion} />}
         {vue === "options" && (
           <OptionsPage
             etat={etat}
             jeu={jeu}
             fermer={accueil}
-            demander={setQ}
+            demander={setQuestion}
             regler={regler}
             touches={() => aller("touches")}
             dossier={dossier}
@@ -328,22 +251,22 @@ export function App() {
           <Partie
             etat={etat}
             regler={regler}
-            demander={setQ}
-            dire={(texte) => setMsg({ genre: "info", texte })}
+            demander={setQuestion}
+            dire={(texte) => setMessage({ genre: "info", texte })}
           />
         ) : (
           <Machine etat={etat} jeu={jeu} theme={theme} />
         ))}
       {ajout && <AjouterJeux fermer={() => setAjout(false)} dossier={dossier} fichier={choisir} />}
-      {bilan && !occupe && <BilanDossier b={bilan} fermer={() => setBilan(null)} />}
+      {bilan && !occupe && <BilanDossier bilan={bilan} fermer={() => setBilan(null)} />}
       {!occupe && !bilan && etat.nouveautes.length > 0 && (
         <QuoiDeNeuf versions={etat.nouveautes} fermer={() => agir("nouveautesLues")} />
       )}
-      {q && <Confirmer q={q} fermer={() => setQ(null)} />}
-      {msg && (
-        <div className={`message ${msg.genre}`} role="alert">
-          <span>{msg.texte}</span>
-          {msg.genre === "erreur" && <button onClick={() => setMsg(null)}>{t("Fermer")}</button>}
+      {question && <Confirmer question={question} fermer={() => setQuestion(null)} />}
+      {message && (
+        <div className={`message ${message.genre}`} role="alert">
+          <span>{message.texte}</span>
+          {message.genre === "erreur" && <button onClick={() => setMessage(null)}>{t("Fermer")}</button>}
         </div>
       )}
     </main>

@@ -1,5 +1,5 @@
-// La page Options.
 import CREDITS from "../electron/lib/credits.json";
+import { sonSucces } from "./sons";
 import { useState } from "react";
 import { agir, pluriel, quand, type Etat, type Jeu, type Nouveaute, type Question } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
@@ -28,8 +28,8 @@ export function OptionsPage({
   dossier: () => void;
   relire: () => void;
 }) {
-  const g = etat.reglages;
-  const m = etat.maj;
+  const reglages = etat.reglages;
+  const maj = etat.maj;
   const [cherche, setCherche] = useState(false);
   const [historique, setHistorique] = useState<Nouveaute[] | null>(null);
   return (
@@ -38,17 +38,17 @@ export function OptionsPage({
       <Choix
         premier
         nom={t("Thème")}
-        valeur={g.theme}
+        valeur={reglages.theme}
         choix={[
           ["nuit", t("Nuit violette")],
           ["console", t("Console")],
           ["pixel", t("Pixel")],
         ]}
-        changer={(v) => v !== g.theme && couper(() => regler("theme", v))}
+        changer={(v) => v !== reglages.theme && couper(() => regler("theme", v))}
       />
       <Choix
         nom={t("Affichage")}
-        valeur={g.fenetre}
+        valeur={reglages.fenetre}
         choix={[
           [false, t("Plein écran")],
           [true, t("Fenêtré")],
@@ -58,7 +58,7 @@ export function OptionsPage({
       <LigneDossier etat={etat} choisir={dossier} relire={relire} />
       <Choix
         nom={t("Langue")}
-        valeur={g.langue}
+        valeur={reglages.langue}
         choix={[
           ["auto", t("Automatique")],
           ["fr", "Français"],
@@ -68,7 +68,7 @@ export function OptionsPage({
       />
       <Choix
         nom={t("Son")}
-        valeur={g.son}
+        valeur={reglages.son}
         choix={[
           [true, t("Activé")],
           [false, t("Coupé")],
@@ -77,7 +77,7 @@ export function OptionsPage({
       />
       <Choix
         nom={t("Volume")}
-        valeur={g.volume}
+        valeur={reglages.volume}
         choix={[
           ["faible", t("Faible")],
           ["moyen", t("Moyen")],
@@ -86,19 +86,34 @@ export function OptionsPage({
         changer={(v) => regler("volume", v)}
       />
       <Choix
-        nom={t("Écrans du jeu")}
-        valeur={g.disposition}
+        nom={t("Succès")}
+        valeur={reglages.succes}
         choix={[
-          ["large", t("Grand et petit")],
-          ["cote", t("Côte à côte")],
-          ["hybride", jeu?.console === "ds" ? t("L'un sur l'autre") : t("Hybride")],
-          ["unique", t("Un seul")],
+          ["son", t("Avec un son")],
+          ["muet", t("Sans son")],
+          ["non", t("Désactivés")],
         ]}
-        changer={(v) => regler("disposition", v)}
+        changer={(valeur) => {
+          regler("succes", valeur);
+          if (valeur === "son") sonSucces("or");
+        }}
       />
+      {!etat.jeux.every((j) => j.console === "gba") && (
+        <Choix
+          nom={t("Écrans du jeu")}
+          valeur={reglages.disposition}
+          choix={[
+            ["large", t("Grand et petit")],
+            ["cote", t("Côte à côte")],
+            ["hybride", jeu?.console === "ds" ? t("L'un sur l'autre") : t("Hybride")],
+            ["unique", t("Un seul")],
+          ]}
+          changer={(v) => regler("disposition", v)}
+        />
+      )}
       <Choix
         nom={t("Fiche du Pokémon")}
-        valeur={g.fiche}
+        valeur={reglages.fiche}
         choix={[
           [true, t("Affichée")],
           [false, t("Cachée")],
@@ -107,7 +122,7 @@ export function OptionsPage({
       />
       <Choix
         nom={t("Images des Pokémon")}
-        valeur={g.images}
+        valeur={reglages.images}
         choix={[
           ["3d", "3D"],
           ["2d", "2D"],
@@ -116,14 +131,14 @@ export function OptionsPage({
       />
       <Choix
         nom={t("Prévenir avant d'effacer une run IronMon")}
-        valeur={g.prevenir}
+        valeur={reglages.prevenir}
         choix={[
           [true, t("Oui")],
           [false, t("Non")],
         ]}
         changer={(v) => regler("prevenir", v)}
       />
-      {!!g.ordre.length && (
+      {!!reglages.ordre.length && (
         <div className="ligne">
           <div>
             <strong>{t("Ordre des jeux")}</strong>
@@ -134,7 +149,7 @@ export function OptionsPage({
       )}
       <Choix
         nom={t("Commandes en jeu")}
-        valeur={g.commandes}
+        valeur={reglages.commandes}
         choix={[
           ["auto", t("Automatique")],
           ["clavier", t("Clavier")],
@@ -150,8 +165,8 @@ export function OptionsPage({
       </div>
       <Choix
         nom={t("Affichage pour OBS")}
-        aide={g.obs ? t`Source Navigateur : ${etat.adresseObs}` : undefined}
-        valeur={g.obs}
+        aide={reglages.obs ? t`Source Navigateur : ${etat.adresseObs}` : undefined}
+        valeur={reglages.obs}
         choix={[
           [true, t("Activé")],
           [false, t("Coupé")],
@@ -161,7 +176,7 @@ export function OptionsPage({
       <Choix
         nom={t("Carte graphique")}
         aide={etat.carte?.nom ?? undefined}
-        valeur={g.rendu}
+        valeur={reglages.rendu}
         choix={[
           ["auto", t("Automatique")],
           ["vulkan", "Vulkan"],
@@ -189,7 +204,7 @@ export function OptionsPage({
             <div>
               <strong>{t("Partie sans randomisation")}</strong>
             </div>
-            <button disabled={!true} onClick={() => agir("nouvelleRun", { cle: jeu.cle, normale: true })}>
+            <button onClick={() => agir("nouvelleRun", { cle: jeu.cle, normale: true })}>
               {t("Commencer")}
             </button>
           </div>
@@ -226,13 +241,13 @@ export function OptionsPage({
         </div>
         <button onClick={() => agir("ouvrirCaptures")}>{t("Ouvrir le dossier")}</button>
       </div>
-      {etat.supprimees.map((c) => (
-        <div className="ligne" key={c.dossier}>
+      {etat.supprimees.map((copie) => (
+        <div className="ligne" key={copie.dossier}>
           <div>
-            <strong>{c.nom}</strong>
-            <p>{t`Run supprimée le ${quand(c.date)}`}</p>
+            <strong>{copie.nom}</strong>
+            <p>{t`Run supprimée le ${quand(copie.date)}`}</p>
           </div>
-          <button onClick={() => agir("restaurerRun", c.dossier)}>{t("Restaurer")}</button>
+          <button onClick={() => agir("restaurerRun", copie.dossier)}>{t("Restaurer")}</button>
         </div>
       ))}
       {!!etat.supprimees.length && (
@@ -257,11 +272,13 @@ export function OptionsPage({
       <h2>{t("Mise à jour")}</h2>
       <div className="ligne">
         <div>
-          <strong>{m.version ? phraseMaj(m) : t`Tu as la version ${etat.version}`}</strong>
-          <p className="notes">{m.version ? m.notes : m.vuLe ? t("Aucune version plus récente.") : ""}</p>
+          <strong>{maj.version ? phraseMaj(maj) : t`Tu as la version ${etat.version}`}</strong>
+          <p className="notes">
+            {maj.version ? maj.notes : maj.vuLe ? t("Aucune version plus récente.") : ""}
+          </p>
         </div>
-        {m.version ? (
-          m.phase === "repos" && <button onClick={() => agir("installerMaj")}>{t("Mettre à jour")}</button>
+        {maj.version ? (
+          maj.phase === "repos" && <button onClick={() => agir("installerMaj")}>{t("Mettre à jour")}</button>
         ) : (
           <button
             disabled={cherche}
@@ -283,23 +300,23 @@ export function OptionsPage({
       </div>
       {historique && <QuoiDeNeuf versions={historique} fermer={() => setHistorique(null)} />}
       <h2>{t("Logiciels utilisés")}</h2>
-      {etat.outils.map((o, i) => (
-        <div className="ligne" key={o.nom}>
+      {etat.outils.map((outil, i) => (
+        <div className="ligne" key={outil.nom}>
           <div>
             <strong>
-              {o.nom} {o.version}
+              {outil.nom} {outil.version}
             </strong>
-            <p>{t`Logiciel libre, licence ${o.licence}`}</p>
+            <p>{t`Logiciel libre, licence ${outil.licence}`}</p>
           </div>
           <button onClick={() => agir("ouvrirDepot", i)}>{t("Voir le projet")}</button>
         </div>
       ))}
       <h2>{t("Merci à")}</h2>
-      {CREDITS.map((c, i) => (
-        <div className="ligne" key={c.nom}>
+      {CREDITS.map((credit, i) => (
+        <div className="ligne" key={credit.nom}>
           <div>
-            <strong>{c.nom}</strong>
-            <p>{t(c.role)}</p>
+            <strong>{credit.nom}</strong>
+            <p>{t(credit.role)}</p>
           </div>
           <button onClick={() => agir("ouvrirCredit", i)}>{t("Voir le projet")}</button>
         </div>

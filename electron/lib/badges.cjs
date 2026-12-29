@@ -1,11 +1,16 @@
-// Les badges déjà gagnés, lus en mémoire. En génération 7, les cristaux Z des épreuves et des doyens en tiennent lieu.
-// Places DS : NDS-Ironmon-Tracker (Brian0255). Places 3DS : retrouvées en comparant la sauvegarde et la mémoire, et recoupées avec Citra-Tracker-v2.
+// Les badges déjà gagnés, lus en mémoire. En génération 7, les cristaux Z des épreuves et des doyens en
+// tiennent lieu.
+// Places GBA : Ironmon-Tracker (besteon). Places DS : NDS-Ironmon-Tracker (Brian0255). Places 3DS :
+// retrouvées en comparant la sauvegarde et la mémoire, et recoupées avec Citra-Tracker-v2.
 const rpc = require("./rpc.cjs");
 const { BOSS } = require("./boss.cjs");
 
 /** Type de chaque arène, dans l'ordre des badges du jeu. */
 const SINNOH = "ROCK GRASS FIGHTING WATER GHOST STEEL ICE ELECTRIC";
 const ARENES = {
+  rs: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
+  e: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
+  frlg: "ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND",
   dp: SINNOH,
   pt: SINNOH,
   hgss: "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND",
@@ -46,9 +51,9 @@ const types = (famille) => ARENES[famille].split(" ");
 /** Un badge par bit, du premier au dernier. */
 const bits = (octets) => [...octets].flatMap((o) => Array.from({ length: 8 }, (_, i) => !!((o >> i) & 1)));
 
-function depuisSac(famille, b) {
+function depuisSac(famille, octets) {
   const ids = new Set(
-    Array.from({ length: b.length >> 2 }, (_, i) => b.readUInt32LE(i * 4)).flatMap((v) =>
+    Array.from({ length: octets.length >> 2 }, (_, i) => octets.readUInt32LE(i * 4)).flatMap((v) =>
       (v >>> 10) & 0x3ff ? [v & 0x3ff] : [],
     ),
   );
@@ -57,13 +62,16 @@ function depuisSac(famille, b) {
 
 /** Jeux 3DS. null tant que la partie n'est pas chargée. */
 async function lire3ds(famille) {
-  const p = PLACES[famille];
-  if (p.badges) return bits((await rpc.lireMemoire(p.badges, 4)).subarray(0, 1));
-  if ((await rpc.lireMemoire(p.garde, 4)).readUInt32LE() !== p.sac) return null;
-  return depuisSac(famille, await rpc.lireMemoire(p.cristaux, POCHE * 4));
+  const place = PLACES[famille];
+  if (place.badges) return bits((await rpc.lireMemoire(place.badges, 4)).subarray(0, 1));
+  if ((await rpc.lireMemoire(place.garde, 4)).readUInt32LE() !== place.sac) return null;
+  return depuisSac(famille, await rpc.lireMemoire(place.cristaux, POCHE * 4));
 }
 
-/** Combien de boss de la liste sont battus d'après les badges. À Johto, les badges de Kanto viennent après la Ligue : ils ne comptent pas. */
+/**
+ * Combien de boss de la liste sont battus d'après les badges. À Johto, les badges de Kanto viennent
+ * après la Ligue : ils ne comptent pas.
+ */
 function bossBattus(famille, pris) {
   if (famille === "usum") {
     // Ultra-Necrozma ne donne rien : ceux d'après disent qu'il est battu.

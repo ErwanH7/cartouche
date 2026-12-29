@@ -9,55 +9,68 @@ const STYLES: Record<string, Graphismes> = {
   ameliore: { nettete: 4, filtre: "aucun", contours: 4 },
 };
 
+type Lissages = [Graphismes["filtre"], string][];
+const LISSAGES: Record<string, () => Lissages> = {
+  ds: () => [
+    ["aucun", t("Aucun")],
+    ["bicubique", t("Activé")],
+  ],
+  gba: () => [
+    ["aucun", t("Aucun")],
+    ["bicubique", t("Activé")],
+    ["xbrz", "xBR"],
+    ["mmpx", "MMPX"],
+  ],
+  "3ds": () => [
+    ["aucun", t("Aucun")],
+    ["anime4k", "Anime4K"],
+    ["bicubique", t("Bicubique")],
+    ["scaleforce", "ScaleForce"],
+    ["xbrz", "xBRZ"],
+    ["mmpx", "MMPX"],
+  ],
+};
+
 export const memeImage = (a: Graphismes, b: Graphismes) =>
   a.nettete === b.nettete && a.filtre === b.filtre && a.contours === b.contours;
 
 export function ReglagesImage({ jeu }: { jeu: Jeu }) {
-  const g = jeu.graphismes;
+  const graphismes = jeu.graphismes;
   const regler = (choix: Partial<Graphismes>) => agir("reglerGraphismes", jeu.cle, choix);
-  const style = Object.keys(STYLES).find((k) => memeImage(STYLES[k], g)) ?? "";
+  const style = Object.keys(STYLES).find((k) => memeImage(STYLES[k], graphismes)) ?? "";
+  const gba = jeu.console === "gba";
   return (
     <>
-      <Choix
-        nom={t("Style de l'image")}
-        valeur={style}
-        choix={[
-          ["origine", t("D'origine")],
-          ["milieu", t("Entre-deux")],
-          ["ameliore", t("Amélioré")],
-        ]}
-        changer={(v) => regler(STYLES[v])}
-      />
-      <Choix
-        nom={t("Résolution")}
-        valeur={g.nettete}
-        choix={[1, 2, 3, 4, 6, 8].map((n) => [n, `x${n}`] as [number, string])}
-        changer={(v) => regler({ nettete: v })}
-      />
+      {!gba && (
+        <>
+          <Choix
+            nom={t("Style de l'image")}
+            valeur={style}
+            choix={[
+              ["origine", t("D'origine")],
+              ["milieu", t("Entre-deux")],
+              ["ameliore", t("Amélioré")],
+            ]}
+            changer={(v) => regler(STYLES[v])}
+          />
+          <Choix
+            nom={t("Résolution")}
+            valeur={graphismes.nettete}
+            choix={[1, 2, 3, 4, 6, 8].map((n) => [n, `x${n}`] as [number, string])}
+            changer={(v) => regler({ nettete: v })}
+          />
+        </>
+      )}
       <Choix
         nom={t("Lissage")}
-        valeur={g.filtre}
-        choix={
-          jeu.console === "ds"
-            ? [
-                ["aucun", t("Aucun")],
-                ["bicubique", t("Activé")],
-              ]
-            : [
-                ["aucun", t("Aucun")],
-                ["anime4k", "Anime4K"],
-                ["bicubique", t("Bicubique")],
-                ["scaleforce", "ScaleForce"],
-                ["xbrz", "xBRZ"],
-                ["mmpx", "MMPX"],
-              ]
-        }
+        valeur={graphismes.filtre}
+        choix={(LISSAGES[jeu.console] ?? LISSAGES["3ds"])()}
         changer={(v) => regler({ filtre: v })}
       />
-      {jeu.console !== "ds" && (
+      {jeu.console === "3ds" && (
         <Choix
           nom={t("Contours lisses")}
-          valeur={g.contours}
+          valeur={graphismes.contours}
           choix={[
             [0, t("Non")],
             [2, "x2"],

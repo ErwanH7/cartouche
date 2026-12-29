@@ -12,3 +12,8 @@ export function planDs(
   fiche: boolean,
   inverse?: boolean,
 ): { ecrans: [Zone | null, Zone | null]; fiche: Zone | null };
+export function placer(
+  l: number,
+  h: number,
+  s: { console: string; disposition: string; fiche: boolean; inverse?: boolean },
+): { jeu?: Zone; ecrans?: [Zone | null, Zone | null]; fiche: Zone | null; trou?: boolean };

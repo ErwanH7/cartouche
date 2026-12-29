@@ -6,15 +6,15 @@
 
 1. Ouvre `Installer-Cartouche` et clique sur Installer. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée : clique sur « Informations complémentaires », puis « Exécuter quand même ».
 2. Lance Cartouche depuis le Bureau.
-3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
+3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS, mGBA pour la GBA) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
 
-Il te faut la copie d'un jeu que tu possèdes : un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
+Il te faut la copie d'un jeu que tu possèdes : un `.gba` pour la GBA, un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
 
 ## Ton dossier de jeux
 
 Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont seulement lus, jamais déplacés. À la fin, il montre ce qu'il a trouvé et pourquoi un fichier est refusé.
 
-- Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche, ou avec « Chercher maintenant » dans Options.
+- Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche et quand tu reviens sur sa fenêtre, ou avec « Chercher maintenant » dans Options.
 - Le jeu le plus joué est en premier. Pour les ranger autrement, tire une icône à la souris. « Le plus joué en premier », dans Options, rend l'ordre de départ.
 - Un jeu dont la ROM a disparu quitte le menu. Il revient avec ses runs quand la ROM revient, même rangée ailleurs dans le dossier.
 - Les jeux GBA, Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
@@ -64,7 +64,9 @@ IronMon est un défi très dur : presque tout est au hasard, les adversaires son
 
 **Statistiques.** Dans Sauvegardes, « Statistiques » montre tes tentatives, ton temps de jeu et tes morts.
 
-**Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Garder ce départ ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
+**Succès.** Le bouton « Succès » de l'accueil montre ceux du jeu choisi et ceux qui comptent tous les jeux. Ils se débloquent en jouant, en partie normale comme en randomisé, et restent même si tu supprimes la run. À la première ouverture, ton temps de jeu et tes runs déjà jouées comptent. Un badge gagné avant se débloque quand tu relances la partie ; une Ligue déjà terminée, non. Dans Options, « Succès » enlève le son ou les désactive. « Repartir de zéro », en bas de la page, efface ceux du jeu ou de tous les jeux : ensuite, seules tes nouvelles parties comptent.
+
+**Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Sauter l'intro ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
 
 La version suivante se prépare pendant que tu joues. Il faut 6 Go de mémoire libre ; sinon elle se crée au moment de relancer, en une dizaine de secondes.
 
@@ -102,7 +104,7 @@ Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 
 
 ## Les deux écrans
 
-F10 change leur disposition : un grand et un petit, côte à côte, l'un sur l'autre, ou un seul. F7 les inverse. Sur DS, clique dans l'écran du bas pour toucher.
+F10 change leur disposition : un grand et un petit, côte à côte, l'un sur l'autre, ou un seul. F7 les inverse. Sur DS, clique dans l'écran du bas pour toucher. La GBA n'a qu'un écran.
 
 ## Choisir l'image
 
@@ -113,7 +115,7 @@ Au départ, l'image est celle de la console. Chaque jeu a son propre réglage, d
 - **Lissage** : les visages, textes et décors dessinés. Ce sont les filtres d'Azahar ; ils peuvent rendre flous les petits dessins, comme la barre de PV.
 - **Contours lisses** : enlève les marches d'escalier autour des personnages.
 
-Sur DS, la résolution ne change que les décors en 3D, et le lissage est simplement activé ou non.
+Sur DS, la résolution ne change que les décors en 3D, et le lissage est simplement activé ou non. Sur GBA, il n'y a que le lissage : simple, xBR ou MMPX.
 
 En pleine partie, « Appliquer l'image » relance le jeu là où tu en étais, en quelques secondes.
 
@@ -151,7 +153,7 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 
 ## En jeu
 
-Échap met la partie en pause et ouvre le menu de Cartouche par-dessus : sauvegardes, nouvelle tentative, retour à l'accueil. « Paramètres » y règle le son, le volume, la vitesse, les écrans et la fiche sans quitter la partie. Échap encore pour reprendre.
+Échap met la partie en pause et ouvre le menu de Cartouche par-dessus : sauvegardes, vitesse, nouvelle tentative, retour à l'accueil. « Paramètres » y règle le son, le volume, les écrans et la fiche sans quitter la partie. Échap encore pour reprendre.
 
 | Action | Clavier | Manette (en tenant Select) |
 | --- | --- | --- |
@@ -175,7 +177,7 @@ Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Param�
 
 Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une touche dans Options, ou dans Paramètres pendant une partie.
 
-**Vitesse** : x1 à x5 sur 3DS. Sur DS, x1, x3 et x5 : melonDS ne garde que deux vitesses rapides. Si ton PC ne suit pas, le jeu va aussi vite qu'il peut.
+**Vitesse** : dans le menu Échap ou avec F6. x1 à x5 sur 3DS et GBA. Sur DS, x1, x3 et x5 : melonDS ne garde que deux vitesses rapides. Si ton PC ne suit pas, le jeu va aussi vite qu'il peut.
 
 **Fenêtré** : F11, ou « Affichage » dans Options. Cartouche retient ton choix, la taille et la place de la fenêtre.
 
@@ -194,6 +196,6 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
 - **Le jeu rame.** Remets « Style de l'image » sur « D'origine ».
-- **Le disque se remplit.** Une run pèse environ 500 Mo (moins sur DS). Les runs IronMon perdues ou remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
+- **Le disque se remplit.** Une run pèse environ 500 Mo (beaucoup moins sur DS et GBA). Les runs IronMon perdues ou remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
 Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.

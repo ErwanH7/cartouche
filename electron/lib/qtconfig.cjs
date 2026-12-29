@@ -33,13 +33,13 @@ const INERTES = {
 
 function commandes(mode, choix) {
   const t = touches.completer(choix);
-  const r = Object.entries(INERTES).map(([k, v]) => [k, `"${clavier(v)}"`]);
-  const c = t.clavier;
+  const lignes = Object.entries(INERTES).map(([k, v]) => [k, `"${clavier(v)}"`]);
+  const touchesClavier = t.clavier;
   if (mode === "manette") {
     const croix = t.deplacer === "croix";
     const gauche = stick(0, 1);
     const droit = stick(2, 3);
-    for (const [k, n] of Object.entries(t.manette)) r.push([k, `"${bouton(n)}"`]);
+    for (const [nom, n] of Object.entries(t.manette)) lignes.push([nom, `"${bouton(n)}"`]);
     // La croix sert à marcher : la croix de la console passe alors sur le stick gauche.
     if (croix)
       [
@@ -48,23 +48,42 @@ function commandes(mode, choix) {
         [0, "-"],
         [0, "+"],
       ].forEach((d, i) => {
-        r[r.findIndex(([k]) => k === touches.CROIX[i])][1] = `"${direction(...d)}"`;
+        lignes[lignes.findIndex(([k]) => k === touches.CROIX[i])][1] = `"${direction(...d)}"`;
       });
-    r.push(
+    lignes.push(
       ["circle_pad", croix ? quatre([12, 13, 14, 15].map(bouton)) : t.deplacer === "droit" ? droit : gauche],
       ["c_stick", t.deplacer === "droit" ? gauche : droit],
     );
   } else {
-    for (const [k, v] of Object.entries(c)) if (k.startsWith("button_")) r.push([k, `"${clavier(v)}"`]);
-    r.push(
+    for (const [k, v] of Object.entries(touchesClavier))
+      if (k.startsWith("button_")) lignes.push([k, `"${clavier(v)}"`]);
+    lignes.push(
       [
         "circle_pad",
-        quatre([c.pad_haut, c.pad_bas, c.pad_gauche, c.pad_droite].map(clavier), clavier(c.pad_lent)),
+        quatre(
+          [
+            touchesClavier.pad_haut,
+            touchesClavier.pad_bas,
+            touchesClavier.pad_gauche,
+            touchesClavier.pad_droite,
+          ].map(clavier),
+          clavier(touchesClavier.pad_lent),
+        ),
       ],
-      ["c_stick", quatre([c.c_haut, c.c_bas, c.c_gauche, c.c_droite].map(clavier))],
+      [
+        "c_stick",
+        quatre(
+          [touchesClavier.c_haut, touchesClavier.c_bas, touchesClavier.c_gauche, touchesClavier.c_droite].map(
+            clavier,
+          ),
+        ),
+      ],
     );
   }
-  return [...r.map(([k, v]) => ["Controls", `profiles\\1\\${k}`, v]), ["Controls", "profiles\\size", "1"]];
+  return [
+    ...lignes.map(([k, v]) => ["Controls", `profiles\\1\\${k}`, v]),
+    ["Controls", "profiles\\size", "1"],
+  ];
 }
 
 // Numéros des dispositions : enum LayoutOption d'Azahar.
@@ -125,7 +144,10 @@ const echappe = (s) =>
     )
     .join("\\");
 
-/** Volume du jeu (0 à 1) et nombre d'appuis sur la touche de volume d'Azahar pour y arriver depuis zéro : elle avance de 1 sous 6, de 2 sous 30, puis de 5. */
+/**
+ * Volume du jeu (0 à 1) et nombre d'appuis sur la touche de volume d'Azahar pour y arriver depuis zéro :
+ * elle avance de 1 sous 6, de 2 sous 30, puis de 5.
+ */
 const VOLUMES = { faible: [0.2, 13], moyen: [0.45, 21], fort: [1, 32] };
 // Numéros d'Azahar : enum TextureFilter et AntiAliasing (src/common/settings.h).
 const FILTRES = { aucun: 0, anime4k: 1, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 };
@@ -142,7 +164,7 @@ function imposes({
   contours = 0,
   langue = "fr",
 } = {}) {
-  const r = [
+  const valeurs = [
     // Volume à zéro au départ si le son est coupé : pas un bruit, même pendant le chargement.
     ["Audio", "volume", son && !process.env.CARTOUCHE_MUET ? String(VOLUMES[volume][0]) : "0"],
     // Vulkan : en plein écran, le rendu OpenGL d'Azahar décale l'image de 39 px sur carte AMD.
@@ -151,7 +173,8 @@ function imposes({
     ["Renderer", "resolution_factor", String(nettete)],
     ["Renderer", "texture_filter", String(FILTRES[filtre] ?? 0)],
     ["Renderer", "antialiasing", String(CONTOURS[contours] ?? 0)],
-    // Les effets se préparent en arrière-plan : sinon le jeu se fige jusqu'à 0,8 s à chaque nouvel effet, surtout au début d'un combat.
+    // Les effets se préparent en arrière-plan : sinon le jeu se fige jusqu'à 0,8 s à chaque nouvel
+    // effet, surtout au début d'un combat.
     ["Renderer", "async_shader_compilation", "true"],
     ["Renderer", "frame_limit", "100"],
     ["Renderer", "turbo_limit", "200"],
@@ -170,10 +193,10 @@ function imposes({
     ["UI", "firstStart", "false"],
     ["UI", "Paths\\language", langue === "fr" ? "fr_Latn_FR" : "en"],
   ];
-  const s = (n, v) => r.push(["UI", `Shortcuts\\Main%20Window\\${echappe(n)}\\KeySeq`, v]);
-  COUPES.forEach((n) => s(n, ""));
-  Object.entries(GARDES).forEach(([n, v]) => s(n, v));
-  return r;
+  const raccourci = (n, v) => valeurs.push(["UI", `Shortcuts\\Main%20Window\\${echappe(n)}\\KeySeq`, v]);
+  COUPES.forEach((n) => raccourci(n, ""));
+  Object.entries(GARDES).forEach(([n, v]) => raccourci(n, v));
+  return valeurs;
 }
 
 /** Réglages de départ, que l'utilisateur peut ensuite changer dans Azahar. */
@@ -188,24 +211,24 @@ function departs() {
 function appliquer(texte, valeurs) {
   const sections = new Map();
   let nom = "";
-  for (const l of texte.split(/\r?\n/)) {
-    const m = l.match(/^\[(.+)\]$/);
-    if (m) {
-      nom = m[1];
+  for (const ligne of texte.split(/\r?\n/)) {
+    const entete = ligne.match(/^\[(.+)\]$/);
+    if (entete) {
+      nom = entete[1];
       if (!sections.has(nom)) sections.set(nom, new Map());
       continue;
     }
-    const i = l.indexOf("=");
+    const i = ligne.indexOf("=");
     if (i > 0) {
       if (!sections.has(nom)) sections.set(nom, new Map());
-      sections.get(nom).set(l.slice(0, i), l.slice(i + 1));
+      sections.get(nom).set(ligne.slice(0, i), ligne.slice(i + 1));
     }
   }
-  for (const [s, k, v] of valeurs) {
-    if (!sections.has(s)) sections.set(s, new Map());
+  for (const [section, cle, valeur] of valeurs) {
+    if (!sections.has(section)) sections.set(section, new Map());
     // Sans « default=false », Azahar ignore la valeur et reprend la sienne.
-    if (!k.endsWith("\\size")) sections.get(s).set(`${k}\\default`, "false");
-    sections.get(s).set(k, v);
+    if (!cle.endsWith("\\size")) sections.get(section).set(`${cle}\\default`, "false");
+    sections.get(section).set(cle, valeur);
   }
   return (
     [...sections].map(([s, m]) => `[${s}]\n` + [...m].map(([k, v]) => `${k}=${v}`).join("\n")).join("\n\n") +

@@ -30,6 +30,17 @@ const outils = {
     racine: "",
     temoin: "melonDS.exe",
   },
+  mgba: {
+    nom: "mGBA",
+    version: "0.11.0",
+    licence: "MPL-2.0",
+    depot: "https://github.com/mgba-emu/mgba",
+    pour: "gba",
+    url: "https://github.com/mgba-emu/mgba/releases/download/0.11.0/mGBA-0.11.0-win64.7z",
+    sha256: "a8843824ae7bb27ad91f34319e4b7eda1968d3ced6b5ab00d744c20644db033a",
+    racine: "mGBA-0.11.0-win64",
+    temoin: "mGBA.exe",
+  },
   fvx: {
     nom: "UPR FVX",
     version: "1.6.3",
@@ -42,59 +53,59 @@ const outils = {
   },
 };
 
-for (const [id, o] of Object.entries(outils)) {
-  o.dossier = () => path.join(chemins.outils, `${id}-${o.version}`);
-  o.pret = () => fs.existsSync(path.join(o.dossier(), o.temoin));
+for (const [id, outil] of Object.entries(outils)) {
+  outil.dossier = () => path.join(chemins.outils, `${id}-${outil.version}`);
+  outil.pret = () => fs.existsSync(path.join(outil.dossier(), outil.temoin));
 }
 
-async function telecharger(o, zip, avance) {
+async function telecharger(outil, zip, avance) {
   let rep;
   try {
-    rep = await fetch(o.url);
+    rep = await fetch(outil.url);
   } catch {
-    throw new Souci(t`Impossible de télécharger ${o.nom}. Vérifie ta connexion Internet, puis réessaie.`);
+    throw new Souci(t`Impossible de télécharger ${outil.nom}. Vérifie ta connexion Internet, puis réessaie.`);
   }
   if (!rep.ok)
     throw new Souci(
-      t`GitHub a refusé le téléchargement de ${o.nom} (code ${rep.status}). Réessaie dans quelques minutes.`,
+      t`GitHub a refusé le téléchargement de ${outil.nom} (code ${rep.status}). Réessaie dans quelques minutes.`,
     );
   const total = Number(rep.headers.get("content-length")) || 0;
-  const h = crypto.createHash("sha256");
-  const fd = fs.openSync(zip, "w");
+  const empreinte = crypto.createHash("sha256");
+  const descripteur = fs.openSync(zip, "w");
   let recu = 0;
   try {
     for await (const bloc of rep.body) {
-      fs.writeSync(fd, bloc);
-      h.update(bloc);
+      fs.writeSync(descripteur, bloc);
+      empreinte.update(bloc);
       recu += bloc.length;
       avance(total ? recu / total : 0);
     }
   } catch {
-    throw new Souci(t`Le téléchargement de ${o.nom} s'est interrompu. Réessaie.`);
+    throw new Souci(t`Le téléchargement de ${outil.nom} s'est interrompu. Réessaie.`);
   } finally {
-    fs.closeSync(fd);
+    fs.closeSync(descripteur);
   }
-  if (h.digest("hex") !== o.sha256)
+  if (empreinte.digest("hex") !== outil.sha256)
     throw new Souci(
-      t`Le fichier reçu pour ${o.nom} n'est pas celui attendu. Il a été supprimé par sécurité.`,
+      t`Le fichier reçu pour ${outil.nom} n'est pas celui attendu. Il a été supprimé par sécurité.`,
     );
 }
 
-/** « console » : 3ds ou ds. Un émulateur n'est téléchargé que si un jeu en a besoin. */
+/** « console » : 3ds, ds ou gba. Un émulateur n'est téléchargé que si un jeu en a besoin. */
 const utile = (o, console_) => !o.pour || o.pour === console_;
 
 async function installer(avance, console_) {
-  for (const [id, o] of Object.entries(outils)) {
-    if (!utile(o, console_) || o.pret()) continue;
+  for (const [id, outil] of Object.entries(outils)) {
+    if (!utile(outil, console_) || outil.pret()) continue;
     fs.mkdirSync(chemins.outils, { recursive: true });
     const zip = path.join(chemins.outils, `${id}.zip`);
     const tmp = path.join(chemins.outils, `${id}.tmp`);
     try {
-      await telecharger(o, zip, (p) => avance({ texte: t`Téléchargement de ${o.nom}`, part: p }));
-      avance({ texte: t`Installation de ${o.nom}`, part: null });
+      await telecharger(outil, zip, (p) => avance({ texte: t`Téléchargement de ${outil.nom}`, part: p }));
+      avance({ texte: t`Installation de ${outil.nom}`, part: null });
       fs.rmSync(tmp, { recursive: true, force: true });
       fs.mkdirSync(tmp);
-      await new Promise((ok, non) =>
+      await new Promise((resoudre, non) =>
         execFile(
           path.join(process.env.SystemRoot, "System32", "tar.exe"),
           ["-xf", zip, "-C", tmp],
@@ -103,14 +114,14 @@ async function installer(avance, console_) {
             e
               ? non(
                   new Souci(
-                    t`Impossible d'extraire ${o.nom}. Vérifie qu'il reste de la place sur le disque.`,
+                    t`Impossible d'extraire ${outil.nom}. Vérifie qu'il reste de la place sur le disque.`,
                   ),
                 )
-              : ok(),
+              : resoudre(),
         ),
       );
-      fs.rmSync(o.dossier(), { recursive: true, force: true });
-      fs.renameSync(path.join(tmp, o.racine), o.dossier());
+      fs.rmSync(outil.dossier(), { recursive: true, force: true });
+      fs.renameSync(path.join(tmp, outil.racine), outil.dossier());
     } finally {
       fs.rmSync(zip, { force: true });
       fs.rmSync(tmp, { recursive: true, force: true });

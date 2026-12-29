@@ -1,4 +1,5 @@
-// Pilote d'Azahar, l'émulateur 3DS : par son interface de pilotage (rpc.cjs) et par des touches absentes des claviers.
+// Pilote d'Azahar, l'émulateur 3DS : par son interface de pilotage (rpc.cjs) et par des touches absentes
+// des claviers.
 const fs = require("fs");
 const path = require("path");
 const chemins = require("./chemins.cjs");
@@ -18,35 +19,40 @@ const confRun = (id) => path.join(runs.dossierUser(id), "config", "qt-config.ini
 const touche = (moi, vk, fois) => fenetre.touche(moi.proc.pid, vk, fois);
 
 /** Attend que le fichier d'état soit entièrement écrit : taille stable. */
-async function attendreFichier(f) {
+async function attendreFichier(fichier) {
   let taille = -1;
   for (let i = 0; i < 100; i++) {
     await attendre(200);
     try {
-      const st = fs.statSync(f);
-      if (st.size > 256 && st.size === taille) return true;
-      taille = st.size;
+      const infos = fs.statSync(fichier);
+      if (infos.size > 256 && infos.size === taille) return true;
+      taille = infos.size;
     } catch {}
   }
   return false;
 }
 
-/** Azahar pose un témoin pendant qu'il charge les shaders gardés d'un jeu, et l'efface après. S'il est resté, le chargement a été coupé : Azahar bloquerait le jeu sur un message. On efface alors les shaders de ce jeu, il les refait en jouant. */
+/**
+ * Azahar pose un témoin pendant qu'il charge les shaders gardés d'un jeu, et l'efface après. S'il est
+ * resté, le chargement a été coupé : Azahar bloquerait le jeu sur un message. On efface alors les
+ * shaders de ce jeu, il les refait en jouant.
+ */
 function reparerShaders(dossier, titre) {
   const vulkan = path.join(dossier, "vulkan");
   const pipeline = path.join(vulkan, "pipeline");
   const debut = titre.toLowerCase();
   const temoin = path.join(pipeline, `${titre}-loading.flag`);
   if (!fs.existsSync(temoin)) return false;
-  for (const d of [path.join(vulkan, "transferable"), pipeline])
-    for (const f of fs.existsSync(d) ? fs.readdirSync(d) : [])
-      if (f.toLowerCase().startsWith(debut)) fs.rmSync(path.join(d, f), { force: true });
+  for (const cache of [path.join(vulkan, "transferable"), pipeline])
+    for (const f of fs.existsSync(cache) ? fs.readdirSync(cache) : [])
+      if (f.toLowerCase().startsWith(debut)) fs.rmSync(path.join(cache, f), { force: true });
   return true;
 }
 
 module.exports = {
   reparerShaders,
   nom: "Azahar",
+  console: "3ds",
   vitesses: [1, 2, 3, 4, 5],
   exe: "azahar.exe",
   dossier: () => outils.azahar.dossier(),
@@ -54,7 +60,8 @@ module.exports = {
   attendreFichier,
   preparer(run, rom, { son = true, volume = "moyen", ...choix }) {
     const cible = runs.dossierUser(run.id);
-    // Les shaders compilés ne dépendent pas de la run : les partager évite des saccades à chaque nouvelle run.
+    // Les shaders compilés ne dépendent pas de la run : les partager évite des saccades à chaque
+    // nouvelle run.
     const shaders = path.join(cible, "shaders");
     const communs = path.join(chemins.commun, "shaders");
     fs.mkdirSync(communs, { recursive: true });
@@ -64,7 +71,8 @@ module.exports = {
     qt.preparer(confRun(run.id), modele(), { son, volume, ...choix });
     // Avant la 1.7.0, une option ajoutait ici un code de Super Bonbons.
     fs.rmSync(path.join(cible, "cheats", `${run.titre}.txt`), { force: true });
-    // Lancé pour la manette, Azahar la lit seul, avec toute la finesse du stick. Lancé pour le clavier, il l'ignore : la page la lui transmet.
+    // Lancé pour la manette, Azahar la lit seul, avec toute la finesse du stick. Lancé pour le clavier,
+    // il l'ignore : la page la lui transmet.
     const relais = choix.commandes !== "manette";
     const { clavier } = touches.completer(choix.touches);
     return {
@@ -82,7 +90,6 @@ module.exports = {
     const h = fenetre.principale(moi.proc.pid);
     return h && [h];
   },
-  /** null si l'émulation ne tourne pas encore. */
   async mesures() {
     const m = await rpc.mesures();
     return m && { marche: m.fpsSysteme > 0 };
@@ -105,7 +112,10 @@ module.exports = {
       touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
     }
   },
-  /** Azahar ne sait que monter ou baisser d'un cran : on redescend à zéro, puis on remonte au volume voulu. */
+  /**
+   * Azahar ne sait que monter ou baisser d'un cran : on redescend à zéro, puis on remonte au volume
+   * voulu.
+   */
   volume(moi) {
     if (moi.volumeNul) return; // il sera réglé quand le son reviendra
     if (moi.muet) {
@@ -116,12 +126,12 @@ module.exports = {
     touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
   },
   /** x1 = vitesse normale. Au-delà, le Turbo d'Azahar, parti de 200 % et réglé par crans de 5 %. */
-  vitesse(moi, v) {
-    if (v === 1) return touche(moi, fenetre.F20);
+  vitesse(moi, vitesse) {
+    if (vitesse === 1) return touche(moi, fenetre.F20);
     touche(moi, fenetre.F19);
-    const crans = (v * 100 - moi.turbo) / 5;
+    const crans = (vitesse * 100 - moi.turbo) / 5;
     if (crans) touche(moi, crans > 0 ? fenetre.F21 : fenetre.F22, Math.abs(crans));
-    moi.turbo = v * 100;
+    moi.turbo = vitesse * 100;
   },
   disposition: (moi) => touche(moi, fenetre.F23),
   inverser: (moi) => touche(moi, fenetre.F7),

@@ -1,6 +1,7 @@
-// Touches du jeu : liste, valeurs de départ, noms et règles. Partagé avec l'interface, sans dépendance à Node.
+// Touches du jeu : liste, valeurs de départ, noms et règles. Partagé avec l'interface, sans dépendance à
+// Node.
 // Clavier : numéros de touches de Qt. Une lettre vaut son caractère majuscule, comme dans Azahar.
-const ch = (c) => c.charCodeAt(0);
+const lettre = (c) => c.charCodeAt(0);
 
 const SPECIALES = {
   ArrowUp: [16777235, "Flèche haut"],
@@ -25,13 +26,16 @@ const SPECIALES = {
 const NOMS = new Map(Object.values(SPECIALES));
 const nomClavier = (code) => NOMS.get(code) ?? String.fromCharCode(code);
 
-/** Numéro Qt d'un appui, ou null si la touche ne peut pas servir au jeu (F1 à F12, Échap, Tab, Alt, Windows, accents seuls). */
+/**
+ * Numéro Qt d'un appui, ou null si la touche ne peut pas servir au jeu (F1 à F12, Échap, Tab, Alt,
+ * Windows, accents seuls).
+ */
 function codeClavier({ key, code }) {
   if (key === "Enter" && code === "NumpadEnter") return SPECIALES.NumpadEnter[0];
   if (Object.hasOwn(SPECIALES, key)) return SPECIALES[key][0];
   if (key.length !== 1) return null;
   const m = key.toUpperCase();
-  return m.length === 1 && ch(m) < 256 ? ch(m) : null;
+  return m.length === 1 && lettre(m) < 256 ? lettre(m) : null;
 }
 
 // Manette : boutons de la disposition « standard » du navigateur, par position.
@@ -90,14 +94,14 @@ const GROUPES = [
   {
     nom: "Boutons",
     touches: [
-      ["button_a", "A", ch("D"), 1],
-      ["button_b", "B", ch("S"), 0],
-      ["button_x", "X", ch("Z"), 3],
-      ["button_y", "Y", ch("Q"), 2],
-      ["button_l", "L", ch("A"), 4],
-      ["button_r", "R", ch("E"), 5],
-      ["button_zl", "ZL", ch("W"), 6],
-      ["button_zr", "ZR", ch("C"), 7],
+      ["button_a", "A", lettre("D"), 1],
+      ["button_b", "B", lettre("S"), 0],
+      ["button_x", "X", lettre("Z"), 3],
+      ["button_y", "Y", lettre("Q"), 2],
+      ["button_l", "L", lettre("A"), 4],
+      ["button_r", "R", lettre("E"), 5],
+      ["button_zl", "ZL", lettre("W"), 6],
+      ["button_zr", "ZR", lettre("C"), 7],
       ["button_start", "Start", 16777220, 9],
       ["button_select", "Select", 16777219, 8],
     ],
@@ -106,20 +110,20 @@ const GROUPES = [
     nom: "Croix",
     croix: true,
     touches: [
-      ["button_up", "Haut", ch("I"), 12],
-      ["button_down", "Bas", ch("K"), 13],
-      ["button_left", "Gauche", ch("J"), 14],
-      ["button_right", "Droite", ch("L"), 15],
+      ["button_up", "Haut", lettre("I"), 12],
+      ["button_down", "Bas", lettre("K"), 13],
+      ["button_left", "Gauche", lettre("J"), 14],
+      ["button_right", "Droite", lettre("L"), 15],
     ],
   },
   {
     nom: "Petit stick C",
     clavierSeul: true,
     touches: [
-      ["c_haut", "Haut", ch("T")],
-      ["c_bas", "Bas", ch("G")],
-      ["c_gauche", "Gauche", ch("F")],
-      ["c_droite", "Droite", ch("H")],
+      ["c_haut", "Haut", lettre("T")],
+      ["c_bas", "Bas", lettre("G")],
+      ["c_gauche", "Gauche", lettre("F")],
+      ["c_droite", "Droite", lettre("H")],
     ],
   },
 ];
@@ -141,42 +145,48 @@ const DEPART = {
 const permise = (mode, v) =>
   Number.isInteger(v) && (mode === "manette" ? v >= 0 && v < 16 : NOMS.has(v) || (v > 32 && v < 256));
 
-/** Donne une touche à une action. Si elle servait déjà, les deux actions échangent : aucune ne reste sans touche. */
-function changer(carte, id, v) {
-  const autre = Object.keys(carte).find((k) => k !== id && carte[k] === v);
-  return { ...carte, [id]: v, ...(autre ? { [autre]: carte[id] } : {}) };
+/**
+ * Donne une touche à une action. Si elle servait déjà, les deux actions échangent : aucune ne reste sans
+ * touche.
+ */
+function changer(carte, id, valeur) {
+  const autre = Object.keys(carte).find((k) => k !== id && carte[k] === valeur);
+  return { ...carte, [id]: valeur, ...(autre ? { [autre]: carte[id] } : {}) };
 }
 
 /** La croix sert à marcher : ses quatre directions ne peuvent plus servir de boutons. */
 const CROIX = ["button_up", "button_down", "button_left", "button_right"];
 
-function deplacerAvec(t, v) {
+function deplacerAvec(t, valeur) {
   return {
     ...t,
-    deplacer: v,
-    manette: v === "croix" ? CROIX.reduce((m, id, i) => changer(m, id, 12 + i), t.manette) : t.manette,
+    deplacer: valeur,
+    manette: valeur === "croix" ? CROIX.reduce((m, id, i) => changer(m, id, 12 + i), t.manette) : t.manette,
   };
 }
 
 /** Reprend ce qui est lisible, le reste revient aux touches de départ. */
 function completer(t) {
-  const un = (mode) => {
-    const d = DEPART[mode];
-    const m = Object.fromEntries(
-      Object.keys(d).map((k) => [k, permise(mode, t?.[mode]?.[k]) ? t[mode][k] : d[k]]),
+  const parAppareil = (mode) => {
+    const depart = DEPART[mode];
+    const manette = Object.fromEntries(
+      Object.keys(depart).map((k) => [k, permise(mode, t?.[mode]?.[k]) ? t[mode][k] : depart[k]]),
     );
-    return new Set(Object.values(m)).size === Object.keys(m).length ? m : d;
+    return new Set(Object.values(manette)).size === Object.keys(manette).length ? manette : depart;
   };
-  const r = {
-    clavier: un("clavier"),
-    manette: un("manette"),
+  const lu = {
+    clavier: parAppareil("clavier"),
+    manette: parAppareil("manette"),
     deplacer: DEPLACER.some(([v]) => v === t?.deplacer) ? t.deplacer : "gauche",
   };
-  return r.deplacer === "croix" ? deplacerAvec(r, "croix") : r;
+  return lu.deplacer === "croix" ? deplacerAvec(lu, "croix") : lu;
 }
 
-/** Les touches d'une DS : son nom dans melonDS, la touche du clavier et le bouton de manette réglés ici. Leur rang est leur bit dans le masque envoyé au jeu. */
-const DS = [
+/**
+ * Les touches d'une DS : son nom dans melonDS, la touche du clavier et le bouton de manette réglés ici.
+ * Leur rang est leur bit dans le masque envoyé au jeu.
+ */
+const BOUTONS_DS = [
   ["A", "button_a"],
   ["B", "button_b"],
   ["X", "button_x"],
@@ -193,26 +203,25 @@ const DS = [
 
 /** Ce que la manette tient appuyé, pour la DS. La croix et le stick choisi marchent tous les deux. */
 function masqueDs(appuis, axes, { manette, deplacer }) {
-  const d = deplacer === "droit" ? 2 : 0;
-  const x = axes[d] ?? 0;
-  const y = axes[d + 1] ?? 0;
+  const premierAxe = deplacer === "droit" ? 2 : 0;
+  const x = axes[premierAxe] ?? 0;
+  const y = axes[premierAxe + 1] ?? 0;
   const stick = { Up: y < -0.5, Down: y > 0.5, Left: x < -0.5, Right: x > 0.5 };
-  return DS.reduce((m, t, i) => (appuis[manette[t.manette]] || stick[t.nom] ? m | (1 << i) : m), 0);
+  return BOUTONS_DS.reduce((m, t, i) => (appuis[manette[t.manette]] || stick[t.nom] ? m | (1 << i) : m), 0);
 }
 
-/** Les touches d'une 3DS, dans l'ordre du masque envoyé au jeu. */
 const TOUTES_3DS = GROUPES.flatMap((g) => g.touches.map(([id]) => id)).filter((id) => id !== "pad_lent");
 
 /** Ce que la manette tient appuyé, pour une 3DS lancée au clavier. Mêmes rôles que dans qtconfig.cjs. */
 function masque3ds(appuis, axes, { manette, deplacer }) {
   const tenues = new Set(Object.keys(manette).filter((id) => appuis[manette[id]]));
-  const stick = (d, noms) => {
-    const x = axes[d] ?? 0;
-    const y = axes[d + 1] ?? 0;
+  const stick = (direction, noms) => {
+    const x = axes[direction] ?? 0;
+    const y = axes[direction + 1] ?? 0;
     [y < -0.5, y > 0.5, x < -0.5, x > 0.5].forEach((oui, i) => oui && tenues.add(noms[i]));
   };
   const pad = ["pad_haut", "pad_bas", "pad_gauche", "pad_droite"];
-  const c = ["c_haut", "c_bas", "c_gauche", "c_droite"];
+  const camera = ["c_haut", "c_bas", "c_gauche", "c_droite"];
   if (deplacer === "croix") {
     CROIX.forEach((id, i) => {
       tenues.delete(id);
@@ -220,15 +229,14 @@ function masque3ds(appuis, axes, { manette, deplacer }) {
     });
     stick(0, CROIX);
   } else stick(deplacer === "droit" ? 2 : 0, pad);
-  stick(deplacer === "droit" ? 0 : 2, c);
+  stick(deplacer === "droit" ? 0 : 2, camera);
   return TOUTES_3DS.reduce((m, id, i) => (tenues.has(id) ? m | (1 << i) : m), 0);
 }
 
-/** Ces touches n'existent pas sur DS. */
 const SEUL_3DS = ["button_zl", "button_zr", "pad_lent"];
 
 module.exports = {
-  DS,
+  DS: BOUTONS_DS,
   masqueDs,
   TOUTES_3DS,
   masque3ds,

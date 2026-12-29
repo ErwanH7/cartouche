@@ -1,4 +1,5 @@
-// Une seule navigation pour le clavier, la manette et la souris : on déplace le focus vers l'élément le plus proche dans la direction voulue.
+// Une seule navigation pour le clavier, la manette et la souris : on déplace le focus vers l'élément le
+// plus proche dans la direction voulue.
 import { son } from "./sons";
 import {
   boutonsMenu,
@@ -20,7 +21,7 @@ const couche = (): ParentNode =>
   document;
 
 const cibles = () =>
-  [...couche().querySelectorAll<HTMLElement>("button:not(:disabled), input, select")].filter(
+  [...couche().querySelectorAll<HTMLElement>("button:not(:disabled), input, select, [data-parcours]")].filter(
     (e) => e.getClientRects().length > 0 && !e.closest("[inert]"),
   );
 
@@ -29,44 +30,49 @@ export function premier() {
   (couche().querySelector<HTMLElement>("[data-premier]:not(:disabled)") ?? l[0])?.focus();
 }
 
-export function bouger(s: Sens) {
-  const a = document.activeElement as HTMLElement | null;
-  const l = cibles();
-  if (!a || !l.includes(a)) return premier();
-  if (a instanceof HTMLInputElement && a.type === "range" && (s === "gauche" || s === "droite")) {
-    s === "droite" ? a.stepUp() : a.stepDown();
-    a.dispatchEvent(new Event("input", { bubbles: true }));
+export function bouger(sens: Sens) {
+  const actif = document.activeElement as HTMLElement | null;
+  const toutes = cibles();
+  if (!actif || !toutes.includes(actif)) return premier();
+  if (
+    actif instanceof HTMLInputElement &&
+    actif.type === "range" &&
+    (sens === "gauche" || sens === "droite")
+  ) {
+    sens === "droite" ? actif.stepUp() : actif.stepDown();
+    actif.dispatchEvent(new Event("input", { bubbles: true }));
     return son("bouge");
   }
-  const r = a.getBoundingClientRect();
-  const x = r.x + r.width / 2;
-  const y = r.y + r.height / 2;
-  const h = s === "gauche" || s === "droite";
+  const cadre = actif.getBoundingClientRect();
+  const x = cadre.x + cadre.width / 2;
+  const y = cadre.y + cadre.height / 2;
+  const horizontal = sens === "gauche" || sens === "droite";
   let mieux: HTMLElement | null = null;
   let note = Infinity;
-  for (const e of l) {
-    if (e === a) continue;
-    const b = e.getBoundingClientRect();
-    const dx = b.x + b.width / 2 - x;
-    const dy = b.y + b.height / 2 - y;
+  for (const cible of toutes) {
+    if (cible === actif) continue;
+    const autre = cible.getBoundingClientRect();
+    const dx = autre.x + autre.width / 2 - x;
+    const dy = autre.y + autre.height / 2 - y;
     const devant =
-      s === "droite"
-        ? b.left - r.right
-        : s === "gauche"
-          ? r.left - b.right
-          : s === "bas"
-            ? b.top - r.bottom
-            : r.top - b.bottom;
-    if (devant < -4 || (h ? (s === "droite" ? dx : -dx) : s === "bas" ? dy : -dy) <= 0) continue;
+      sens === "droite"
+        ? autre.left - cadre.right
+        : sens === "gauche"
+          ? cadre.left - autre.right
+          : sens === "bas"
+            ? autre.top - cadre.bottom
+            : cadre.top - autre.bottom;
+    if (devant < -4 || (horizontal ? (sens === "droite" ? dx : -dx) : sens === "bas" ? dy : -dy) <= 0)
+      continue;
     // Écart hors de l'axe : nul si les deux éléments se recouvrent sur l'autre axe.
-    const ecart = h
-      ? Math.max(0, b.top - r.bottom, r.top - b.bottom)
-      : Math.max(0, b.left - r.right, r.left - b.right);
-    if (h && ecart > 30) continue;
-    const n = Math.max(0, devant) + ecart * 3 + (h ? Math.abs(dy) * 0.4 : Math.abs(dx) * 0.15);
-    if (n < note) {
-      note = n;
-      mieux = e;
+    const ecart = horizontal
+      ? Math.max(0, autre.top - cadre.bottom, cadre.top - autre.bottom)
+      : Math.max(0, autre.left - cadre.right, cadre.left - autre.right);
+    if (horizontal && ecart > 30) continue;
+    const score = Math.max(0, devant) + ecart * 3 + (horizontal ? Math.abs(dy) * 0.4 : Math.abs(dx) * 0.15);
+    if (score < note) {
+      note = score;
+      mieux = cible;
     }
   }
   if (mieux) {
@@ -86,29 +92,35 @@ const marquee = (nom: string) =>
 function tourner(pas: 1 | -1) {
   const groupe = marquee("pages");
   if (groupe) {
-    const l = [...groupe.querySelectorAll<HTMLElement>("button:not(:disabled)")];
-    const ici = l.findIndex((b) => b.ariaCurrent === "true" || b.ariaChecked === "true");
-    const b = l[(ici + pas + l.length) % l.length];
-    if (groupe.contains(document.activeElement)) b.focus();
-    return b.click();
+    const boutons = [...groupe.querySelectorAll<HTMLElement>("button:not(:disabled)")];
+    const ici = boutons.findIndex((b) => b.ariaCurrent === "true" || b.ariaChecked === "true");
+    const bouton = boutons[(ici + pas + boutons.length) % boutons.length];
+    if (groupe.contains(document.activeElement)) bouton.focus();
+    return bouton.click();
   }
   const titres = rubriques();
-  const a = document.activeElement;
+  const actif = document.activeElement;
   const avant = (e: Element, f: Element) =>
     !!(e.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
-  const ici = a ? titres.filter((h) => avant(h, a)).length - 1 : -1;
-  const l = cibles();
-  const n = Math.max(-1, Math.min(titres.length - 1, ici + pas));
-  const but = n < 0 ? l[0] : l.find((e) => avant(titres[n], e));
+  const ici = actif ? titres.filter((h) => avant(h, actif)).length - 1 : -1;
+  const toutes = cibles();
+  const rang = Math.max(-1, Math.min(titres.length - 1, ici + pas));
+  const but = rang < 0 ? toutes[0] : toutes.find((e) => avant(titres[rang], e));
   if (!but) return;
   but.focus({ preventScroll: true });
-  (n < 0 ? document.querySelector("h1") : titres[n])?.scrollIntoView({ block: "start", behavior: "smooth" });
+  (rang < 0 ? document.querySelector("h1") : titres[rang])?.scrollIntoView({
+    block: "start",
+    behavior: "smooth",
+  });
   son("bouge");
 }
 
 const rubriques = () => (marquee("rubriques") ? [...couche().querySelectorAll("h2")] : []);
 
-/** Une ligne de la barre du bas. « boutons » : à la manette ; « touches » : au clavier, d'après leur place. */
+/**
+ * Une ligne de la barre du bas. « boutons » : à la manette ; « touches » : au clavier, d'après leur
+ * place.
+ */
 export type Aide = { boutons: number[]; touches: string[]; texte: string; faire: () => void };
 
 const PRECEDENT = "KeyQ";
@@ -119,11 +131,11 @@ const DEPART = "KeyF";
 /** Ce que les touches font sur l'écran affiché. */
 export function aides(): Aide[] {
   if (!cibles().length || document.querySelector(".attente-touche")) return [];
-  const { valider: v, retour: r } = boutonsMenu(marque);
+  const { valider: boutonValider, retour: boutonRetour } = boutonsMenu(marque);
   const pages = marquee("pages")?.dataset.pages ?? (rubriques().length > 1 ? t("Rubrique") : "");
   const y = marquee("y");
   const depart = marquee("start");
-  const l: (Aide | false)[] = [
+  const aides: (Aide | false)[] = [
     !!pages && {
       boutons: [4, 5],
       touches: [PRECEDENT, SUIVANT],
@@ -138,15 +150,15 @@ export function aides(): Aide[] {
       faire: () => depart.click(),
     },
     { boutons: [2], touches: ["F3"], texte: t("Son"), faire: () => sonner() },
-    { boutons: [v], touches: ["Enter"], texte: t("Valider"), faire: valider },
+    { boutons: [boutonValider], touches: ["Enter"], texte: t("Valider"), faire: valider },
     !!couche().querySelector("[data-retour]") && {
-      boutons: [r],
+      boutons: [boutonRetour],
       touches: ["Escape"],
       texte: t("Retour"),
       faire: retour,
     },
   ];
-  return l.filter((x) => !!x);
+  return aides.filter((x) => !!x);
 }
 
 let sonner = () => {};
@@ -198,7 +210,7 @@ export function attendreBouton(f: (n: number) => void) {
 }
 
 /** « enJeu » : le menu ne réagit plus, seules les combinaisons Select + bouton sont lues. */
-export function brancherNavigation(o: {
+export function brancherNavigation(options: {
   enJeu: () => boolean;
   /** Les touches réglées et la console, quand c'est à la page de transmettre la manette au jeu. */
   relais: () => { touches: Touches; ds: boolean } | null;
@@ -212,33 +224,39 @@ export function brancherNavigation(o: {
   surEntree: (genre: "clavier" | "manette" | "souris") => void;
   basculerSon: () => void;
 }) {
-  sonner = o.basculerSon;
-  addEventListener("keydown", (e) => {
-    o.surEntree("clavier");
-    if (e.key === "F3") {
-      e.preventDefault();
-      return o.basculerSon();
+  sonner = options.basculerSon;
+  addEventListener("keydown", (evenement) => {
+    options.surEntree("clavier");
+    if (evenement.key === "F3") {
+      evenement.preventDefault();
+      return options.basculerSon();
     }
-    if (e.key === "Enter" && e.target instanceof HTMLInputElement && e.target.type !== "text") return;
-    const saisie = e.target instanceof HTMLInputElement && e.target.type === "text";
     if (
-      e.target instanceof HTMLSelectElement ||
-      (saisie && (e.key === "ArrowLeft" || e.key === "ArrowRight"))
+      evenement.key === "Enter" &&
+      evenement.target instanceof HTMLInputElement &&
+      evenement.target.type !== "text"
     )
       return;
-    if (TOUCHES[e.key]) {
-      e.preventDefault();
-      TOUCHES[e.key]();
+    const saisie = evenement.target instanceof HTMLInputElement && evenement.target.type === "text";
+    if (
+      evenement.target instanceof HTMLSelectElement ||
+      (saisie && (evenement.key === "ArrowLeft" || evenement.key === "ArrowRight"))
+    )
+      return;
+    if (TOUCHES[evenement.key]) {
+      evenement.preventDefault();
+      TOUCHES[evenement.key]();
       return;
     }
-    if (saisie || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === PRECEDENT) tourner(-1);
-    if (e.code === SUIVANT) tourner(1);
-    if (e.code === PLUS) marquee("y")?.click();
-    if (e.code === DEPART) marquee("start")?.click();
+    if (saisie || evenement.repeat || evenement.ctrlKey || evenement.altKey || evenement.metaKey) return;
+    if (evenement.code === PRECEDENT) tourner(-1);
+    if (evenement.code === SUIVANT) tourner(1);
+    if (evenement.code === PLUS) marquee("y")?.click();
+    if (evenement.code === DEPART) marquee("start")?.click();
   });
-  addEventListener("pointermove", () => o.surEntree("souris"));
-  // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select, 9 Start.
+  addEventListener("pointermove", () => options.surEntree("souris"));
+  // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select,
+  // 9 Start.
   let avant: boolean[] = [];
   let repete = 0;
   let sensVu = "";
@@ -246,43 +264,49 @@ export function brancherNavigation(o: {
   let tenus = 0;
   let combine = false;
   let relache = 0;
-  /** Pour la DS, et une 3DS lancée au clavier, c'est la page qui transmet la manette. Select sert aux raccourcis : il ne part vers le jeu que relâché seul. */
-  const tenir = (b: boolean[], axes: readonly number[]) => {
-    const c = o.enJeu() ? o.relais() : null;
-    const masque = c?.ds ? masqueDs : masque3ds;
+  /**
+   * Pour la DS, et une 3DS lancée au clavier, c'est la page qui transmet la manette. Select sert aux
+   * raccourcis : il ne part vers le jeu que relâché seul.
+   */
+  const tenir = (boutons: boolean[], axes: readonly number[]) => {
+    const relais = options.enJeu() ? options.relais() : null;
+    const masque = relais?.ds ? masqueDs : masque3ds;
     const t = performance.now();
-    let m = 0;
-    if (c) {
-      if (b[8]) {
+    let appuis = 0;
+    if (relais) {
+      if (boutons[8]) {
         if (!avant[8]) combine = false;
-        if (b.some((x, i) => x && i !== 8)) combine = true;
+        if (boutons.some((x, i) => x && i !== 8)) combine = true;
       } else {
         if (avant[8] && !combine) relache = t + 110;
-        m =
-          masque(b, axes, c.touches) |
+        appuis =
+          masque(boutons, axes, relais.touches) |
           (t < relache
             ? masque(
-                b.map((_, i) => i === 8),
+                boutons.map((_, i) => i === 8),
                 [],
-                c.touches,
+                relais.touches,
               )
             : 0);
       }
     }
-    if (m !== tenus) {
-      tenus = m;
-      o.tenir(m);
+    if (appuis !== tenus) {
+      tenus = appuis;
+      options.tenir(appuis);
     }
   };
   let xbox: ManetteXbox | null = null;
   let utilisee = false;
-  /** Les manettes Xbox viennent de Windows, les autres du navigateur. S'il y en a plusieurs, celle qui sert l'emporte. */
+  /**
+   * Les manettes Xbox viennent de Windows, les autres du navigateur. S'il y en a plusieurs, celle qui
+   * sert l'emporte.
+   */
   const choisir = () => {
-    const l = navigator
+    const branchees = navigator
       .getGamepads()
       .filter((x) => x?.connected && x.mapping === "standard" && !(xbox && /xinput/i.test(x.id)))
       .map((x) => ({ id: x!.id, boutons: x!.buttons.map((y) => y.pressed), axes: x!.axes }));
-    const toutes = xbox ? [{ id: "Xbox", ...xbox }, ...l] : l;
+    const toutes = xbox ? [{ id: "Xbox", ...xbox }, ...branchees] : branchees;
     return (
       toutes.find((x) => x.boutons.includes(true)) ??
       toutes.find((x) => x.id === present) ??
@@ -291,76 +315,82 @@ export function brancherNavigation(o: {
     );
   };
   const lire = () => {
-    const g = choisir();
-    if ((g?.id ?? null) !== present) {
-      present = g?.id ?? null;
-      presente = !!g;
-      if (g) marque = marqueManette(g.id);
-      else if (utilisee) o.servie((utilisee = false));
-      o.surManette(present);
+    const manette = choisir();
+    if ((manette?.id ?? null) !== present) {
+      present = manette?.id ?? null;
+      presente = !!manette;
+      if (manette) marque = marqueManette(manette.id);
+      else if (utilisee) options.servie((utilisee = false));
+      options.surManette(present);
     }
-    if (!g) {
+    if (!manette) {
       if (tenus) {
         tenus = 0;
-        o.tenir(0);
+        options.tenir(0);
       }
       avant = [];
       return;
     }
-    const b = g.boutons;
-    if (!utilisee && (b.includes(true) || g.axes.some((v) => Math.abs(v) > 0.5))) o.servie((utilisee = true));
-    const neuf = (i: number) => b[i] && !avant[i];
+    const boutons = manette.boutons;
+    if (!utilisee && (boutons.includes(true) || manette.axes.some((v) => Math.abs(v) > 0.5)))
+      options.servie((utilisee = true));
+    const neuf = (i: number) => boutons[i] && !avant[i];
     const t = performance.now();
-    if (b.some((x, i) => x && !avant[i])) o.surEntree("manette");
-    tenir(b, g.axes);
+    if (boutons.some((x, i) => x && !avant[i])) options.surEntree("manette");
+    tenir(boutons, manette.axes);
     if (attend) {
-      const n = b.findIndex((_, i) => neuf(i));
-      avant = b;
-      if (n >= 0) attend(n);
+      const bouton = boutons.findIndex((_, i) => neuf(i));
+      avant = boutons;
+      if (bouton >= 0) attend(bouton);
       return;
     }
-    if (o.enJeu()) {
-      if (b[8])
-        for (const [n, i] of Object.entries(o.combinaisons())) if (i !== null && neuf(i)) o.raccourci(n);
+    if (options.enJeu()) {
+      if (boutons[8])
+        for (const [n, i] of Object.entries(options.combinaisons()))
+          if (i !== null && neuf(i)) options.raccourci(n);
     } else if (document.hasFocus()) {
-      const [x, y] = g.axes;
-      const s =
-        b[12] || y < -0.55
+      const [x, y] = manette.axes;
+      const sens =
+        boutons[12] || y < -0.55
           ? "haut"
-          : b[13] || y > 0.55
+          : boutons[13] || y > 0.55
             ? "bas"
-            : b[14] || x < -0.55
+            : boutons[14] || x < -0.55
               ? "gauche"
-              : b[15] || x > 0.55
+              : boutons[15] || x > 0.55
                 ? "droite"
                 : "";
-      if (s && (s !== sensVu || t > repete)) {
-        repete = t + (s !== sensVu ? 380 : 110);
-        o.surEntree("manette");
-        bouger(s as Sens);
+      if (sens && (sens !== sensVu || t > repete)) {
+        repete = t + (sens !== sensVu ? 380 : 110);
+        options.surEntree("manette");
+        bouger(sens as Sens);
       }
-      sensVu = s;
+      sensVu = sens;
       const menu = boutonsMenu(marque);
       if (neuf(menu.valider)) valider();
       if (neuf(menu.retour)) retour();
-      if (neuf(2)) o.basculerSon();
+      if (neuf(2)) options.basculerSon();
       if (neuf(3)) marquee("y")?.click();
       if (neuf(4)) tourner(-1);
       if (neuf(5)) tourner(1);
       if (neuf(9)) marquee("start")?.click();
     }
-    avant = b;
+    avant = boutons;
   };
-  // Sans manette, un regard par seconde suffit. Avec, on lit vite seulement quand quelqu'un peut s'en servir.
+  // Sans manette, un regard par seconde suffit. Avec, on lit vite seulement quand quelqu'un peut s'en
+  // servir.
   const boucle = () => {
     lire();
-    setTimeout(boucle, !presente ? 1000 : o.enJeu() ? (o.relais() ? 8 : 33) : document.hasFocus() ? 16 : 500);
+    setTimeout(
+      boucle,
+      !presente ? 1000 : options.enJeu() ? (options.relais() ? 8 : 33) : document.hasFocus() ? 16 : 500,
+    );
   };
   addEventListener("gamepadconnected", lire);
-  window.cartouche.surManette((m) => {
+  window.cartouche.surManette((lue) => {
     const arrive = !xbox;
-    xbox = m;
-    if (arrive || !m) lire();
+    xbox = lue;
+    if (arrive || !lue) lire();
   });
   boucle();
 }

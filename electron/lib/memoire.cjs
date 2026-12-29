@@ -5,7 +5,7 @@ const PLACE = 484;
 const BLOC = 56;
 const DEBUT = 8;
 const FIN = DEBUT + 4 * BLOC;
-const PK = 232;
+const TAILLE_POKEMON = 232;
 const COMPLET = 260;
 
 /** Ordre des quatre blocs selon la clé du Pokémon : place de A, B, C et D dans les données mélangées. */
@@ -36,57 +36,60 @@ const ORDRES = [
   "3210",
 ];
 
-function chiffre(b, de, a, graine) {
-  let s = graine;
-  for (let i = de; i + 1 < a; i += 2) {
-    s = (Math.imul(s, 0x41c64e6d) + 0x6073) >>> 0;
-    b.writeUInt16LE(b.readUInt16LE(i) ^ (s >>> 16), i);
+function chiffre(octets, debut, fin, graine) {
+  let etat = graine;
+  for (let i = debut; i + 1 < fin; i += 2) {
+    etat = (Math.imul(etat, 0x41c64e6d) + 0x6073) >>> 0;
+    octets.writeUInt16LE(octets.readUInt16LE(i) ^ (etat >>> 16), i);
   }
 }
 
-/** Déchiffre un Pokémon (format des générations 6 et 7). Rend null si l'emplacement est vide ou en cours d'écriture. */
+/**
+ * Déchiffre un Pokémon (format des générations 6 et 7). Rend null si l'emplacement est vide ou en cours
+ * d'écriture.
+ */
 function dechiffrer(brut) {
   const cle = brut.readUInt32LE(0);
   if (!cle && !brut.readUInt16LE(DEBUT)) return null;
-  const b = Buffer.from(brut);
-  const r = Buffer.from(brut);
-  chiffre(b, DEBUT, FIN, cle);
-  if (b.length > PK) chiffre(b, PK, b.length, cle);
-  const o = ORDRES[((cle >>> 13) & 31) % 24];
-  b.copy(r, PK, PK);
+  const octets = Buffer.from(brut);
+  const clair = Buffer.from(brut);
+  chiffre(octets, DEBUT, FIN, cle);
+  if (octets.length > TAILLE_POKEMON) chiffre(octets, TAILLE_POKEMON, octets.length, cle);
+  const ordre = ORDRES[((cle >>> 13) & 31) % 24];
+  octets.copy(clair, TAILLE_POKEMON, TAILLE_POKEMON);
   for (let i = 0; i < 4; i++)
-    b.copy(r, DEBUT + i * BLOC, DEBUT + o[i] * BLOC, DEBUT + (Number(o[i]) + 1) * BLOC);
+    octets.copy(clair, DEBUT + i * BLOC, DEBUT + ordre[i] * BLOC, DEBUT + (Number(ordre[i]) + 1) * BLOC);
   let somme = 0;
-  for (let i = DEBUT; i < FIN; i += 2) somme = (somme + r.readUInt16LE(i)) & 0xffff;
-  const espece = r.readUInt16LE(8);
-  return somme === r.readUInt16LE(6) && espece > 0 && espece <= 807 ? r : null;
+  for (let i = DEBUT; i < FIN; i += 2) somme = (somme + clair.readUInt16LE(i)) & 0xffff;
+  const espece = clair.readUInt16LE(8);
+  return somme === clair.readUInt16LE(6) && espece > 0 && espece <= 807 ? clair : null;
 }
 
-/** Champs utiles à la fiche. */
-function decrire(r) {
-  const u16 = (i) => r.readUInt16LE(i);
-  const dv = r.readUInt32LE(0x74);
-  const complet = r.length >= COMPLET;
+function decrire(bloc) {
+  const u16 = (i) => bloc.readUInt16LE(i);
+  const genes = bloc.readUInt32LE(0x74);
+  const complet = bloc.length >= COMPLET;
   return {
-    cle: r.readUInt32LE(0),
-    pid: r.readUInt32LE(0x18),
+    cle: bloc.readUInt32LE(0),
+    pid: bloc.readUInt32LE(0x18),
     espece: u16(8),
-    forme: r[0x1d] >> 3,
-    femelle: ((r[0x1d] >> 1) & 3) === 1,
-    sansSexe: ((r[0x1d] >> 1) & 3) === 2,
-    brillant: (u16(0x0c) ^ u16(0x0e) ^ u16(0x18) ^ u16(0x1a)) < 16,
+    forme: bloc[0x1d] >> 3,
+    femelle: ((bloc[0x1d] >> 1) & 3) === 1,
+    sansSexe: ((bloc[0x1d] >> 1) & 3) === 2,
+    // Ce nombre décide du shiny : le Pokémon l'est sous une limite, que « Taux de shiny » déplace.
+    eclat: u16(0x0c) ^ u16(0x0e) ^ u16(0x18) ^ u16(0x1a),
     objet: u16(0x0a),
-    exp: r.readUInt32LE(0x10),
-    talent: r[0x14],
-    nature: r[0x1c],
-    oeuf: !!((dv >>> 30) & 1),
+    exp: bloc.readUInt32LE(0x10),
+    talent: bloc[0x14],
+    nature: bloc[0x1c],
+    oeuf: !!((genes >>> 30) & 1),
     attaques: [0, 1, 2, 3]
-      .map((i) => ({ id: u16(0x5a + i * 2), pp: r[0x62 + i], plus: r[0x66 + i] }))
+      .map((i) => ({ id: u16(0x5a + i * 2), pp: bloc[0x62 + i], plus: bloc[0x66 + i] }))
       .filter((a) => a.id),
     ...(complet
       ? {
-          etat: r.readUInt32LE(0xe8),
-          niveau: r[0xec],
+          etat: bloc.readUInt32LE(0xe8),
+          niveau: bloc[0xec],
           pv: u16(0xf0),
           stats: [0xf2, 0xf4, 0xf6, 0xfa, 0xfc, 0xf8].map(u16),
         }
@@ -94,11 +97,17 @@ function decrire(r) {
   };
 }
 
-/** « equipe » : premier emplacement. Combat, génération 7 : une seule liste, les adversaires à partir de la place 12. Génération 6 : une liste par sorte de combat, les adversaires juste après l'équipe. */
+/**
+ * « equipe » : premier emplacement. Combat, génération 7 : une seule liste, les adversaires à partir de
+ * la place 12. Génération 6 : une liste par sorte de combat, les adversaires juste après l'équipe.
+ */
 const SIX = { pas: 580, tout: 24, boosts: 0xf8, attaques: 0x10a };
 const SEPT = { pas: 0x330, tout: 18, boosts: 0x1de, attaques: 0x1f0, rang: 12 };
 
-/** « lieu » : le numéro de la carte où se trouve le joueur. En génération 7, il est suivi de la position du personnage. */
+/**
+ * « lieu » : le numéro de la carte où se trouve le joueur. En génération 7, il est suivi de la position
+ * du personnage.
+ */
 const JEUX = {
   xy: {
     lieu: 0x8c67180,
@@ -111,38 +120,41 @@ const JEUX = {
 };
 
 // En mémoire, 112 octets propres au jeu séparent le Pokémon de ses statistiques d'équipe.
-const STATS = PK + 112;
+const STATS = TAILLE_POKEMON + 112;
 
-const extraire = (b, i) =>
+const extraire = (octets, i) =>
   dechiffrer(
     Buffer.concat([
-      b.subarray(i * PLACE, i * PLACE + PK),
-      b.subarray(i * PLACE + STATS, i * PLACE + STATS + COMPLET - PK),
+      octets.subarray(i * PLACE, i * PLACE + TAILLE_POKEMON),
+      octets.subarray(i * PLACE + STATS, i * PLACE + STATS + COMPLET - TAILLE_POKEMON),
     ]),
   );
 
 async function equipe(famille) {
-  const b = await rpc.lireMemoire(JEUX[famille].equipe, PLACE * 6);
+  const octets = await rpc.lireMemoire(JEUX[famille].equipe, PLACE * 6);
   return [0, 1, 2, 3, 4, 5]
-    .map((i) => extraire(b, i))
+    .map((i) => extraire(octets, i))
     .filter(Boolean)
     .map(decrire);
 }
 
-/** Un Pokémon au combat, ou null si la place est vide. Après un combat, le jeu réutilise cette mémoire : tout ce qui est invraisemblable est écarté. */
-function combattant(b, i, c) {
-  const p = b.subarray(i * c.pas, (i + 1) * c.pas);
-  const u16 = (o) => p.readUInt16LE(o);
+/**
+ * Un Pokémon au combat, ou null si la place est vide. Après un combat, le jeu réutilise cette mémoire :
+ * tout ce qui est invraisemblable est écarté.
+ */
+function combattant(b, i, format) {
+  const bloc = b.subarray(i * format.pas, (i + 1) * format.pas);
+  const u16 = (o) => bloc.readUInt16LE(o);
   const pvMax = u16(2);
-  const pv = u16(4);
-  const niveau = p[12];
-  const boosts = [...p.subarray(c.boosts, c.boosts + 7)];
+  const pvLus = u16(4);
+  const niveau = bloc[12];
+  const boosts = [...bloc.subarray(format.boosts, format.boosts + 7)];
   if (
     !u16(0) ||
     u16(0) > 807 ||
     !pvMax ||
     pvMax > 999 ||
-    pv > pvMax ||
+    pvLus > pvMax ||
     !niveau ||
     niveau > 100 ||
     boosts.some((x) => x > 12)
@@ -150,15 +162,15 @@ function combattant(b, i, c) {
     return null;
   const attaques = [0, 1, 2, 3]
     .map((k) => {
-      const o = c.attaques + k * 14;
-      return { id: u16(o), pp: p[o + 2], ppMax: p[o + 3] };
+      const o = format.attaques + k * 14;
+      return { id: u16(o), pp: bloc[o + 2], ppMax: bloc[o + 3] };
     })
     .filter((a) => a.id);
   if (!attaques.length || attaques.some((a) => a.id > 728 || a.pp > a.ppMax || a.ppMax > 64)) return null;
   // Ordre du jeu : attaque, défense, att. spé., déf. spé., vitesse, précision, esquive. 0 = neutre.
   return {
     espece: u16(0),
-    pv,
+    pv: pvLus,
     pvMax,
     objet: u16(8),
     talent: u16(10),
@@ -168,43 +180,57 @@ function combattant(b, i, c) {
   };
 }
 
-/** Trie les places lues : les miennes suivent l'ordre de l'équipe, puis viennent les adversaires. null si aucun combat n'est en cours. */
-function trier(b, c, equipe) {
-  const l = Array.from({ length: Math.floor(b.length / c.pas) }, (_, i) => combattant(b, i, c));
-  const n = equipe.length;
-  if (!n || !equipe.every((p, i) => l[i] && l[i].espece === p.espece)) return null;
-  // En génération 6, une seconde copie de la liste suit la première : mon premier Pokémon en marque le début.
+/**
+ * Trie les places lues : les miennes suivent l'ordre de l'équipe, puis viennent les adversaires. null si
+ * aucun combat n'est en cours.
+ */
+function trier(b, format, miens) {
+  const places = Array.from({ length: Math.floor(b.length / format.pas) }, (_, i) =>
+    combattant(b, i, format),
+  );
+  const taille = miens.length;
+  if (!taille || !miens.every((p, i) => places[i] && places[i].espece === p.espece)) return null;
+  // En génération 6, une seconde copie de la liste suit la première : mon premier Pokémon en marque le
+  // début.
   const premier = (x) =>
-    !c.rang &&
-    x.espece === l[0].espece &&
-    x.pvMax === l[0].pvMax &&
-    x.attaques.every((a, i) => a.id === l[0].attaques[i]?.id);
-  const debut = c.rang ?? n;
+    !format.rang &&
+    x.espece === places[0].espece &&
+    x.pvMax === places[0].pvMax &&
+    x.attaques.every((a, i) => a.id === places[0].attaques[i]?.id);
+  const debut = format.rang ?? taille;
   const eux = [];
-  for (let i = debut; i < l.length && eux.length < 6 && l[i] && !premier(l[i]); i++) eux.push(l[i]);
-  return eux.length ? { moi: l.slice(0, n), eux } : null;
+  for (let i = debut; i < places.length && eux.length < 6 && places[i] && !premier(places[i]); i++)
+    eux.push(places[i]);
+  return eux.length ? { moi: places.slice(0, taille), eux } : null;
 }
 
-/** Génération 7 : le jeu réserve cette place pour les données du dresseur adverse, et la marque de ces deux lettres. */
+/**
+ * Génération 7 : le jeu réserve cette place pour les données du dresseur adverse, et la marque de ces
+ * deux lettres.
+ */
 const DRESSEUR = 0x30034cb8;
 const contreDresseur = async () => (await rpc.lireMemoire(DRESSEUR, 4)).toString("latin1", 0, 2) === "DU";
 
 /** La carte où se trouve le joueur, ou null si le jeu ne la donne pas à cet instant. */
 async function lieu(famille) {
-  const b = await rpc.lireMemoire(JEUX[famille].lieu, 14);
-  if (!JEUX[famille].combat.rang) return b.readUInt16LE();
+  const octets = await rpc.lireMemoire(JEUX[famille].lieu, 14);
+  if (!JEUX[famille].combat.rang) return octets.readUInt16LE();
   // Pendant un combat, Soleil et Lune réutilisent cette mémoire : la position n'a alors plus de sens.
-  const place = [b.readFloatLE(2), b.readFloatLE(10)];
-  return place.every((x) => x > 1 && x < 1e6) ? b.readUInt16LE() : null;
+  const place = [octets.readFloatLE(2), octets.readFloatLE(10)];
+  return place.every((x) => x > 1 && x < 1e6) ? octets.readUInt16LE() : null;
 }
 
-async function combat(famille, equipe) {
-  const c = JEUX[famille].combat;
-  if (!c || !equipe.length) return null;
-  for (const [i, a] of c.listes.entries()) {
-    const r = trier(await rpc.lireMemoire(a, c.pas * (c.rang ? c.tout : equipe.length + 6)), c, equipe);
+async function combat(famille, miens) {
+  const format = JEUX[famille].combat;
+  if (!format || !miens.length) return null;
+  for (const [i, a] of format.listes.entries()) {
+    const trouves = trier(
+      await rpc.lireMemoire(a, format.pas * (format.rang ? format.tout : miens.length + 6)),
+      format,
+      miens,
+    );
     // Génération 6 : les combats sauvages ont leur propre liste, la première.
-    if (r) return { ...r, sauvage: c.rang ? !(await contreDresseur()) : i === 0 };
+    if (trouves) return { ...trouves, sauvage: format.rang ? !(await contreDresseur()) : i === 0 };
   }
   return null;
 }

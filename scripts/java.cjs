@@ -9,7 +9,8 @@ const jar = process.argv[2] || path.join(outils.fvx.dossier(), "UPR-FVX.jar");
 if (!fs.existsSync(jar))
   throw new Error("UPR-FVX.jar introuvable : lance d'abord l'appli, ou donne son chemin.");
 
-// FVX 1.6.3 est compilé pour Java 25 : il faut un JDK 25 ou plus, rangé dans .jdk ou désigné par CARTOUCHE_JDK.
+// FVX 1.6.3 est compilé pour Java 25 : il faut un JDK 25 ou plus, rangé dans .jdk ou désigné par
+// CARTOUCHE_JDK.
 const bin = path.join(process.env.CARTOUCHE_JDK || path.join(racine, ".jdk"), "bin");
 const tmp = path.join(racine, "java", "classes");
 const sortie = path.join(racine, "electron", "outil-cartouche.jar");

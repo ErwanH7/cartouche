@@ -1,5 +1,7 @@
-// La fiche affichée à côté du jeu : relie ce qui est lu en mémoire aux données du jeu (types, attaques, évolutions).
-// De l'adversaire, elle ne montre que ce qu'un joueur peut savoir : espèce, niveau, types, et les attaques déjà utilisées.
+// La fiche affichée à côté du jeu : relie ce qui est lu en mémoire aux données du jeu (types, attaques,
+// évolutions).
+// De l'adversaire, elle ne montre que ce qu'un joueur peut savoir : espèce, niveau, types, et les
+// attaques déjà utilisées.
 const { langue, t } = require("./langue.cjs");
 const { decrire: decrireBadges } = require("./badges.cjs");
 const { compter } = require("./objets.cjs");
@@ -27,7 +29,10 @@ const TYPES = [
   "FAIRY",
 ];
 
-/** Efficacité depuis la génération 6. Une ligne par type d'attaque, dans l'ordre de TYPES : 1 normal, 2 double, 5 moitié, 0 nul. */
+/**
+ * Efficacité depuis la génération 6. Une ligne par type d'attaque, dans l'ordre de TYPES : 1 normal, 2
+ * double, 5 moitié, 0 nul.
+ */
 const TABLE = [
   "111111111111501151",
   "155122111112515121",
@@ -56,55 +61,72 @@ const efficacite = (attaque, defense) =>
   );
 
 const total = (s) => s.reduce((a, b) => a + b, 0);
-/** Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon mettent la table à jour. */
+/**
+ * Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon
+ * mettent la table à jour.
+ */
 const ancienne = (famille, ironmon) => generation(famille) < 6 && (!ironmon || ironmon === "non");
 
 const efficaciteDe = (vieux) => (a, d) =>
   efficacite(a, d) * (vieux && (a === "GHOST" || a === "DARK") && d.includes("STEEL") ? 0.5 : 1);
 
-/** Nature : statistique montée puis baissée, dans l'ordre atk, def, vit, spa, spd du jeu ; rendu dans l'ordre de la fiche. */
-function nature(n) {
-  const o = [1, 2, 5, 3, 4];
-  const h = o[Math.floor(n / 5)];
-  const b = o[n % 5];
-  return h === b ? null : { haut: h, bas: b };
+/**
+ * Nature : statistique montée puis baissée, dans l'ordre atk, def, vit, spa, spd du jeu ; rendu dans
+ * l'ordre de la fiche.
+ */
+function nature(numero) {
+  const ordre = [1, 2, 5, 3, 4];
+  const haut = ordre[Math.floor(numero / 5)];
+  const b = ordre[numero % 5];
+  return haut === b ? null : { haut, bas: b };
 }
+
+/** En dessous de ce nombre, un Pokémon est shiny. « chromatiques » : le taux choisi pour la run. */
+const seuilShiny = (famille, chromatiques) =>
+  Number(chromatiques) ? 65536 / chromatiques : generation(famille) < 6 ? 8 : 16;
 
 /** Mémoire d'une partie : qui est au combat, et qui est déjà tombé. */
 const nouvelle = () => ({ actifs: [0, 0], signes: [[], []], vus: new Set(), absent: 0, croises: new Set() });
 
-/** Le jeu ne range pas « qui est sur le terrain » au même endroit : c'est le dernier dont les PV, les PP ou les statistiques ont bougé, et jamais un Pokémon K.O. */
-function surLeTerrain(m, camp, liste) {
+/**
+ * Le jeu ne range pas « qui est sur le terrain » au même endroit : c'est le dernier dont les PV, les PP
+ * ou les statistiques ont bougé, et jamais un Pokémon K.O.
+ */
+function surLeTerrain(memoire, camp, liste) {
   // Sur DS, le jeu dit lui-même qui est sur le terrain.
-  if (liste.actif !== undefined) return (m.actifs[camp] = liste.actif);
-  const avant = m.signes[camp];
+  if (liste.actif !== undefined) return (memoire.actifs[camp] = liste.actif);
+  const avant = memoire.signes[camp];
   const signes = liste.map((p) => JSON.stringify([p.pv, p.boosts, p.attaques]));
   if (avant.length === signes.length)
     signes.forEach((x, i) => {
-      if (x !== avant[i]) m.actifs[camp] = i;
+      if (x !== avant[i]) memoire.actifs[camp] = i;
     });
-  else m.actifs[camp] = 0;
-  m.signes[camp] = signes;
-  if (!liste[m.actifs[camp]]?.pv) {
+  else memoire.actifs[camp] = 0;
+  memoire.signes[camp] = signes;
+  if (!liste[memoire.actifs[camp]]?.pv) {
     const debout = liste.flatMap((p, i) => (p.pv > 0 ? [i] : []));
-    // L'adversaire n'envoie pas toujours le suivant de sa liste : on attend de le voir agir, sauf s'il n'en reste qu'un.
-    if (debout.length === 1 || (camp === 0 && debout.length)) m.actifs[camp] = debout[0];
+    // L'adversaire n'envoie pas toujours le suivant de sa liste : on attend de le voir agir, sauf s'il
+    // n'en reste qu'un.
+    if (debout.length === 1 || (camp === 0 && debout.length)) memoire.actifs[camp] = debout[0];
   }
-  return m.actifs[camp];
+  return memoire.actifs[camp];
 }
 
-/** Ce que la run sait de chaque espèce adverse : { fois, niveau, avant, attaques, marques }. Rend vrai si quelque chose a changé. */
-function rencontrer(r, combat, m) {
+/**
+ * Ce que la run sait de chaque espèce adverse : { fois, niveau, avant, attaques, marques }. Rend vrai si
+ * quelque chose a changé.
+ */
+function rencontrer(rencontres, combat, memoire) {
   // Quelques lectures vides de suite : le combat est bien fini.
   if (!combat) {
-    if (++m.absent > 2) m.croises.clear();
+    if (++memoire.absent > 2) memoire.croises.clear();
     return false;
   }
-  m.absent = 0;
-  const i = surLeTerrain(m, 1, combat.eux);
-  const e = combat.eux[i];
-  if (!e) return false;
-  const f = (r[e.espece] ??= {
+  memoire.absent = 0;
+  const i = surLeTerrain(memoire, 1, combat.eux);
+  const adversaire = combat.eux[i];
+  if (!adversaire) return false;
+  const connu = (rencontres[adversaire.espece] ??= {
     fois: 0,
     niveau: null,
     avant: null,
@@ -112,108 +134,119 @@ function rencontrer(r, combat, m) {
     marques: [0, 0, 0, 0, 0, 0],
   });
   let change = false;
-  if (!m.croises.has(i + ":" + e.espece)) {
-    m.croises.add(i + ":" + e.espece);
-    if (!e.pid || e.pid !== f.pid || e.niveau !== f.niveau) {
-      f.fois++;
-      f.avant = f.niveau;
-      f.niveau = e.niveau;
-      f.pid = e.pid;
+  if (!memoire.croises.has(i + ":" + adversaire.espece)) {
+    memoire.croises.add(i + ":" + adversaire.espece);
+    if (!adversaire.pid || adversaire.pid !== connu.pid || adversaire.niveau !== connu.niveau) {
+      connu.fois++;
+      connu.avant = connu.niveau;
+      connu.niveau = adversaire.niveau;
+      connu.pid = adversaire.pid;
     }
-    f.debut = [...f.attaques];
+    connu.debut = [...connu.attaques];
     change = true;
   }
-  for (const a of e.attaques)
-    if (a.pp < a.ppMax && !f.attaques.includes(a.id)) {
-      f.attaques.unshift(a.id);
+  for (const attaque of adversaire.attaques)
+    if (attaque.pp < attaque.ppMax && !connu.attaques.includes(attaque.id)) {
+      connu.attaques.unshift(attaque.id);
       change = true;
     }
   return change;
 }
 
-/** La dernière attaque reçue et ce qu'elle a fait perdre. Une perte sans attaque (poison, météo) ne compte pas. */
-function noterCoup(combat, donnees, m) {
+/**
+ * La dernière attaque reçue et ce qu'elle a fait perdre. Une perte sans attaque (poison, météo) ne
+ * compte pas.
+ */
+function noterCoup(combat, donnees, memoire) {
   if (!combat) {
-    m.coup = null;
-    m.suite = null;
+    memoire.coup = null;
+    memoire.suite = null;
     return;
   }
-  const i = surLeTerrain(m, 0, combat.moi);
-  const j = surLeTerrain(m, 1, combat.eux);
-  const e = combat.eux[j];
-  const pv = combat.moi[i]?.pv;
-  const pp = Object.fromEntries((e?.attaques ?? []).map((a) => [a.id, a.pp]));
-  const avant = m.suite;
-  const suite = { i, j, pv, pp, lancee: null };
-  if (avant && avant.i === i && avant.j === j) {
-    const id = Object.keys(pp).find((x) => pp[x] < avant.pp[x]);
+  const i = surLeTerrain(memoire, 0, combat.moi);
+  const rangAdverse = surLeTerrain(memoire, 1, combat.eux);
+  const adversaire = combat.eux[rangAdverse];
+  const pvActuels = combat.moi[i]?.pv;
+  const ppActuels = Object.fromEntries((adversaire?.attaques ?? []).map((a) => [a.id, a.pp]));
+  const avant = memoire.suite;
+  const suite = { i, j: rangAdverse, pv: pvActuels, pp: ppActuels, lancee: null };
+  if (avant && avant.i === i && avant.j === rangAdverse) {
+    const id = Object.keys(ppActuels).find((x) => ppActuels[x] < avant.pp[x]);
     suite.lancee = id && donnees.attaques[id]?.[3] !== "STATUS" ? id : id ? null : avant.lancee;
-    if (pv < avant.pv && suite.lancee) {
-      m.coup = { id: suite.lancee, degats: avant.pv - pv };
+    if (pvActuels < avant.pv && suite.lancee) {
+      memoire.coup = { id: suite.lancee, degats: avant.pv - pvActuels };
       suite.lancee = null;
     }
-  } else if (avant && avant.i !== i) m.coup = null;
-  m.suite = suite;
+  } else if (avant && avant.i !== i) memoire.coup = null;
+  memoire.suite = suite;
 }
 
 /** Vrai une seule fois par combat de dresseur, à la deuxième lecture d'accord. */
-function contreDresseur(combat, sauvage, m) {
-  m.dresseur = combat && !sauvage ? (m.dresseur ?? 0) + 1 : 0;
-  return m.dresseur === 2;
+function contreDresseur(combat, sauvage, memoire) {
+  memoire.dresseur = combat && !sauvage ? (memoire.dresseur ?? 0) + 1 : 0;
+  return memoire.dresseur === 2;
 }
 
-/** Note les Pokémon sauvages vus à chaque endroit : { lieu: { espèce: [niveaux] } }. Rend vrai si quelque chose a changé. */
-function noterLieu(lieux, nom, combat, sauvage, m) {
-  // Au tout début d'un combat, le jeu peut encore montrer le dresseur du combat d'avant : on attend une deuxième lecture.
-  m.sauvage = combat && sauvage ? (m.sauvage ?? 0) + 1 : 0;
-  if (!nom || m.sauvage < 2) return false;
-  const e = combat.eux[surLeTerrain(m, 1, combat.eux)];
-  if (!e) return false;
-  const niveaux = ((lieux[nom] ??= {})[e.espece] ??= []);
-  if (niveaux.includes(e.niveau)) return false;
-  niveaux.push(e.niveau);
+/**
+ * Note les Pokémon sauvages vus à chaque endroit : { lieu: { espèce: [niveaux] } }. Rend vrai si quelque
+ * chose a changé.
+ */
+function noterLieu(lieux, nom, combat, sauvage, memoire) {
+  // Au tout début d'un combat, le jeu peut encore montrer le dresseur du combat d'avant : on attend une
+  // deuxième lecture.
+  memoire.sauvage = combat && sauvage ? (memoire.sauvage ?? 0) + 1 : 0;
+  if (!nom || memoire.sauvage < 2) return false;
+  const adversaire = combat.eux[surLeTerrain(memoire, 1, combat.eux)];
+  if (!adversaire) return false;
+  const niveaux = ((lieux[nom] ??= {})[adversaire.espece] ??= []);
+  if (niveaux.includes(adversaire.niveau)) return false;
+  niveaux.push(adversaire.niveau);
   return true;
 }
 
-/** « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu d'origine. */
+/**
+ * « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu
+ * d'origine.
+ */
 function decrire(
   { equipe, combat, sac },
   donnees,
   sur,
-  m,
-  { objets, rencontres = {}, famille, ironmon, badges = null, lieu = null, lieux = {} } = {},
+  memoire,
+  { objets, rencontres = {}, famille, ironmon, chromatiques, badges = null, lieu = null, lieux = {} } = {},
 ) {
-  const l = langue() === "en" ? 1 : 0;
-  const sp = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece];
-  const nom = (p) => sp(p)?.n[l] ?? `n° ${p.espece}`;
+  const colonne = langue() === "en" ? 1 : 0;
+  const ficheDe = (p) => donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? donnees.especes[p.espece];
+  const nom = (p) => ficheDe(p)?.n[colonne] ?? `n° ${p.espece}`;
   const effet = efficaciteDe(ancienne(famille, ironmon));
-  const attaque = (a, contre) => {
-    const d = donnees.attaques[a.id];
+  const attaque = (lue, contre) => {
+    const infos = donnees.attaques[lue.id];
     return {
-      nom: d?.[l] ?? "?",
-      type: sur ? d?.[2] : null,
-      genre: sur ? d?.[3] : null,
-      puissance: sur ? (d?.[4] ?? 0) : 0,
-      precision: sur ? (d?.[5] ?? 0) : 0,
-      pp: a.pp,
-      ppMax: a.ppMax ?? (d ? d[6] + Math.floor((d[6] * (a.plus ?? 0)) / 5) : a.pp),
-      effet: sur && contre && d && d[3] !== "STATUS" ? effet(d[2], contre) : null,
+      nom: infos?.[colonne] ?? "?",
+      type: sur ? infos?.[2] : null,
+      genre: sur ? infos?.[3] : null,
+      puissance: sur ? (infos?.[4] ?? 0) : 0,
+      precision: sur ? (infos?.[5] ?? 0) : 0,
+      pp: lue.pp,
+      ppMax: lue.ppMax ?? (infos ? infos[6] + Math.floor((infos[6] * (lue.plus ?? 0)) / 5) : lue.pp),
+      effet: sur && contre && infos && infos[3] !== "STATUS" ? effet(infos[2], contre) : null,
     };
   };
-  const image = (p) => `${p.espece}-${p.forme ?? 0}-${p.femelle ? 1 : 0}-${p.brillant ? 1 : 0}`;
-  if (!combat) m.signes = [[], []];
+  const limite = seuilShiny(famille, chromatiques);
+  const image = (p) => `${p.espece}-${p.forme ?? 0}-${p.femelle ? 1 : 0}-${p.eclat < limite ? 1 : 0}`;
+  if (!combat) memoire.signes = [[], []];
   const i = combat
-    ? surLeTerrain(m, 0, combat.moi)
+    ? surLeTerrain(memoire, 0, combat.moi)
     : Math.max(
         0,
         equipe.findIndex((p) => p.pv > 0 && !p.oeuf),
       );
-  const p = equipe[i];
-  if (!p) return null;
-  const c = combat?.moi[i];
-  const e = combat?.eux[surLeTerrain(m, 1, combat.eux)];
-  const f = sp(p);
-  const fe = e && sp(e);
+  const pokemon = equipe[i];
+  if (!pokemon) return null;
+  const combattant = combat?.moi[i];
+  const adversaire = combat?.eux[surLeTerrain(memoire, 1, combat.eux)];
+  const fiche = ficheDe(pokemon);
+  const ficheAdverse = adversaire && ficheDe(adversaire);
   const apprend = (x, niveau) =>
     sur && x?.a
       ? {
@@ -235,99 +268,101 @@ function decrire(
           .sort((a, b) => b[1] - a[1])
       : [];
   const evolue = (x) => (sur ? (x?.e ?? []).map(String).slice(0, 2) : []);
-  const pvMax = c?.pvMax ?? p.stats[0];
-  const objet = c?.objet ?? p.objet;
-  const vu = e && rencontres[e.espece];
+  const pvMax = combattant?.pvMax ?? pokemon.stats[0];
+  const objet = combattant?.objet ?? pokemon.objet;
+  const connu = adversaire && rencontres[adversaire.espece];
   // Attaques de l'adversaire : celles de ce combat, puis celles vues lors des rencontres passées.
-  const servies = e ? e.attaques.filter((a) => a.pp < a.ppMax) : [];
-  const anciennes = (vu?.debut ?? [])
+  const servies = adversaire ? adversaire.attaques.filter((a) => a.pp < a.ppMax) : [];
+  const anciennes = (connu?.debut ?? [])
     .filter((id) => !servies.some((a) => a.id === id))
     .slice(0, 4 - servies.length);
   const sexe = (x) => (x.femelle === undefined || x.sansSexe ? null : x.femelle ? "♀" : "♂");
   return {
     badges: badges && decrireBadges(famille, badges).map((b) => ({ ...b, nom: b.nom && t(b.nom) })),
     lieu: lieu && {
-      nom: lieu[l],
+      nom: lieu[colonne],
       vus: Object.entries(lieux[lieu[0]] ?? {}).map(([espece, niveaux]) => ({
         image: `${espece}-0-0-0`,
         nom: nom({ espece }),
         niveaux: [Math.min(...niveaux), Math.max(...niveaux)],
       })),
     },
-    coup: m.coup ? { nom: donnees.attaques[m.coup.id]?.[l] ?? "?", degats: m.coup.degats } : null,
+    coup: memoire.coup
+      ? { nom: donnees.attaques[memoire.coup.id]?.[colonne] ?? "?", degats: memoire.coup.degats }
+      : null,
     equipe: equipe
       .filter((x) => !x.oeuf)
       .map((x) => {
-        const k = equipe.indexOf(x);
+        const place = equipe.indexOf(x);
         return {
           image: image(x),
           nom: nom(x),
-          niveau: combat?.moi[k]?.niveau ?? x.niveau,
-          pv: combat?.moi[k]?.pv ?? x.pv,
-          pvMax: combat?.moi[k]?.pvMax ?? x.stats[0],
-          actif: k === i,
+          niveau: combat?.moi[place]?.niveau ?? x.niveau,
+          pv: combat?.moi[place]?.pv ?? x.pv,
+          pvMax: combat?.moi[place]?.pvMax ?? x.stats[0],
+          actif: place === i,
         };
       }),
     moi: {
-      sexe: sexe(p),
-      image: image(p),
-      nom: nom(p),
-      niveau: c?.niveau ?? p.niveau,
-      pv: c?.pv ?? p.pv,
+      sexe: sexe(pokemon),
+      image: image(pokemon),
+      nom: nom(pokemon),
+      niveau: combattant?.niveau ?? pokemon.niveau,
+      pv: combattant?.pv ?? pokemon.pv,
       pvMax,
-      types: sur ? (f?.t ?? []) : [],
-      talent: donnees.talents[c?.talent ?? p.talent]?.[l] ?? "",
-      stats: [pvMax, ...p.stats.slice(1)],
-      base: sur && f ? f.s : null,
-      total: sur && f ? total(f.s) : null,
-      nature: nature(p.nature),
-      boosts: c?.boosts ?? null,
-      attaques: (c?.attaques ?? p.attaques).map((a) => attaque(a, fe?.t)),
-      evolution: evolue(f),
-      niveaux: niveauxDe(f),
-      defenses: defensesDe(f),
-      ...apprend(f, c?.niveau ?? p.niveau),
+      types: sur ? (fiche?.t ?? []) : [],
+      talent: donnees.talents[combattant?.talent ?? pokemon.talent]?.[colonne] ?? "",
+      stats: [pvMax, ...pokemon.stats.slice(1)],
+      base: sur && fiche ? fiche.s : null,
+      total: sur && fiche ? total(fiche.s) : null,
+      nature: nature(pokemon.nature),
+      boosts: combattant?.boosts ?? null,
+      attaques: (combattant?.attaques ?? pokemon.attaques).map((a) => attaque(a, ficheAdverse?.t)),
+      evolution: evolue(fiche),
+      niveaux: niveauxDe(fiche),
+      defenses: defensesDe(fiche),
+      ...apprend(fiche, combattant?.niveau ?? pokemon.niveau),
       alerte:
-        sur && f
+        sur && fiche
           ? alerte({
               famille,
               niveau: ironmon,
-              talent: c?.talent ?? p.talent,
-              nomTalent: donnees.talents[c?.talent ?? p.talent]?.[l] ?? "",
-              total: total(f.s),
-              evolue: !!f.e?.length,
+              talent: combattant?.talent ?? pokemon.talent,
+              nomTalent: donnees.talents[combattant?.talent ?? pokemon.talent]?.[colonne] ?? "",
+              total: total(fiche.s),
+              evolue: !!fiche.e?.length,
             })
           : null,
-      objet: objet ? (objets?.objets[objet]?.[l] ?? null) : null,
-      natureNom: objets?.natures[p.nature]?.[l] ?? null,
+      objet: objet ? (objets?.objets[objet]?.[colonne] ?? null) : null,
+      natureNom: objets?.natures[pokemon.nature]?.[colonne] ?? null,
       soins: sac && objets ? compter(sac, objets.soins, pvMax) : null,
     },
-    ennemi: e
+    ennemi: adversaire
       ? {
-          image: image(e),
-          nom: nom(e),
-          niveau: e.niveau,
-          types: sur ? (fe?.t ?? []) : [],
-          total: sur && fe ? total(fe.s) : null,
-          boosts: e.boosts,
-          espece: e.espece,
-          evolution: evolue(fe),
-          niveaux: niveauxDe(fe),
-          defenses: defensesDe(fe),
+          image: image(adversaire),
+          nom: nom(adversaire),
+          niveau: adversaire.niveau,
+          types: sur ? (ficheAdverse?.t ?? []) : [],
+          total: sur && ficheAdverse ? total(ficheAdverse.s) : null,
+          boosts: adversaire.boosts,
+          espece: adversaire.espece,
+          evolution: evolue(ficheAdverse),
+          niveaux: niveauxDe(ficheAdverse),
+          defenses: defensesDe(ficheAdverse),
           equipe: combat.eux.map((x) => x.pv > 0),
-          vues: (vu?.attaques ?? []).map((id) => donnees.attaques[id]?.[l]).filter(Boolean),
-          ...apprend(fe, e.niveau),
-          fois: vu?.fois ?? 1,
-          avant: vu?.avant ?? null,
-          sexe: sexe(e),
-          note: vu?.note ?? "",
-          marques: vu?.marques ?? [0, 0, 0, 0, 0, 0],
+          vues: (connu?.attaques ?? []).map((id) => donnees.attaques[id]?.[colonne]).filter(Boolean),
+          ...apprend(ficheAdverse, adversaire.niveau),
+          fois: connu?.fois ?? 1,
+          avant: connu?.avant ?? null,
+          sexe: sexe(adversaire),
+          note: connu?.note ?? "",
+          marques: connu?.marques ?? [0, 0, 0, 0, 0, 0],
           attaques: [
-            ...servies.map((a) => ({ ...attaque(a, sur ? f?.t : null), ancienne: false })),
+            ...servies.map((a) => ({ ...attaque(a, sur ? fiche?.t : null), ancienne: false })),
             ...anciennes.map((id) => {
-              const d = donnees.attaques[id];
+              const infos = donnees.attaques[id];
               return {
-                ...attaque({ id, pp: d?.[6] ?? 0, ppMax: d?.[6] ?? 0 }, sur ? f?.t : null),
+                ...attaque({ id, pp: infos?.[6] ?? 0, ppMax: infos?.[6] ?? 0 }, sur ? fiche?.t : null),
                 ancienne: true,
               };
             }),
@@ -342,34 +377,41 @@ const nomDe = (p, donnees) =>
     langue() === "en" ? 1 : 0
   ] ?? "";
 
-/** Les Pokémon tombés depuis le dernier passage, une seule fois chacun. « deja » : ceux déjà comptés dans la run. */
-function tombes({ equipe, combat }, m, deja) {
-  const r = [];
-  equipe.forEach((p, i) => {
-    if (p.oeuf) return;
-    const pv = combat?.moi[i]?.pv ?? p.pv;
-    if (pv > 0) m.vus.add(p.pid);
-    else if (m.vus.has(p.pid) && !deja.includes(p.pid)) {
-      m.vus.delete(p.pid);
-      r.push(p);
+/**
+ * Les Pokémon tombés depuis le dernier passage, une seule fois chacun. « deja » : ceux déjà comptés dans
+ * la run.
+ */
+function tombes({ equipe, combat }, memoire, deja) {
+  const tombees = [];
+  equipe.forEach((pokemon, i) => {
+    if (pokemon.oeuf) return;
+    const pv = combat?.moi[i]?.pv ?? pokemon.pv;
+    if (pv > 0) memoire.vus.add(pokemon.pid);
+    else if (memoire.vus.has(pokemon.pid) && !deja.includes(pokemon.pid)) {
+      memoire.vus.delete(pokemon.pid);
+      tombees.push(pokemon);
     }
   });
-  return r;
+  return tombees;
 }
 
-/** Vrai quand toute l'équipe retrouve d'un coup tous ses PV et tous ses PP, hors combat : un Centre Pokémon, ou quelqu'un qui soigne pareil. Une Potion ne rend pas les PP. */
-function soigne({ equipe, combat }, donnees, m) {
+/**
+ * Vrai quand toute l'équipe retrouve d'un coup tous ses PV et tous ses PP, hors combat : un Centre
+ * Pokémon, ou quelqu'un qui soigne pareil. Une Potion ne rend pas les PP.
+ */
+function soigne({ equipe, combat }, donnees, memoire) {
   if (combat) return false; // l'équipe n'est remise à jour qu'à la fin du combat
-  const l = equipe.filter((p) => !p.oeuf);
-  const pp = (a) => {
-    const d = donnees.attaques[a.id];
-    return d ? d[6] + Math.floor((d[6] * a.plus) / 5) : a.pp;
+  const valides = equipe.filter((p) => !p.oeuf);
+  const pp = (attaque) => {
+    const d = donnees.attaques[attaque.id];
+    return d ? d[6] + Math.floor((d[6] * attaque.plus) / 5) : attaque.pp;
   };
-  const plein = l.length > 0 && l.every((p) => p.pv === p.stats[0] && p.attaques.every((a) => a.pp >= pp(a)));
-  const manque = l.some((p) => p.attaques.some((a) => a.pp < pp(a)));
-  const qui = JSON.stringify(l.map((p) => [p.pid, p.attaques.map((a) => [a.id, a.plus])]));
-  const oui = plein && !!m.sante?.manque && m.sante.qui === qui;
-  m.sante = { manque, qui };
+  const plein =
+    valides.length > 0 && valides.every((p) => p.pv === p.stats[0] && p.attaques.every((a) => a.pp >= pp(a)));
+  const manque = valides.some((p) => p.attaques.some((a) => a.pp < pp(a)));
+  const qui = JSON.stringify(valides.map((p) => [p.pid, p.attaques.map((a) => [a.id, a.plus])]));
+  const oui = plein && !!memoire.sante?.manque && memoire.sante.qui === qui;
+  memoire.sante = { manque, qui };
   return oui;
 }
 
@@ -386,6 +428,7 @@ module.exports = {
   ancienne,
   nature,
   nouvelle,
+  seuilShiny,
   rencontrer,
   noterCoup,
   contreDresseur,

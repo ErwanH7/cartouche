@@ -1,4 +1,5 @@
-// Pilote la vraie appli par le protocole de débogage de Chromium. Usage : node scripts/essai-appli.cjs <scenario.cjs> [arguments]
+// Pilote la vraie appli par le protocole de débogage de Chromium. Usage : node scripts/essai-appli.cjs
+// <scenario.cjs> [arguments]
 const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -7,7 +8,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   const exe = process.env.CARTOUCHE_EXE; // pour essayer la version installée
-  const p = spawn(
+  const appli = spawn(
     exe || require("electron"),
     [...(exe ? [] : [path.join(__dirname, "..")]), "--remote-debugging-port=9333"],
     { stdio: "inherit" },
@@ -19,23 +20,23 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
       page = (await (await fetch("http://127.0.0.1:9333/json")).json()).find((x) => x.type === "page");
     } catch {}
   }
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
-  let n = 0;
+  const socket = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((r) => (socket.onopen = r));
+  let numero = 0;
   const att = new Map();
-  ws.onmessage = (m) => {
+  socket.onmessage = (m) => {
     const d = JSON.parse(m.data);
     att.get(d.id)?.(d.result ?? d);
   };
   const cdp = (method, params = {}) =>
     new Promise((r) => {
-      att.set(++n, r);
-      ws.send(JSON.stringify({ id: n, method, params }));
+      att.set(++numero, r);
+      socket.send(JSON.stringify({ id: numero, method, params }));
     });
   const js = async (expression) => {
-    const r = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description);
-    return r.result.value;
+    const reponse = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (reponse.exceptionDetails) throw new Error(reponse.exceptionDetails.exception?.description);
+    return reponse.result.value;
   };
   const cliquer = (t) =>
     js(
@@ -44,9 +45,9 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   const image = async (f) =>
     fs.writeFileSync(f, Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64"));
   const etat = async () => (await js("window.cartouche.action('etat')")).valeur;
-  const jusqua = async (f, s) => {
+  const jusqua = async (condition, s) => {
     for (let i = 0; i < s * 4; i++) {
-      if (f(await etat())) return true;
+      if (condition(await etat())) return true;
       await attendre(250);
     }
     return false;
@@ -69,6 +70,6 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   }
   await cdp("Browser.close");
   await attendre(1000);
-  p.kill();
+  appli.kill();
   process.exit();
 })();

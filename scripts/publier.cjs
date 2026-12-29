@@ -1,12 +1,14 @@
 // Nouvelle version :  npm run release -- minor "Ce qui change" "What changed"   (ou patch, major, 1.4.0)
 // Les deux textes vont dans « Quoi de neuf » et dans les notes sur GitHub.
-// Cartouche installé sur ce PC propose alors « Mettre à jour ». Une fois essayé :  npm run release -- envoyer
-// met en ligne l'installateur sur GitHub, et l'appli de tout le monde le propose. Aucune ROM ni aucune partie n'est envoyée.
+// Cartouche installé sur ce PC propose alors « Mettre à jour ». Une fois essayé :  npm run release --
+// envoyer
+// met en ligne l'installateur sur GitHub, et l'appli de tout le monde le propose. Aucune ROM ni aucune
+// partie n'est envoyée.
 const { execFileSync, execSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
-const R = path.join(__dirname, "..");
-const sortie = path.join(R, "release");
+const RACINE = path.join(__dirname, "..");
+const sortie = path.join(RACINE, "release");
 const fiche = path.join(sortie, "version.json");
 const { DEPOT } = require("../electron/lib/maj.cjs");
 // « \\n » dans le texte = nouvelle ligne : npm coupe les vraies.
@@ -17,23 +19,23 @@ const en = lignes(texteEn);
 // GitHub montre les deux langues ; l'appli garde celle du joueur (voir notesPour dans maj.cjs).
 const liste = (l) => l.map((x) => "- " + x).join("\n");
 const notes = `## English\n${liste(en)}\n\n## Français\n${liste(fr)}`;
-const [a, b, c] = require("../package.json").version.split(".").map(Number);
+const [majeur, mineur, correctif] = require("../package.json").version.split(".").map(Number);
 
 if (genre === "envoyer") {
-  const v = JSON.parse(fs.readFileSync(fiche, "utf8"));
+  const version = JSON.parse(fs.readFileSync(fiche, "utf8"));
   execFileSync(
     "gh",
     [
       "release",
       "create",
-      "v" + v.version,
-      path.join(sortie, `Installer-Cartouche-${v.version}.exe`),
+      "v" + version.version,
+      path.join(sortie, `Installer-Cartouche-${version.version}.exe`),
       "--repo",
       DEPOT,
       "--title",
-      `Cartouche ${v.version}`,
+      `Cartouche ${version.version}`,
       "--notes",
-      v.notes,
+      version.notes,
     ],
     { stdio: "inherit" },
   );
@@ -42,7 +44,11 @@ if (genre === "envoyer") {
 
 const version = /^\d+\.\d+\.\d+$/.test(genre ?? "")
   ? genre
-  : { major: `${a + 1}.0.0`, minor: `${a}.${b + 1}.0`, patch: `${a}.${b}.${c + 1}` }[genre];
+  : {
+      major: `${majeur + 1}.0.0`,
+      minor: `${majeur}.${mineur + 1}.0`,
+      patch: `${majeur}.${mineur}.${correctif + 1}`,
+    }[genre];
 
 if (!version || !fr.length || fr.length !== en.length) {
   console.error(
@@ -51,14 +57,14 @@ if (!version || !fr.length || fr.length !== en.length) {
   process.exit(1);
 }
 
-const run = (l) => {
-  console.log("> " + l);
-  execSync(l, { stdio: "inherit", cwd: R });
+const run = (ligne) => {
+  console.log("> " + ligne);
+  execSync(ligne, { stdio: "inherit", cwd: RACINE });
 };
 
 fs.rmSync(fiche, { force: true }); // rien n'est proposé pendant la fabrication
 run(`npm version ${version} --allow-same-version --no-git-tag-version`);
-const fNouveautes = path.join(R, "electron", "lib", "nouveautes.json");
+const fNouveautes = path.join(RACINE, "electron", "lib", "nouveautes.json");
 const anciennes = JSON.parse(fs.readFileSync(fNouveautes, "utf8")).filter((n) => n.version !== version);
 fs.writeFileSync(fNouveautes, JSON.stringify([{ version, fr, en }, ...anciennes], null, 2) + "\n");
 run("npm run dist");

@@ -20,39 +20,42 @@ const commun = require("./commun.cjs");
 const { graphismesDe } = require("./graphismes.cjs");
 
 const choixJeu = async (cle) => {
-  const r = reglages();
+  const choisis = reglages();
   const vue = (commun.carte ??= await carte.detecter());
   return {
-    touches: r.touches,
+    touches: choisis.touches,
     ...graphismesDe(cle),
     langue: langueVoulue(),
-    carte: { numero: vue.numero, rendu: r.rendu === "auto" ? vue.rendu : r.rendu },
-    son: r.son,
-    volume: r.volume,
-    disposition: r.disposition,
-    commandes: r.commandes === "auto" ? (commun.manette ? "manette" : "clavier") : r.commandes,
+    carte: { numero: vue.numero, rendu: choisis.rendu === "auto" ? vue.rendu : choisis.rendu },
+    son: choisis.son,
+    volume: choisis.volume,
+    disposition: choisis.disposition,
+    commandes: choisis.commandes === "auto" ? (commun.manette ? "manette" : "clavier") : choisis.commandes,
     fond: [0, 0, 0],
   };
 };
 
-async function randomiser(j, id, options, seed) {
+async function randomiser(unJeu, id, choisies, seed) {
   return fvx.randomiser({
-    rom: j.chemin,
-    titre: j.titre,
-    famille: rom.famille(j.cle),
-    options,
+    rom: unJeu.chemin,
+    titre: unJeu.titre,
+    famille: rom.famille(unJeu.cle),
+    options: choisies,
     seed,
     dossierRun: runs.dossier(id),
-    dossierMod: runs.dossierMod(id, j.titre),
+    dossierMod: runs.dossierMod(id, unJeu.titre),
   });
 }
 
-/** « remplace » : les runs IronMon que celle-ci efface, avec l'accord du joueur. Seule une run IronMon en remplace une autre. */
+/**
+ * « remplace » : les runs IronMon que celle-ci efface, avec l'accord du joueur. Seule une run IronMon en
+ * remplace une autre.
+ */
 async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace = [] }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
-  const j = jeu(cle);
+  const unJeu = jeu(cle);
   const famille = rom.famille(cle);
-  rom.controler(j);
+  rom.controler(unJeu);
   const opts = normale ? null : options.valider(choix);
   const effacees = runs
     .lister()
@@ -71,32 +74,33 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
       avance({ texte: "Copie de sécurité de la run précédente", part: null });
       runs.copier(derniere);
     }
-    const n = runs.numeroSuivant(cle);
-    const id = runs.nouvelId(cle, n);
-    const d = runs.dossier(id);
+    const numero = runs.numeroSuivant(cle);
+    const id = runs.nouvelId(cle, numero);
+    const dossier = runs.dossier(id);
     let version = {};
     try {
       if (!normale) {
         avance({ texte: "Création d'une nouvelle version aléatoire", part: null, brasse: true });
-        version = await relance.prendre(cle, opts, d);
+        version = await relance.prendre(cle, opts, dossier);
         if (!version) {
-          fs.mkdirSync(d, { recursive: true });
+          fs.mkdirSync(dossier, { recursive: true });
           version = await relance.creer({
-            rom: j.chemin,
-            titre: j.titre,
+            rom: unJeu.chemin,
+            titre: unJeu.titre,
             famille,
             options: opts,
-            dossier: d,
+            dossier,
           });
         }
       }
-      fs.mkdirSync(d, { recursive: true });
-      const r = runs.enregistrer({
+      fs.mkdirSync(dossier, { recursive: true });
+      const emulateur = { "3ds": "azahar", ds: "melonds", gba: "mgba" }[rom.consoleDe(cle)];
+      const nouvelle = runs.enregistrer({
         id,
         jeu: cle,
-        titre: j.titre,
-        nom: normale ? t`Partie normale ${n}` : `Run ${n}`,
-        numero: n,
+        titre: unJeu.titre,
+        nom: normale ? t`Partie normale ${numero}` : `Run ${numero}`,
+        numero,
         nomPrereglage,
         options: opts,
         strict: !!opts?.strict,
@@ -106,51 +110,52 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
         niveaux: version.niveaux,
         boss: 0,
         outils: {
-          ...(rom.consoleDe(cle) === "ds"
-            ? { melonds: outils.outils.melonds.version }
-            : { azahar: outils.outils.azahar.version }),
+          [emulateur]: outils.outils[emulateur].version,
           fvx: outils.outils.fvx.version,
         },
-        mod: runs.empreinteMod(id, j.titre),
+        mod: runs.empreinteMod(id, unJeu.titre),
         creee: Date.now(),
         jouee: null,
         temps: 0,
         reprise: false,
       });
-      if (!normale) relance.poserDepart(r);
-      return r;
-    } catch (e) {
+      if (!normale) relance.poserDepart(nouvelle);
+      return nouvelle;
+    } catch (erreur) {
       // Une run ratée ne doit pas apparaître, mais ses journaux servent à comprendre.
       const rate = path.join(chemins.base, "echecs", id);
       fs.mkdirSync(path.dirname(rate), { recursive: true });
       try {
-        fs.rmSync(path.join(d, "user"), { recursive: true, force: true });
-        fs.renameSync(d, rate);
+        fs.rmSync(path.join(dossier, "user"), { recursive: true, force: true });
+        fs.renameSync(dossier, rate);
       } catch {}
-      throw e;
+      throw erreur;
     }
   });
   for (const r of effacees) runs.modifier(r.id, { abandonnee: true });
   allegerAnciennes(cle);
-  await session.lancer(run, j.chemin, await choixJeu(cle));
+  await session.lancer(run, unJeu.chemin, await choixJeu(cle));
 }
 
 /** Sans gravité si un fichier est encore pris : ce sera fait à la run suivante. */
 function allegerAnciennes(cle) {
-  for (const r of runs.aAlleger(cle)) {
+  for (const ancienne of runs.aAlleger(cle)) {
     try {
-      runs.alleger(r);
+      runs.alleger(ancienne);
     } catch (e) {
       console.error("Allègement :", e.message);
     }
   }
 }
 
-/** Nouvelle tentative avec les mêmes réglages, sans repasser par l'accueil. Une run IronMon est effacée dès que la suivante est créée. */
+/**
+ * Nouvelle tentative avec les mêmes réglages, sans repasser par l'accueil. Une run IronMon est effacée
+ * dès que la suivante est créée.
+ */
 async function relancer() {
-  const c = session.courante();
-  if (!c?.pret || c.fin) throw new Souci("Le jeu n'est pas encore prêt.");
-  const run = runs.obtenir(c.run);
+  const courante = session.courante();
+  if (!courante?.pret || courante.fin) throw new Souci("Le jeu n'est pas encore prêt.");
+  const run = runs.obtenir(courante.run);
   if (!run.options) throw new Souci("La relance rapide sert aux runs randomisées.");
   commun.enchaine = true;
   try {
@@ -170,20 +175,23 @@ let demandeRelance = 0;
 
 /** En jeu, la touche demande un second appui : sauf si la run est finie, une erreur coûterait trop cher. */
 async function relancerEnJeu() {
-  const r = runs.obtenir(session.courante().run);
+  const run = runs.obtenir(session.courante().run);
   const maintenant = Date.now();
-  if (!r.options) throw new Souci("La relance rapide sert aux runs randomisées.");
-  if (!r.finie && maintenant - demandeRelance > 4000) {
+  if (!run.options) throw new Souci("La relance rapide sert aux runs randomisées.");
+  if (!run.finie && maintenant - demandeRelance > 4000) {
     demandeRelance = maintenant;
-    return runs.estEphemere(r)
-      ? t`Appuie encore une fois : ${r.nom} sera effacée`
+    return runs.estEphemere(run)
+      ? t`Appuie encore une fois : ${run.nom} sera effacée`
       : t("Appuie encore une fois pour lancer une nouvelle tentative");
   }
   demandeRelance = 0;
   await relancer();
 }
 
-/** Mode strict : on ne revient jamais en arrière. Seule la reprise faite en quittant reste possible, une fois. */
+/**
+ * Mode strict : on ne revient jamais en arrière. Seule la reprise faite en quittant reste possible, une
+ * fois.
+ */
 function refuserStrict(run) {
   if (run.strict)
     throw new Souci(
@@ -196,66 +204,69 @@ const reprendreRun = (id) => {
   if (runs.obtenir(id).finie) runs.modifier(id, { finie: false });
 };
 
-const charger = async (n) => {
-  const c = session.courante();
-  if (c) refuserStrict(runs.obtenir(c.run));
-  const r = await session.charger(n);
-  if (c) reprendreRun(c.run);
-  return r;
+const charger = async (emplacement) => {
+  const courante = session.courante();
+  if (courante) refuserStrict(runs.obtenir(courante.run));
+  const charge = await session.charger(emplacement);
+  if (courante) reprendreRun(courante.run);
+  return charge;
 };
 
 /** Issue de secours : même run, même seed, mais chaque porte retrouve son bâtiment. */
 async function batimentsOrigine(id) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
   const run = runs.obtenir(id);
-  const j = jeu(run.jeu);
+  const unJeu = jeu(run.jeu);
   const opts = { ...optionsDe(run), portes: "origine" };
   if (!run.options || run.options.portes === "origine")
     throw new Souci("Les bâtiments de cette run ne sont pas mélangés.");
-  rom.controler(j);
+  rom.controler(unJeu);
   await travail("Remise en place des bâtiments", async (avance) => {
     await outils.installer(avance, rom.consoleDe(run.jeu));
     await relance.attendre();
-    const mod = runs.dossierMod(id, j.titre);
+    const mod = runs.dossierMod(id, unJeu.titre);
     const ancien = mod + "-avant";
     fs.rmSync(ancien, { recursive: true, force: true });
     fs.renameSync(mod, ancien);
     try {
-      await randomiser(j, id, opts, run.seed);
-    } catch (e) {
+      await randomiser(unJeu, id, opts, run.seed);
+    } catch (erreur) {
       fs.rmSync(mod, { recursive: true, force: true });
       fs.renameSync(ancien, mod);
-      throw e;
+      throw erreur;
     }
     fs.rmSync(ancien, { recursive: true, force: true });
-    runs.modifier(id, { options: opts, mod: runs.empreinteMod(id, j.titre), reprise: false });
+    runs.modifier(id, { options: opts, mod: runs.empreinteMod(id, unJeu.titre), reprise: false });
   });
 }
 
-async function jouer(id, n) {
+async function jouer(id, emplacement) {
   let run = runs.obtenir(id);
-  const j = jeu(run.jeu);
+  const unJeu = jeu(run.jeu);
   if (run.allegee) throw new Souci("Cette run est terminée. Il n'en reste que les statistiques.");
   if (run.abandonnee) run = runs.modifier(id, { abandonnee: false });
-  if (n !== undefined && !(n === runs.REPRISE && run.reprise)) refuserStrict(run);
-  rom.controler(j);
+  if (emplacement !== undefined && !(emplacement === runs.REPRISE && run.reprise)) refuserStrict(run);
+  rom.controler(unJeu);
   const c = rom.consoleDe(run.jeu);
   if (!outils.prets(c)) await travail("Installation des outils", (a) => outils.installer(a, c));
-  await session.lancer(run, j.chemin, {
+  await session.lancer(run, unJeu.chemin, {
     ...(await choixJeu(run.jeu)),
-    etat: n ?? (run.reprise ? runs.REPRISE : null),
+    etat: emplacement ?? (run.reprise ? runs.REPRISE : null),
   });
-  if (n !== undefined && n !== runs.REPRISE) reprendreRun(id);
+  if (emplacement !== undefined && emplacement !== runs.REPRISE) reprendreRun(id);
 }
 
-/** L'émulateur ne lit ses réglages d'image qu'au démarrage : on ferme et on rouvre le jeu au même endroit. */
+/**
+ * L'émulateur ne lit ses réglages d'image qu'au démarrage : on ferme et on rouvre le jeu au même
+ * endroit.
+ */
 async function appliquerGraphismes() {
-  const c = session.courante();
-  if (!c?.pret || c.fin) throw new Souci("Le jeu n'est pas encore prêt.");
+  const courante = session.courante();
+  if (!courante?.pret || courante.fin) throw new Souci("Le jeu n'est pas encore prêt.");
   commun.enchaine = true;
   try {
     await session.quitter();
-    await jouer(c.run);
+    await jouer(courante.run);
   } finally {
     commun.enchaine = false;
   }

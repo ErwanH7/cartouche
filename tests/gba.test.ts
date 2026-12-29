@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { req } from "./aide";
+
+describe("Game Boy Advance", () => {
+  const { dechiffrer, decrire, creer, JEUX } = req("../electron/lib/memoire-gba.cjs");
+  const { placer } = req("../electron/lib/plan.cjs");
+  const { ORDRES } = req("../electron/lib/memoire.cjs");
+  const mgba = req("../electron/lib/mgba.cjs");
+  const PID = 0x12345678;
+  const OT = 0x00c0ffee;
+  /** Un Pokémon chiffré comme dans le jeu. */
+  const pokemon = (espece: number, niveau: number) => {
+    const clair = Buffer.alloc(48);
+    clair.writeUInt16LE(espece, 0);
+    clair.writeUInt16LE(139, 2);
+    clair.writeUInt16LE(33, 12);
+    clair[20] = 35;
+    clair.writeUInt32LE(0x80000000, 40);
+    const b = Buffer.alloc(100);
+    b.writeUInt32LE(PID, 0);
+    b.writeUInt32LE(OT, 4);
+    let s = 0;
+    for (let i = 0; i < 48; i += 2) s = (s + clair.readUInt16LE(i)) & 0xffff;
+    b.writeUInt16LE(s, 0x1c);
+    const o = ORDRES[PID % 24];
+    for (let i = 0; i < 4; i++) clair.copy(b, 32 + Number(o[i]) * 12, i * 12, (i + 1) * 12);
+    for (let i = 32; i < 80; i += 4) b.writeUInt32LE((b.readUInt32LE(i) ^ PID ^ OT) >>> 0, i);
+    b[0x54] = niveau;
+    b.writeUInt16LE(20, 0x56);
+    b.writeUInt16LE(21, 0x58);
+    return b;
+  };
+  const donnees = { internes: { 277: 252 }, especes: { 252: { k: [65, 34], g: 31 } }, attaques: {} };
+  it("déchiffre un Pokémon et retrouve son vrai numéro", () => {
+    const p = decrire(dechiffrer(pokemon(277, 5)), donnees);
+    expect(p).toMatchObject({ espece: 252, niveau: 5, pv: 20, objet: 139, talent: 34 });
+    expect(p.attaques).toEqual([{ id: 33, pp: 35, plus: 0 }]);
+  });
+  it("montre un shiny selon le taux choisi", () => {
+    const { decrire: vue, nouvelle } = req("../electron/lib/suivi.cjs");
+    const especes = { 25: { n: ["Pikachu", "Pikachu"], t: ["ELECTRIC"], s: [35, 55, 40, 50, 50, 90] } };
+    const p = { ...decrire(dechiffrer(pokemon(277, 5)), donnees), espece: 25, attaques: [], eclat: 1500 };
+    const image = (chromatiques?: string) =>
+      vue({ equipe: [p] }, { especes, attaques: {}, talents: {} }, true, nouvelle(), {
+        famille: "e",
+        chromatiques,
+      }).moi.image;
+    expect(image()).toBe("25-0-0-0");
+    expect(image("512")).toBe("25-0-0-0");
+    expect(image("32")).toBe("25-0-0-1");
+  });
+  it("refuse un Pokémon abîmé ou absent", () => {
+    const b = pokemon(277, 5);
+    b[40] ^= 1;
+    expect(dechiffrer(b)).toBe(null);
+    expect(dechiffrer(Buffer.alloc(100))).toBe(null);
+  });
+  it("lit l'équipe, le sac chiffré, les badges et le lieu", async () => {
+    for (const famille of ["e", "frlg"]) {
+      const j = JEUX[famille];
+      const grande = Buffer.alloc(0x40000);
+      const petite = Buffer.alloc(0x8000);
+      const G = (a: number) => a - 0x2000000;
+      grande[G(j.nombre)] = 1;
+      pokemon(277, 7).copy(grande, G(j.equipe));
+      // La langue déplace le pointeur : il n'est pas à sa place habituelle.
+      const partie = 0x2030000;
+      petite.writeUInt32LE(partie, 0x5d90);
+      petite.writeUInt32LE(partie - j.ecart, 0x5d94);
+      grande.writeUInt32LE(0xabcd1234, G(partie - j.ecart + j.cle));
+      grande.writeUInt16LE(13, G(partie + j.soins[0]));
+      grande.writeUInt16LE(5 ^ 0x1234, G(partie + j.soins[0]) + 2);
+      grande[G(partie) + 4] = 3;
+      grande[G(partie) + 5] = 19;
+      grande[G(partie + j.badges)] = famille === "e" ? 0x80 : 0x01;
+      const lire = async (a: number, n: number) =>
+        a < 0x3000000
+          ? grande.subarray(a - 0x2000000, a - 0x2000000 + n)
+          : petite.subarray(a - 0x3000000, a - 0x3000000 + n);
+      const m = creer(famille, famille === "e" ? "BPEF" : "BPRF", lire);
+      expect((await m.equipe(donnees)).map((x: any) => [x.espece, x.niveau])).toEqual([[252, 7]]);
+      expect(await m.sac()).toEqual([{ id: 13, n: 5 }]);
+      expect(await m.badges()).toEqual([true, false, false, false, false, false, false, false]);
+      expect(await m.lieu()).toBe(3 * 256 + 19);
+    }
+  });
+  it("garde l'image en 3:2, avec ou sans la fiche", () => {
+    expect(placer(1920, 1080, { console: "gba", fiche: false }).jeu).toEqual({
+      x: 150,
+      y: 0,
+      l: 1620,
+      h: 1080,
+    });
+    const p = placer(1920, 1080, { console: "gba", fiche: true });
+    expect(p.jeu.l / p.jeu.h).toBeCloseTo(1.5, 2);
+    expect(p.jeu.x + p.jeu.l).toBeLessThanOrEqual(p.fiche.x);
+  });
+  it("écrit le script automatique comme Qt le lit, même avec un accent", () => {
+    const x = mgba.scriptAuto("C:/Été/cartouche.lua");
+    expect(x.startsWith('"@Variant(\\x0\\x0\\x0\\x7f')).toBe(true);
+    expect(x).toContain("\\xc3\\x89");
+  });
+  it("coupe la pause automatique et place les touches", () => {
+    const r = mgba.reglages({ filtre: "bicubique" }, "C:/run");
+    expect(r["ports.qt"]).toMatchObject({
+      pauseOnFocusLost: 0,
+      resampleVideo: 1,
+      savegamePath: "C:/run/saves",
+    });
+    expect(Object.keys(r["gba.input.QT_K"])).toHaveLength(10);
+  });
+});

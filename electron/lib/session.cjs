@@ -1,4 +1,5 @@
-// Lance l'émulateur d'une run et le pilote : Azahar pour la 3DS, melonDS pour la DS. Une seule partie à la fois.
+// Lance l'émulateur d'une run et le pilote : Azahar pour la 3DS, melonDS pour la DS, mGBA pour la GBA.
+// Une seule partie à la fois.
 const fs = require("fs");
 const path = require("path");
 const { spawn, execFile } = require("child_process");
@@ -9,47 +10,49 @@ const qt = require("./qtconfig.cjs");
 const cadre = require("./cadre.cjs");
 const azahar = require("./azahar.cjs");
 const melon = require("./melon.cjs");
+const mgba = require("./mgba.cjs");
 const { Souci, attendre, horodatage } = require("./util.cjs");
 const { t } = require("./langue.cjs");
 
 const ev = new EventEmitter();
-let s = null; // { run, pilote, proc, pret, occupe, finVoulue, menu, image, dispo, inverse, attente }
+let partie = null; // { run, pilote, proc, pret, occupe, finVoulue, menu, image, dispo, inverse, attente }
 let hote = null; // { fen, fiche(run) } : la fenêtre qui accueille le jeu. Absente dans les essais du moteur.
 
 const accueillir = (h) => {
   hote = h;
 };
 
-const piloteDe = (run) => (rom.consoleDe(run.jeu) === "ds" ? melon : azahar);
+const PILOTES = { "3ds": azahar, ds: melon, gba: mgba };
+const piloteDe = (run) => PILOTES[rom.consoleDe(run.jeu)];
 
 /** Relie le dossier de données de l'émulateur à la run : il ne voit alors qu'elle. */
 function brancher(run, pilote = piloteDe(run)) {
   const lien = path.join(pilote.dossier(), pilote.lien);
   const cible = runs.dossierUser(run.id);
   fs.mkdirSync(path.join(cible, "states"), { recursive: true });
-  let st = null;
+  let infos = null;
   try {
-    st = fs.lstatSync(lien);
+    infos = fs.lstatSync(lien);
   } catch {}
-  if (st?.isSymbolicLink()) fs.unlinkSync(lien);
-  else if (st) fs.renameSync(lien, `${lien}-ancien-${horodatage()}`);
+  if (infos?.isSymbolicLink()) fs.unlinkSync(lien);
+  else if (infos) fs.renameSync(lien, `${lien}-ancien-${horodatage()}`);
   fs.symlinkSync(cible, lien, "junction");
   if (fs.realpathSync(lien).toLowerCase() !== fs.realpathSync(cible).toLowerCase())
     throw new Souci("Impossible d'isoler la run. Le jeu n'a pas été lancé, pour protéger tes sauvegardes.");
 }
 
 const dejaOuvert = (exe) =>
-  new Promise((ok) =>
+  new Promise((resoudre) =>
     execFile(
       "tasklist",
       ["/FI", `IMAGENAME eq ${exe}`, "/NH", "/FO", "CSV"],
       { windowsHide: true },
-      (e, out) => ok(String(out).toLowerCase().includes(exe.toLowerCase())),
+      (e, out) => resoudre(String(out).toLowerCase().includes(exe.toLowerCase())),
     ),
   );
 
 async function lancer(run, origine, { etat = null, ...choix } = {}) {
-  if (s) throw new Souci("Une partie est déjà en cours.");
+  if (partie) throw new Souci("Une partie est déjà en cours.");
   const pilote = piloteDe(run);
   if (await dejaOuvert(pilote.exe))
     throw new Souci(t`${pilote.nom} est déjà ouvert. Ferme-le, puis relance la partie.`);
@@ -61,14 +64,16 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   const jeu = pilote.rom(run, origine);
   const { son = true, volume = "moyen" } = choix;
   brancher(run, pilote);
-  const prepare = pilote.preparer(run, jeu, { ...choix, etat });
-  // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus vieille que la sauvegarde du jeu.
+  const prepare = await pilote.preparer(run, jeu, { ...choix, etat });
+  // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus
+  // vieille que la sauvegarde du jeu.
   run = runs.modifier(run.id, { jouee: Date.now(), reprise: false });
   const proc = spawn(path.join(pilote.dossier(), pilote.exe), pilote.args(jeu, !!hote), {
     cwd: pilote.depuis?.(jeu) ?? pilote.dossier(),
     stdio: "ignore",
+    env: { ...process.env, ...pilote.env },
   });
-  s = {
+  partie = {
     run,
     pilote,
     proc,
@@ -83,7 +88,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
     inverse: false,
     ...prepare,
   };
-  const moi = s;
+  const moi = partie;
   proc.once("error", () =>
     finir(moi, t`${pilote.nom} n'a pas pu démarrer. Ton antivirus l'a peut-être bloqué.`),
   );
@@ -97,23 +102,26 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
     );
   });
   ev.emit("maj");
-  Promise.resolve(pilote.demarrer(moi, () => s === moi)).catch((e) =>
+  Promise.resolve(pilote.demarrer(moi, () => partie === moi)).catch((e) =>
     console.error("Démarrage :", e.message),
   );
   integrer(moi);
   suivre(moi, etat);
 }
 
-/** Dès que les fenêtres de l'émulateur existent, elles entrent dans celle de Cartouche, invisibles jusqu'au début du jeu. */
+/**
+ * Dès que les fenêtres de l'émulateur existent, elles entrent dans celle de Cartouche, invisibles
+ * jusqu'au début du jeu.
+ */
 async function integrer(moi) {
-  while (hote && s === moi) {
-    const l = await moi.pilote.fenetres(moi, () => s === moi);
-    if (l) {
-      if (s === moi)
-        cadre.attacher(l, hote.fen, () => ({
+  while (hote && partie === moi) {
+    const fenetres = await moi.pilote.fenetres(moi, () => partie === moi);
+    if (fenetres) {
+      if (partie === moi)
+        cadre.attacher(fenetres, hote.fen, () => ({
           disposition: moi.dispo,
           fiche: hote.fiche(moi.run),
-          ds: !!moi.pilote.ds,
+          console: moi.pilote.console,
           inverse: moi.inverse,
         }));
       return;
@@ -123,8 +131,8 @@ async function integrer(moi) {
 }
 
 function finir(moi, erreur) {
-  if (s !== moi) return;
-  s = null;
+  if (partie !== moi) return;
+  partie = null;
   cadre.oublier();
   moi.pilote.fini(moi.run, moi);
   ev.emit("fin", erreur, moi.run.id);
@@ -132,38 +140,38 @@ function finir(moi, erreur) {
 
 async function suivre(moi, etat) {
   let dernier = 0;
-  while (s === moi) {
-    const m = await moi.pilote.mesures(moi);
-    if (s !== moi) return;
-    const t = Date.now();
-    if (m?.marche && (!hote || cadre.actif())) {
+  while (partie === moi) {
+    const mesures = await moi.pilote.mesures(moi);
+    if (partie !== moi) return;
+    const maintenant = Date.now();
+    if (mesures?.marche && (!hote || cadre.actif())) {
       if (!moi.pret) {
         moi.pret = true;
         if (cadre.actif()) cadre.montrer();
         ev.emit("maj");
         if (etat !== null) {
           await attendre(1500);
-          if (s === moi) await lireEtat(etat).catch((e) => ev.emit("souci", e.message));
+          if (partie === moi) await lireEtat(etat).catch((e) => ev.emit("souci", e.message));
         }
       } else if (dernier) {
         // Temps réel passé en jeu. Un trou de plus de 5 s (veille du PC) n'est pas compté.
-        const d = t - dernier;
+        const d = maintenant - dernier;
         if (d < 5000) moi.run.temps += d;
-        if (t - (moi.note || 0) > 5000) {
-          moi.note = t;
+        if (maintenant - (moi.note || 0) > 5000) {
+          moi.note = maintenant;
           runs.modifier(moi.run.id, { temps: moi.run.temps });
         }
       }
-      dernier = t;
+      dernier = maintenant;
     } else dernier = 0;
     await attendre(1000);
   }
 }
 
 async function seul(action) {
-  if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
-  if (s.occupe) throw new Souci("Une sauvegarde est déjà en cours.");
-  const moi = s;
+  if (!partie?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
+  if (partie.occupe) throw new Souci("Une sauvegarde est déjà en cours.");
+  const moi = partie;
   moi.occupe = true;
   try {
     return await action(moi);
@@ -174,7 +182,7 @@ async function seul(action) {
 
 /** Les émulateurs n'exécutent pas ces demandes pendant une pause. */
 const enPause = async () => {
-  const m = s && (await s.pilote.mesures(s));
+  const m = partie && (await partie.pilote.mesures(partie));
   return !!m && !m.marche;
 };
 
@@ -184,13 +192,13 @@ const refuserPause = async () => {
 
 /** Fait tourner le jeu sans le montrer, le temps d'une action demandée dans le menu. */
 async function horsMenu(action, { rester }) {
-  const moi = s;
+  const moi = partie;
   if (!moi?.menu) return action();
   await reveiller();
   try {
     return await action();
   } finally {
-    if (s === moi && rester) {
+    if (partie === moi && rester) {
       await basculerPause();
       await attendre(80);
       hote?.fen.focus();
@@ -198,15 +206,18 @@ async function horsMenu(action, { rester }) {
   }
 }
 
-const basculerPause = () => s.pilote.pause(s);
+const basculerPause = () => partie.pilote.pause(partie);
 
-/** L'émulateur n'écoute ses touches qu'au premier plan : on le vise, on envoie ce qui attendait, puis on lève la pause. */
+/**
+ * L'émulateur n'écoute ses touches qu'au premier plan : on le vise, on envoie ce qui attendait, puis on
+ * lève la pause.
+ */
 async function reveiller() {
-  const moi = s;
+  const moi = partie;
   await cadre.viser();
   await attendre(120);
   for (const f of moi.attente.splice(0)) f();
-  for (let essai = 0; essai < 3 && s === moi; essai++) {
+  for (let essai = 0; essai < 3 && partie === moi; essai++) {
     await basculerPause();
     await enPause();
     // Le compteur de l'émulateur ne change qu'une fois par seconde : rappuyer plus tôt remettrait la pause.
@@ -221,75 +232,73 @@ async function reveiller() {
 
 /** Le menu par-dessus le jeu : image figée, pause, puis la fenêtre du jeu s'efface. */
 async function ouvrirMenu() {
-  const moi = s;
+  const moi = partie;
   if (!moi?.pret || moi.menu || moi.occupe || !cadre.actif()) return false;
   moi.menu = true;
   if (!(await enPause())) {
     moi.image = await moi.pilote.capture(moi).catch(() => null);
-    if (s !== moi) return false;
+    if (partie !== moi) return false;
     await basculerPause();
     await attendre(80);
   }
   await cadre.cacher();
-  if (s !== moi) return false;
+  if (partie !== moi) return false;
   hote.fen.focus();
   ev.emit("maj");
   return true;
 }
 
 async function reprendre() {
-  const moi = s;
+  const moi = partie;
   if (!moi?.menu) return;
   await cadre.montrer();
   await reveiller();
-  if (s !== moi) return;
+  if (partie !== moi) return;
   moi.menu = false;
   ev.emit("maj");
 }
 
-/** Passe d'une disposition des écrans à la suivante. */
 function changerDisposition() {
   const l = Object.keys(qt.DISPOSITIONS);
-  const v = l[(l.indexOf(s.dispo) + 1) % l.length];
+  const suivante = l[(l.indexOf(partie.dispo) + 1) % l.length];
   envoyer("disposition");
-  s.dispo = v;
+  partie.dispo = suivante;
   cadre.poser(true);
   ev.emit("maj");
-  return v;
+  return suivante;
 }
 
 /** L'émulateur ne sait que passer à la disposition suivante : on avance jusqu'à la bonne. */
 function choisirDisposition(voulue) {
-  if (!s?.pret || !Object.hasOwn(qt.DISPOSITIONS, voulue)) return;
-  while (s.dispo !== voulue) changerDisposition();
+  if (!partie?.pret || !Object.hasOwn(qt.DISPOSITIONS, voulue)) return;
+  while (partie.dispo !== voulue) changerDisposition();
 }
 
-/** Échange les deux écrans. */
 function inverser() {
-  if (!s?.pret) return;
+  if (!partie?.pret) return;
   envoyer("inverser");
-  s.inverse = !s.inverse;
+  partie.inverse = !partie.inverse;
   cadre.poser(true);
   ev.emit("maj");
 }
 
 const sauver = (n) => horsMenu(() => ecrireEtat(n), { rester: true });
 
-async function charger(n) {
-  if (s) runs.verifierEtat(s.run, n);
-  await horsMenu(() => lireEtat(n), { rester: false });
-  if (s?.menu) {
+async function charger(emplacement) {
+  if (partie) runs.verifierEtat(partie.run, emplacement);
+  await horsMenu(() => lireEtat(emplacement), { rester: false });
+  if (partie?.menu) {
     cadre.montrer();
-    s.menu = false;
+    partie.menu = false;
     ev.emit("maj");
   }
 }
 
-async function ecrireEtat(n) {
+async function ecrireEtat(emplacement) {
   return seul(async (moi) => {
     await refuserPause();
-    const f = runs.fichierEtat(moi.run, n);
-    const prec = f + ".prec";
+    const fichier = runs.fichierEtat(moi.run, emplacement);
+    const prec = fichier + ".prec";
     let png = null;
     // Juste après une autre sauvegarde, Azahar peut refuser la première demande.
     for (let i = 0; i < 3 && !png; i++) {
@@ -299,101 +308,101 @@ async function ecrireEtat(n) {
         await attendre(400);
       }
     }
-    const existait = fs.existsSync(f);
+    const existait = fs.existsSync(fichier);
     if (existait) {
       fs.rmSync(prec, { force: true });
-      fs.renameSync(f, prec);
+      fs.renameSync(fichier, prec);
     }
     let bon = false;
     try {
-      bon = await moi.pilote.sauver(moi, n, f);
+      bon = await moi.pilote.sauver(moi, emplacement, fichier);
     } catch {}
     if (!bon) {
       if (existait) {
-        fs.rmSync(f, { force: true });
-        fs.renameSync(prec, f);
+        fs.rmSync(fichier, { force: true });
+        fs.renameSync(prec, fichier);
       }
       throw new Souci("La sauvegarde a échoué. L'ancienne a été conservée.");
     }
-    runs.noterEtat(moi.run, n, png);
+    runs.noterEtat(moi.run, emplacement, png);
     ev.emit("maj");
   });
 }
 
-async function lireEtat(n) {
+async function lireEtat(emplacement) {
   return seul(async (moi) => {
     await refuserPause();
-    runs.verifierEtat(moi.run, n);
+    runs.verifierEtat(moi.run, emplacement);
     let bon = false;
     try {
-      bon = await moi.pilote.charger(moi, n);
+      bon = await moi.pilote.charger(moi, emplacement);
     } catch {}
     if (!bon) throw new Souci(t`${moi.pilote.nom} a refusé de charger cette sauvegarde.`);
   });
 }
 
 async function capturer(dossier) {
-  if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
+  if (!partie?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
   await refuserPause();
   let png;
   try {
-    png = await s.pilote.capture(s, true);
+    png = await partie.pilote.capture(partie, true);
   } catch {
     throw new Souci("La capture a échoué. Réessaie.");
   }
   fs.mkdirSync(dossier, { recursive: true });
-  const f = path.join(dossier, `${s.run.nom.replace(/[\\/:*?"<>|]/g, "")} ${horodatage()}.png`);
-  fs.writeFileSync(f, png);
-  return f;
+  const fichier = path.join(dossier, `${partie.run.nom.replace(/[\\/:*?"<>|]/g, "")} ${horodatage()}.png`);
+  fs.writeFileSync(fichier, png);
+  return fichier;
 }
 
 /** Demande au pilote de l'émulateur ; pendant le menu, la demande attend la reprise. */
 const envoyer = (quoi, ...args) => {
-  const moi = s;
-  const f = () => moi.pilote[quoi](moi, ...args);
-  if (moi.menu) return void moi.attente.push(f);
-  if (f() === false) throw new Souci("La fenêtre du jeu est introuvable.");
+  const moi = partie;
+  const appeler = () => moi.pilote[quoi](moi, ...args);
+  if (moi.menu) return void moi.attente.push(appeler);
+  if (appeler() === false) throw new Souci("La fenêtre du jeu est introuvable.");
 };
 
 function mettreSon(actif) {
-  if (!s?.pret || s.muet === !actif || process.env.CARTOUCHE_MUET) return;
+  if (!partie?.pret || partie.muet === !actif || process.env.CARTOUCHE_MUET) return;
   envoyer("son", actif);
-  s.muet = !actif;
+  partie.muet = !actif;
 }
 
 function mettreVolume(volume) {
-  if (!s) return;
-  s.volume = volume;
-  if (s.pret && !process.env.CARTOUCHE_MUET) envoyer("volume");
+  if (!partie) return;
+  partie.volume = volume;
+  if (partie.pret && !process.env.CARTOUCHE_MUET) envoyer("volume");
 }
 
-/** Sans « v » : la vitesse suivante, puis retour à la normale. */
-function changerVitesse(v) {
-  if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
-  const l = s.pilote.vitesses;
-  if (!l.includes(v)) v = l[(l.indexOf(s.vitesse) + 1) % l.length];
-  s.vitesse = v;
-  envoyer("vitesse", v);
+/** Sans vitesse voulue : la vitesse suivante, puis retour à la normale. */
+function changerVitesse(voulue) {
+  if (!partie?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
+  const l = partie.pilote.vitesses;
+  if (!l.includes(voulue)) voulue = l[(l.indexOf(partie.vitesse) + 1) % l.length];
+  partie.vitesse = voulue;
+  envoyer("vitesse", voulue);
   ev.emit("maj");
-  return v;
+  return voulue;
 }
 
 const pause = () => {
-  if (!s?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
+  if (!partie?.pret) throw new Souci("Le jeu n'est pas encore prêt.");
   envoyer("pause");
 };
 
 /** Boutons de manette tenus, lus par la page. Rien ne passe pendant le menu. */
 const boutons = (masque) => {
-  if (s?.pret) s.pilote.boutons(s, s.menu ? 0 : masque);
+  if (partie?.pret) partie.pilote.boutons(partie, partie.menu ? 0 : masque);
 };
 
 /** De quoi lire l'équipe, le combat et le sac dans la mémoire du jeu, ou null. */
-const memoire = async (famille) => (s?.pret ? s.pilote.memoire(s, famille) : null);
+const memoire = async (famille) => (partie?.pret ? partie.pilote.memoire(partie, famille) : null);
 
 /** Retour au menu : état de reprise, puis fermeture normale de l'émulateur. */
 async function quitter({ reprise = true } = {}) {
-  const moi = s;
+  const moi = partie;
   if (!moi || moi.finVoulue) return;
   moi.finVoulue = true;
   ev.emit("maj");
@@ -401,7 +410,7 @@ async function quitter({ reprise = true } = {}) {
   if (moi.pret && reprise && !(r.finie && runs.estEphemere(r))) {
     // En pause, on relance le jeu le temps de créer la reprise.
     if (moi.menu || (await enPause())) await reveiller();
-    else if (moi.pilote.ds) moi.image = await moi.pilote.capture(moi).catch(() => null);
+    else if (moi.pilote.console !== "3ds") moi.image = await moi.pilote.capture(moi).catch(() => null);
     cadre.cacher();
     try {
       await ecrireEtat(runs.REPRISE);
@@ -413,35 +422,35 @@ async function quitter({ reprise = true } = {}) {
       );
     }
   }
-  if (s !== moi) return;
+  if (partie !== moi) return;
   runs.modifier(moi.run.id, { temps: moi.run.temps });
   // Comme la croix de la fenêtre : l'émulateur termine proprement.
   cadre.cacher();
   await cadre.detacher();
   moi.pilote.fermer(moi);
-  for (let i = 0; i < 60 && s === moi; i++) await attendre(250);
-  if (s === moi) moi.proc.kill();
+  for (let i = 0; i < 60 && partie === moi; i++) await attendre(250);
+  if (partie === moi) moi.proc.kill();
 }
 
 const courante = () =>
-  s && {
-    run: s.run.id,
-    pret: s.pret,
-    pid: s.proc.pid,
-    temps: s.run.temps,
-    vitesse: s.vitesse,
-    vitesses: s.pilote.vitesses,
-    menu: s.menu,
-    fin: !!s.finVoulue,
+  partie && {
+    run: partie.run.id,
+    pret: partie.pret,
+    pid: partie.proc.pid,
+    temps: partie.run.temps,
+    vitesse: partie.vitesse,
+    vitesses: partie.pilote.vitesses,
+    menu: partie.menu,
+    fin: !!partie.finVoulue,
     integre: cadre.actif(),
-    fiche: !!hote?.fiche(s.run),
-    disposition: s.dispo,
-    inverse: s.inverse,
-    console: s.pilote.ds ? "ds" : "3ds",
-    relais: !!(s.pilote.ds || s.relais),
+    fiche: !!hote?.fiche(partie.run),
+    disposition: partie.dispo,
+    inverse: partie.inverse,
+    console: partie.pilote.console,
+    relais: partie.pilote.console !== "3ds" || !!partie.relais,
   };
 
-const image = () => s?.image ?? null;
+const image = () => partie?.image ?? null;
 
 module.exports = {
   accueillir,

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
   <meta charset="utf-8" /><title>Message de Cartouche</title>
+  <link rel="stylesheet" href="trophees.css" />
   <style>
     body {
       margin: 0;
@@ -37,6 +38,32 @@
         -3px 0 #ff9fd2,
         3px 0 #ff9fd2;
     }
+    .rang {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: 28px;
+    }
+    .rang b {
+      font-weight: 750;
+      display: block;
+      line-height: 1.2;
+    }
+    small {
+      display: none;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+    .rang small {
+      display: block;
+    }
+    .trophee {
+      display: none;
+    }
+    .rang .trophee {
+      display: block;
+    }
     @keyframes entre {
       from {
         opacity: 0;
@@ -44,10 +71,16 @@
       }
     }
   </style>
-  <div id="t"></div>
+  <div id="t">
+    <i class="trophee"></i>
+    <span><small></small><b></b></span>
+  </div>
   <script>
     const q = new URLSearchParams(location.search);
-    t.textContent = q.get("texte");
-    t.className = q.get("theme");
+    const rang = q.get("rang");
+    t.querySelector("b").textContent = q.get("texte");
+    t.querySelector("small").textContent = q.get("titre");
+    t.className = q.get("theme") + (rang ? ` rang rang-${rang}` : "");
+    document.documentElement.dataset.theme = q.get("theme");
   </script>
 </html>

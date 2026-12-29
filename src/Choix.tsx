@@ -1,4 +1,3 @@
-/** Une ligne de réglage : son nom, puis ses valeurs côte à côte. */
 export function Choix({
   premier,
   nom,
@@ -21,13 +20,13 @@ export function Choix({
         {aide && <p>{aide}</p>}
       </div>
       <div className="segments" role="radiogroup" aria-label={nom}>
-        {choix.map(([v, texte]) => (
+        {choix.map(([id, texte]) => (
           <button
-            key={String(v)}
+            key={String(id)}
             role="radio"
-            aria-checked={valeur === v}
-            data-premier={premier && valeur === v ? "" : undefined}
-            onClick={() => changer(v)}
+            aria-checked={valeur === id}
+            data-premier={premier && valeur === id ? "" : undefined}
+            onClick={() => changer(id)}
           >
             {texte}
           </button>

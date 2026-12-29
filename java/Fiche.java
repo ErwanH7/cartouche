@@ -1,3 +1,4 @@
+import com.uprfvx.romio.constants.Gen3Constants;
 // Ce que la fiche du Pokémon affiche en jeu : tout vient de la ROM du joueur, après la randomisation.
 import com.uprfvx.romio.gamedata.Evolution;
 import com.uprfvx.romio.gamedata.Item;
@@ -6,86 +7,323 @@ import com.uprfvx.romio.gamedata.MoveLearnt;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.gamedata.Type;
 import com.uprfvx.romio.gamedata.basestats.BaseStats;
+import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
-import text.N3DSTextHandler;
-
 import java.io.PrintStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import text.N3DSTextHandler;
 
 final class Fiche {
-    /** Par sorte de jeu (xy, oras, sm, usum) : textes français, puis place des noms de Pokémon, talents, attaques et objets (romentries d'UPR FVX). */
-    private record Places(String anglais, String francais, int type, int pokemon, int talents, int attaques) {}
+
+    /**
+     * Par sorte de jeu (xy, oras, sm, usum) : textes français, puis place des noms de Pokémon, talents,
+     * attaques et objets (romentries d'UPR FVX).
+     */
+    private record Places(
+        String anglais,
+        String francais,
+        int type,
+        int pokemon,
+        int talents,
+        int attaques
+    ) {}
+
     private static final Map<String, Places> PLACES = Map.of(
-        "xy", new Places("a/0/7/4", "a/0/7/5", 0, 80, 34, 13), "oras", new Places("a/0/7/3", "a/0/7/4", 1, 98, 37, 14),
-        "sm", new Places("a/0/3/2", "a/0/3/3", 2, 55, 96, 113), "usum", new Places("a/0/3/2", "a/0/3/3", 3, 60, 101, 118));
+        "xy",
+        new Places("a/0/7/4", "a/0/7/5", 0, 80, 34, 13),
+        "oras",
+        new Places("a/0/7/3", "a/0/7/4", 1, 98, 37, 14),
+        "sm",
+        new Places("a/0/3/2", "a/0/3/3", 2, 55, 96, 113),
+        "usum",
+        new Places("a/0/3/2", "a/0/3/3", 3, 60, 101, 118)
+    );
 
     static String txt(String s) {
-        StringBuilder b = new StringBuilder("\"");
-        for (char c : (s == null ? "" : s).toCharArray()) if (c == '"' || c == '\\') b.append('\\').append(c); else if (c < 32) b.append(' '); else b.append(c);
-        return b.append('"').toString();
+        StringBuilder sortie = new StringBuilder("\"");
+        for (char c : (s == null ? "" : s).toCharArray()) {
+            if (c == '"' || c == '\\') sortie.append('\\').append(c);
+            else if (c < 32) sortie.append(' ');
+            else sortie.append(c);
+        }
+        return sortie.append('"').toString();
     }
-    private static String type(Type t) { return t == null ? "null" : txt(t.name()); }
+
+    private static String type(Type type) {
+        return type == null ? "null" : txt(type.name());
+    }
 
     /** Français puis anglais, pour les Pokémon, les talents et les attaques. */
-    private static List<List<String>> noms3ds(RomHandler rh, Places p) throws Exception {
-        var en = Monde.garc(rh, p.anglais, true); var fr = Monde.garc(rh, p.francais, true); List<List<String>> noms = new ArrayList<>();
-        for (int place : new int[] {p.pokemon, p.talents, p.attaques}) for (var g : List.of(fr, en)) noms.add(N3DSTextHandler.readTexts(g.getFile(place), true, p.type));
+    private static List<List<String>> noms3ds(RomHandler handler, Places places) throws Exception {
+        var archive = Monde.garc(handler, places.anglais, true);
+        var fr = Monde.garc(handler, places.francais, true);
+        List<List<String>> noms = new ArrayList<>();
+        for (int place : new int[] { places.pokemon, places.talents, places.attaques }) {
+            for (var g : List.of(fr, archive)) {
+                noms.add(N3DSTextHandler.readTexts(g.getFile(place), true, places.type));
+            }
+        }
         return noms;
     }
+
     /** Un même fichier de textes, en français puis en anglais. */
-    static List<List<String>> textes3ds(RomHandler rh, String famille, int place) throws Exception {
-        Places p = PLACES.get(famille); List<List<String>> l = new ArrayList<>();
-        for (String chemin : List.of(p.francais, p.anglais)) l.add(N3DSTextHandler.readTexts(Monde.garc(rh, chemin, true).getFile(place), true, p.type));
+    static List<List<String>> textes3ds(RomHandler handler, String famille, int place) throws Exception {
+        Places places = PLACES.get(famille);
+        List<List<String>> l = new ArrayList<>();
+        for (String chemin : List.of(places.francais, places.anglais)) {
+            l.add(
+                N3DSTextHandler.readTexts(Monde.garc(handler, chemin, true).getFile(place), true, places.type)
+            );
+        }
         return l;
     }
-    /** Une cartouche DS n'a qu'une langue : la même liste sert deux fois. */
-    private static List<List<String>> nomsDs(RomHandler rh) {
-        List<String> pokemon = new ArrayList<>(), talents = new ArrayList<>(), attaques = new ArrayList<>();
-        for (Species s : rh.getSpecies()) poser(pokemon, s == null ? 0 : s.getNumber(), s == null ? "" : minuscules(s.getName()));
-        for (int i = 0; i <= rh.highestAbilityIndex(); i++) talents.add(rh.abilityName(i));
-        for (Move m : rh.getMoves()) poser(attaques, m == null ? 0 : m.number, m == null ? "" : m.name);
+
+    /** Une cartouche DS ou GBA n'a qu'une langue : la même liste sert deux fois. */
+    private static List<List<String>> nomsDs(RomHandler handler) {
+        List<String> pokemon = new ArrayList<>(),
+            talents = new ArrayList<>(),
+            attaques = new ArrayList<>();
+        for (Species espece : handler.getSpecies()) {
+            poser(
+                pokemon,
+                espece == null ? 0 : espece.getNumber(),
+                espece == null ? "" : minuscules(espece.getName())
+            );
+        }
+        for (int i = 0; i <= handler.highestAbilityIndex(); i++) {
+            talents.add(gba(handler, handler.abilityName(i)));
+        }
+        for (Move attaque : handler.getMoves()) {
+            poser(
+                attaques,
+                attaque == null ? 0 : attaque.number,
+                attaque == null ? "" : gba(handler, attaque.name)
+            );
+        }
         return List.of(pokemon, pokemon, talents, talents, attaques, attaques);
     }
+
     /** Jusqu'à HeartGold, les noms sont tout en majuscules : TORTIPOUSS devient Tortipouss. */
     private static String minuscules(String s) {
         if (!s.equals(s.toUpperCase())) return s;
-        StringBuilder b = new StringBuilder(); boolean debut = true;
-        for (char c : s.toCharArray()) { b.append(debut ? c : Character.toLowerCase(c)); debut = !Character.isLetter(c) && c != '\''; }
-        return b.toString();
+        StringBuilder sortie = new StringBuilder();
+        boolean debut = true;
+        for (char c : s.toCharArray()) {
+            sortie.append(debut ? c : Character.toLowerCase(c));
+            debut = !Character.isLetter(c) && c != '\'';
+        }
+        return sortie.toString();
     }
-    private static void poser(List<String> l, int i, String s) { while (l.size() <= i) l.add(""); l.set(i, s); }
 
-    static void ecrire(RomHandler rh, String famille, String sortie) throws Exception {
-        Places p = PLACES.get(famille); List<List<String>> noms = p == null ? nomsDs(rh) : noms3ds(rh, p);
-        try (PrintStream o = new PrintStream(sortie, "UTF-8")) {
-            o.print("{\"especes\":{");
-            Map<Integer, List<MoveLearnt>> apprises = rh.getMovesLearnt(); boolean suite = false;
-            for (Species s : rh.getSpeciesInclFormes()) {
-                if (s == null) continue;
-                int n = s.getBaseNumber(), f = s.getFormeNumber(); BaseStats b = s.getBaseStats();
-                o.print((suite ? ",\n" : "\n") + txt(f == 0 ? "" + n : n + "-" + f) + ":{\"n\":[" + txt(noms.get(0).get(n)) + "," + txt(noms.get(1).get(n)) + "],\"t\":[" + type(s.getPrimaryType(false)) + (s.getSecondaryType(false) == null ? "" : "," + type(s.getSecondaryType(false))) + "]");
-                o.print(",\"s\":[" + b.getHp() + "," + b.getAttack() + "," + b.getDefense() + "," + b.getSpatk() + "," + b.getSpdef() + "," + b.getSpeed() + "],\"l\":" + (s.isLegendary() ? 1 : 0));
-                o.print(",\"a\":["); String v = "";
-                for (MoveLearnt m : apprises.getOrDefault(s.getNumber(), List.of())) { o.print(v + "[" + m.level + "," + m.move + "]"); v = ","; }
+    private static final List<String> PETITS = List.of(
+        "a",
+        "à",
+        "au",
+        "aux",
+        "d",
+        "de",
+        "des",
+        "du",
+        "en",
+        "et",
+        "l",
+        "la",
+        "le",
+        "les",
+        "sur",
+        "of",
+        "the"
+    );
+
+    /** Sur GBA, tout est en majuscules : MOULIN À VENT devient Moulin à Vent. */
+    static String gba(RomHandler handler, String s) {
+        if (
+            handler.generationOfPokemon() != 3 ||
+            s == null ||
+            !s.replace('é', 'É').equals(s.toUpperCase()) ||
+            s.length() < 3
+        ) return s;
+        StringBuilder sortie = new StringBuilder();
+        for (int i = 0; i < s.length(); ) {
+            int j = i;
+            while (j < s.length() && Character.isLetterOrDigit(s.charAt(j))) j++;
+            if (j == i) {
+                sortie.append(s.charAt(i++));
+                continue;
+            }
+            String mot = s.substring(i, j).toLowerCase();
+            sortie.append(
+                i > 0 && PETITS.contains(mot) ? mot : Character.toUpperCase(mot.charAt(0)) + mot.substring(1)
+            );
+            i = j;
+        }
+        return sortie.toString();
+    }
+
+    private static void poser(List<String> l, int i, String s) {
+        while (l.size() <= i) l.add("");
+        l.set(i, s);
+    }
+
+    /** Sur GBA, le jeu compte les objets dans son ordre à lui, et FVX dans celui des jeux suivants. */
+    private static List<Item> objets(RomHandler handler) {
+        List<Item> l = handler.getItems();
+        if (handler.generationOfPokemon() != 3) return l;
+        List<Item> r = new ArrayList<>();
+        for (int i = 0; i < 377; i++) {
+            int n = i == 0 ? 0 : Gen3Constants.itemIDToStandard(i);
+            r.add(n < l.size() ? l.get(n) : null);
+        }
+        return r;
+    }
+
+    /** Le numéro du Pokédex de chaque espèce, dans l'ordre du jeu. */
+    private static int[] internes(RomHandler handler) throws Exception {
+        Field attribut = Gen3RomHandler.class.getDeclaredField("internalToPokedex");
+        attribut.setAccessible(true);
+        return (int[]) attribut.get(handler);
+    }
+
+    static void ecrire(RomHandler handler, String famille, String sortie, String finales) throws Exception {
+        Places places = PLACES.get(famille);
+        List<List<String>> noms = places == null ? nomsDs(handler) : noms3ds(handler, places);
+        try (PrintStream ecrit = new PrintStream(sortie, "UTF-8")) {
+            ecrit.print("{\"especes\":{");
+            Map<Integer, List<MoveLearnt>> apprises = handler.getMovesLearnt();
+            boolean suite = false;
+            for (Species espece : handler.getSpeciesInclFormes()) {
+                if (espece == null) continue;
+                int n = espece.getBaseNumber(),
+                    f = espece.getFormeNumber();
+                BaseStats stats = espece.getBaseStats();
+                ecrit.print(
+                    (suite ? ",\n" : "\n") +
+                        txt(f == 0 ? "" + n : n + "-" + f) +
+                        ":{\"n\":[" +
+                        txt(noms.get(0).get(n)) +
+                        "," +
+                        txt(noms.get(1).get(n)) +
+                        "],\"t\":[" +
+                        type(espece.getPrimaryType(false)) +
+                        (espece.getSecondaryType(false) == null
+                            ? ""
+                            : "," + type(espece.getSecondaryType(false))) +
+                        "]"
+                );
+                ecrit.print(
+                    ",\"s\":[" +
+                        stats.getHp() +
+                        "," +
+                        stats.getAttack() +
+                        "," +
+                        stats.getDefense() +
+                        "," +
+                        stats.getSpatk() +
+                        "," +
+                        stats.getSpdef() +
+                        "," +
+                        stats.getSpeed() +
+                        "],\"l\":" +
+                        (espece.isLegendary() ? 1 : 0)
+                );
+                // Sur GBA, le jeu ne garde en mémoire ni le talent ni le sexe, seulement de quoi les
+                // retrouver.
+                if (handler.generationOfPokemon() == 3) {
+                    ecrit.print(
+                        ",\"k\":[" +
+                            espece.getAbility1() +
+                            "," +
+                            espece.getAbility2() +
+                            "],\"g\":" +
+                            espece.getGenderRatio()
+                    );
+                }
+                ecrit.print(",\"a\":[");
+                String v = "";
+                for (MoveLearnt apprise : apprises.getOrDefault(espece.getNumber(), List.of())) {
+                    ecrit.print(v + "[" + apprise.level + "," + apprise.move + "]");
+                    v = ",";
+                }
                 // Seulement la façon d'évoluer : l'espèce obtenue reste une surprise.
-                o.print("],\"e\":["); v = "";
-                for (Evolution e : s.getEvolutionsFrom()) { o.print(v + (e.getType().usesLevelThreshold() ? "" + e.getExtraInfo() : txt(e.getType().name()))); v = ","; }
-                o.print("]}"); suite = true;
+                ecrit.print("],\"e\":[");
+                v = "";
+                for (Evolution evolution : espece.getEvolutionsFrom()) {
+                    ecrit.print(
+                        v +
+                            (evolution.getType().usesLevelThreshold()
+                                ? "" + evolution.getExtraInfo()
+                                : txt(evolution.getType().name()))
+                    );
+                    v = ",";
+                }
+                ecrit.print("]}");
+                suite = true;
             }
-            o.print("},\n\"attaques\":{"); suite = false;
-            for (Move m : rh.getMoves()) {
-                if (m == null) continue;
-                o.print((suite ? ",\n" : "\n") + txt("" + m.number) + ":[" + txt(noms.get(4).get(m.number)) + "," + txt(noms.get(5).get(m.number)) + "," + type(m.type) + "," + txt(m.category.name()) + "," + m.power + "," + (int) Math.round(m.hitratio) + "," + m.pp + "]"); suite = true;
+            ecrit.print("},\n\"attaques\":{");
+            suite = false;
+            for (Move attaque : handler.getMoves()) {
+                if (attaque == null) continue;
+                ecrit.print(
+                    (suite ? ",\n" : "\n") +
+                        txt("" + attaque.number) +
+                        ":[" +
+                        txt(noms.get(4).get(attaque.number)) +
+                        "," +
+                        txt(noms.get(5).get(attaque.number)) +
+                        "," +
+                        type(attaque.type) +
+                        "," +
+                        txt(attaque.category.name()) +
+                        "," +
+                        attaque.power +
+                        "," +
+                        (int) Math.round(attaque.hitratio) +
+                        "," +
+                        attaque.pp +
+                        "]"
+                );
+                suite = true;
             }
-            o.print("},\n\"talents\":[");
-            for (int i = 0; i < noms.get(2).size(); i++) o.print((i == 0 ? "" : ",") + "[" + txt(noms.get(2).get(i)) + "," + txt(noms.get(3).get(i)) + "]");
+            ecrit.print("},\n\"talents\":[");
+            for (int i = 0; i < noms.get(2).size(); i++) {
+                ecrit.print(
+                    (i == 0 ? "" : ",") + "[" + txt(noms.get(2).get(i)) + "," + txt(noms.get(3).get(i)) + "]"
+                );
+            }
             // Les trois starters, dans l'ordre du jeu. L'appli ne les nomme que si ce sont des favoris.
-            o.print("],\"starters\":["); suite = false;
-            for (Species s : rh.getStarters()) { o.print((suite ? "," : "") + txt(s.getFormeNumber() == 0 ? "" + s.getBaseNumber() : s.getBaseNumber() + "-" + s.getFormeNumber())); suite = true; }
-            if (p == null) { o.print("],\"objets\":["); suite = false; for (Item i : rh.getItems()) { o.print((suite ? "," : "") + txt(i == null ? "" : i.getName())); suite = true; } }
-            o.print("]}\n");
+            ecrit.print("],\"starters\":[");
+            suite = false;
+            for (Species s : handler.getStarters()) {
+                ecrit.print(
+                    (suite ? "," : "") +
+                        txt(
+                            s.getFormeNumber() == 0
+                                ? "" + s.getBaseNumber()
+                                : s.getBaseNumber() + "-" + s.getFormeNumber()
+                        )
+                );
+                suite = true;
+            }
+            if (places == null) {
+                ecrit.print("],\"objets\":[");
+                suite = false;
+                for (Item objet : objets(handler)) {
+                    ecrit.print((suite ? "," : "") + txt(objet == null ? "" : gba(handler, objet.getName())));
+                    suite = true;
+                }
+            }
+            if (handler.generationOfPokemon() == 3) {
+                ecrit.print("],\"internes\":[");
+                suite = false;
+                for (int n : internes(handler)) {
+                    ecrit.print((suite ? "," : "") + n);
+                    suite = true;
+                }
+            }
+            ecrit.print("],\"finales\":" + Nuzlocke.equipes(handler, finales) + "}\n");
         }
     }
 }

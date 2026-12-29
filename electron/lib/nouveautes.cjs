@@ -1,4 +1,5 @@
-// « Quoi de neuf » : ce que chaque version a changé. « npm run release » ajoute une entrée en tête de nouveautes.json.
+// « Quoi de neuf » : ce que chaque version a changé. « npm run release » ajoute une entrée en tête de
+// nouveautes.json.
 const { plusRecent } = require("./maj.cjs");
 const VERSIONS = require("./nouveautes.json");
 
@@ -6,7 +7,10 @@ const dansLaLangue =
   (langue) =>
   ({ version, fr, en }) => ({ version, points: langue === "fr" ? fr : en });
 
-/** Les versions sorties depuis la dernière lue. Si on ne sait pas laquelle c'était, seulement la version actuelle. */
+/**
+ * Les versions sorties depuis la dernière lue. Si on ne sait pas laquelle c'était, seulement la version
+ * actuelle.
+ */
 function nonLues(derniereLue, actuelle, langue) {
   const estNouvelle = ({ version }) => {
     if (!derniereLue) return version === actuelle;

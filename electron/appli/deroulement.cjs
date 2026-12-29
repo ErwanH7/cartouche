@@ -11,36 +11,37 @@ const { tourFiche } = require("./fiche.cjs");
 const { jeu } = require("./jeux.cjs");
 const { reglages } = require("./reglages.cjs");
 const { dire, direEnJeu, fermerPastille } = require("./messages.cjs");
+const { compterRuns } = require("./succes.cjs");
 const { arreterVeille, commencerVeille } = require("./raccourcis.cjs");
 
 /** La partie déjà annoncée, reconnue à son programme. */
 let annonce = 0;
 
 session.ev.on("maj", () => {
-  const c = session.courante();
-  if (c) commencerVeille();
+  const courante = session.courante();
+  if (courante) commencerVeille();
   pousser();
-  if (!c?.pret || annonce === c.pid) return;
-  annonce = c.pid;
-  tourFiche(c.pid);
-  const joue = runs.obtenir(c.run);
+  if (!courante?.pret || annonce === courante.pid) return;
+  annonce = courante.pid;
+  tourFiche(courante.pid);
+  const joue = runs.obtenir(courante.run);
   if (reglesDe(joue))
     setTimeout(() => {
-      if (session.courante()?.pid === c.pid)
+      if (session.courante()?.pid === courante.pid)
         relance.preparer(jeu(joue.jeu), rom.famille(joue.jeu), optionsDe(joue));
     }, 45000);
   if (reglages().son)
     volume.surManette().then((oui) => {
       if (oui)
         setTimeout(() => {
-          if (session.courante()?.pid === c.pid)
+          if (session.courante()?.pid === courante.pid)
             direEnJeu("Le son sort sur ta manette. Choisis ton casque ou tes enceintes dans Windows.", 6000);
         }, 5500);
     });
-  const l = limiteDe(runs.obtenir(c.run));
-  if (l?.nom)
+  const limite = limiteDe(runs.obtenir(courante.run));
+  if (limite?.nom)
     setTimeout(() => {
-      if (session.courante()?.pid === c.pid) direEnJeu(phraseLimite(l));
+      if (session.courante()?.pid === courante.pid) direEnJeu(phraseLimite(limite));
     }, 3000);
 });
 
@@ -48,12 +49,15 @@ session.ev.on("souci", (x) => {
   dire(x, "erreur");
 });
 
-/** Une run IronMon perdue ne sert plus : on rend la place, les statistiques restent. En cas d'échec, la run suivante s'en charge. */
+/**
+ * Une run IronMon perdue ne sert plus : on rend la place, les statistiques restent. En cas d'échec, la
+ * run suivante s'en charge.
+ */
 function effacerPerdue(id) {
-  const r = id && runs.obtenir(id);
-  if (!r?.finie || !runs.estEphemere(r)) return;
+  const run = id && runs.obtenir(id);
+  if (!run?.finie || !runs.estEphemere(run)) return;
   try {
-    runs.alleger(r);
+    runs.alleger(run);
   } catch (e) {
     console.error("Allègement :", e.message);
   }
@@ -67,6 +71,7 @@ session.ev.on("fin", (erreur, id) => {
   fermerPastille();
   envoyerFiche(null);
   if (erreur) dire(erreur, "erreur");
+  if (!commun.enchaine) compterRuns();
   if (commun.fen && !commun.fen.isDestroyed()) {
     commun.fen.show();
     commun.fen.focus();

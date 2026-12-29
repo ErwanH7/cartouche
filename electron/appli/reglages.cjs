@@ -22,6 +22,7 @@ const DEFAUTS = {
   favoris: [],
   ordre: [],
   prevenir: true,
+  succes: "son",
   trackerTheme: "classique",
   trackerAdversaire: true,
   trackerEffets: true,
@@ -49,6 +50,7 @@ const PERMIS = {
   commandes: ["auto", "clavier", "manette"],
   obs: [true, false],
   prevenir: [true, false],
+  succes: ["son", "muet", "non"],
   trackerTheme: ["classique", "violet", "clair"],
   trackerAdversaire: [true, false],
   trackerEffets: [true, false],
@@ -69,9 +71,13 @@ const PERMIS = {
 
 const FONDS = ["auto", "image", "partie", "perso", "dessin"];
 
+/** Ce qui est écrit dans le fichier, complété par les valeurs de départ. */
+const enregistres = () => ({ ...DEFAUTS, ...lire(fReglages, {}) });
+
+const enregistrer = (changes) => ecrire(fReglages, { ...enregistres(), ...changes });
+
 const reglages = () => ({
-  ...DEFAUTS,
-  ...lire(fReglages, {}),
+  ...enregistres(),
   ...(process.env.CARTOUCHE_MUET ? { son: false } : {}),
 });
 
@@ -83,16 +89,15 @@ const langueVoulue = () => {
 
 const nouveautesNonLues = () => nouveautes.nonLues(reglages().versionLue, app.getVersion(), langueVoulue());
 
-const marquerNouveautesLues = () =>
-  ecrire(fReglages, { ...DEFAUTS, ...lire(fReglages, {}), versionLue: app.getVersion() });
+const marquerNouveautesLues = () => enregistrer({ versionLue: app.getVersion() });
 
 const dossierCaptures = () => path.join(app.getPath("pictures"), "Cartouche");
 
 module.exports = {
-  fReglages,
-  DEFAUTS,
   PERMIS,
   FONDS,
+  enregistres,
+  enregistrer,
   reglages,
   langueVoulue,
   nouveautesNonLues,

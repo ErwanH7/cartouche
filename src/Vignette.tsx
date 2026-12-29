@@ -12,20 +12,19 @@ type Affiche = Pick<Jeu, "cle" | "nom"> & Partial<Jeu>;
 export const adresseLogo = (j: { cle: string; logo?: string | null }) =>
   `etat://visuel/${j.cle}/logo?${j.logo}`;
 
-/** Image d'une tuile ou d'une cartouche : illustration du jeu, ou dessin avec le logo du jeu posé dessus. */
 export function Vignette({ jeu, theme, decor = jeu.cle }: { jeu: Affiche; theme: string; decor?: string }) {
   const [src, setSrc] = useState("");
-  const f = fondDe(jeu);
-  const illustre = !!f && f.genre !== "partie";
+  const fond = fondDe(jeu);
+  const illustre = !!fond && fond.genre !== "partie";
   useEffect(() => {
     let ici = true;
-    vignette(decor, theme, f).then((s) => {
+    vignette(decor, theme, fond).then((s) => {
       if (ici) setSrc(s);
     });
     return () => {
       ici = false;
     };
-  }, [decor, theme, f?.genre, f?.version]);
+  }, [decor, theme, fond?.genre, fond?.version]);
   // Un logo ne se pose jamais sur une image : soit l'image et le nom écrit, soit le logo seul.
   if (!illustre && jeu.logo) return <img alt="" className="logo" src={adresseLogo(jeu)} />;
   return (

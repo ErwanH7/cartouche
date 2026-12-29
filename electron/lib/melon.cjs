@@ -1,5 +1,7 @@
-// Pilote de melonDS, l'émulateur DS. Il n'a pas d'interface de pilotage : on écrit ses réglages avant le lancement, puis on lui envoie des touches.
-// Réglages et raccourcis relevés dans son code (version 1.1) : src/frontend/qt_sdl, Config.cpp, EmuInstanceInput.cpp, EmuThread.cpp et Window.cpp.
+// Pilote de melonDS, l'émulateur DS. Il n'a pas d'interface de pilotage : on écrit ses réglages avant le
+// lancement, puis on lui envoie des touches.
+// Réglages et raccourcis relevés dans son code (version 1.1) : src/frontend/qt_sdl, Config.cpp,
+// EmuInstanceInput.cpp, EmuThread.cpp et Window.cpp.
 const fs = require("fs");
 const path = require("path");
 const { outils } = require("./outils.cjs");
@@ -14,7 +16,10 @@ const memoire = require("./memoire-ds.cjs");
 const { png } = require("./rendu.cjs");
 const { attendre } = require("./util.cjs");
 
-/** Raccourcis de melonDS sur F13 à F24, absentes des claviers : seul Cartouche peut les envoyer. [code Windows, code Qt] */
+/**
+ * Raccourcis de melonDS sur F13 à F24, absentes des claviers : seul Cartouche peut les envoyer. [code
+ * Windows, code Qt]
+ */
 const F = (n) => [0x7c + n - 13, 16777276 + n - 13];
 const PAUSE = F(13);
 const RAPIDE = F(19);
@@ -25,16 +30,19 @@ const PLACE = 8;
 
 const LANGUES = { fr: 2, en: 1 };
 
-/** melonDS n'ouvre pas de micro, ne met pas en pause hors du premier plan et n'écrit rien par-dessus l'image. */
+/**
+ * melonDS n'ouvre pas de micro, ne met pas en pause hors du premier plan et n'écrit rien par-dessus
+ * l'image.
+ */
 function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr" }, dossier) {
   const t = touches.completer(choix);
   const clavier = Object.fromEntries(touches.DS.map((x) => [x.nom, t.clavier[x.clavier]]));
-  const ou = (d) => path.join(dossier, d).replaceAll("\\", "/");
-  const fenetreDs = (n) => ({
-    [`Instance0.Window${n}`]: {
+  const chemin = (d) => path.join(dossier, d).replaceAll("\\", "/");
+  const fenetreDs = (numero) => ({
+    [`Instance0.Window${numero}`]: {
       Enabled: true,
       ScreenLayout: 2,
-      ScreenSizing: n ? 5 : 4,
+      ScreenSizing: numero ? 5 : 4,
       ScreenRotation: 0,
       ScreenGap: 0,
       ScreenSwap: false,
@@ -64,9 +72,9 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     "3D": { Renderer: 1 },
     "3D.GL": { ScaleFactor: nettete, BetterPolygons: nettete > 1, HiresCoordinates: true },
     Instance0: {
-      SaveFilePath: ou("saves"),
-      SavestatePath: ou("melon"),
-      CheatFilePath: ou("melon"),
+      SaveFilePath: chemin("saves"),
+      SavestatePath: chemin("melon"),
+      CheatFilePath: chemin("melon"),
       EnableCheats: false,
       JoystickID: 0,
     },
@@ -89,9 +97,9 @@ const DECIMAUX = new Set(["TargetFPS", "FastForwardFPS", "SlowmoFPS"]);
 const toml = (r) =>
   Object.entries(r)
     .map(
-      ([nom, v]) =>
+      ([nom, valeur]) =>
         (nom ? `[${nom}]\n` : "") +
-        Object.entries(v)
+        Object.entries(valeur)
           .map(([k, x]) => `${k} = ${DECIMAUX.has(k) ? x.toFixed(1) : JSON.stringify(x)}`)
           .join("\n"),
     )
@@ -100,32 +108,35 @@ const toml = (r) =>
 /** melonDS nomme ses fichiers d'après la ROM. Si elle a changé de nom, la sauvegarde du jeu la suit. */
 function suivreNom(dossier, base) {
   fs.mkdirSync(dossier, { recursive: true });
-  const f = path.join(dossier, base + ".sav");
+  const sauvegarde = path.join(dossier, base + ".sav");
   const l = fs.readdirSync(dossier).filter((x) => x.endsWith(".sav"));
-  if (!fs.existsSync(f) && l.length === 1) fs.renameSync(path.join(dossier, l[0]), f);
+  if (!fs.existsSync(sauvegarde) && l.length === 1) fs.renameSync(path.join(dossier, l[0]), sauvegarde);
 }
 
-const appuyer = async (moi, [vk], ms = 110) => {
-  const h = moi.fenetres?.[0];
-  if (!h) return;
-  fenetre.presser(h, vk, true);
-  await attendre(ms);
-  fenetre.presser(h, vk, false);
+const appuyer = async (moi, [vk], duree = 110) => {
+  const fenetreJeu = moi.fenetres?.[0];
+  if (!fenetreJeu) return;
+  fenetre.presser(fenetreJeu, vk, true);
+  await attendre(duree);
+  fenetre.presser(fenetreJeu, vk, false);
   await attendre(40);
 };
 
 /** Les raccourcis se suivent un par un : melonDS ne voit pas deux appuis dans la même image. */
 const enFile = (moi, f) => (moi.file = (moi.file ?? Promise.resolve()).then(f).catch(() => {}));
 
-/** melonDS n'a que deux vitesses en plus de la normale, une par bascule : x3 et x5. La seconde l'emporte quand les deux sont mises. */
+/**
+ * melonDS n'a que deux vitesses en plus de la normale, une par bascule : x3 et x5. La seconde l'emporte
+ * quand les deux sont mises.
+ */
 const accorder = (moi) =>
   enFile(moi, async () => {
-    const de = moi.reelle ?? 1;
-    const v = moi.vitesse;
-    if (de === v || !/\[\d+\//.test(fenetre.titre(moi.fenetres[0]))) return;
-    moi.reelle = v;
-    if (de !== 1) await appuyer(moi, de === 3 ? RAPIDE : MAX);
-    if (v !== 1) await appuyer(moi, v === 3 ? RAPIDE : MAX);
+    const actuelle = moi.reelle ?? 1;
+    const voulue = moi.vitesse;
+    if (actuelle === voulue || !/\[\d+\//.test(fenetre.titre(moi.fenetres[0]))) return;
+    moi.reelle = voulue;
+    if (actuelle !== 1) await appuyer(moi, actuelle === 3 ? RAPIDE : MAX);
+    if (voulue !== 1) await appuyer(moi, voulue === 3 ? RAPIDE : MAX);
   });
 
 const transit = (moi) => path.join(runs.dossierUser(moi.run.id), "melon", `${moi.base}.ml${PLACE}`);
@@ -133,43 +144,46 @@ const transit = (moi) => path.join(runs.dossierUser(moi.run.id), "melon", `${moi
 /** Colle l'image de chaque écran à sa place, sans la fiche. */
 function composer(images) {
   const [a, b] = images;
-  const s = b ? (a.l >= b.l ? [a, b] : [b, a]) : [a];
-  const [g, p] = s;
-  const l = g.l + (p ? p.l : 0);
-  const px = Buffer.alloc(l * g.h * 4);
-  for (let i = 3; i < px.length; i += 4) px[i] = 255;
-  s.forEach((im, n) => {
-    const x = n ? g.l : 0;
-    const y = n ? g.h - im.h : 0;
-    for (let j = Math.max(0, -y); j < im.h; j++)
-      for (let i = 0; i < im.l; i++) {
-        const d = (j * im.l + i) * 4;
-        const o = ((j + y) * l + x + i) * 4;
-        px[o] = im.px[d + 2];
-        px[o + 1] = im.px[d + 1];
-        px[o + 2] = im.px[d];
+  const ecrans = b ? (a.l >= b.l ? [a, b] : [b, a]) : [a];
+  const [grand, p] = ecrans;
+  const largeur = grand.l + (p ? p.l : 0);
+  const pixels = Buffer.alloc(largeur * grand.h * 4);
+  for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255;
+  ecrans.forEach((image, rang) => {
+    const x = rang ? grand.l : 0;
+    const y = rang ? grand.h - image.h : 0;
+    for (let j = Math.max(0, -y); j < image.h; j++)
+      for (let i = 0; i < image.l; i++) {
+        const source = (j * image.l + i) * 4;
+        const cible = ((j + y) * largeur + x + i) * 4;
+        pixels[cible] = image.px[source + 2];
+        pixels[cible + 1] = image.px[source + 1];
+        pixels[cible + 2] = image.px[source];
       }
   });
-  return png({ l, h: g.h, px });
+  return png({ l: largeur, h: grand.h, px: pixels });
 }
 
 const visible = (x) => !!x;
 
-/** melonDS ne retrouve pas un fichier dont le nom a un accent. On lui en donne un simple, dans la run : un lien vers la ROM, ou une copie si elle est sur un autre disque. */
+/**
+ * melonDS ne retrouve pas un fichier dont le nom a un accent. On lui en donne un simple, dans la run :
+ * un lien vers la ROM, ou une copie si elle est sur un autre disque.
+ */
 function nomSimple(rom, dossier) {
   if (/^[\x20-\x7e]+$/.test(path.basename(rom))) return rom;
-  const f = path.join(dossier, "rom", "jeu.nds");
-  const de = fs.statSync(rom);
-  const la = fs.statSync(f, { throwIfNoEntry: false });
-  if (la && la.size === de.size && Math.abs(la.mtimeMs - de.mtimeMs) < 2000) return f;
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.rmSync(f, { force: true });
+  const copie = path.join(dossier, "rom", "jeu.nds");
+  const infos = fs.statSync(rom);
+  const la = fs.statSync(copie, { throwIfNoEntry: false });
+  if (la && la.size === infos.size && Math.abs(la.mtimeMs - infos.mtimeMs) < 2000) return copie;
+  fs.mkdirSync(path.dirname(copie), { recursive: true });
+  fs.rmSync(copie, { force: true });
   try {
-    fs.linkSync(rom, f);
+    fs.linkSync(rom, copie);
   } catch {
-    fs.copyFileSync(rom, f);
+    fs.copyFileSync(rom, copie);
   }
-  return f;
+  return copie;
 }
 
 module.exports = {
@@ -180,19 +194,20 @@ module.exports = {
   lien: "portable",
   reglages,
   nomSimple,
+  suivreNom,
   toml,
-  ds: true,
+  console: "ds",
   preparer(run, rom, choix) {
-    const d = runs.dossierUser(run.id);
+    const dossierRun = runs.dossierUser(run.id);
     const base = path.basename(rom, path.extname(rom));
-    suivreNom(path.join(d, "saves"), base);
-    fs.mkdirSync(path.join(d, "melon"), { recursive: true });
-    fs.writeFileSync(path.join(d, "melonDS.toml"), toml(reglages(choix, d)));
+    suivreNom(path.join(dossierRun, "saves"), base);
+    fs.mkdirSync(path.join(dossierRun, "melon"), { recursive: true });
+    fs.writeFileSync(path.join(dossierRun, "melonDS.toml"), toml(reglages(choix, dossierRun)));
     // melonDS n'autorise le chargement que si un état existe déjà au démarrage.
-    const f = path.join(d, "melon", `${base}.ml${PLACE}`);
+    const etat = path.join(dossierRun, "melon", `${base}.ml${PLACE}`);
     if (choix.etat !== null && choix.etat !== undefined)
-      fs.copyFileSync(runs.fichierEtat(run, choix.etat), f);
-    else if (!fs.existsSync(f)) fs.writeFileSync(f, "");
+      fs.copyFileSync(runs.fichierEtat(run, choix.etat), etat);
+    else if (!fs.existsSync(etat)) fs.writeFileSync(etat, "");
     const t = touches.completer(choix.touches);
     return { base, carte: touches.DS.map((x) => fenetre.versWindows(t.clavier[x.clavier])), enfonces: 0 };
   },
@@ -201,20 +216,24 @@ module.exports = {
     const f = path.join(runs.dossierMod(run.id, run.titre), "jeu.nds");
     return fs.existsSync(f) ? f : nomSimple(origine, runs.dossierUser(run.id));
   },
-  // Lancé depuis le dossier de la ROM, melonDS n'a besoin que de son nom : un accent dans le chemin ne gêne plus.
+  // Lancé depuis le dossier de la ROM, melonDS n'a besoin que de son nom : un accent dans le chemin ne
+  // gêne plus.
   args: (rom) => [`.\\${path.basename(rom)}`],
   depuis: (rom) => path.dirname(rom),
   /** Le son se règle dans le mélangeur de Windows, dès que melonDS y apparaît. */
   async demarrer(moi, vivant) {
     while (vivant() && !volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet)) await attendre(30);
   },
-  /** Deux fenêtres, une par écran. Leur barre de menus ne disparaît qu'en plein écran : on le demande avant de les poser. */
+  /**
+   * Deux fenêtres, une par écran. Leur barre de menus ne disparaît qu'en plein écran : on le demande
+   * avant de les poser.
+   */
   async fenetres(moi, vivant) {
-    const l = fenetre.toutes(moi.proc.pid);
-    const par = (n) => l.find((x) => x.titre.startsWith(`[w${n}]`))?.h;
+    const fenetres = fenetre.toutes(moi.proc.pid);
+    const par = (n) => fenetres.find((x) => x.titre.startsWith(`[w${n}]`))?.h;
     const deux = [par(1), par(2)];
     if (!deux.every(visible)) {
-      l.forEach((x) => cadre.voiler(x.h));
+      fenetres.forEach((x) => cadre.voiler(x.h));
       return null;
     }
     deux.forEach(cadre.voiler);
@@ -228,9 +247,9 @@ module.exports = {
   },
   /** Le titre de la fenêtre donne la vitesse tant que le jeu tourne. */
   async mesures(moi) {
-    const h = moi.fenetres?.[0];
-    if (!h) return null;
-    const marche = /\[\d+\/\d+\]/.test(fenetre.titre(h));
+    const fenetreJeu = moi.fenetres?.[0];
+    if (!fenetreJeu) return null;
+    const marche = /\[\d+\/\d+\]/.test(fenetre.titre(fenetreJeu));
     // En pause, melonDS ne lit pas les touches de vitesse : elles partent à la reprise.
     if (marche && moi.pret && (moi.reelle ?? 1) !== moi.vitesse) accorder(moi);
     return { marche };
@@ -238,33 +257,33 @@ module.exports = {
   pause: (moi) => enFile(moi, () => appuyer(moi, PAUSE)),
   async capture(moi) {
     if (cadre.actif() && !cadre.visible()) return moi.image ?? null; // une fenêtre cachée ne se photographie pas
-    const l = moi.fenetres
+    const images = moi.fenetres
       .filter((h) => cadre.zone(h))
       .map(processus.photographier)
       .filter(visible);
-    if (!l.length) throw new Error("Capture impossible");
-    return composer(l);
+    if (!images.length) throw new Error("Capture impossible");
+    return composer(images);
   },
-  async sauver(moi, n, f) {
-    const de = transit(moi);
-    fs.rmSync(de, { force: true });
+  async sauver(moi, n, fichier) {
+    const source = transit(moi);
+    fs.rmSync(source, { force: true });
     let parti = false;
     for (let i = 0; i < 10 && !parti; i++) {
       await cadre.viser();
       await attendre(80);
       parti = fenetre.avecMaj(moi.proc.pid, F8);
     }
-    if (!parti || !(await module.exports.attendreFichier(de))) return false;
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.copyFileSync(de, f);
+    if (!parti || !(await module.exports.attendreFichier(source))) return false;
+    fs.mkdirSync(path.dirname(fichier), { recursive: true });
+    fs.copyFileSync(source, fichier);
     return true;
   },
-  async attendreFichier(f) {
+  async attendreFichier(fichier) {
     let taille = -1;
     for (let i = 0; i < 60; i++) {
       await attendre(100);
       try {
-        const t = fs.statSync(f).size;
+        const t = fs.statSync(fichier).size;
         if (t > 1 << 20 && t === taille) return true;
         taille = t;
       } catch {}
@@ -289,7 +308,10 @@ module.exports = {
   },
   disposition() {},
   inverser() {},
-  /** « masque » : un bit par bouton de touches.DS. La page lit la manette, car melonDS numérote autrement les boutons de chaque modèle. */
+  /**
+   * « masque » : un bit par bouton de touches.DS. La page lit la manette, car melonDS numérote autrement
+   * les boutons de chaque modèle.
+   */
   boutons(moi, masque) {
     const h = moi.fenetres?.[0];
     if (h) fenetre.tenir(h, moi, masque);

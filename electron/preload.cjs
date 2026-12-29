@@ -12,6 +12,9 @@ contextBridge.exposeInMainWorld("cartouche", {
   surManette: (f) => {
     ipcRenderer.on("manette", (_e, v) => f(v));
   },
+  surSucces: (f) => {
+    ipcRenderer.on("succes", (_e, rang) => f(rang));
+  },
   surMessage: (f) => {
     ipcRenderer.on("message", (_e, v) => f(v));
   },

@@ -22,15 +22,15 @@ const commun = require("./commun.cjs");
 function etat() {
   // Un jeu sans sa ROM n'a pas de place dans le menu. Il revient avec ses runs dès que la ROM est là.
   const liste = runs.lister();
-  const g = reglages();
-  const lesTouches = touches.completer(g.touches);
-  const d = leDossier();
-  const la = (x) => fs.existsSync(x.chemin);
+  const choisis = reglages();
+  const lesTouches = touches.completer(choisis.touches);
+  const contenu = leDossier();
+  const present = (x) => fs.existsSync(x.chemin);
   return {
     reglages: {
-      ...g,
+      ...choisis,
       touches: lesTouches,
-      raccourcis: combinaisons.completer(g.raccourcis, lesTouches.clavier),
+      raccourcis: combinaisons.completer(choisis.raccourcis, lesTouches.clavier),
     },
     langue: langueVoulue(),
     version: app.getVersion(),
@@ -51,41 +51,43 @@ function etat() {
       licence,
       depot,
     })),
-    dossier: d.chemin,
+    dossier: contenu.chemin,
     absents: jeux()
-      .filter((j) => !la(j))
+      .filter((j) => !present(j))
       .map((j) => t(j.nom)),
-    autres: d.autres
-      .filter((x) => la(x) && !jeux().some((j) => j.chemin === x.chemin))
+    autres: contenu.autres
+      .filter((x) => present(x) && !jeux().some((j) => j.chemin === x.chemin))
       .map(({ cle, console: c, nom }) => ({ cle, console: c, nom: t(nom), logo: visuels.versionLogo(cle) })),
-    jeux: trier(jeux().filter(la), g.ordre, liste).map((j) => {
-      const choix = g.fonds?.[j.cle] ?? "auto";
-      const f = visuels.fond(j.cle, choix, liste);
+    jeux: trier(jeux().filter(present), choisis.ordre, liste).map((unJeu) => {
+      const choix = choisis.fonds?.[unJeu.cle] ?? "auto";
+      const fond = visuels.fond(unJeu.cle, choix, liste);
       return {
-        cle: j.cle,
-        nom: t(j.nom),
-        console: rom.consoleDe(j.cle),
-        famille: rom.famille(j.cle),
-        intacte: j.intacte,
-        depart: relance.aDepart(j.cle),
-        logo: visuels.versionLogo(j.cle),
+        cle: unJeu.cle,
+        nom: t(unJeu.nom),
+        console: rom.consoleDe(unJeu.cle),
+        famille: rom.famille(unJeu.cle),
+        intacte: unJeu.intacte,
+        depart: relance.aDepart(unJeu.cle),
+        logo: visuels.versionLogo(unJeu.cle),
         choixFond: choix,
-        graphismes: graphismesDe(j.cle),
-        illustration: !!visuels.deRom(j.cle, "fond"),
-        fond: f && { genre: f.genre, version: f.version },
+        graphismes: graphismesDe(unJeu.cle),
+        illustration: !!visuels.deRom(unJeu.cle, "fond"),
+        fond: fond && { genre: fond.genre, version: fond.version },
       };
     }),
     // La seed et le journal restent hors de l'interface tant que l'utilisateur ne les demande pas.
-    runs: liste.map(({ seed, mod, niveaux, tombes, ...r }) => ({
-      ...r,
-      ephemere: runs.estEphemere(r),
-      options: optionsDe(r),
-      morts: r.morts ?? 0,
-      limite: limiteDe({ ...r, niveaux }),
-      regles: reglesDe(r),
-      soins: soinsDe(r),
-      meneur: r.meneur ? { nom: r.meneur.n[langueVoulue() === "en" ? 1 : 0], niveau: r.meneur.niveau } : null,
-      emplacements: runs.emplacements(r),
+    runs: liste.map(({ seed, mod, niveaux, tombes, ...run }) => ({
+      ...run,
+      ephemere: runs.estEphemere(run),
+      options: optionsDe(run),
+      morts: run.morts ?? 0,
+      limite: limiteDe({ ...run, niveaux }),
+      regles: reglesDe(run),
+      soins: soinsDe(run),
+      meneur: run.meneur
+        ? { nom: run.meneur.n[langueVoulue() === "en" ? 1 : 0], niveau: run.meneur.niveau }
+        : null,
+      emplacements: runs.emplacements(run),
     })),
   };
 }

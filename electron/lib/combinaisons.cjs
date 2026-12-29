@@ -1,4 +1,5 @@
-// Raccourcis de Cartouche pendant une partie : liste, valeurs de départ et règles. Partagé avec l'interface, sans dépendance à Node.
+// Raccourcis de Cartouche pendant une partie : liste, valeurs de départ et règles. Partagé avec
+// l'interface, sans dépendance à Node.
 // Clavier : écriture d'Electron (« Shift+F2 »). Manette : bouton à tenir avec Select, ou null.
 const ACTIONS = [
   ["pauseMenu", "Menu du jeu", "Escape", 9],
@@ -30,7 +31,10 @@ const FORME = /^(Ctrl\+)?(Shift\+)?(F([1-9]|1[01])|[A-Z])$/;
 const permise = (k) =>
   k === "Escape" || k === "Tab" || (typeof k === "string" && FORME.test(k) && k !== "Shift+F8");
 
-/** Une lettre qui sert dans le jeu ne peut pas servir de raccourci. « touches » : les touches du jeu au clavier. */
+/**
+ * Une lettre qui sert dans le jeu ne peut pas servir de raccourci. « touches » : les touches du jeu au
+ * clavier.
+ */
 const lettre = (k) => k.split("+").pop();
 const enJeu = (k, touches) =>
   lettre(k).length === 1 && Object.values(touches).includes(lettre(k).charCodeAt(0));
@@ -44,26 +48,31 @@ function lireAppui({ key, ctrlKey, shiftKey, altKey, metaKey }) {
 }
 
 const NOMS = { Shift: "Maj", Escape: "Échap" };
-/** Les morceaux à écrire, à traduire un par un. */
 const morceaux = (k) => k.split("+").map((x) => NOMS[x] ?? x);
 
-/** Reprend ce qui est lisible. Une touche en double, ou devenue une touche du jeu, fait revenir au départ. */
-function completer(r, touches) {
-  const { clavier: c, manette: m } = DEPART;
+/**
+ * Reprend ce qui est lisible. Une touche en double, ou devenue une touche du jeu, fait revenir au
+ * départ.
+ */
+function completer(choisis, touches) {
+  const { clavier: clavierDepart, manette: manetteDepart } = DEPART;
   const clavier = Object.fromEntries(
-    Object.keys(c).map((id) => {
-      const k = r?.clavier?.[id];
-      return [id, permise(k) && !enJeu(k, touches) ? k : c[id]];
+    Object.keys(clavierDepart).map((id) => {
+      const k = choisis?.clavier?.[id];
+      return [id, permise(k) && !enJeu(k, touches) ? k : clavierDepart[id]];
     }),
   );
   const bouton = (b) => b === null || (Number.isInteger(b) && b >= 0 && b < 16 && b !== SELECT);
   const manette = Object.fromEntries(
-    Object.keys(m).map((id) => [id, bouton(r?.manette?.[id]) ? r.manette[id] : m[id]]),
+    Object.keys(manetteDepart).map((id) => [
+      id,
+      bouton(choisis?.manette?.[id]) ? choisis.manette[id] : manetteDepart[id],
+    ]),
   );
   const unique = (l) => new Set(l).size === l.length;
   return {
-    clavier: unique(Object.values(clavier)) ? clavier : c,
-    manette: unique(Object.values(manette).filter((b) => b !== null)) ? manette : m,
+    clavier: unique(Object.values(clavier)) ? clavier : clavierDepart,
+    manette: unique(Object.values(manette).filter((b) => b !== null)) ? manette : manetteDepart,
   };
 }
 

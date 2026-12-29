@@ -15,97 +15,124 @@ const { t } = require("../lib/langue.cjs");
 const { jeu } = require("./jeux.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { direEnJeu } = require("./messages.cjs");
+const succes = require("./succes.cjs");
 const { soins } = require("./compteurs.cjs");
 const { reglesDe, limiteDe, phraseLimite } = require("./defi.cjs");
 const { bossBattus } = require("../lib/badges.cjs");
+const { FINALES } = require("../lib/boss.cjs");
+const { finalesDuJournal } = require("../lib/succes.cjs");
 
 /* ---- Fiche du Pokémon à côté du jeu ---- */
 let lecture = null; // { pid, donnees, sur, m, dernier }
 
 async function donneesDe(run) {
-  const f = path.join(runs.dossier(run.id), "fiche.json");
+  const fichier = path.join(runs.dossier(run.id), "fiche.json");
   const famille = rom.famille(run.jeu);
-  if (run.options && fs.existsSync(f)) return { donnees: lire(f, null), sur: true };
-  const o = path.join(chemins.commun, `fiche-${famille}.json`);
-  await fvx.ficheOrigine(jeu(run.jeu).chemin, famille, o);
+  const dOrigine = path.join(chemins.commun, `fiche-${famille}.json`);
+  const origine = () => fvx.ficheOrigine(jeu(run.jeu).chemin, famille, dOrigine);
+  if (run.options && fs.existsSync(fichier)) {
+    const donnees = lire(fichier, null);
+    if (donnees && !donnees.finales) {
+      // Une run d'avant les succès : son journal dit qui sont les derniers boss, sauf si les dresseurs
+      // n'ont pas changé.
+      const journal = path.join(runs.dossier(run.id), "journal-spoilers.log");
+      const texte = fs.existsSync(journal) ? fs.readFileSync(journal, "utf8") : "";
+      donnees.finales = finalesDuJournal(texte, donnees, FINALES[famille]);
+      if (!donnees.finales && (await origine())) donnees.finales = lire(dOrigine, null)?.finales;
+    }
+    return { donnees, sur: true };
+  }
+  await origine();
   // Une run créée avant la 1.3.0 n'a pas sa fiche : on garde les noms, et on tait ce qui a pu changer.
-  return { donnees: lire(o, null), sur: !run.options };
+  return { donnees: lire(dOrigine, null), sur: !run.options };
 }
 
-function montrerFiche(l) {
-  const vue = suivi.decrire(l.vu, l.donnees, l.sur, l.m, l);
+function montrerFiche(nouvelle) {
+  const vue = suivi.decrire(nouvelle.vu, nouvelle.donnees, nouvelle.sur, nouvelle.m, nouvelle);
   const cle = JSON.stringify(vue);
-  if (cle !== l.dernier) {
-    l.dernier = cle;
-    envoyerFiche(vue && { jeu: l.jeu, ...vue });
+  if (cle !== nouvelle.dernier) {
+    nouvelle.dernier = cle;
+    envoyerFiche(vue && { jeu: nouvelle.jeu, ...vue });
   }
 }
 
 /** Note du joueur sur une statistique de l'adversaire : rien, +, − puis =. Gardée pour toute la run. */
 function marquer(espece, stat) {
-  const f = lecture?.rencontres?.[espece];
-  if (!f || ![0, 1, 2, 3, 4, 5].includes(stat)) return;
-  f.marques[stat] = (f.marques[stat] + 1) % 4;
+  const rencontre = lecture?.rencontres?.[espece];
+  if (!rencontre || ![0, 1, 2, 3, 4, 5].includes(stat)) return;
+  rencontre.marques[stat] = (rencontre.marques[stat] + 1) % 4;
   ecrire(lecture.carnet, lecture.rencontres);
   montrerFiche(lecture);
 }
 
-/** Note libre sur une espèce adverse, gardée pour toute la run. */
 function noter(espece, texte) {
-  const f = lecture?.rencontres?.[espece];
-  if (!f || typeof texte !== "string") return;
-  f.note = texte.trim().slice(0, 80);
+  const rencontre = lecture?.rencontres?.[espece];
+  if (!rencontre || typeof texte !== "string") return;
+  rencontre.note = texte.trim().slice(0, 80);
   ecrire(lecture.carnet, lecture.rencontres);
   montrerFiche(lecture);
 }
 
-/** Un badge de plus : le niveau à ne pas dépasser passe au boss suivant. Une correction faite à la main reste. */
-function suivreBadges(run, l) {
-  const n = l.badges.filter(Boolean).length;
-  if (n === (run.badges ?? 0)) return;
-  runs.modifier(run.id, { badges: n });
+/**
+ * Un badge de plus : le niveau à ne pas dépasser passe au boss suivant. Une correction faite à la main
+ * reste.
+ */
+function suivreBadges(run, lue) {
+  const gagnes = lue.badges.filter(Boolean).length;
+  if (gagnes === (run.badges ?? 0)) return;
+  runs.modifier(run.id, { badges: gagnes });
   const limite = limiteDe(run);
-  const battus = bossBattus(l.famille, l.badges);
-  if (n < (run.badges ?? 0) || !limite || battus <= limite.rang) return;
+  const battus = bossBattus(lue.famille, lue.badges);
+  if (gagnes < (run.badges ?? 0) || !limite || battus <= limite.rang) return;
   runs.modifier(run.id, { boss: Math.min(limite.total, battus) });
   pousser();
   direEnJeu(phraseLimite(limiteDe(runs.obtenir(run.id))));
 }
 
-/** Survival : les soins comptent après le premier combat de dresseur, sans celui du rival. Une run d'avant ce compteur a tout passé. */
+/**
+ * Survival : les soins comptent après le premier combat de dresseur, sans celui du rival. Une run
+ * d'avant ce compteur a tout passé.
+ */
 const SOINS_COMPTES = 2;
 
 async function lireFiche() {
-  const c = session.courante();
-  if (!c?.pret || c.menu || c.fin) return;
-  if (lecture?.pid !== c.pid) {
-    const run = runs.obtenir(c.run);
-    lecture = { pid: c.pid, m: suivi.nouvelle(), jeu: run.jeu, famille: rom.famille(run.jeu), dernier: "" };
+  const courante = session.courante();
+  if (!courante?.pret || courante.menu || courante.fin) return;
+  if (lecture?.pid !== courante.pid) {
+    const run = runs.obtenir(courante.run);
+    lecture = {
+      pid: courante.pid,
+      m: suivi.nouvelle(),
+      jeu: run.jeu,
+      famille: rom.famille(run.jeu),
+      dernier: "",
+    };
     envoyerFiche(null);
-    const m = await session.memoire(lecture.famille);
-    if (!m) {
+    const memoire = await session.memoire(lecture.famille);
+    if (!memoire) {
       lecture = null;
       return;
     }
-    lecture.lecteur = m;
-    const l = lecture;
-    const d = await donneesDe(run);
-    let o = null;
+    lecture.lecteur = memoire;
+    const lue = lecture;
+    const donnees = await donneesDe(run);
+    let releve = null;
     try {
-      o =
-        generation(l.famille) < 6
-          ? objets.deDs(d.donnees.objets)
+      releve =
+        generation(lue.famille) < 6
+          ? objets.deListe(donnees.donnees.objets, generation(lue.famille))
           : objets.donnees(
               jeu(run.jeu).chemin,
-              l.famille,
-              path.join(chemins.commun, `objets-${l.famille}.json`),
+              lue.famille,
+              path.join(chemins.commun, `objets-${lue.famille}.json`),
             );
-    } catch (e) {
-      console.error("Objets :", e.message);
+    } catch (erreur) {
+      console.error("Objets :", erreur.message);
     }
-    Object.assign(l, d, {
-      objets: o,
+    Object.assign(lue, donnees, {
+      objets: releve,
       ironmon: run.options?.ironmon,
+      chromatiques: run.options?.chromatiques,
       carnet: path.join(runs.dossier(run.id), "rencontres.json"),
       rencontres: lire(path.join(runs.dossier(run.id), "rencontres.json"), {}),
       carte: path.join(runs.dossier(run.id), "lieux.json"),
@@ -113,54 +140,61 @@ async function lireFiche() {
     });
     // La fiche n'attend pas les noms de lieux.
     fvx
-      .lieux(jeu(run.jeu).chemin, l.famille, path.join(chemins.commun, `cartes-${run.jeu}.json`))
-      .then((noms) => (l.noms = noms))
+      .lieux(jeu(run.jeu).chemin, lue.famille, path.join(chemins.commun, `cartes-${run.jeu}.json`))
+      .then((noms) => (lue.noms = noms))
       .catch((e) => console.error("Lieux :", e.message));
   }
-  const l = lecture;
-  if (!l?.donnees) return;
-  const equipe = await l.lecteur.equipe();
+  const enCours = lecture;
+  if (!enCours?.donnees) return;
+  const equipe = await enCours.lecteur.equipe(enCours.donnees);
   let combat = null;
   let sac = null;
   try {
-    combat = await l.lecteur.combat(equipe, l.donnees);
+    combat = await enCours.lecteur.combat(equipe, enCours.donnees);
   } catch {}
   try {
-    if (equipe.length) sac = await l.lecteur.sac(!!combat);
+    if (equipe.length) sac = await enCours.lecteur.sac(!!combat);
   } catch {}
   try {
     // Un combat efface une partie de cette mémoire sur certains jeux : on garde la dernière lecture.
-    if (equipe.length && !combat) l.badges = await l.lecteur.badges();
+    if (equipe.length && !combat) enCours.badges = await enCours.lecteur.badges();
   } catch {}
   let sauvage = false;
   try {
-    sauvage = !!combat && (await l.lecteur.sauvage());
-    if (l.noms && equipe.length && !combat) {
+    sauvage = !!combat && (await enCours.lecteur.sauvage());
+    if (enCours.noms && equipe.length && !combat) {
       // Un nom sans lettre est une carte que le jeu ne nomme pas.
-      const nom = l.noms[(await l.lecteur.lieu()) ?? -1];
-      if (/\p{L}/u.test(nom?.[0] ?? "")) l.lieu = nom;
+      const nom = enCours.noms[(await enCours.lecteur.lieu()) ?? -1];
+      if (/\p{L}/u.test(nom?.[0] ?? "")) enCours.lieu = nom;
     }
   } catch {}
-  if (session.courante()?.pid !== l.pid) return;
-  const vu = { equipe, combat, sac };
-  l.vu = vu;
-  if (suivi.rencontrer(l.rencontres, combat, l.m)) ecrire(l.carnet, l.rencontres);
-  suivi.noterCoup(combat, l.donnees, l.m);
-  if (suivi.noterLieu(l.lieux, l.lieu?.[0], combat, sauvage, l.m)) ecrire(l.carte, l.lieux);
-  montrerFiche(l);
-  const run = runs.obtenir(c.run);
-  if (l.badges) suivreBadges(run, l);
-  noterMeneur(run, vu, l);
+  if (session.courante()?.pid !== enCours.pid) return;
+  const instant = { equipe, combat, sac };
+  enCours.vu = instant;
+  if (suivi.rencontrer(enCours.rencontres, combat, enCours.m)) ecrire(enCours.carnet, enCours.rencontres);
+  suivi.noterCoup(combat, enCours.donnees, enCours.m);
+  if (suivi.noterLieu(enCours.lieux, enCours.lieu?.[0], combat, sauvage, enCours.m))
+    ecrire(enCours.carte, enCours.lieux);
+  montrerFiche(enCours);
+  const run = runs.obtenir(courante.run);
+  if (enCours.badges) suivreBadges(run, enCours);
+  noterMeneur(run, instant, enCours);
+  succes.observer(enCours, run, instant, sauvage);
   // Une run perdue ne compte plus rien : le jeu soigne l'équipe tout seul après une défaite.
-  if (suivi.contreDresseur(combat, sauvage, l.m))
+  if (suivi.contreDresseur(combat, sauvage, enCours.m))
     runs.modifier(run.id, { dresseurs: (run.dresseurs ?? SOINS_COMPTES) + 1 });
-  const soigne = l.sur && suivi.soigne(vu, l.donnees, l.m);
-  if (soigne && l.ironmon === "survie" && !run.finie && (run.dresseurs ?? SOINS_COMPTES) >= SOINS_COMPTES)
+  const soigne = enCours.sur && suivi.soigne(instant, enCours.donnees, enCours.m);
+  if (
+    soigne &&
+    enCours.ironmon === "survie" &&
+    !run.finie &&
+    (run.dresseurs ?? SOINS_COMPTES) >= SOINS_COMPTES
+  )
     direEnJeu(soins(run.id, 1));
-  const tombes = suivi.tombes(vu, l.m, run.tombes ?? []);
+  const tombes = suivi.tombes(instant, enCours.m, run.tombes ?? []);
   if (tombes.length) {
     const total = (run.morts ?? 0) + tombes.length;
-    const finie = suivi.fini(vu) && !!reglesDe(run);
+    const finie = suivi.fini(instant) && !!reglesDe(run);
     runs.modifier(run.id, {
       morts: total,
       tombes: [...(run.tombes ?? []), ...tombes.map((p) => p.pid)],
@@ -170,22 +204,24 @@ async function lireFiche() {
     direEnJeu(
       finie
         ? "Run terminée"
-        : t`${suivi.nomDe(tombes[0], l.donnees)} est K.O. ${langue.compter(total, "mort")}`,
+        : t`${suivi.nomDe(tombes[0], enCours.donnees)} est K.O. ${langue.compter(total, "mort")}`,
     );
     if (finie)
       setTimeout(() => {
-        if (session.courante()?.pid === l.pid) session.ouvrirMenu().catch(() => {});
+        if (session.courante()?.pid === enCours.pid) session.ouvrirMenu().catch(() => {});
       }, 3500);
   }
 }
 
 /** Pour les statistiques : le Pokémon de tête et son niveau, notés seulement quand ils changent. */
-function noterMeneur(run, { equipe }, l) {
-  const p = equipe.find((x) => x.pv > 0 && !x.oeuf);
-  if (!p || !run.options) return;
-  const n = (l.donnees.especes[`${p.espece}-${p.forme ?? 0}`] ?? l.donnees.especes[p.espece])?.n;
-  if (!n || (run.meneur?.niveau === p.niveau && run.meneur.n[0] === n[0])) return;
-  runs.modifier(run.id, { meneur: { n, niveau: p.niveau } });
+function noterMeneur(run, { equipe }, lue) {
+  const meneur = equipe.find((x) => x.pv > 0 && !x.oeuf);
+  if (!meneur || !run.options) return;
+  const nom = (
+    lue.donnees.especes[`${meneur.espece}-${meneur.forme ?? 0}`] ?? lue.donnees.especes[meneur.espece]
+  )?.n;
+  if (!nom || (run.meneur?.niveau === meneur.niveau && run.meneur.n[0] === nom[0])) return;
+  runs.modifier(run.id, { meneur: { n: nom, niveau: meneur.niveau } });
 }
 
 /** Une lecture par seconde, jamais deux à la fois. */

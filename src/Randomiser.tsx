@@ -48,7 +48,7 @@ export function Randomiser({
   fermer: () => void;
   demander: (q: Question) => void;
 }) {
-  const [o, setO] = useState<Options>(
+  const [options, setO] = useState<Options>(
     () => etat.runs.find((r) => r.jeu === jeu.cle && r.options)?.options ?? PREREGLAGES.hardcore,
   );
   const [base, setBase] = useState("");
@@ -60,49 +60,53 @@ export function Randomiser({
     [jeu.famille],
   );
   // Une version à moi d'un préréglage fourni prend sa place dans la liste.
-  const fournis = FOURNIS.map((p) => {
-    const a = etat.mesPrereglages.find((x) => x.id === p.id);
-    return a ? { ...a, aide: t("Ma version") } : p;
+  const fournis = FOURNIS.map((prereglage) => {
+    const a = etat.mesPrereglages.find((x) => x.id === prereglage.id);
+    return a ? { ...a, aide: t("Ma version") } : prereglage;
   });
   const estFourni = (id?: string) => FOURNIS.some((p) => p.id === id);
   const miens = etat.mesPrereglages
     .filter((p) => !estFourni(p.id))
     .map((p) => ({ ...p, aide: t("Mon préréglage") }));
   const tous = [...fournis, ...ironmon, ...miens];
-  const choisi = tous.find((p) => egales(p.options, o));
+  const choisi = tous.find((p) => egales(p.options, options));
   const mien = etat.mesPrereglages.find((p) => p.id === choisi?.id);
   const modifie = !choisi && [...fournis, ...etat.mesPrereglages].find((p) => p.id === base);
-  const soucis = conflits(o, jeu.famille);
-  const c = cats.find((x) => x.id === cat) ?? cats[0];
-  const changes = (x: typeof c) =>
-    x.options.filter((d) => active(d, o, jeu.famille) && o[d.id] !== defaut(d)).length;
-  const n = changes(c);
-  const changer = (id: string, v: Options[string]) => setO({ ...o, [id]: v });
+  const soucis = conflits(options, jeu.famille);
+  const categorie = cats.find((x) => x.id === cat) ?? cats[0];
+  const changes = (x: typeof categorie) =>
+    x.options.filter((d) => active(d, options, jeu.famille) && options[d.id] !== defaut(d)).length;
+  const modifiees = changes(categorie);
+  const changer = (id: string, v: Options[string]) => setO({ ...options, [id]: v });
   const [partage, setPartage] = useState<Partage | null>(null);
   const [entrer, setEntrer] = useState(false);
   const [favoris, setFavoris] = useState(false);
   const [detail, setDetail] = useState(false);
-  const niveau = ironmon.find((p) => p.niveau === o.ironmon);
-  const prendre = (p: { id: string; options: Options }) => {
-    setO(p.options);
-    setBase(p.id);
+  const niveau = ironmon.find((p) => p.niveau === options.ironmon);
+  const prendre = (prereglage: { id: string; options: Options }) => {
+    setO(prereglage.options);
+    setBase(prereglage.id);
   };
-  const carte = (p: { id: string; nom: string; aide: string; options: Options }, genre: string, i = 1) => (
+  const carte = (
+    prereglage: { id: string; nom: string; aide: string; options: Options },
+    genre: string,
+    i = 1,
+  ) => (
     <button
-      key={p.id}
+      key={prereglage.id}
       role="radio"
-      aria-checked={p === choisi}
-      data-premier={(choisi ? p === choisi : !i) ? "" : undefined}
+      aria-checked={prereglage === choisi}
+      data-premier={(choisi ? prereglage === choisi : !i) ? "" : undefined}
       className={"preset p-" + genre}
-      onClick={() => prendre(p)}
+      onClick={() => prendre(prereglage)}
     >
-      <strong>{t(p.nom)}</strong>
-      <span>{t(p.aide)}</span>
+      <strong>{t(prereglage.nom)}</strong>
+      <span>{t(prereglage.aide)}</span>
     </button>
   );
   const partager = async () => {
     const nom = choisi?.nom ?? t("Personnalisé");
-    const code = await agir("codePrereglage", { nom, options: o });
+    const code = await agir("codePrereglage", { nom, options });
     if (typeof code === "string")
       setPartage({
         titre: t`Partager « ${nom} »`,
@@ -143,9 +147,14 @@ export function Randomiser({
           </div>
           <div className="barre">
             <div className="segments gauche" role="radiogroup" aria-label={t("Difficulté")}>
-              {ironmon.map((p) => (
-                <button key={p.id} role="radio" aria-checked={p === niveau} onClick={() => prendre(p)}>
-                  {IRONMON[p.niveau]}
+              {ironmon.map((prereglage) => (
+                <button
+                  key={prereglage.id}
+                  role="radio"
+                  aria-checked={prereglage === niveau}
+                  onClick={() => prendre(prereglage)}
+                >
+                  {IRONMON[prereglage.niveau]}
                 </button>
               ))}
             </div>
@@ -158,7 +167,7 @@ export function Randomiser({
       <div className="barre fine">
         {modifie && (
           <button
-            onClick={() => agir("garderPrereglage", { id: modifie.id, options: o })}
+            onClick={() => agir("garderPrereglage", { id: modifie.id, options })}
           >{t`Enregistrer dans « ${t(modifie.nom)} »`}</button>
         )}
         {!choisi && <button onClick={() => setNommer({ nom: "" })}>{t("Garder comme nouveau")}</button>}
@@ -211,40 +220,43 @@ export function Randomiser({
         <div className="deux cats">
           <ul className="runs" data-pages={t("Catégorie")}>
             {cats.map((x) => {
-              const k = changes(x);
+              const nombre = changes(x);
               return (
                 <li key={x.id}>
                   <button
-                    aria-current={x.id === c.id}
+                    aria-current={x.id === categorie.id}
                     onFocus={() => setCat(x.id)}
                     onClick={() => setCat(x.id)}
                   >
                     <strong>{t(x.nom)}</strong>
-                    {!!k && <span aria-label={pluriel(k, "changement")}>{k}</span>}
+                    {!!nombre && <span aria-label={pluriel(nombre, "changement")}>{nombre}</span>}
                   </button>
                 </li>
               );
             })}
           </ul>
-          <div className="reglages" key={c.id}>
+          <div className="reglages" key={categorie.id}>
             <div className="entete">
               <div>
-                <h2>{t(c.nom)}</h2>
-                {c.aide && <p>{t(c.aide)}</p>}
+                <h2>{t(categorie.nom)}</h2>
+                {categorie.aide && <p>{t(categorie.aide)}</p>}
               </div>
               <button
-                disabled={!n}
+                disabled={!modifiees}
                 onClick={() =>
-                  setO({ ...o, ...Object.fromEntries(c.options.map((d) => [d.id, DEFAUTS[d.id]])) })
+                  setO({
+                    ...options,
+                    ...Object.fromEntries(categorie.options.map((d) => [d.id, DEFAUTS[d.id]])),
+                  })
                 }
               >
                 {t("Remettre d'origine")}
               </button>
             </div>
-            {c.options
-              .filter((d) => active(d, o, jeu.famille))
+            {categorie.options
+              .filter((d) => active(d, options, jeu.famille))
               .map((d) => (
-                <Ligne key={d.id} d={d} v={o[d.id]} changer={(v) => changer(d.id, v)} />
+                <Ligne key={d.id} option={d} valeur={options[d.id]} changer={(v) => changer(d.id, v)} />
               ))}
           </div>
         </div>
@@ -254,7 +266,7 @@ export function Randomiser({
           className="fort"
           data-start={t("Jouer")}
           disabled={!!soucis.length}
-          onClick={() => lancer(choisi?.nom ?? "Personnalisé", o)}
+          onClick={() => lancer(choisi?.nom ?? "Personnalisé", options)}
         >
           {t("Créer la run et jouer")}
         </button>
@@ -273,7 +285,7 @@ export function Randomiser({
         <Favoris
           choisis={etat.reglages.favoris}
           jeu={jeu}
-          niveau={o.ironmon as string}
+          niveau={options.ironmon as string}
           nomNiveau={niveau?.nom.replace("IronMon ", "") ?? ""}
           fermer={() => setFavoris(false)}
         />
@@ -282,9 +294,9 @@ export function Randomiser({
       {entrer && (
         <EntrerCode
           fermer={() => setEntrer(false)}
-          prereglage={(p) => {
-            setO(p.options);
-            setBase(p.id);
+          prereglage={(choisi) => {
+            setO(choisi.options);
+            setBase(choisi.id);
           }}
         />
       )}
@@ -293,10 +305,7 @@ export function Randomiser({
           {...nommer}
           fermer={() => setNommer(null)}
           valider={async (nom) => {
-            const id = await agir(
-              "garderPrereglage",
-              nommer.id ? { id: nommer.id, nom } : { nom, options: o },
-            );
+            const id = await agir("garderPrereglage", nommer.id ? { id: nommer.id, nom } : { nom, options });
             if (id) {
               setBase(id);
               setNommer(null);
@@ -308,21 +317,34 @@ export function Randomiser({
   );
 }
 
-function Ligne({ d, v, changer }: { d: Option; v: Options[string]; changer: (v: Options[string]) => void }) {
+function Ligne({
+  option,
+  valeur,
+  changer,
+}: {
+  option: Option;
+  valeur: Options[string];
+  changer: (v: Options[string]) => void;
+}) {
   return (
-    <div className={"ligne" + (d.si ? " sous" : "")}>
+    <div className={"ligne" + (option.si ? " sous" : "")}>
       <div>
-        <strong>{t(d.nom)}</strong>
-        {d.aide && <p>{t(d.aide)}</p>}
+        <strong>{t(option.nom)}</strong>
+        {option.aide && <p>{t(option.aide)}</p>}
       </div>
-      {d.type === "oui" ? (
-        <button role="switch" aria-checked={!!v} aria-label={t(d.nom)} onClick={() => changer(!v)}>
-          {v ? t("Oui") : t("Non")}
+      {option.type === "oui" ? (
+        <button
+          role="switch"
+          aria-checked={!!valeur}
+          aria-label={t(option.nom)}
+          onClick={() => changer(!valeur)}
+        >
+          {valeur ? t("Oui") : t("Non")}
         </button>
-      ) : d.type === "choix" ? (
-        <div className="segments" role="radiogroup" aria-label={t(d.nom)}>
-          {d.choix!.map(([x, texte]) => (
-            <button key={x} role="radio" aria-checked={v === x} onClick={() => changer(x)}>
+      ) : option.type === "choix" ? (
+        <div className="segments" role="radiogroup" aria-label={t(option.nom)}>
+          {option.choix!.map(([x, texte]) => (
+            <button key={x} role="radio" aria-checked={valeur === x} onClick={() => changer(x)}>
               {t(texte)}
             </button>
           ))}
@@ -331,17 +353,17 @@ function Ligne({ d, v, changer }: { d: Option; v: Options[string]; changer: (v: 
         <div className="niveau">
           <input
             type="range"
-            aria-label={t(d.nom)}
-            min={d.min}
-            max={d.max}
-            step={d.pas}
-            value={Number(v)}
+            aria-label={t(option.nom)}
+            min={option.min}
+            max={option.max}
+            step={option.pas}
+            value={Number(valeur)}
             onChange={(e) => changer(Number(e.target.value))}
           />
           <output>
-            {d.min! < 0 && Number(v) > 0 ? "+" : ""}
-            {String(v)}
-            {d.unite}
+            {option.min! < 0 && Number(valeur) > 0 ? "+" : ""}
+            {String(valeur)}
+            {option.unite}
           </output>
         </div>
       )}
@@ -360,17 +382,17 @@ function Nommer({
   valider: (nom: string) => void;
   fermer: () => void;
 }) {
-  const [v, setV] = useState(nom);
-  const d = useRef<HTMLDialogElement>(null);
+  const [saisi, setV] = useState(nom);
+  const boite = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    d.current?.showModal();
+    boite.current?.showModal();
   }, []);
   return (
-    <dialog ref={d} onClose={fermer}>
+    <dialog ref={boite} onClose={fermer}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (v.trim()) valider(v);
+          if (saisi.trim()) valider(saisi);
         }}
       >
         <h2>{id ? t("Renommer le préréglage") : t("Garder ces réglages")}</h2>
@@ -379,16 +401,16 @@ function Nommer({
           className="champ"
           aria-label={t("Nom du préréglage")}
           placeholder={t("Exemple : Run vidéo")}
-          value={v}
+          value={saisi}
           maxLength={30}
           autoFocus
           onChange={(e) => setV(e.target.value)}
         />
         <div className="barre">
-          <button className="fort" disabled={!v.trim()}>
+          <button className="fort" disabled={!saisi.trim()}>
             {t("Garder")}
           </button>
-          <button type="button" data-retour onClick={() => d.current?.close()}>
+          <button type="button" data-retour onClick={() => boite.current?.close()}>
             {t("Annuler")}
           </button>
         </div>

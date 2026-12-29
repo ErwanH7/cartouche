@@ -1,0 +1,29 @@
+/* Le trophée de chaque thème, pour la page des succès et le message en jeu. Dessins de Cartouche. */
+[data-theme="nuit"] {
+  --trophee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3 2h18l-2.500 9.500-5 3.500v3.500h4.500V22H6v-3.500h4.500V15l-5-3.500zM12 3.500c.3 3 1.200 4 4.200 4.300-3 .3-3.900 1.200-4.200 4.200-.3-3-1.200-3.900-4.200-4.200 3-.3 3.900-1.300 4.200-4.300z'/%3E%3C/svg%3E");
+}
+[data-theme="console"] {
+  --trophee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 1.500h5l2 4 2-4h5l-3.300 6.300a7.500 7.500 0 1 1-7.400 0zM12 9.300a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 10.700l1.100 2.200 2.500.4-1.800 1.700.4 2.500-2.200-1.200-2.200 1.200.4-2.500-1.800-1.700 2.500-.4z'/%3E%3C/svg%3E");
+}
+[data-theme="pixel"] {
+  --trophee: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1z'/%3E%3C/svg%3E");
+}
+.trophee {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: currentColor;
+  mask: var(--trophee) center / contain no-repeat;
+}
+.rang-bronze .trophee {
+  color: #c9814c;
+}
+.rang-argent .trophee {
+  color: #9fabba;
+}
+.rang-or .trophee {
+  color: #dba520;
+}
+.rang-platine .trophee {
+  color: #3fb4d3;
+}

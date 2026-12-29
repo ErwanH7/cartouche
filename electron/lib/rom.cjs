@@ -1,6 +1,7 @@
-// Lecture seule des en-têtes d'une ROM 3DS ou DS. La ROM n'est jamais ouverte en écriture.
+// Lecture seule des en-têtes d'une ROM 3DS, DS ou GBA. La ROM n'est jamais ouverte en écriture.
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 const crypto = require("crypto");
 const familles = require("./familles.cjs");
 const { Souci } = require("./util.cjs");
@@ -31,7 +32,28 @@ const JEUX_DS = {
   IRD: { cle: "blanc2", nom: "Pokémon Blanc 2", famille: "nb2" },
 };
 
-const TOUS = [...Object.values(JEUX), ...Object.values(JEUX_DS)];
+/** Jeux GBA, sur le même principe. */
+const JEUX_GBA = {
+  AXV: { cle: "rubis", nom: "Pokémon Rubis", famille: "rs" },
+  AXP: { cle: "saphir", nom: "Pokémon Saphir", famille: "rs" },
+  BPE: { cle: "emeraude", nom: "Pokémon Émeraude", famille: "e" },
+  BPR: { cle: "rouge-feu", nom: "Pokémon Rouge Feu", famille: "frlg" },
+  BPG: { cle: "vert-feuille", nom: "Pokémon Vert Feuille", famille: "frlg" },
+};
+
+/**
+ * Somme de contrôle (CRC32) de chaque cartouche GBA connue d'UPR FVX. Un jeu modifié garde souvent le
+ * code de l'original : c'est ce qui les sépare.
+ */
+const CARTOUCHES_GBA = new Set(
+  `F0815EE7 61641576 AEAC73E6 554DEDC4 BAFEDAE5 9CC4410E 1F1C08FB DD88761C D69C96CC
+   84EE4776 DAFFECEC 690FD310 9F981F72 3581A05F 2AE49146 A3FDCCB1 15E1E280 CAE89464
+   6FCD7A98 B0C40C7C 34C9DF89 EB0729CF B980FFF5 A04F5F0B F2C88931 8C4D3108 C18231A9
+   9305E793 0C7992A9 5EFE4493 A0AEC80A 5DC668F6 BA3285E3 1A81EEDF D12F1FDD 9F08064E
+   2CA11D59 73A72167 16974506 CEE9471A FD1EEB78 4881F3F8 3B2056E9 BB640DF7 0A48556B`.split(/\s+/),
+);
+
+const TOUS = [JEUX, JEUX_DS, JEUX_GBA].flatMap((x) => Object.values(x));
 const ordre = (cle) => TOUS.findIndex((j) => j.cle === cle);
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
 const consoleDe = (cle) => familles.consoleDe(famille(cle));
@@ -43,32 +65,35 @@ function analyser(fichier) {
     throw new Souci(
       "Les fichiers .cia ne sont pas pris en charge. Il faut l'image de ta cartouche, en .3ds ou .cci.",
     );
-  if (![".3ds", ".cci", ".cxi", ".nds"].includes(ext))
-    throw new Souci("Ce fichier n'est pas une ROM 3DS ou DS. Formats acceptés : .3ds, .cci, .cxi ou .nds.");
+  if (![".3ds", ".cci", ".cxi", ".nds", ".gba"].includes(ext))
+    throw new Souci(
+      "Ce fichier n'est pas une ROM 3DS, DS ou GBA. Formats acceptés : .3ds, .cci, .cxi, .nds ou .gba.",
+    );
   // Java reçoit ses arguments dans l'encodage Windows d'Europe de l'Ouest.
   if (/[^\u0000-\u00ff]/.test(fichier))
     throw new Souci(
       "Le chemin de la ROM contient des caractères spéciaux que le randomizer ne sait pas lire. Déplace la ROM dans un dossier au nom simple.",
     );
 
-  let fd;
+  let descripteur;
   try {
-    fd = fs.openSync(fichier, "r");
+    descripteur = fs.openSync(fichier, "r");
   } catch {
     throw new Souci(
       "Impossible d'ouvrir la ROM. Vérifie qu'elle existe et qu'aucun autre programme ne la bloque.",
     );
   }
   try {
-    const st = fs.fstatSync(fd);
-    const taille = st.size;
-    const lireA = (pos, n) => {
-      const b = Buffer.alloc(n);
-      fs.readSync(fd, b, 0, n, pos);
-      return b;
+    const infos = fs.fstatSync(descripteur);
+    const taille = infos.size;
+    const lireA = (pos, longueur) => {
+      const octets = Buffer.alloc(longueur);
+      fs.readSync(descripteur, octets, 0, longueur, pos);
+      return octets;
     };
     const tete = lireA(0, 0x200);
-    if (ext === ".nds") return deDs(fichier, tete, st);
+    if (ext === ".nds") return deDs(fichier, tete, infos);
+    if (ext === ".gba") return deGba(fichier, tete, infos);
     let debut = 0;
     if (tete.toString("latin1", 0x100, 0x104) === "NCSD") {
       debut = tete.readUInt32LE(0x120) * UNITE;
@@ -101,16 +126,16 @@ function analyser(fichier) {
       titre,
       chemin: fichier,
       taille,
-      modifie: Math.trunc(st.mtimeMs),
+      modifie: Math.trunc(infos.mtimeMs),
       produit: ncch.toString("latin1", 0x150, 0x160).replace(/\0+$/, ""),
       empreinte: crypto.createHash("sha256").update(tete).update(ncch).digest("hex"),
     };
   } finally {
-    fs.closeSync(fd);
+    fs.closeSync(descripteur);
   }
 }
 
-function deDs(fichier, tete, st) {
+function deDs(fichier, tete, infos) {
   if (
     tete.toString("latin1", 0, 12).replace(/[\0-\x1f]/g, "").length < 4 ||
     tete.readUInt32LE(0x84) !== 0x4000
@@ -125,16 +150,42 @@ function deDs(fichier, tete, st) {
       ),
       { autreJeu: true },
     );
-  if (tete.readUInt32LE(0x80) > st.size)
+  if (tete.readUInt32LE(0x80) > infos.size)
     throw new Souci("La ROM est incomplète : il manque la fin du fichier. Refais l'extraction ou la copie.");
   return {
     ...jeu,
     titre: code,
     chemin: fichier,
-    taille: st.size,
-    modifie: Math.trunc(st.mtimeMs),
+    taille: infos.size,
+    modifie: Math.trunc(infos.mtimeMs),
     produit: `NTR-${code}`,
     empreinte: crypto.createHash("sha256").update(tete).digest("hex"),
+  };
+}
+
+/** 0x96 : l'octet que toute cartouche GBA porte à cette place. */
+function deGba(fichier, tete, infos) {
+  if (tete[0xb2] !== 0x96)
+    throw new Souci("Ce fichier n'a pas la structure d'un jeu GBA. L'extraction a peut-être échoué.");
+  const code = tete.toString("latin1", 0xac, 0xb0);
+  const jeu = JEUX_GBA[code.slice(0, 3)];
+  if (!jeu)
+    throw Object.assign(
+      new Souci(
+        "Ce jeu GBA n'est pas pris en charge. Cartouche accepte Rubis, Saphir, Émeraude, Rouge Feu et Vert Feuille.",
+      ),
+      { autreJeu: true },
+    );
+  const tout = fs.readFileSync(fichier);
+  return {
+    ...jeu,
+    titre: code,
+    chemin: fichier,
+    taille: infos.size,
+    modifie: Math.trunc(infos.mtimeMs),
+    produit: `AGB-${code}`,
+    connue: CARTOUCHES_GBA.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0")),
+    empreinte: crypto.createHash("sha256").update(tout).digest("hex"),
   };
 }
 
@@ -151,4 +202,4 @@ function controler(jeu) {
     );
 }
 
-module.exports = { analyser, controler, famille, consoleDe, ordre, JEUX, JEUX_DS };
+module.exports = { TOUS, analyser, controler, famille, consoleDe, ordre, JEUX, JEUX_DS, JEUX_GBA };

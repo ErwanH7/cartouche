@@ -11,18 +11,18 @@ const { charger, relancerEnJeu } = require("./parties.cjs");
 const { dossierCaptures, reglages } = require("./reglages.cjs");
 const { basculerPleinEcran, regler } = require("./changements.cjs");
 const { morts, boss } = require("./compteurs.cjs");
-const { direEnJeu } = require("./messages.cjs");
+const { direEnJeu, direVitesse } = require("./messages.cjs");
 
 const EN_JEU = {
   sauver: () => session.sauver(runs.RAPIDE).then(() => "Sauvegarde rapide faite"),
   charger: async () => charger(runs.RAPIDE).then(() => "Sauvegarde rapide chargée"),
   capture: () => session.capturer(dossierCaptures()).then(() => "Capture enregistrée dans Images, Cartouche"),
-  vitesse: () => t`Vitesse x${session.changerVitesse()}`,
-  normale: () => t`Vitesse x${session.changerVitesse(1)}`,
+  vitesse: () => direVitesse(session.changerVitesse()),
+  normale: () => direVitesse(session.changerVitesse(1)),
   son: () => {
-    const v = !reglages().son;
-    regler("son", v);
-    return v ? t("Son remis") : t("Son coupé");
+    const muet = !reglages().son;
+    regler("son", muet);
+    return muet ? t("Son remis") : t("Son coupé");
   },
   pause: () => session.pause(),
   mort: () => morts(session.courante().run, 1),
@@ -41,7 +41,10 @@ const EN_JEU = {
   pleinEcran: () => basculerPleinEcran(),
 };
 
-/** Les raccourcis du joueur. Les touches F1 à F11 sans raccourci sont retenues : l'émulateur s'en servirait, F8 par exemple charge un état dans melonDS. */
+/**
+ * Les raccourcis du joueur. Les touches F1 à F11 sans raccourci sont retenues : l'émulateur s'en
+ * servirait, F8 par exemple charge un état dans melonDS.
+ */
 function lesRaccourcis() {
   const r = reglages();
   const { clavier } = combinaisons.completer(r.raccourcis, touches.completer(r.touches).clavier);
@@ -71,9 +74,9 @@ function surveiller() {
   if (!voulu) return globalShortcut.unregisterAll();
   const prises = Object.entries(lesRaccourcis())
     .filter(([k, nom]) => !globalShortcut.register(k, () => nom && executer(nom)) && nom)
-    .map(([k]) =>
+    .map(([nom]) =>
       combinaisons
-        .morceaux(k)
+        .morceaux(nom)
         .map((x) => t(x))
         .join(" + "),
     );

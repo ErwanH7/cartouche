@@ -1,4 +1,5 @@
-// Démarrage de Cartouche. Le reste est rangé par sujet : appli/ pour l'application, lib/ pour les jeux et les émulateurs.
+// Démarrage de Cartouche. Le reste est rangé par sujet : appli/ pour l'application, lib/ pour les jeux
+// et les émulateurs.
 const fs = require("fs");
 const path = require("path");
 const { app, ipcMain } = require("electron");
@@ -11,7 +12,7 @@ const xinput = require("./lib/xinput.cjs");
 const { Souci } = require("./lib/util.cjs");
 const commun = require("./appli/commun.cjs");
 const images = require("./appli/images.cjs");
-const { actions } = require("./appli/actions.cjs");
+const actions = require("./appli/actions/index.cjs");
 const { lancerObs } = require("./appli/changements.cjs");
 const { pousser } = require("./appli/etat.cjs");
 const { ID, ouvrirFenetre } = require("./appli/fenetre.cjs");
@@ -26,14 +27,14 @@ ipcMain.handle("action", async (_e, nom, ...args) => {
   if (!Object.hasOwn(actions, nom)) return { erreur: t("Action inconnue.") };
   try {
     return { valeur: await actions[nom](...args) };
-  } catch (e) {
-    if (e instanceof Souci) return { erreur: e.message };
-    console.error(e);
+  } catch (erreur) {
+    if (erreur instanceof Souci) return { erreur: erreur.message };
+    console.error(erreur);
     return {
       erreur:
-        e.code === "ENOSPC"
+        erreur.code === "ENOSPC"
           ? t("Le disque est plein. Libère de la place, puis réessaie.")
-          : t`Erreur inattendue : ${e.message}`,
+          : t`Erreur inattendue : ${erreur.message}`,
     };
   }
 });
@@ -49,14 +50,17 @@ function surveillerMaj() {
   setInterval(() => commun.maj.verifier(), 4 * 3600 * 1000);
 }
 
-/** La page reçoit la manette Xbox à chaque changement. Ceux qui ne changent rien d'utile (stick au repos qui tremble) ne partent pas. */
+/**
+ * La page reçoit la manette Xbox à chaque changement. Ceux qui ne changent rien d'utile (stick au repos
+ * qui tremble) ne partent pas.
+ */
 function lireManette() {
   let dernier;
-  const envoyer = (m) => {
-    const cle = JSON.stringify(m && [m.boutons, m.axes.map((v) => Math.round(v * 20))]);
+  const envoyer = (manette) => {
+    const cle = JSON.stringify(manette && [manette.boutons, manette.axes.map((v) => Math.round(v * 20))]);
     if (cle === dernier || !commun.fen || commun.fen.isDestroyed()) return;
     dernier = cle;
-    commun.fen.webContents.send("manette", m);
+    commun.fen.webContents.send("manette", manette);
   };
   commun.fen.webContents.on("did-finish-load", () => (dernier = undefined));
   xinput.suivre(envoyer, () => !!session.courante() || !!commun.fen?.isFocused?.());

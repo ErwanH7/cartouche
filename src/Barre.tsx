@@ -1,4 +1,5 @@
-// La barre du bas : les touches qui servent sur l'écran affiché, et seulement celles-là. Elle se lit dans la page, jamais dans une liste à part.
+// La barre du bas : les touches qui servent sur l'écran affiché, et seulement celles-là. Elle se lit
+// dans la page, jamais dans une liste à part.
 import { useEffect, useRef, useState } from "react";
 import { aides, nomBouton, nomTouche, type Aide } from "./navigation";
 import type { Entree } from "./pont";
@@ -40,10 +41,15 @@ export function Barre({ entree, langue }: { entree: Entree; langue: string }) {
     };
     barre.current?.showPopover();
     relire();
-    const o = new MutationObserver(bientot);
-    o.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: SUIVIS });
+    const observateur = new MutationObserver(bientot);
+    observateur.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: SUIVIS,
+    });
     return () => {
-      o.disconnect();
+      observateur.disconnect();
       cancelAnimationFrame(demande);
     };
   }, [langue]);
@@ -52,12 +58,12 @@ export function Barre({ entree, langue }: { entree: Entree; langue: string }) {
     <footer ref={barre} popover="manual" className={manette ? "manette" : undefined}>
       {liste
         .filter((a) => !manette || a.boutons.length)
-        .map((a) => (
-          <span key={a.texte} onClick={() => a.faire()}>
-            {(manette ? a.boutons.map(nomBouton) : a.touches.map(nomTouche)).map((k) => (
+        .map((aide) => (
+          <span key={aide.texte} onClick={() => aide.faire()}>
+            {(manette ? aide.boutons.map(nomBouton) : aide.touches.map(nomTouche)).map((k) => (
               <kbd key={k}>{k}</kbd>
             ))}
-            {a.texte}
+            {aide.texte}
           </span>
         ))}
     </footer>

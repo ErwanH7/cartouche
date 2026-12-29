@@ -13,14 +13,13 @@ export const CONSOLES: [string, string][] = [
 ];
 
 export const nomConsole = (c: string) => CONSOLES.find((x) => x[0] === c)?.[1] ?? c;
-/** Seulement les consoles qui ont au moins un jeu. */
 export const jeuxDe = (e: Etat, c: string) => e.jeux.filter((x) => x.console === c);
 
-export const consolesDe = (e: Etat) =>
+export const consolesDe = (etat: Etat) =>
   CONSOLES.map(([id, nom]) => ({
     id,
     nom,
-    n: jeuxDe(e, id).length || e.autres.filter((x) => x.console === id).length,
+    n: jeuxDe(etat, id).length || etat.autres.filter((x) => x.console === id).length,
   })).filter((x) => x.n);
 
 export function Onglets({
@@ -32,14 +31,14 @@ export function Onglets({
   valeur: string;
   changer: (c: string) => void;
 }) {
-  const l = consolesDe(etat);
-  if (l.length < 2) return null;
+  const consoles = consolesDe(etat);
+  if (consoles.length < 2) return null;
   return (
     <nav className="consoles" data-pages={t("Console")} aria-label={t("Consoles")}>
-      {l.map((c) => (
-        <button key={c.id} aria-current={c.id === valeur} onClick={() => changer(c.id)}>
-          {c.nom}
-          <small>{c.n}</small>
+      {consoles.map((console) => (
+        <button key={console.id} aria-current={console.id === valeur} onClick={() => changer(console.id)}>
+          {console.nom}
+          <small>{console.n}</small>
         </button>
       ))}
     </nav>
@@ -49,7 +48,7 @@ export function Onglets({
 /** Les jeux reconnus mais que Cartouche ne sait pas encore lancer. */
 export function Reconnus({
   etat,
-  console: c,
+  console: id,
   cle,
   setCle,
   ajouter,
@@ -62,8 +61,8 @@ export function Reconnus({
   ajouter: () => void;
   options: () => void;
 }) {
-  const l = etat.autres.filter((x) => x.console === c);
-  const x: Autre = l.find((y) => y.cle === cle) ?? l[0];
+  const siens = etat.autres.filter((x) => x.console === id);
+  const x: Autre = siens.find((y) => y.cle === cle) ?? siens[0];
   return (
     <section className="accueil">
       <div className="titre" key={x.cle}>
@@ -71,10 +70,10 @@ export function Reconnus({
           {x.logo && <img alt="" src={adresseLogo(x)} />}
           <span>{x.nom.replace("Pokémon ", "")}</span>
         </h1>
-        <p>{t`Pas encore jouable (${nomConsole(c)})`}</p>
+        <p>{t`Pas encore jouable (${nomConsole(id)})`}</p>
       </div>
       <div className="tuiles">
-        {l.map((y, i) => (
+        {siens.map((y, i) => (
           <button
             key={y.cle}
             className="tuile"
@@ -89,14 +88,14 @@ export function Reconnus({
           </button>
         ))}
         <button className="tuile ajout" onClick={ajouter}>
-          <Icone n="nouvelle" />
+          <Icone nom="nouvelle" />
           <span>{t("Ajouter des jeux")}</span>
         </button>
       </div>
       <div className="actions">
         <button className="action a-options" data-y={t("Options")} onClick={options}>
           <i>
-            <Icone n="options" />
+            <Icone nom="options" />
           </i>
           <span>{t("Options")}</span>
         </button>
@@ -112,14 +111,14 @@ export function Dialogue({
   fermer: () => void;
   children: (d: () => void) => ReactNode;
 }) {
-  const d = useRef<HTMLDialogElement>(null);
+  const boite = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    d.current?.showModal();
-    d.current?.querySelector<HTMLElement>("[data-premier]")?.focus();
+    boite.current?.showModal();
+    boite.current?.querySelector<HTMLElement>("[data-premier]")?.focus();
   }, []);
   return (
-    <dialog ref={d} onClose={fermer}>
-      {children(() => d.current?.close())}
+    <dialog ref={boite} onClose={fermer}>
+      {children(() => boite.current?.close())}
     </dialog>
   );
 }
@@ -168,16 +167,16 @@ export function AjouterJeux({
   );
 }
 
-export function BilanDossier({ b, fermer }: { b: Bilan; fermer: () => void }) {
+export function BilanDossier({ bilan, fermer }: { bilan: Bilan; fermer: () => void }) {
   return (
     <Dialogue fermer={fermer}>
       {(clore) => (
         <>
-          <h2>{b.trouves.length ? t("Voici tes jeux") : t("Aucun jeu Pokémon trouvé")}</h2>
-          {b.trouves.length > 0 && (
+          <h2>{bilan.trouves.length ? t("Voici tes jeux") : t("Aucun jeu Pokémon trouvé")}</h2>
+          {bilan.trouves.length > 0 && (
             <table className="bilan">
               <tbody>
-                {b.trouves.map((x) => (
+                {bilan.trouves.map((x) => (
                   <tr key={x.console}>
                     <th>{nomConsole(x.console)}</th>
                     <td>{x.noms.map((n) => n.replace("Pokémon ", "")).join(", ")}</td>
@@ -186,11 +185,11 @@ export function BilanDossier({ b, fermer }: { b: Bilan; fermer: () => void }) {
               </tbody>
             </table>
           )}
-          {b.soucis.length > 0 && (
+          {bilan.soucis.length > 0 && (
             <div className="soucis">
               <h3>{t("Impossibles à ajouter")}</h3>
               <ul>
-                {b.soucis.map((x) => (
+                {bilan.soucis.map((x) => (
                   <li key={x.fichier}>
                     <strong>{x.fichier}</strong>
                     <br />
@@ -200,9 +199,9 @@ export function BilanDossier({ b, fermer }: { b: Bilan; fermer: () => void }) {
               </ul>
             </div>
           )}
-          {b.doubles > 0 && <p>{t`Doublons : ${b.doubles}`}</p>}
+          {bilan.doubles > 0 && <p>{t`Doublons : ${bilan.doubles}`}</p>}
 
-          {b.archives > 0 && <p>{t`Archives à décompresser : ${b.archives}`}</p>}
+          {bilan.archives > 0 && <p>{t`Archives à décompresser : ${bilan.archives}`}</p>}
           <div className="barre">
             <button data-premier data-retour className="fort" onClick={clore}>
               {t("Fermer")}

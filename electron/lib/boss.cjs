@@ -1,5 +1,6 @@
 // Combats qui fixent la limite de niveau d'un Nuzlocke, dans l'ordre de l'histoire.
-// Les nombres sont les numéros de dresseur du jeu, repris des étiquettes d'UPR FVX (Gen4Constants à Gen7Constants) ;
+// Les nombres sont les numéros de dresseur du jeu, repris des étiquettes d'UPR FVX (Gen3Constants à
+// Gen7Constants) ;
 // « t » + position désigne un Pokémon dominant. Seul le plus haut niveau est lu, après la randomisation.
 const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui });
 const epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui });
@@ -7,6 +8,40 @@ const ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
 
 const BOSS = {
+  rs: [
+    arene(1, "Roxanne", 0x109),
+    arene(2, "Bastien", 0x10a),
+    arene(3, "Voltère", 0x10b),
+    arene(4, "Adriane", 0x10c),
+    arene(5, "Norman", 0x10d),
+    arene(6, "Alizée", 0x10e),
+    arene(7, "Lévy et Tatia", 0x10f),
+    arene(8, "Marc", 0x110),
+    ligue("Pierre Rochard", 0x105, 0x106, 0x107, 0x108, 0x14f),
+  ],
+  e: [
+    arene(1, "Roxanne", 0x109),
+    arene(2, "Bastien", 0x10a),
+    arene(3, "Voltère", 0x10b),
+    arene(4, "Adriane", 0x10c),
+    arene(5, "Norman", 0x10d),
+    arene(6, "Alizée", 0x10e),
+    arene(7, "Lévy et Tatia", 0x10f),
+    arene(8, "Juan", 0x110),
+    ligue("Marc", 0x105, 0x106, 0x107, 0x108, 0x14f),
+    { lieu: ["Site Météore"], nom: "Pierre Rochard", qui: [804] },
+  ],
+  frlg: [
+    arene(1, "Pierre", 0x19e),
+    arene(2, "Ondine", 0x19f),
+    arene(3, "Major Bob", 0x1a0),
+    arene(4, "Erika", 0x1a1),
+    arene(5, "Koga", 0x1a2),
+    arene(6, "Morgane", 0x1a4),
+    arene(7, "Auguste", 0x1a3),
+    arene(8, "Giovanni", 0x15e),
+    ligue("Blue", 0x19a, 0x19b, 0x19c, 0x19d, 0x1b6, 0x1b7, 0x1b8),
+  ],
   dp: [
     arene(1, "Pierrick", 0xf6),
     arene(2, "Flo", 0x13b),
@@ -118,6 +153,26 @@ const BOSS = {
   ],
 };
 
+/**
+ * Les combats sans badge : le Maître d'abord, puis le boss caché s'il y en a un. Plusieurs numéros : le
+ * dresseur a plusieurs équipes, selon le starter, la version ou la difficulté.
+ */
+const FINALES = {
+  rs: [[0x14f]],
+  e: [[0x14f], [804]],
+  frlg: [[0x1b6, 0x1b7, 0x1b8]],
+  dp: [[0x10b]],
+  pt: [[0x10b]],
+  hgss: [[0xf4], [0x104]],
+  nb: [[0xe8]],
+  nb2: [[0x155, 0x308, 0x218, 0x30d]],
+  xy: [[276]],
+  oras: [[557]],
+  sm: [[477, 478, 479]],
+  usum: [[494, 495, 496]],
+};
+const demandeFinales = (famille) => FINALES[famille].map((l) => l.join("+")).join(";");
+
 const demande = (famille) => BOSS[famille].map((b) => b.qui.join("+")).join(";");
 
 /** La limite ne redescend jamais, même si le combat suivant est plus facile. */
@@ -126,4 +181,4 @@ function limites(niveaux) {
   return niveaux.map((n) => (m = Math.min(100, Math.max(m, n))));
 }
 
-module.exports = { BOSS, demande, limites };
+module.exports = { BOSS, FINALES, demande, demandeFinales, limites };

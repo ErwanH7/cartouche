@@ -17,18 +17,18 @@ const jarOutil = () =>
     .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 
 function java(args, calme) {
-  const d = outils.fvx.dossier();
-  return new Promise((ok) => {
-    const p = execFile(
-      path.join(d, "java", "bin", "java.exe"),
+  const dossier = outils.fvx.dossier();
+  return new Promise((resoudre) => {
+    const processus = execFile(
+      path.join(dossier, "java", "bin", "java.exe"),
       args,
-      { cwd: d, windowsHide: true, maxBuffer: 64 << 20, timeout: 4 * 60000 },
-      (e, out, err) => ok({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) }),
+      { cwd: dossier, windowsHide: true, maxBuffer: 64 << 20, timeout: 4 * 60000 },
+      (e, out, err) => resoudre({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) }),
     );
     // Pendant une partie, le jeu passe d'abord.
-    if (calme && p.pid)
+    if (calme && processus.pid)
       try {
-        os.setPriority(p.pid, os.constants.priority.PRIORITY_LOW);
+        os.setPriority(processus.pid, os.constants.priority.PRIORITY_LOW);
       } catch {}
   });
 }
@@ -57,13 +57,13 @@ const REFUS = {
 };
 
 async function verifier(rom) {
-  const r = await outil("verifier", rom);
-  if (!champ(r.out, "NOM"))
+  const resultat = await outil("verifier", rom);
+  if (!champ(resultat.out, "NOM"))
     throw new Souci(
-      REFUS[champ(r.out, "ERREUR")] ||
+      REFUS[champ(resultat.out, "ERREUR")] ||
         "Le randomizer n'arrive pas à lire la ROM. L'extraction est peut-être incomplète.",
     );
-  return { nomFvx: champ(r.out, "NOM"), intacte: champ(r.out, "INTACTE") === "true" };
+  return { nomFvx: champ(resultat.out, "NOM"), intacte: champ(resultat.out, "INTACTE") === "true" };
 }
 
 /** Réglages permis un par un, mais que le randomizer n'arrive pas à satisfaire ensemble. */
@@ -85,20 +85,28 @@ const CONTRADICTIONS = [
 /** 48 bits : la taille utile d'une seed Java, et un nombre exact en JavaScript. */
 const nouvelleSeed = () => crypto.randomBytes(6).readUIntBE(0, 6);
 
-/** Randomise vers `dossierMod` : des fichiers qui remplacent ceux du jeu pour la 3DS, une ROM entière (jeu.nds) pour la DS. La ROM d'origine est seulement lue. Rend le plus haut niveau de chaque boss. */
+/**
+ * Randomise vers `dossierMod` : des fichiers qui remplacent ceux du jeu pour la 3DS, une ROM entière
+ * (jeu.nds, jeu.gba) pour la DS et la GBA. La ROM d'origine est seulement lue. Rend le plus haut niveau
+ * de chaque boss.
+ */
 async function randomiser({ rom, titre, famille, options, seed, dossierRun, dossierMod, calme = false }) {
   const args = traduire(options, famille);
   const reglages = path.join(dossierRun, "reglages.rnqs");
-  const ds = consoleDe(famille) === "ds";
-  const sortie = path.join(dossierRun, ds ? "sortie.nds" : "sortie");
-  const r = await outil("reglages", reglages, ...args.fvx);
-  if (r.code || !champ(r.out, "REGLAGES"))
-    throw new Souci(t("Impossible de préparer les réglages du randomizer.") + "\n" + r.err.slice(0, 300));
+
+  // Une ROM entière sur DS et GBA, un dossier de fichiers changés sur 3DS.
+  const ext = { ds: ".nds", gba: ".gba" }[consoleDe(famille)];
+  const sortie = path.join(dossierRun, "sortie" + (ext ?? ""));
+  const resultat = await outil("reglages", reglages, ...args.fvx);
+  if (resultat.code || !champ(resultat.out, "REGLAGES"))
+    throw new Souci(
+      t("Impossible de préparer les réglages du randomizer.") + "\n" + resultat.err.slice(0, 300),
+    );
   fs.rmSync(sortie, { recursive: true, force: true });
   // FVX laisse son dossier temporaire derrière lui quand il est interrompu.
   for (const f of fs.readdirSync(outils.fvx.dossier()))
     if (f.startsWith("tmp_")) fs.rmSync(path.join(outils.fvx.dossier(), f), { recursive: true, force: true });
-  const c = await lancer(
+  const code = await lancer(
     calme,
     "randomiser",
     rom,
@@ -109,26 +117,30 @@ async function randomiser({ rom, titre, famille, options, seed, dossierRun, doss
     `boss=${boss.demande(famille)}`,
     `famille=${famille}`,
     `fiche=${path.join(dossierRun, "fiche.json")}`,
+    `finales=${boss.demandeFinales(famille)}`,
   );
-  fs.writeFileSync(path.join(dossierRun, "technique.log"), c.out + "\n" + c.err);
+  fs.writeFileSync(path.join(dossierRun, "technique.log"), code.out + "\n" + code.err);
   // FVX range le mod dans un sous-dossier au nom du jeu.
-  const produit = ds ? sortie : path.join(sortie, titre);
-  const temoin = ds ? sortie : path.join(produit, "romfs");
-  const contradiction = CONTRADICTIONS.find(([m]) => c.err.includes(m));
+  const produit = ext ? sortie : path.join(sortie, titre);
+  const temoin = ext ? sortie : path.join(produit, "romfs");
+  const contradiction = CONTRADICTIONS.find(([m]) => code.err.includes(m));
   if (contradiction) throw new Souci(contradiction[1]);
-  if (c.code || champ(c.out, "RANDOMISE") !== String(seed) || !fs.existsSync(temoin))
+  if (code.code || champ(code.out, "RANDOMISE") !== String(seed) || !fs.existsSync(temoin))
     throw new Souci(
       "La randomisation a échoué. Les détails sont dans technique.log, dans le dossier de la run.",
     );
-  fs.mkdirSync(ds ? dossierMod : path.dirname(dossierMod), { recursive: true });
-  fs.renameSync(produit, ds ? path.join(dossierMod, "jeu.nds") : dossierMod);
+  fs.mkdirSync(ext ? dossierMod : path.dirname(dossierMod), { recursive: true });
+  fs.renameSync(produit, ext ? path.join(dossierMod, "jeu" + ext) : dossierMod);
   fs.rmSync(sortie, { recursive: true, force: true });
   if (fs.existsSync(sortie + ".log"))
     fs.renameSync(sortie + ".log", path.join(dossierRun, "journal-spoilers.log"));
-  return (champ(c.out, "NIVEAUX") ?? "").split(",").map(Number);
+  return (champ(code.out, "NIVEAUX") ?? "").split(",").map(Number);
 }
 
-/** Images tirées de la ROM du joueur, sur son PC : [archive, fichier, position]. « logo » : titre français. « fond » : illustration. */
+/**
+ * Images tirées de la ROM du joueur, sur son PC : [archive, fichier, position]. « logo » : titre
+ * français. « fond » : illustration.
+ */
 const VISUELS = {
   "ultra-soleil": { logo: ["a/0/9/9", 22, 3789184] },
   "ultra-lune": { logo: ["a/0/9/9", 13, 2140544] },
@@ -145,31 +157,35 @@ async function visuels(jeu, dossier) {
     const f = path.join(dossier, `${jeu.cle}-${genre}.png`);
     if (!fs.existsSync(f)) await outil("image", jeu.chemin, f, ...place.map(String));
   }
-  // Jeux DS : tous les dessins de Pokémon d'un coup, en quelques secondes.
+  // Jeux DS et GBA : tous les dessins de Pokémon d'un coup, en quelques secondes.
   if (jeu.heros) {
-    const d = path.join(dossier, "modeles", "v1", jeu.cle);
-    fs.mkdirSync(d, { recursive: true });
-    await outil("dessins", jeu.chemin, d, jeu.heros);
+    const cible = path.join(dossier, "modeles", "v1", jeu.cle);
+    fs.mkdirSync(cible, { recursive: true });
+    await outil("dessins", jeu.chemin, cible, jeu.heros);
   }
   fs.writeFileSync(path.join(dossier, `${jeu.cle}.fait`), "");
 }
 
 /** Fiche des Pokémon du jeu d'origine : pour les parties normales, une seule par jeu. */
-async function ficheOrigine(rom, famille, f) {
-  if (!fs.existsSync(f)) {
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    await outil("fiche", rom, famille, f);
+async function ficheOrigine(rom, famille, sortie) {
+  // Une fiche d'avant les succès n'a pas l'équipe des derniers boss.
+  if (!fs.existsSync(sortie) || !fs.readFileSync(sortie, "utf8").includes('"finales":')) {
+    fs.mkdirSync(path.dirname(sortie), { recursive: true });
+    await outil("fiche", rom, famille, sortie, boss.demandeFinales(famille));
   }
-  return fs.existsSync(f);
+  return fs.existsSync(sortie);
 }
 
-/** Le nom de chaque carte, en français puis en anglais. Un jeu DS n'a que la langue de sa cartouche. */
-async function lieux(rom, famille, f) {
-  if (!fs.existsSync(f)) {
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    await lancer(true, "lieux", rom, famille, f);
+/**
+ * Le nom de chaque carte, en français puis en anglais. Un jeu DS ou GBA n'a que la langue de sa
+ * cartouche.
+ */
+async function lieux(rom, famille, sortie) {
+  if (!fs.existsSync(sortie)) {
+    fs.mkdirSync(path.dirname(sortie), { recursive: true });
+    await lancer(true, "lieux", rom, famille, sortie);
   }
-  return lire(f, []);
+  return lire(sortie, []);
 }
 
 module.exports = { ficheOrigine, lieux, visuels, verifier, randomiser, nouvelleSeed };

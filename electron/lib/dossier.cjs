@@ -1,4 +1,5 @@
-// Le dossier de jeux : on le parcourt avec ses sous-dossiers et on range ce qu'on reconnaît par console. Lecture seule, rien n'est déplacé.
+// Le dossier de jeux : on le parcourt avec ses sous-dossiers et on range ce qu'on reconnaît par console.
+// Lecture seule, rien n'est déplacé.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -33,13 +34,6 @@ const PROFONDEUR = 12;
 
 /** Trois premières lettres du code du jeu, relevées dans UPR FVX. La quatrième est la langue. */
 const CODES = {
-  gba: {
-    AXV: "Pokémon Rubis",
-    AXP: "Pokémon Saphir",
-    BPE: "Pokémon Émeraude",
-    BPR: "Pokémon Rouge Feu",
-    BPG: "Pokémon Vert Feuille",
-  },
   gb: { AAU: "Pokémon Or", AAX: "Pokémon Argent", BYT: "Pokémon Cristal", BXT: "Pokémon Cristal" },
 };
 
@@ -51,22 +45,22 @@ const TITRES = [
 ];
 
 const POKEMON = /pok[eé]mon/i;
-const ordre = [...Object.values(CODES.gba), ...TITRES.map((x) => x[1]), ...Object.values(CODES.gb)];
+const ordre = [...TITRES.map((x) => x[1]), ...Object.values(CODES.gb)];
 
-function entete(fichier, n) {
-  const fd = fs.openSync(fichier, "r");
+function entete(fichier, taille) {
+  const descripteur = fs.openSync(fichier, "r");
   try {
-    const b = Buffer.alloc(n);
-    return b.subarray(0, fs.readSync(fd, b, 0, n, 0)).toString("latin1");
+    const b = Buffer.alloc(taille);
+    return b.subarray(0, fs.readSync(descripteur, b, 0, taille, 0)).toString("latin1");
   } finally {
-    fs.closeSync(fd);
+    fs.closeSync(descripteur);
   }
 }
 
 /** « Pokemon_X (Europe) [b1].nds » devient « Pokémon X ». */
-const deFichier = (f) =>
+const deFichier = (fichier) =>
   path
-    .basename(f, path.extname(f))
+    .basename(fichier, path.extname(fichier))
     .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
     .replace(/_/g, " ")
     .replace(/\s+/g, " ")
@@ -80,16 +74,11 @@ function nommer(fichier, console_) {
     return POKEMON.test(nom) && !/\b(update|dlc)\b|\[[0-9a-f]{13}(?!000)[0-9a-f]{3}\]/i.test(nom)
       ? { nom: deFichier(fichier), connu: false }
       : null;
-  const s = entete(fichier, 0x150);
-  const code =
-    console_ === "ds"
-      ? s.slice(0x0c, 0x0f)
-      : console_ === "gba"
-        ? s.slice(0xac, 0xaf)
-        : s.slice(0x13f, 0x142);
+  const tete = entete(fichier, 0x150);
+  const code = console_ === "gb" ? tete.slice(0x13f, 0x142) : "";
   const connu =
     CODES[console_]?.[code] ??
-    (console_ === "gb" ? TITRES.find(([x]) => s.slice(0x134, 0x144).startsWith(x))?.[1] : undefined);
+    (console_ === "gb" ? TITRES.find(([x]) => tete.slice(0x134, 0x144).startsWith(x))?.[1] : undefined);
   return connu
     ? { nom: connu, connu: true }
     : POKEMON.test(nom)
@@ -103,72 +92,98 @@ async function* fichiers(dossier) {
   const pile = [[dossier, 0]];
   let vus = 0;
   while (pile.length) {
-    const [d, p] = pile.pop();
-    let l;
+    const [courant, profondeur] = pile.pop();
+    let entrees;
     try {
-      l = await fs.promises.readdir(d, { withFileTypes: true });
+      entrees = await fs.promises.readdir(courant, { withFileTypes: true });
     } catch (e) {
-      if (p) continue;
+      if (profondeur) continue;
       throw new Souci("Ce dossier est introuvable ou Windows refuse de l'ouvrir.");
     }
-    for (const x of l.sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const x of entrees.sort((a, b) => a.name.localeCompare(b.name))) {
       if (++vus > MAX)
         throw new Souci("Ce dossier contient trop de fichiers. Choisis plutôt celui où tu ranges tes jeux.");
       if (x.isDirectory()) {
-        if (p < PROFONDEUR && !/^[.$]|^System Volume Information$/i.test(x.name))
-          pile.push([path.join(d, x.name), p + 1]);
-      } else if (x.isFile()) yield path.join(d, x.name);
+        if (profondeur < PROFONDEUR && !/^[.$]|^System Volume Information$/i.test(x.name))
+          pile.push([path.join(courant, x.name), profondeur + 1]);
+      } else if (x.isFile()) yield path.join(courant, x.name);
     }
   }
 }
 
-/** @returns {{ roms: object[], autres: { cle: string, console: string, nom: string, chemin: string }[], soucis: { fichier: string, texte: string }[], ignores: number, archives: number, doubles: number }} */
+/** Les jeux du dossier avec leur taille et leur date, sans les ouvrir : de quoi savoir s'il a changé. */
+async function releve(dossier) {
+  const trouves = [];
+  for await (const fichier of fichiers(dossier)) {
+    if (!EXTENSIONS[path.extname(fichier).toLowerCase()]) continue;
+    const x = await fs.promises.stat(fichier).catch(() => null);
+    if (x) trouves.push(`${fichier}|${x.size}|${x.mtimeMs}`);
+  }
+  return trouves.sort().join("\n");
+}
+
+/**
+ * @returns {{ roms: object[], autres: { cle: string, console: string, nom: string, chemin: string }[],
+ * soucis: { fichier: string, texte: string }[], ignores: number, archives: number, doubles: number }}
+ */
 async function parcourir(dossier) {
-  const r = { roms: [], autres: [], soucis: [], ignores: 0, archives: 0, doubles: 0 };
+  const bilan = { roms: [], autres: [], soucis: [], ignores: 0, archives: 0, doubles: 0 };
   const pris = new Set();
-  for await (const f of fichiers(dossier)) {
-    const ext = path.extname(f).toLowerCase();
-    const c = EXTENSIONS[ext];
+  for await (const fichier of fichiers(dossier)) {
+    const ext = path.extname(fichier).toLowerCase();
+    const console = EXTENSIONS[ext];
     if (ARCHIVES.has(ext)) {
-      r.archives++;
+      bilan.archives++;
       continue;
     }
-    if (!c) continue;
+    if (!console) continue;
     try {
-      if (c === "3ds" || c === "ds") {
-        if (ext === ".cia" && !POKEMON.test(path.basename(f))) {
-          r.ignores++;
+      if (console === "3ds" || console === "ds" || console === "gba") {
+        if (ext === ".cia" && !POKEMON.test(path.basename(fichier))) {
+          bilan.ignores++;
           continue;
         }
         let x;
         try {
-          x = rom.analyser(f);
+          x = rom.analyser(fichier);
+          // Un jeu modifié : reconnu, mais pas pris à la place de l'original.
+          if (console === "gba" && !x.connue) x = null;
         } catch (e) {
-          if (c === "3ds" || !e.autreJeu || !nommer(f, c)) throw e;
+          if (console === "3ds" || !e.autreJeu || !nommer(fichier, console)) throw e;
         }
         if (!x) {
-          r.autres.push({ cle: cleDe(c, f), console: c, nom: deFichier(f), chemin: f });
+          bilan.autres.push({
+            cle: cleDe(console, fichier),
+            console,
+            nom: deFichier(fichier),
+            chemin: fichier,
+          });
           continue;
         }
-        if (r.roms.some((y) => y.cle === x.cle)) r.doubles++;
-        else r.roms.push(x);
+        if (bilan.roms.some((y) => y.cle === x.cle)) bilan.doubles++;
+        else bilan.roms.push(x);
         continue;
       }
-      const x = nommer(f, c);
+      const x = nommer(fichier, console);
       if (!x) {
-        r.ignores++;
+        bilan.ignores++;
         continue;
       }
       // Une deuxième version du même jeu garde le nom de son fichier : autre langue, ou jeu modifié.
-      const deja = pris.has(c + x.nom);
-      pris.add(c + x.nom);
-      r.autres.push({ cle: cleDe(c, f), console: c, nom: deja && x.connu ? deFichier(f) : x.nom, chemin: f });
-    } catch (e) {
-      if (e.autreJeu) r.ignores++;
+      const deja = pris.has(console + x.nom);
+      pris.add(console + x.nom);
+      bilan.autres.push({
+        cle: cleDe(console, fichier),
+        console,
+        nom: deja && x.connu ? deFichier(fichier) : x.nom,
+        chemin: fichier,
+      });
+    } catch (erreur) {
+      if (erreur.autreJeu) bilan.ignores++;
       else
-        r.soucis.push({
-          fichier: path.relative(dossier, f),
-          texte: e instanceof Souci ? e.message : t("Impossible de lire ce fichier."),
+        bilan.soucis.push({
+          fichier: path.relative(dossier, fichier),
+          texte: erreur instanceof Souci ? erreur.message : t("Impossible de lire ce fichier."),
         });
     }
   }
@@ -177,8 +192,8 @@ async function parcourir(dossier) {
     return i < 0 ? 999 : i;
   };
   const k = (x) => CONSOLES.findIndex((y) => y[0] === x.console);
-  r.autres.sort((a, b) => k(a) - k(b) || rang(a) - rang(b) || a.nom.localeCompare(b.nom));
-  return r;
+  bilan.autres.sort((a, b) => k(a) - k(b) || rang(a) - rang(b) || a.nom.localeCompare(b.nom));
+  return bilan;
 }
 
-module.exports = { CONSOLES, CODES, TITRES, parcourir, deFichier };
+module.exports = { CONSOLES, CODES, TITRES, parcourir, releve, deFichier };

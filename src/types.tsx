@@ -1,4 +1,5 @@
-// Pictogrammes des types et des sortes d'attaques, dessinés pour l'appli. Les couleurs viennent des classes t-… (styles.css).
+// Pictogrammes des types et des sortes d'attaques, dessinés pour l'appli. Les couleurs viennent des
+// classes t-… (styles.css).
 import { t } from "../electron/lib/langue.cjs";
 
 export const TYPES: Record<string, string> = {
@@ -24,7 +25,7 @@ export const TYPES: Record<string, string> = {
 
 export const GENRES: Record<string, string> = { PHYSICAL: "Physique", SPECIAL: "Spéciale", STATUS: "Statut" };
 
-const D: Record<string, string> = {
+const DESSINS: Record<string, string> = {
   NORMAL: "M12 6a6 6 0 1 0 0 12a6 6 0 0 0 0-12zm0 3a3 3 0 1 1 0 6a3 3 0 0 1 0-6z",
   FIRE: "M12.500 4c.6 3.400 4.700 5 4.700 9.600a5.200 5.200 0 0 1-10.400 0c0-2 1-3.400 2.100-4.700.2 1.300.7 2.100 1.600 2.600C10.700 8.800 10.900 6.300 12.500 4z",
   WATER:
@@ -53,16 +54,15 @@ const D: Record<string, string> = {
     "M12 19.300C5.800 15 4 12.200 4 9.500a4.100 4.100 0 0 1 8-1.300 4.100 4.100 0 0 1 8 1.300c0 2.700-1.800 5.500-8 9.800z",
 };
 
-/** Pastille ronde à la couleur du type. */
-export const IconeType = ({ n }: { n: string }) => (
+export const IconeType = ({ nom }: { nom: string }) => (
   <svg
     viewBox="0 0 24 24"
     role="img"
-    aria-label={t(TYPES[n] ?? n)}
-    className={"ic-type t-" + n.toLowerCase()}
+    aria-label={t(TYPES[nom] ?? nom)}
+    className={"ic-type t-" + nom.toLowerCase()}
   >
-    <title>{t(TYPES[n] ?? n)}</title>
+    <title>{t(TYPES[nom] ?? nom)}</title>
     <circle cx="12" cy="12" r="12" />
-    <path fillRule="evenodd" d={D[n] ?? D.NORMAL} />
+    <path fillRule="evenodd" d={DESSINS[nom] ?? DESSINS.NORMAL} />
   </svg>
 );

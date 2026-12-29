@@ -4,7 +4,7 @@
 
 <h1 align="center">Cartouche</h1>
 
-<p align="center">Your Pokémon 3DS and DS games in a console-style menu, on Windows.<br>A randomized run in one click, IronMon with its tracker next to the game, on a controller or keyboard.</p>
+<p align="center">Your Pokémon 3DS, DS and GBA games in a console-style menu, on Windows.<br>A randomized run in one click, IronMon with its tracker next to the game, on a controller or keyboard.</p>
 
 <p align="center"><a href="https://discord.gg/yMKKBxzg2J"><b>Join the Discord</b></a></p>
 
@@ -27,7 +27,7 @@
 
 The app is in English unless your Windows is in French. You can change it in Options.
 
-Accepted files: `.nds` for DS, decrypted `.3ds`, `.cci` or `.cxi` for 3DS. They are only read, never modified.
+Accepted files: `.gba` for Game Boy Advance, `.nds` for DS, decrypted `.3ds`, `.cci` or `.cxi` for 3DS. They are only read, never modified.
 
 ## What Cartouche does
 
@@ -55,10 +55,11 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | Kaizo | One Pokémon at a time, no wild K.O.s |
 | Survival | Kaizo, with 10 Pokémon Center heals in total |
 
-- **The tracker** follows the layout of Ironmon-Tracker, the original IronMon tracker, for DS and 3DS games: stats, nature, ability, item, heals in the bag, moves and badges. It also has your location, the wild Pokémon you have seen there, your favorites and your notes. In battle, the opponent takes its place, with its moves as they are revealed. Click a Pokémon or a move for details.
+- **The tracker** follows the layout of Ironmon-Tracker, the original IronMon tracker, for GBA, DS and 3DS games: stats, nature, ability, item, heals in the bag, moves and badges. It also has your location, the wild Pokémon you have seen there, your favorites and your notes. In battle, the opponent takes its place, with its moves as they are revealed. Click a Pokémon or a move for details.
 - **Your favorites**: 4 to 7 depending on the game, with only one legendary. If one of them is offered as a starter, Cartouche tells you. Otherwise the pick is random, with no spoilers.
 - **Rules closely followed**: Center heals counted in Survival, a warning if an ability or a Pokémon is banned, links to the official rules.
 - **Your statistics**: attempts, play time, deaths and longest run, on their own page.
+- **Achievements** for every game: gym leaders, League, team, battles, IronMon. They stay on your PC, need no account, and work with randomized games too.
 - **A new attempt** in seconds. The next one is prepared while you play.
 
 ![Choosing favorites](docs/en/favoris.jpg)
@@ -71,7 +72,9 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | **3DS**: Moon, Ultra Moon, X, Alpha Sapphire | Should work, not tested yet |
 | **DS**: Platinum, Black, Black 2 | Tested |
 | **DS**: Diamond, Pearl, HeartGold, SoulSilver, White, White 2 | Should work, not tested yet |
-| GBA, Game Boy, Switch | Recognized and sorted in the menu, not playable yet |
+| **GBA**: Emerald, FireRed | Tested |
+| **GBA**: Ruby, Sapphire, LeafGreen | Should work, not tested yet |
+| Game Boy, Switch | Recognized and sorted in the menu, not playable yet |
 
 ## Learn more
 
@@ -87,6 +90,7 @@ Downloaded on first launch from their official repositories, and verified:
 
 - [Azahar](https://github.com/azahar-emu/azahar), 3DS emulator, GPL-3.0
 - [melonDS](https://github.com/melonDS-emu/melonDS), DS emulator, GPL-3.0
+- [mGBA](https://github.com/mgba-emu/mgba), GBA emulator, MPL-2.0
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
 
 Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
@@ -94,7 +98,7 @@ Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 ## Thanks
 
 - IronMon is a challenge created by [iateyourpie](https://www.twitch.tv/iateyourpie). Rules: [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Settings per game: [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).
-- [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) by Besteon and contributors, MIT license: our tracker uses its layout, pages, colors and icons. Thank you. Its license is in [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
+- [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) by Besteon and contributors, MIT license: our tracker uses its layout, pages, colors and icons, and it showed where the GBA games keep the party and battles in memory. Thank you. Its license is in [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) by kcblack42 helped find where the games keep the party, battles and badges in memory.
 - [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) by Brian0255 helped do the same for DS, and find where the player is.
 - [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor inspired the Pixel theme and the button bar.
@@ -110,6 +114,7 @@ Node 24 and a JDK 25 (`.jdk` folder or `CARTOUCHE_JDK` variable).
 ```
 npm install
 npm start          # run
+npm run lint       # code style
 npm test           # check
 npm run build:java # rebuild the Java tool
 npm run dist       # build the installer

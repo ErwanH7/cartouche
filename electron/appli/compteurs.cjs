@@ -8,11 +8,11 @@ const { pousser } = require("./etat.cjs");
 
 function soins(id, de) {
   const r = runs.modifier(id, { soins: Math.max(0, (runs.obtenir(id).soins ?? 0) + (de > 0 ? 1 : -1)) });
-  const s = soinsDe(r) ?? { faits: r.soins, max: 10 };
+  const comptes = soinsDe(r) ?? { faits: r.soins, max: 10 };
   pousser();
-  return s.faits > s.max
-    ? t`Soin ${s.faits} : la limite de ${s.max} est dépassée`
-    : t`Soin ${s.faits} sur ${s.max}`;
+  return comptes.faits > comptes.max
+    ? t`Soin ${comptes.faits} : la limite de ${comptes.max} est dépassée`
+    : t`Soin ${comptes.faits} sur ${comptes.max}`;
 }
 
 function soinPlus(id, quoi) {
@@ -21,19 +21,19 @@ function soinPlus(id, quoi) {
   pousser();
 }
 
-function morts(id, de) {
+function morts(id, ecart) {
   const r = runs.obtenir(id);
-  const v = Math.max(0, (r.morts ?? 0) + (de > 0 ? 1 : -1));
-  runs.modifier(id, { morts: v });
+  const total = Math.max(0, (r.morts ?? 0) + (ecart > 0 ? 1 : -1));
+  runs.modifier(id, { morts: total });
   pousser();
-  return langue.compter(v, "mort");
+  return langue.compter(total, "mort");
 }
 
-function boss(id, de) {
+function boss(id, ecart) {
   const r = runs.obtenir(id);
-  const l = limiteDe(r);
-  if (!l) throw new Souci("Cette run n'a pas de limites de niveau.");
-  runs.modifier(id, { boss: Math.min(l.total, Math.max(0, l.rang + (de > 0 ? 1 : -1))) });
+  const limite = limiteDe(r);
+  if (!limite) throw new Souci("Cette run n'a pas de limites de niveau.");
+  runs.modifier(id, { boss: Math.min(limite.total, Math.max(0, limite.rang + (ecart > 0 ? 1 : -1))) });
   pousser();
   return phraseLimite(limiteDe(runs.obtenir(id)));
 }

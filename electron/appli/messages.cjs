@@ -16,7 +16,11 @@ const dire = (texte, genre = "info") => {
 let pastille;
 let cachePastille;
 
-function direEnJeu(texte, duree = 2300) {
+/** Quand le message affiché aura fini. */
+let libre = 0;
+
+/** « rang » : seulement pour un succès, qui s'affiche avec sa médaille. */
+function direEnJeu(texte, duree = 2300, rang = "") {
   if (!pastille || pastille.isDestroyed()) {
     pastille = new BrowserWindow({
       width: 460,
@@ -37,32 +41,61 @@ function direEnJeu(texte, duree = 2300) {
   pastille.setBounds({ x: x + Math.round((width - 460) / 2), y: y + 14, width: 460, height: 90 });
   pastille
     .loadFile(path.join(__dirname, "..", "pastille.html"), {
-      query: { texte: t(texte), theme: reglages().theme },
+      query: { texte: t(texte), theme: reglages().theme, rang, titre: rang && t("Succès débloqué") },
     })
     .then(() => {
       if (pastille && !pastille.isDestroyed()) pastille.showInactive();
     })
     .catch(() => {});
+  libre = Date.now() + duree;
   clearTimeout(cachePastille);
   cachePastille = setTimeout(() => {
     if (pastille && !pastille.isDestroyed()) pastille.hide();
   }, duree);
 }
 
+/** Les succès passent l'un après l'autre, sans couper un autre message. */
+let attente = [];
+let suivant = null;
+
+function direSucces(nouveaux) {
+  if (reglages().succes === "non") return;
+  attente.push(...nouveaux);
+  if (suivant || !attente.length) return;
+  suivant = setTimeout(
+    () => {
+      suivant = null;
+      const trophee = attente.shift();
+      if (trophee) {
+        direEnJeu(trophee.titre, 3500, trophee.rang);
+        if (reglages().succes === "son") commun.fen.webContents.send("succes", trophee.rang);
+      }
+      direSucces([]);
+    },
+    Math.max(0, libre - Date.now() + 300),
+  );
+}
+
+const direVitesse = (v) => direEnJeu(v === 1 ? "Vitesse normale" : t`Vitesse x${v}`);
+
 /** Une fenêtre cachée garde environ 60 Mo : elle est recréée à la prochaine partie. */
 function fermerPastille() {
   clearTimeout(cachePastille);
+  clearTimeout(suivant);
+  suivant = null;
+  attente = [];
+  libre = 0;
   pastille?.destroy();
   pastille = null;
 }
 
 /** Fait une opération longue en affichant où elle en est. Une seule à la fois. */
-async function travail(texte, f) {
+async function travail(texte, faire) {
   if (commun.tache) throw new Souci("Une opération est déjà en cours. Attends qu'elle se termine.");
   commun.tache = { texte, part: null };
   pousser();
   try {
-    return await f((x) => {
+    return await faire((x) => {
       commun.tache = x;
       pousser();
     });
@@ -72,4 +105,4 @@ async function travail(texte, f) {
   }
 }
 
-module.exports = { dire, direEnJeu, fermerPastille, travail };
+module.exports = { dire, direEnJeu, direSucces, direVitesse, fermerPastille, travail };

@@ -1,69 +1,69 @@
 // Accès aux fenêtres Windows.
-// PID du programme dont la fenêtre est au premier plan.
 const koffi = require("koffi");
-const u = koffi.load("user32.dll");
-const GetForegroundWindow = u.func("void* __stdcall GetForegroundWindow()");
+const user32 = koffi.load("user32.dll");
+const GetForegroundWindow = user32.func("void* __stdcall GetForegroundWindow()");
 
-const GetWindowThreadProcessId = u.func(
+const GetWindowThreadProcessId = user32.func(
   "uint32_t __stdcall GetWindowThreadProcessId(void* h, _Out_ uint32_t* pid)",
 );
 
 function pid() {
-  const h = GetForegroundWindow();
-  if (!h) return 0;
-  const p = [0];
-  GetWindowThreadProcessId(h, p);
-  return p[0];
+  const fenetre = GetForegroundWindow();
+  if (!fenetre) return 0;
+  const sortiePid = [0];
+  GetWindowThreadProcessId(fenetre, sortiePid);
+  return sortiePid[0];
 }
 
-const GetAsyncKeyState = u.func("int16_t __stdcall GetAsyncKeyState(int vk)");
-/** Un bouton de la souris est-il tenu ? */
+const GetAsyncKeyState = user32.func("int16_t __stdcall GetAsyncKeyState(int vk)");
 const basEnfonce = () => [1, 2].some((b) => GetAsyncKeyState(b) & 0x8000);
 
-const Rappel = koffi.proto("bool __stdcall Rappel(void* h, intptr_t p)");
-const EnumWindows = u.func("bool __stdcall EnumWindows(Rappel* f, intptr_t p)");
-const IsWindowVisible = u.func("bool __stdcall IsWindowVisible(void* h)");
-const PostMessageW = u.func("bool __stdcall PostMessageW(void* h, uint32_t m, uintptr_t w, intptr_t l)");
-const MapVirtualKeyW = u.func("uint32_t __stdcall MapVirtualKeyW(uint32_t c, uint32_t t)");
-const GetWindowRect = u.func("bool __stdcall GetWindowRect(void* h, _Out_ int32_t* r)");
-const GetWindowTextW = u.func("int __stdcall GetWindowTextW(void* h, _Out_ uint8_t* b, int n)");
+koffi.proto("bool __stdcall Rappel(void* h, intptr_t p)");
+const EnumWindows = user32.func("bool __stdcall EnumWindows(Rappel* f, intptr_t p)");
+const IsWindowVisible = user32.func("bool __stdcall IsWindowVisible(void* h)");
+const PostMessageW = user32.func("bool __stdcall PostMessageW(void* h, uint32_t m, uintptr_t w, intptr_t l)");
+const MapVirtualKeyW = user32.func("uint32_t __stdcall MapVirtualKeyW(uint32_t c, uint32_t t)");
+const GetWindowRect = user32.func("bool __stdcall GetWindowRect(void* h, _Out_ int32_t* r)");
+const GetWindowTextW = user32.func("int __stdcall GetWindowTextW(void* h, _Out_ uint8_t* b, int n)");
 
-const titre = (h) => {
-  const b = Buffer.alloc(512);
-  const n = GetWindowTextW(h, b, 256);
-  return b.toString("utf16le", 0, n * 2);
+const titre = (fenetre) => {
+  const tampon = Buffer.alloc(512);
+  const n = GetWindowTextW(fenetre, tampon, 256);
+  return tampon.toString("utf16le", 0, n * 2);
 };
 
-const GetWindowLongW = u.func("int32_t __stdcall GetWindowLongW(void* h, int i)");
+const GetWindowLongW = user32.func("int32_t __stdcall GetWindowLongW(void* h, int i)");
 /** Une fenêtre ordinaire a une barre de titre ; en plein écran, elle n'en a plus. */
 const aBordure = (h) => (GetWindowLongW(h, -16) & 0x00c00000) !== 0;
 
 /** Toutes les fenêtres visibles d'un programme, avec leur titre. */
 function toutes(cible) {
-  const l = [];
-  EnumWindows((h) => {
-    const p = [0];
-    GetWindowThreadProcessId(h, p);
-    if (p[0] === cible && IsWindowVisible(h)) l.push({ h, titre: titre(h) });
+  const trouvees = [];
+  EnumWindows((fenetre) => {
+    const proprietaire = [0];
+    GetWindowThreadProcessId(fenetre, proprietaire);
+    if (proprietaire[0] === cible && IsWindowVisible(fenetre))
+      trouvees.push({ h: fenetre, titre: titre(fenetre) });
     return true;
   }, 0);
-  return l;
+  return trouvees;
 }
 
 /** La plus grande fenêtre visible d'un programme : celle du jeu. */
 function principale(cible) {
   let mieux = null;
   let aire = -1;
-  EnumWindows((h) => {
-    const p = [0];
-    GetWindowThreadProcessId(h, p);
-    if (p[0] === cible && IsWindowVisible(h)) {
-      const r = Buffer.alloc(16);
-      GetWindowRect(h, r);
-      const a = (r.readInt32LE(8) - r.readInt32LE(0)) * (r.readInt32LE(12) - r.readInt32LE(4));
-      if (a > aire) {
-        aire = a;
-        mieux = h;
+  EnumWindows((fenetre) => {
+    const proprietaire = [0];
+    GetWindowThreadProcessId(fenetre, proprietaire);
+    if (proprietaire[0] === cible && IsWindowVisible(fenetre)) {
+      const cadre = Buffer.alloc(16);
+      GetWindowRect(fenetre, cadre);
+      const surface =
+        (cadre.readInt32LE(8) - cadre.readInt32LE(0)) * (cadre.readInt32LE(12) - cadre.readInt32LE(4));
+      if (surface > aire) {
+        aire = surface;
+        mieux = fenetre;
       }
     }
     return true;
@@ -71,40 +71,50 @@ function principale(cible) {
   return mieux;
 }
 
-/** Envoie une touche à la fenêtre d'un programme précis, sans toucher au clavier. Azahar n'écoute ses raccourcis que s'il est au premier plan. */
+/**
+ * Envoie une touche à la fenêtre d'un programme précis, sans toucher au clavier. Azahar n'écoute ses
+ * raccourcis que s'il est au premier plan.
+ */
 function touche(cible, vk, fois = 1) {
-  const h = principale(cible);
-  if (!h) return false;
-  const l = 1 | (MapVirtualKeyW(vk, 0) << 16);
+  const fenetre = principale(cible);
+  if (!fenetre) return false;
+  const parametre = 1 | (MapVirtualKeyW(vk, 0) << 16);
   for (let i = 0; i < fois; i++) {
-    PostMessageW(h, 0x100, vk, l);
-    PostMessageW(h, 0x101, vk, l | 0xc0000000);
+    PostMessageW(fenetre, 0x100, vk, parametre);
+    PostMessageW(fenetre, 0x101, vk, parametre | 0xc0000000);
   }
   return true;
 }
 
-/** Touches dont le code Windows est partagé avec le pavé numérique : sans ce signe, le programme les prend pour celles du pavé. */
+/**
+ * Touches dont le code Windows est partagé avec le pavé numérique : sans ce signe, le programme les
+ * prend pour celles du pavé.
+ */
 const ETENDUES = new Set([0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2d, 0x2e]);
 
-/** Appuie sur une touche d'une fenêtre, ou la relâche. */
-function presser(h, vk, bas) {
+function presser(fenetre, vk, bas) {
   const l = 1 | (MapVirtualKeyW(vk, 0) << 16) | (ETENDUES.has(vk) ? 1 << 24 : 0);
-  return PostMessageW(h, bas ? 0x100 : 0x101, vk, bas ? l : l | 0xc0000000);
+  return PostMessageW(fenetre, bas ? 0x100 : 0x101, vk, bas ? l : l | 0xc0000000);
 }
 
-const keybd_event = u.func("void __stdcall keybd_event(uint8_t vk, uint8_t scan, uint32_t f, uintptr_t x)");
-const VkKeyScanW = u.func("int16_t __stdcall VkKeyScanW(uint16_t c)");
+const keybd_event = user32.func(
+  "void __stdcall keybd_event(uint8_t vk, uint8_t scan, uint32_t f, uintptr_t x)",
+);
+const VkKeyScanW = user32.func("int16_t __stdcall VkKeyScanW(uint16_t c)");
 
-/** Un vrai appui avec Maj, comme au clavier. Il va à la fenêtre au premier plan : rien ne part si ce n'est pas celle du jeu. */
+/**
+ * Un vrai appui avec Maj, comme au clavier. Il va à la fenêtre au premier plan : rien ne part si ce
+ * n'est pas celle du jeu.
+ */
 function avecMaj(cible, vk) {
   if (pid() !== cible) return false;
-  for (const [k, f] of [
+  for (const [actionner, action] of [
     [0x10, 0],
     [vk, 0],
     [vk, 2],
     [0x10, 2],
   ])
-    keybd_event(k, MapVirtualKeyW(k, 0), f, 0);
+    keybd_event(actionner, MapVirtualKeyW(actionner, 0), action, 0);
   return true;
 }
 
@@ -136,16 +146,18 @@ const VERS_WINDOWS = {
 
 const versWindows = (code) => VERS_WINDOWS[code] ?? codeDe(code >= 65 && code <= 90 ? code + 32 : code);
 
-/** Appuie et relâche ce qu'il faut pour que les touches tenues soient celles du masque. « moi.carte » : le code Windows de chaque bit. */
-function tenir(h, moi, masque) {
+/**
+ * Appuie et relâche ce qu'il faut pour que les touches tenues soient celles du masque. « moi.carte » :
+ * le code Windows de chaque bit.
+ */
+function tenir(fenetre, moi, masque) {
   moi.carte.forEach((vk, i) => {
     const b = (masque >> i) & 1;
-    if (vk && b !== ((moi.enfonces >> i) & 1)) presser(h, vk, !!b);
+    if (vk && b !== ((moi.enfonces >> i) & 1)) presser(fenetre, vk, !!b);
   });
   moi.enfonces = masque;
 }
 
-/** Demande la fermeture, comme la croix de la fenêtre. */
 const fermer = (cible) => {
   const h = principale(cible);
   return !!h && fermerFenetre(h);

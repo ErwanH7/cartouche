@@ -108,50 +108,53 @@ void main(){
   }
 }`;
 
-function preparer(c: HTMLCanvasElement) {
-  const g = c.getContext("webgl", {
+function preparer(toile: HTMLCanvasElement) {
+  const gl = toile.getContext("webgl", {
     preserveDrawingBuffer: true,
     antialias: false,
     depth: false,
     powerPreference: "low-power",
   })!;
-  const p = g.createProgram()!;
+  const programme = gl.createProgram()!;
   for (const [type, src] of [
-    [g.VERTEX_SHADER, SOMMET],
-    [g.FRAGMENT_SHADER, RENDU],
+    [gl.VERTEX_SHADER, SOMMET],
+    [gl.FRAGMENT_SHADER, RENDU],
   ] as const) {
-    const s = g.createShader(type)!;
-    g.shaderSource(s, src);
-    g.compileShader(s);
-    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s) ?? "shader");
-    g.attachShader(p, s);
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw new Error(gl.getShaderInfoLog(shader) ?? "shader");
+    gl.attachShader(programme, shader);
   }
-  g.linkProgram(p);
-  g.useProgram(p);
-  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
-  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-  g.enableVertexAttribArray(0);
-  g.bindAttribLocation(p, 0, "p");
-  g.vertexAttribPointer(g.getAttribLocation(p, "p"), 2, g.FLOAT, false, 0, 0);
-  const u = (n: string) => g.getUniformLocation(p, n);
-  const l = {
-    taille: u("taille"),
-    t: u("t"),
-    lune: u("lune"),
-    console_: u("console_"),
-    entree: u("entree"),
-    vignette: u("vignette"),
-    avec: u("avec"),
-    heros: u("heros"),
-    prune: u("prune"),
-    taimg: u("taimg"),
+  gl.linkProgram(programme);
+  gl.useProgram(programme);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.bindAttribLocation(programme, 0, "p");
+  gl.vertexAttribPointer(gl.getAttribLocation(programme, "p"), 2, gl.FLOAT, false, 0, 0);
+  const uniforme = (n: string) => gl.getUniformLocation(programme, n);
+  const places = {
+    taille: uniforme("taille"),
+    t: uniforme("t"),
+    lune: uniforme("lune"),
+    console_: uniforme("console_"),
+    entree: uniforme("entree"),
+    vignette: uniforme("vignette"),
+    avec: uniforme("avec"),
+    heros: uniforme("heros"),
+    prune: uniforme("prune"),
+    taimg: uniforme("taimg"),
   };
-  g.bindTexture(g.TEXTURE_2D, g.createTexture());
-  for (const x of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, x, g.NEAREST);
-  for (const x of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x, g.CLAMP_TO_EDGE);
-  g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const x of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D, x, gl.NEAREST);
+  for (const x of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   let vue: TexImageSource | null = null;
-  return (v: {
+  return (reglage: {
     t: number;
     lune: number;
     console: boolean;
@@ -162,22 +165,22 @@ function preparer(c: HTMLCanvasElement) {
     heros?: boolean;
     avec?: number;
   }) => {
-    if (v.image && v.image !== vue) {
-      vue = v.image;
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v.image);
-      g.uniform2f(l.taimg, v.image.width, v.image.height);
+    if (reglage.image && reglage.image !== vue) {
+      vue = reglage.image;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, reglage.image);
+      gl.uniform2f(places.taimg, reglage.image.width, reglage.image.height);
     }
-    g.uniform1f(l.avec, v.image ? (v.avec ?? 1) : 0);
-    g.uniform1f(l.heros, v.heros ? 1 : 0);
-    g.viewport(0, 0, c.width, c.height);
-    g.uniform2f(l.taille, c.width, c.height);
-    g.uniform1f(l.t, v.t);
-    g.uniform1f(l.lune, v.lune);
-    g.uniform1f(l.console_, v.console ? 1 : 0);
-    g.uniform1f(l.prune, v.prune ? 1 : 0);
-    g.uniform1f(l.entree, v.entree);
-    g.uniform1f(l.vignette, v.vignette ? 1 : 0);
-    g.drawArrays(g.TRIANGLES, 0, 3);
+    gl.uniform1f(places.avec, reglage.image ? (reglage.avec ?? 1) : 0);
+    gl.uniform1f(places.heros, reglage.heros ? 1 : 0);
+    gl.viewport(0, 0, toile.width, toile.height);
+    gl.uniform2f(places.taille, toile.width, toile.height);
+    gl.uniform1f(places.t, reglage.t);
+    gl.uniform1f(places.lune, reglage.lune);
+    gl.uniform1f(places.console_, reglage.console ? 1 : 0);
+    gl.uniform1f(places.prune, reglage.prune ? 1 : 0);
+    gl.uniform1f(places.entree, reglage.entree);
+    gl.uniform1f(places.vignette, reglage.vignette ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
 
@@ -196,49 +199,50 @@ void main(){ vec2 u = vec2(gl_FragCoord.x, taille.y - gl_FragCoord.y) / taille; 
 function peindre(petite: HTMLCanvasElement) {
   let source = petite;
   try {
-    for (const k of [4, 1]) {
+    for (const essai of [4, 1]) {
       const grand = document.createElement("canvas");
       grand.width = petite.width * 4;
       grand.height = petite.height * 4;
-      const d = grand.getContext("2d")!;
-      d.imageSmoothingQuality = "high";
-      if (k === 4) d.filter = "blur(2px)";
-      d.drawImage(source, 0, 0, grand.width, grand.height);
-      const c = document.createElement("canvas");
-      c.width = grand.width;
-      c.height = grand.height;
-      const g = c.getContext("webgl", { preserveDrawingBuffer: true, antialias: false })!;
-      const p = g.createProgram()!;
+      const dessin = grand.getContext("2d")!;
+      dessin.imageSmoothingQuality = "high";
+      if (essai === 4) dessin.filter = "blur(2px)";
+      dessin.drawImage(source, 0, 0, grand.width, grand.height);
+      const toile = document.createElement("canvas");
+      toile.width = grand.width;
+      toile.height = grand.height;
+      const gl = toile.getContext("webgl", { preserveDrawingBuffer: true, antialias: false })!;
+      const programme = gl.createProgram()!;
       for (const [type, src] of [
-        [g.VERTEX_SHADER, SOMMET],
-        [g.FRAGMENT_SHADER, PEINTURE],
+        [gl.VERTEX_SHADER, SOMMET],
+        [gl.FRAGMENT_SHADER, PEINTURE],
       ] as const) {
-        const s = g.createShader(type)!;
-        g.shaderSource(s, src);
-        g.compileShader(s);
-        g.attachShader(p, s);
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        gl.attachShader(programme, shader);
       }
-      g.linkProgram(p);
-      g.useProgram(p);
-      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
-      g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-      const l = g.getAttribLocation(p, "p");
-      g.enableVertexAttribArray(l);
-      g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
-      g.bindTexture(g.TEXTURE_2D, g.createTexture());
-      for (const x of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER])
-        g.texParameteri(g.TEXTURE_2D, x, g.LINEAR);
-      for (const x of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x, g.CLAMP_TO_EDGE);
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, grand);
-      g.uniform2f(g.getUniformLocation(p, "taille"), c.width, c.height);
-      g.viewport(0, 0, c.width, c.height);
-      g.drawArrays(g.TRIANGLES, 0, 3);
-      const r = document.createElement("canvas");
-      r.width = c.width;
-      r.height = c.height;
-      r.getContext("2d")!.drawImage(c, 0, 0);
-      g.getExtension("WEBGL_lose_context")?.loseContext();
-      source = r;
+      gl.linkProgram(programme);
+      gl.useProgram(programme);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const place = gl.getAttribLocation(programme, "p");
+      gl.enableVertexAttribArray(place);
+      gl.vertexAttribPointer(place, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const x of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+        gl.texParameteri(gl.TEXTURE_2D, x, gl.LINEAR);
+      for (const x of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, grand);
+      gl.uniform2f(gl.getUniformLocation(programme, "taille"), toile.width, toile.height);
+      gl.viewport(0, 0, toile.width, toile.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const reduite = document.createElement("canvas");
+      reduite.width = toile.width;
+      reduite.height = toile.height;
+      reduite.getContext("2d")!.drawImage(toile, 0, 0);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      source = reduite;
     }
     return source;
   } catch {
@@ -247,27 +251,31 @@ function peindre(petite: HTMLCanvasElement) {
 }
 
 /** Image du jeu prête à dessiner. D'une partie, on ne garde que l'écran du haut (400 x 240, à gauche). */
-function charger(f: NonNullable<Fond>, haut = 0) {
-  const cle = adresse(f) + "#" + haut;
+function charger(fond: NonNullable<Fond>, haut = 0) {
+  const cle = adresse(fond) + "#" + haut;
   if (!chargees.has(cle))
     chargees.set(
       cle,
-      new Promise((ok) => {
+      new Promise((resoudre) => {
         const i = new Image();
         i.crossOrigin = "anonymous";
-        i.onerror = () => ok(null);
+        i.onerror = () => resoudre(null);
         i.onload = () => {
-          const w = f.genre === "partie" ? Math.min(i.width, Math.round((i.height * 5) / 3)) : i.width;
-          const k = f.genre === "heros" ? Math.min(1, haut / Math.max(w, i.height)) : Math.min(1, 1600 / w);
-          const c = document.createElement("canvas");
-          c.width = Math.round(w * k);
-          c.height = Math.round(i.height * k);
-          const g = c.getContext("2d")!;
-          g.imageSmoothingQuality = "high";
-          g.drawImage(i, 0, 0, w, i.height, 0, 0, c.width, c.height);
-          ok(f.genre === "image" && w < 600 ? peindre(c) : c);
+          const largeur =
+            fond.genre === "partie" ? Math.min(i.width, Math.round((i.height * 5) / 3)) : i.width;
+          const echelle =
+            fond.genre === "heros"
+              ? Math.min(1, haut / Math.max(largeur, i.height))
+              : Math.min(1, 1600 / largeur);
+          const toile = document.createElement("canvas");
+          toile.width = Math.round(largeur * echelle);
+          toile.height = Math.round(i.height * echelle);
+          const dessin = toile.getContext("2d")!;
+          dessin.imageSmoothingQuality = "high";
+          dessin.drawImage(i, 0, 0, largeur, i.height, 0, 0, toile.width, toile.height);
+          resoudre(fond.genre === "image" && largeur < 600 ? peindre(toile) : toile);
         };
-        i.src = adresse(f);
+        i.src = adresse(fond);
       }),
     );
   return chargees.get(cle)!;
@@ -280,33 +288,33 @@ const images = new Map<string, Promise<string>>();
 /** Image fixe d'un jeu, pour sa tuile et sa cartouche. */
 export function vignette(jeu: string, theme: string, fond: Fond) {
   // Une image de partie change sans arrêt : la tuile garde alors le dessin, avec le logo par-dessus.
-  const f = fond && fond.genre !== "partie" ? fond : null;
-  const cle = jeu + theme + (f ? f.genre + f.version : "");
+  const dessin = fond && fond.genre !== "partie" ? fond : null;
+  const cle = jeu + theme + (dessin ? dessin.genre + dessin.version : "");
   if (!images.has(cle))
     images.set(
       cle,
       (async () => {
-        const n = theme !== "console";
-        const image = f && (await charger(f, n ? 190 : 480));
-        const c = document.createElement("canvas");
-        c.width = c.height = n ? 190 : 480;
+        const lisse = theme !== "console";
+        const image = dessin && (await charger(dessin, lisse ? 190 : 480));
+        const toile = document.createElement("canvas");
+        toile.width = toile.height = lisse ? 190 : 480;
         try {
-          preparer(c)({
+          preparer(toile)({
             t: 3,
             lune: estNuit(jeu),
-            console: !n,
+            console: !lisse,
             prune: theme === "pixel",
             entree: 1,
             vignette: true,
             image,
-            heros: f?.genre === "heros",
+            heros: dessin?.genre === "heros",
           });
         } catch {
           return "";
         }
-        const r = c.toDataURL();
-        c.getContext("webgl")?.getExtension("WEBGL_lose_context")?.loseContext();
-        return r;
+        const adresse = toile.toDataURL();
+        toile.getContext("webgl")?.getExtension("WEBGL_lose_context")?.loseContext();
+        return adresse;
       })(),
     );
   return images.get(cle)!;
@@ -314,12 +322,12 @@ export function vignette(jeu: string, theme: string, fond: Fond) {
 
 /** Décor animé, 24 images par seconde. Rien du tout quand « actif » est faux (jeu lancé, autre page), quand la fenêtre n'est plus devant ou après une minute sans rien toucher. */
 export function animer(
-  c: HTMLCanvasElement,
+  toile: HTMLCanvasElement,
   lire: () => { jeu: string; theme: string; actif: boolean; fixe: boolean; fond: Fond },
 ) {
   let dessiner: ReturnType<typeof preparer>;
   try {
-    dessiner = preparer(c);
+    dessiner = preparer(toile);
   } catch {
     return () => {};
   }
@@ -337,31 +345,31 @@ export function animer(
   let avec = 0;
   let legendaire = false;
   let prochain = false;
-  const tour = (m: number) => {
+  const tour = (maintenant: number) => {
     if (fini) return;
     // Pas de requestAnimationFrame : sur un écran 300 Hz, il réveillerait la page 300 fois par seconde.
-    const lu = lire();
-    const repos = lu.fixe || !document.hasFocus() || m - touche > 60000;
+    const decor = lire();
+    const repos = decor.fixe || !document.hasFocus() || maintenant - touche > 60000;
     setTimeout(() => tour(performance.now()), repos ? 400 : 42);
-    const dt = Math.min(0.1, (m - dernier) / 1000);
-    const { jeu, theme, actif, fond } = lu;
-    dernier = m;
-    if (!actif || document.hidden || !c.clientHeight) return;
+    const dt = Math.min(0.1, (maintenant - dernier) / 1000);
+    const { jeu, theme, actif, fond } = decor;
+    dernier = maintenant;
+    if (!actif || document.hidden || !toile.clientHeight) return;
     const pas = theme === "pixel" ? 3 : theme === "nuit" ? 2 : 1;
-    const w = Math.max(1, Math.round(c.clientWidth / pas));
-    const h = Math.max(1, Math.round(c.clientHeight / pas));
+    const largeur = Math.max(1, Math.round(toile.clientWidth / pas));
+    const hauteur = Math.max(1, Math.round(toile.clientHeight / pas));
     const but = estNuit(jeu);
     const cle = fond ? adresse(fond) + fond.genre + theme : "";
-    if (c.width !== w || c.height !== h) {
-      c.width = w;
-      c.height = h;
+    if (toile.width !== largeur || toile.height !== hauteur) {
+      toile.width = largeur;
+      toile.height = hauteur;
       signature = "";
     }
     if (cle !== voulue) {
       voulue = cle;
       suivante = null;
       if (fond)
-        charger(fond, Math.round(h * (theme === "console" ? 1.45 : 1))).then((x) => {
+        charger(fond, Math.round(hauteur * (theme === "console" ? 1.45 : 1))).then((x) => {
           if (voulue === cle) {
             suivante = x;
             prochain = fond.genre === "heros";
@@ -386,16 +394,16 @@ export function animer(
         lune = but;
       }
     } else entree = Math.min(1, entree + dt * 1.1);
-    const e = 1 - (1 - entree) ** 3;
-    const sig = `${theme}${lune}${w}${h}${voulue}${avec}`;
+    const adoucie = 1 - (1 - entree) ** 3;
+    const sig = `${theme}${lune}${largeur}${hauteur}${voulue}${avec}`;
     if ((calme || repos) && sig === signature && entree === 1 && avec % 1 === 0) return;
     signature = sig;
     dessiner({
-      t: calme ? 3 : (m - debut) / 1000,
+      t: calme ? 3 : (maintenant - debut) / 1000,
       lune,
       console: theme === "console",
       prune: theme === "pixel",
-      entree: e,
+      entree: adoucie,
       image,
       heros: legendaire,
       avec,

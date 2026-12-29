@@ -151,6 +151,58 @@
    "survie": [
     "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure, Garde Magik."
    ]
+  },
+  "rs": {
+   "ultimate": [
+    "Le Tunnel Mérazon et le Chemin Ardent ne sont pas des donjons. Les grottes, les bâtiments avec des dresseurs, l'épave et le Site Météore en sont. Le Mont Chimnée aussi, tant que la Team Magma y est."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer.",
+    "Pas de Baies cueillies sur les arbres.",
+    "Pas de voyage à Poivressel avant le 2e badge.",
+    "Un seul ami CS dans l'arène de Lévy et Tatia. S'il tombe avant eux, le dépôt dans le PC le ranime.",
+    "Seules les 8 CT données par les champions comptent, pas celle que Voltère offre ensuite."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure."
+   ]
+  },
+  "e": {
+   "standard": [
+    "La run est gagnée quand Pierre Rochard est battu, au Site Météore. Après la Ligue, plus aucun autre dresseur."
+   ],
+   "ultimate": [
+    "Le Tunnel Mérazon et le Chemin Ardent ne sont pas des donjons. Les grottes, les bâtiments avec des dresseurs, l'épave et le Site Météore en sont, sauf pour y retrouver Pierre Rochard. Le Mont Chimnée aussi, tant que la Team Magma y est."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer.",
+    "Pas de Baies cueillies sur les arbres.",
+    "Pas de voyage à Poivressel avant le 2e badge.",
+    "Un seul ami CS dans l'arène de Lévy et Tatia. S'il tombe avant eux, le dépôt dans le PC le ranime.",
+    "Seules les 8 CT données par les champions comptent, pas celle que Voltère offre ensuite."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure."
+   ]
+  },
+  "frlg": {
+   "ultimate": [
+    "Sur l'Océane, le rival se bat avant tous les autres dresseurs.",
+    "À la première visite, on ne quitte Lavanville qu'après avoir battu le rival.",
+    "Pas de voyage aux Îles Sevii avec Léo avant la Ligue."
+   ],
+   "kaizo": [
+    "Pas de Pokémon à 599 ou plus au total, sauf par évolution.",
+    "Avec Coloforce ou Force Pure, pas d'attaque physique. Permis jusqu'à 399 au total, ou 410 s'il doit encore évoluer."
+   ],
+   "survie": [
+    "À partir de 400 au total, interdits : Coloforce, Force Pure, Armurbaston, Coque Armure.",
+    "L'ordre du combat contre le rival est libre sur l'Océane et à la Tour Pokémon.",
+    "Avec un Pokémon à 499 au total ou moins, les Îles Sevii sont permises juste après l'arène d'Auguste.",
+    "À la Ligue, pas d'objet qui monte les statistiques, et une seule attaque de préparation par combat."
+   ]
   }
  }
 }

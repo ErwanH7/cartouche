@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.14.0",
+    "fr": [
+      "Jeux GBA : Émeraude et Rouge Feu, avec le randomizer et la fiche IronMon. Rubis, Saphir et Vert Feuille devraient marcher aussi.",
+      "Des succès à débloquer pour chaque jeu, en partie normale comme en randomisé.",
+      "La vitesse se règle dans le menu Échap et s'affiche à chaque changement.",
+      "Les nouveaux jeux du dossier s'ajoutent dès que tu reviens sur Cartouche.",
+      "Corrigé : la fiche ne montrait pas un shiny quand le taux était modifié.",
+      "Base du code retravaillée."
+    ],
+    "en": [
+      "GBA games: Emerald and FireRed, with the randomizer and the IronMon tracker. Ruby, Sapphire and LeafGreen should work too.",
+      "Achievements to unlock for every game, randomized or not.",
+      "Speed can be set in the Esc menu and shows on screen when it changes.",
+      "New games in your folder are added as soon as you come back to Cartouche.",
+      "Fixed: the tracker did not show a shiny when the shiny rate was changed.",
+      "Reworked code base."
+    ]
+  },
+  {
     "version": "1.13.3",
     "fr": [
       "Vitesse : x1 à x5 sur 3DS ; x1, x3 et x5 sur DS.",

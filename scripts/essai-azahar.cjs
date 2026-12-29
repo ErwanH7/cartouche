@@ -1,4 +1,5 @@
-// Essai réel : installe les outils, écrit des réglages FVX, puis lance et pilote Azahar avec un programme libre (.3dsx).
+// Essai réel : installe les outils, écrit des réglages FVX, puis lance et pilote Azahar avec un
+// programme libre (.3dsx).
 // Usage : CARTOUCHE_DATA_DIR=<dossier d'essai> node scripts/essai-azahar.cjs <programme.3dsx> <titre>
 const fs = require("fs");
 const path = require("path");
@@ -10,9 +11,9 @@ const runs = require("../electron/lib/runs.cjs");
 const rpc = require("../electron/lib/rpc.cjs");
 const { attendre } = require("../electron/lib/util.cjs");
 
-const attente = async (f, s) => {
+const attente = async (condition, s) => {
   for (let i = 0; i < s * 5; i++) {
-    if (await f()) return true;
+    if (await condition()) return true;
     await attendre(200);
   }
   return false;
@@ -49,8 +50,8 @@ const attente = async (f, s) => {
   try {
     await session.sauver(1);
     console.log("sauvé");
-  } catch (e) {
-    console.log("sauver :", e.message, fs.readdirSync(path.join(runs.dossierUser(id), "states")));
+  } catch (erreur) {
+    console.log("sauver :", erreur.message, fs.readdirSync(path.join(runs.dossierUser(id), "states")));
   }
   try {
     await session.charger(1);

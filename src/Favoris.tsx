@@ -12,12 +12,12 @@ const simple = (s: string) =>
     .toLowerCase();
 
 /** Huit Pokémon au plus dont le nom contient ce qui est écrit, ceux qui commencent pareil d'abord. */
-export const chercher = (l: Espece[], texte: string, sauf: number[]) => {
-  const v = simple(texte.trim());
-  if (!v) return [];
-  return l
-    .filter((e) => simple(e.nom).includes(v) && !sauf.includes(e.id))
-    .sort((a, b) => Number(simple(b.nom).startsWith(v)) - Number(simple(a.nom).startsWith(v)))
+export const chercher = (especes: Espece[], texte: string, sauf: number[]) => {
+  const cherche = simple(texte.trim());
+  if (!cherche) return [];
+  return especes
+    .filter((e) => simple(e.nom).includes(cherche) && !sauf.includes(e.id))
+    .sort((a, b) => Number(simple(b.nom).startsWith(cherche)) - Number(simple(a.nom).startsWith(cherche)))
     .slice(0, 8);
 };
 
@@ -36,21 +36,21 @@ export function Favoris({
   fermer: () => void;
 }) {
   const max = combien(jeu.famille);
-  const d = useRef<HTMLDialogElement>(null);
+  const boite = useRef<HTMLDialogElement>(null);
   const [tout, setTout] = useState<{ jeu: string; l: Espece[] } | null>(null);
-  const [v, setV] = useState("");
+  const [texte, setV] = useState("");
   useEffect(() => {
-    d.current?.showModal();
-    agir("especes").then((x) => (x?.l ? setTout(x) : d.current?.close()));
+    boite.current?.showModal();
+    agir("especes").then((x) => (x?.l ? setTout(x) : boite.current?.close()));
   }, []);
   const par = new Map(tout?.l.map((e) => [e.id, e]));
   const leg = choisis.some((n) => par.get(n)?.legendaire);
   const plein = choisis.length >= max;
-  const trouves = tout ? chercher(tout.l, v, choisis) : [];
+  const trouves = tout ? chercher(tout.l, texte, choisis) : [];
   const poser = (l: number[]) => agir("reglerFavoris", l);
   const image = (e: Espece) => <img alt="" src={`etat://modele/${tout!.jeu}/${e.id}-0-0-0`} />;
   return (
-    <dialog ref={d} onClose={fermer} className="favoris">
+    <dialog ref={boite} onClose={fermer} className="favoris">
       <h2>{t("Mes favoris IronMon")}</h2>
       <p>{t`${max} au plus, dont un légendaire. Proposé en starter, tu peux le prendre.`}</p>
       <p className="droit">
@@ -67,20 +67,20 @@ export function Favoris({
       ) : (
         <>
           <ul className="choisis">
-            {choisis.map((n, i) => {
-              const e = par.get(n);
-              const non = e && refus(jeu.famille, niveau, i, e);
+            {choisis.map((numero, i) => {
+              const espece = par.get(numero);
+              const non = espece && refus(jeu.famille, niveau, i, espece);
               return (
-                e && (
-                  <li key={n}>
+                espece && (
+                  <li key={numero}>
                     <button
                       className={non ? "refuse" : undefined}
                       title={t("Retirer")}
-                      aria-label={t`Retirer ${e.nom} des favoris`}
-                      onClick={() => poser(choisis.filter((x) => x !== n))}
+                      aria-label={t`Retirer ${espece.nom} des favoris`}
+                      onClick={() => poser(choisis.filter((x) => x !== numero))}
                     >
-                      {image(e)}
-                      <strong>{e.nom}</strong>
+                      {image(espece)}
+                      <strong>{espece.nom}</strong>
                       <span>{non ? t(non) : t("Compte")}</span>
                     </button>
                   </li>
@@ -94,32 +94,32 @@ export function Favoris({
             aria-label={t("Chercher un Pokémon")}
             placeholder={plein ? t("Retire un favori d'abord") : t("Chercher un Pokémon")}
             disabled={plein}
-            value={v}
+            value={texte}
             spellCheck={false}
             autoFocus
             onChange={(e) => setV(e.target.value)}
           />
-          {v.trim() && !trouves.length && <p className="souci">{t("Aucun Pokémon de ce nom.")}</p>}
+          {texte.trim() && !trouves.length && <p className="souci">{t("Aucun Pokémon de ce nom.")}</p>}
           <ul className="choisis trouves">
-            {trouves.map((e) => (
-              <li key={e.id}>
+            {trouves.map((espece) => (
+              <li key={espece.id}>
                 <button
-                  disabled={plein || (e.legendaire && leg)}
+                  disabled={plein || (espece.legendaire && leg)}
                   onClick={() => {
-                    poser([...choisis, e.id]);
+                    poser([...choisis, espece.id]);
                     setV("");
                   }}
                 >
-                  {image(e)}
-                  <strong>{e.nom}</strong>
+                  {image(espece)}
+                  <strong>{espece.nom}</strong>
                   <span>
-                    {refus(jeu.famille, niveau, 0, e)
-                      ? t(refus(jeu.famille, niveau, 0, e)!)
-                      : e.legendaire
+                    {refus(jeu.famille, niveau, 0, espece)
+                      ? t(refus(jeu.famille, niveau, 0, espece)!)
+                      : espece.legendaire
                         ? leg
                           ? t("Un seul légendaire")
-                          : t`Légendaire, ${e.total}`
-                        : t`Total ${e.total}`}
+                          : t`Légendaire, ${espece.total}`
+                        : t`Total ${espece.total}`}
                   </span>
                 </button>
               </li>
@@ -128,7 +128,7 @@ export function Favoris({
         </>
       )}
       <div className="barre">
-        <button data-retour onClick={() => d.current?.close()}>
+        <button data-retour onClick={() => boite.current?.close()}>
           {t("Fermer")}
         </button>
       </div>

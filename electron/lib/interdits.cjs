@@ -1,5 +1,7 @@
-// Ce que les règles d'IronMon interdisent à ton Pokémon, selon le jeu et la difficulté. Mêmes seuils que regles.json.
-// Sources : gist valiant-code (« Banned Abilities », « No Uber Strong Mons ») et gist UTDZac pour chaque jeu.
+// Ce que les règles d'IronMon interdisent à ton Pokémon, selon le jeu et la difficulté. Mêmes seuils que
+// regles.json.
+// Sources : gist valiant-code (« Banned Abilities », « No Uber Strong Mons ») et gist UTDZac pour chaque
+// jeu.
 const { t } = require("./langue.cjs");
 const { plafond } = require("./favoris.cjs");
 const { generation } = require("./familles.cjs");

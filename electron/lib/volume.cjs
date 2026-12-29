@@ -12,12 +12,12 @@ const CoTaskMemFree = ole.func("void __stdcall CoTaskMemFree(void* p)");
 
 const guid = (s) => {
   const [a, b, c, d, e] = s.split("-");
-  const r = Buffer.alloc(16);
-  r.writeUInt32LE(parseInt(a, 16), 0);
-  r.writeUInt16LE(parseInt(b, 16), 4);
-  r.writeUInt16LE(parseInt(c, 16), 6);
-  Buffer.from(d + e, "hex").copy(r, 8);
-  return r;
+  const octets = Buffer.alloc(16);
+  octets.writeUInt32LE(parseInt(a, 16), 0);
+  octets.writeUInt16LE(parseInt(b, 16), 4);
+  octets.writeUInt16LE(parseInt(c, 16), 6);
+  Buffer.from(d + e, "hex").copy(octets, 8);
+  return octets;
 };
 
 const ENUM = guid("bcde0395-e52f-467c-8e3d-c4579291692e");
@@ -26,7 +26,7 @@ const I_GESTION = guid("77aa99a0-1bd6-484f-8bc7-2c654c9a9b6f");
 const I_SESSION = guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d");
 const I_VOLUME = guid("87ce5498-68d6-44e5-9215-6da47ef883d8");
 
-const P = {
+const PLACES = {
   un: koffi.proto("int __stdcall ComObjet(void* t, _Out_ void** r)"),
   demander: koffi.proto("int __stdcall ComDemander(void* t, uint8_t* i, _Out_ void** r)"),
   rendre: koffi.proto("uint32_t __stdcall ComRendre(void* t)"),
@@ -41,63 +41,65 @@ const P = {
   muet: koffi.proto("int __stdcall ComMuet(void* t, bool v, void* c)"),
 };
 
-/** Appelle la fonction n° « i » d'un objet de Windows. */
-function appeler(o, i, proto, ...args) {
-  const table = koffi.decode(o, "void*");
+/** Appelle la fonction n° i d'un objet de Windows. */
+function appeler(objet, i, proto, ...args) {
+  const table = koffi.decode(objet, "void*");
   const f = koffi.decode(table, i * 8, "void*");
-  return koffi.call(f, proto, o, ...args);
+  return koffi.call(f, proto, objet, ...args);
 }
 
-function sortie(o, i, proto, ...args) {
-  const r = [null];
-  const e = appeler(o, i, proto, ...args, r);
-  if (e < 0 || r[0] === null) throw new Error("Son : " + (e >>> 0).toString(16));
-  return r[0];
+function sortie(objet, i, proto, ...args) {
+  const recu = [null];
+  const e = appeler(objet, i, proto, ...args, recu);
+  if (e < 0 || recu[0] === null) throw new Error("Son : " + (e >>> 0).toString(16));
+  return recu[0];
 }
 
-const rendre = (o) => appeler(o, 2, P.rendre);
+const rendre = (o) => appeler(o, 2, PLACES.rendre);
 
-/** « v » de 0 à 1. Rend vrai si le programme a bien une sortie de son à régler. */
-function regler(pid, v, muet) {
+/** « niveau » de 0 à 1. Rend vrai si le programme a bien une sortie de son à régler. */
+function regler(pid, niveau, muet) {
   if (process.env.CARTOUCHE_MUET) muet = true; // pendant les essais, rien ne remet le son
   const pile = [];
-  const garder = (o) => {
-    pile.push(o);
-    return o;
+  const garder = (objet) => {
+    pile.push(objet);
+    return objet;
   };
   try {
     CoInitializeEx(null, 2);
-    const r = [null];
-    if (CoCreateInstance(ENUM, null, 23, I_ENUM, r) < 0) return false;
-    const enumerateur = garder(r[0]);
+    const recu = [null];
+    if (CoCreateInstance(ENUM, null, 23, I_ENUM, recu) < 0) return false;
+    const enumerateur = garder(recu[0]);
     const liste = garder(
       sortie(
-        garder(sortie(garder(sortie(enumerateur, 4, P.sortie, 0, 0)), 3, P.activer, I_GESTION, 23, null)),
+        garder(
+          sortie(garder(sortie(enumerateur, 4, PLACES.sortie, 0, 0)), 3, PLACES.activer, I_GESTION, 23, null),
+        ),
         5,
-        P.un,
+        PLACES.un,
       ),
     );
-    const n = [0];
-    appeler(liste, 3, P.nombre, n);
-    let vu = false;
-    for (let i = 0; i < n[0]; i++) {
-      const s = garder(sortie(liste, 4, P.prendre, i));
-      const p = [0];
-      appeler(garder(sortie(s, 0, P.demander, I_SESSION)), 14, P.pid, p);
-      if (p[0] !== pid) continue;
-      const vol = garder(sortie(s, 0, P.demander, I_VOLUME));
-      appeler(vol, 3, P.niveau, v, null);
-      appeler(vol, 5, P.muet, muet, null);
-      vu = true;
+    const nombre = [0];
+    appeler(liste, 3, PLACES.nombre, nombre);
+    let trouve = false;
+    for (let i = 0; i < nombre[0]; i++) {
+      const controle = garder(sortie(liste, 4, PLACES.prendre, i));
+      const proprietaire = [0];
+      appeler(garder(sortie(controle, 0, PLACES.demander, I_SESSION)), 14, PLACES.pid, proprietaire);
+      if (proprietaire[0] !== pid) continue;
+      const vol = garder(sortie(controle, 0, PLACES.demander, I_VOLUME));
+      appeler(vol, 3, PLACES.niveau, niveau, null);
+      appeler(vol, 5, PLACES.muet, muet, null);
+      trouve = true;
     }
-    return vu;
+    return trouve;
   } catch (e) {
     console.error(e.message);
     return false;
   } finally {
-    for (const o of pile.reverse())
+    for (const objet of pile.reverse())
       try {
-        rendre(o);
+        rendre(objet);
       } catch {}
   }
 }
@@ -108,31 +110,34 @@ function nomSortie() {
   let id = "";
   try {
     CoInitializeEx(null, 2);
-    const r = [null];
-    if (CoCreateInstance(ENUM, null, 23, I_ENUM, r) < 0) return Promise.resolve("");
-    pile.push(r[0]);
-    pile.push(sortie(r[0], 4, P.sortie, 0, 0));
-    const texte = sortie(pile[1], 5, P.un);
+    const enumerateur = [null];
+    if (CoCreateInstance(ENUM, null, 23, I_ENUM, enumerateur) < 0) return Promise.resolve("");
+    pile.push(enumerateur[0]);
+    pile.push(sortie(enumerateur[0], 4, PLACES.sortie, 0, 0));
+    const texte = sortie(pile[1], 5, PLACES.un);
     id = koffi.decode(texte, "char16_t", 55).split(".").pop();
     CoTaskMemFree(texte);
-  } catch (e) {
-    console.error(e.message);
+  } catch (erreur) {
+    console.error(erreur.message);
   } finally {
     pile.reverse().forEach(rendre);
   }
   if (!/^\{[0-9a-f-]{36}\}$/i.test(id)) return Promise.resolve("");
   const cle = `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render\\${id}\\Properties`;
-  return new Promise((ok) =>
+  return new Promise((resoudre) =>
     execFile(
       "reg",
       ["query", cle, "/v", "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"],
       { windowsHide: true },
-      (e, out) => ok(e ? "" : (/REG_SZ\s+(.*\S)/.exec(out)?.[1] ?? "")),
+      (e, out) => resoudre(e ? "" : (/REG_SZ\s+(.*\S)/.exec(out)?.[1] ?? "")),
     ),
   );
 }
 
-/** Branchée, une manette PlayStation devient souvent la sortie de son de Windows : le jeu paraît alors muet. */
+/**
+ * Branchée, une manette PlayStation devient souvent la sortie de son de Windows : le jeu paraît alors
+ * muet.
+ */
 const surManette = async () => /dualsense|dualshock|wireless controller/i.test(await nomSortie());
 
 module.exports = { regler, nomSortie, surManette };

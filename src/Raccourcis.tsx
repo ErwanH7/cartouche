@@ -16,21 +16,21 @@ import { Attente } from "./Touches";
 
 type Mode = "clavier" | "manette";
 
-/** Donne « v » à une action. Si une autre s'en servait, elles échangent. */
-function echanger<T>(carte: Record<string, T>, id: string, v: T) {
-  const autre = Object.keys(carte).find((k) => k !== id && carte[k] === v);
-  return { ...carte, [id]: v, ...(autre ? { [autre]: carte[id] } : {}) };
+/** Donne une valeur à une action. Si une autre s'en servait, elles échangent. */
+function echanger<T>(carte: Record<string, T>, id: string, valeur: T) {
+  const autre = Object.keys(carte).find((k) => k !== id && carte[k] === valeur);
+  return { ...carte, [id]: valeur, ...(autre ? { [autre]: carte[id] } : {}) };
 }
 
 export function Raccourcis({ etat }: { etat: Etat }) {
-  const { raccourcis: r, touches } = etat.reglages;
+  const { raccourcis, touches } = etat.reglages;
   const [attente, setAttente] = useState<{ id: string; nom: string; mode: Mode } | null>(null);
-  const change = JSON.stringify(r) !== JSON.stringify(completer(DEPART, touches.clavier));
-  const lire = (e: KeyboardEvent) => {
-    if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(e.key)) return null;
-    const k = lireAppui(e);
-    if (!k) return { souci: t("Cette touche ne peut pas servir de raccourci.") };
-    return enJeu(k, touches.clavier) ? { souci: t("Cette touche sert déjà dans le jeu.") } : { v: k };
+  const change = JSON.stringify(raccourcis) !== JSON.stringify(completer(DEPART, touches.clavier));
+  const lire = (evenement: KeyboardEvent) => {
+    if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(evenement.key)) return null;
+    const appui = lireAppui(evenement);
+    if (!appui) return { souci: t("Cette touche ne peut pas servir de raccourci.") };
+    return enJeu(appui, touches.clavier) ? { souci: t("Cette touche sert déjà dans le jeu.") } : { v: appui };
   };
   return (
     <div className="raccourcis">
@@ -45,10 +45,10 @@ export function Raccourcis({ etat }: { etat: Etat }) {
         </thead>
         <tbody>
           {ACTIONS.map(([id, nom]) => {
-            const clavier = morceaux(r.clavier[id])
+            const clavier = morceaux(raccourcis.clavier[id])
               .map((x) => t(x))
               .join(" + ");
-            const b = r.manette[id];
+            const b = raccourcis.manette[id];
             const manette = b === null ? [] : [nomBouton(SELECT), nomBouton(b)];
             const cellule = (mode: Mode, touches: string[]) => (
               <button
@@ -77,11 +77,11 @@ export function Raccourcis({ etat }: { etat: Etat }) {
           lire={lire}
           refuser={(n) => (n === SELECT ? t("Select sert déjà à lancer les raccourcis.") : null)}
           fermer={() => setAttente(null)}
-          choisir={(v) => {
+          choisir={(valeur) => {
             const { id, mode } = attente;
             agir("reglerRaccourcis", {
-              ...r,
-              [mode]: echanger<string | number | null>(r[mode], id, v),
+              ...raccourcis,
+              [mode]: echanger<string | number | null>(raccourcis[mode], id, valeur),
             });
             setAttente(null);
           }}

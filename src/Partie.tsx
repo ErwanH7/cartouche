@@ -1,6 +1,6 @@
 // Pendant une partie : la fiche à côté du jeu, et le menu qui s'ouvre par-dessus avec Échap.
 import { useEffect, useState } from "react";
-import { plan, planDs } from "../electron/lib/plan.cjs";
+import { placer } from "../electron/lib/plan.cjs";
 import { t } from "../electron/lib/langue.cjs";
 import { nomEtat } from "./Sauvegardes";
 import { phraseEffacer, type Question } from "./pont";
@@ -9,16 +9,17 @@ import { Choix } from "./Choix";
 import { memeImage, ReglagesImage } from "./Graphismes";
 import { premier } from "./navigation";
 import { Raccourcis } from "./Raccourcis";
-import { Starter, Tracker } from "./Tracker";
+import { Starter } from "./tracker/Starter";
+import { Tracker } from "./tracker/Tracker";
 
 /** Taille de la page : la fiche se place exactement dans le trou laissé par la fenêtre du jeu. */
 function useTaille() {
   const lire = () => [innerWidth, innerHeight] as const;
   const [x, setX] = useState(lire);
   useEffect(() => {
-    const f = () => setX(lire());
-    addEventListener("resize", f);
-    return () => removeEventListener("resize", f);
+    const mesurer = () => setX(lire());
+    addEventListener("resize", mesurer);
+    return () => removeEventListener("resize", mesurer);
   }, []);
   return x;
 }
@@ -34,30 +35,31 @@ export function Partie({
   demander: (q: Question) => void;
   dire: (x: string) => void;
 }) {
-  const s = etat.session!;
+  const session = etat.session!;
   const [fiche, setFiche] = useState<Fiche | null>(null);
-  const [l, h] = useTaille();
-  const p =
-    s.console === "ds" ? planDs(l, h, s.disposition, s.fiche, s.inverse) : plan(l, h, s.disposition, s.fiche);
+  const [largeur, hauteur] = useTaille();
+  const plan = placer(largeur, hauteur, session);
   useEffect(() => {
     window.cartouche.surFiche(setFiche);
   }, []);
   return (
     <div className="partie" data-couche>
-      {!s.menu && s.integre && p.fiche && (
+      {!session.menu && session.integre && plan.fiche && (
         <aside
           style={{
-            left: p.fiche.x,
-            top: p.fiche.y,
-            width: p.fiche.l,
-            height: p.fiche.h,
-            fontSize: Math.max(11.5, Math.min(p.fiche.l / 31, p.fiche.h / 34)),
+            left: plan.fiche.x,
+            top: plan.fiche.y,
+            width: plan.fiche.l,
+            height: plan.fiche.h,
+            fontSize: Math.max(11.5, Math.min(plan.fiche.l / 31, plan.fiche.h / 34)),
           }}
         >
           <Tracker f={fiche} etat={etat} regler={regler} />
         </aside>
       )}
-      {(s.menu || !s.integre) && <Menu etat={etat} regler={regler} demander={demander} dire={dire} />}
+      {(session.menu || !session.integre) && (
+        <Menu etat={etat} regler={regler} demander={demander} dire={dire} />
+      )}
     </div>
   );
 }
@@ -78,7 +80,6 @@ export const LiensRegles = () => (
 const EMPLACEMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const premierLibre = (pris: { n: number }[]) => EMPLACEMENTS.find((n) => !pris.some((e) => e.n === n)) ?? 1;
 
-/** Les réglages qui changent tout de suite, sans quitter la partie. */
 function Parametres({
   etat,
   regler,
@@ -126,12 +127,6 @@ function Parametres({
           changer={(v) => regler("volume", v)}
         />
         <Choix
-          nom={t("Vitesse")}
-          valeur={session.vitesse}
-          choix={session.vitesses.map((v): [number, string] => [v, `x${v}`])}
-          changer={(v) => agir("vitesse", v)}
-        />
-        <Choix
           nom={t("Affichage")}
           valeur={reglages.fenetre}
           choix={[
@@ -140,12 +135,14 @@ function Parametres({
           ]}
           changer={(v) => regler("fenetre", v)}
         />
-        <Choix
-          nom={t("Écrans du jeu")}
-          valeur={session.disposition}
-          choix={ecrans}
-          changer={(v) => regler("disposition", v)}
-        />
+        {session.console !== "gba" && (
+          <Choix
+            nom={t("Écrans du jeu")}
+            valeur={session.disposition}
+            choix={ecrans}
+            changer={(v) => regler("disposition", v)}
+          />
+        )}
         {jeu && <ReglagesImage jeu={jeu} />}
         {enIronmon && (
           <Choix
@@ -189,7 +186,6 @@ function Parametres({
   );
 }
 
-/** Le menu de pause : l'image figée du jeu derrière, Échap ou B pour reprendre. */
 function Menu({
   etat,
   regler,
@@ -201,45 +197,45 @@ function Menu({
   demander: (q: Question) => void;
   dire: (x: string) => void;
 }) {
-  const s = etat.session!;
-  const r = etat.runs.find((x) => x.id === s.run);
-  const j = etat.jeux.find((x) => x.cle === r?.jeu);
-  const g = etat.reglages;
-  const [n, setN] = useState(() => premierLibre(r?.emplacements ?? []));
+  const session = etat.session!;
+  const run = etat.runs.find((x) => x.id === session.run);
+  const jeu = etat.jeux.find((x) => x.cle === run?.jeu);
+  const reglages = etat.reglages;
+  const [emplacement, setN] = useState(() => premierLibre(run?.emplacements ?? []));
   const [parametres, setParametres] = useState(false);
   const [image] = useState(() => `etat://ecran/${Date.now()}`);
-  const [vu, setVu] = useState(false);
+  const [apercu, setVu] = useState(false);
   const enregistrer = async () => {
-    if (await agir("sauver", n)) dire(t("Partie sauvegardée."));
+    if (await agir("sauver", emplacement)) dire(t("Partie sauvegardée."));
   };
   const sauvegarder = () =>
     plein
       ? demander({
           titre: t("Remplacer cette sauvegarde ?"),
-          texte: `${occupe(n)}. ${t("L'ancienne sera perdue.")}`,
+          texte: `${occupe(emplacement)}. ${t("L'ancienne sera perdue.")}`,
           oui: t("Remplacer"),
           faire: enregistrer,
         })
       : enregistrer();
   const occupe = (x: number) => {
-    const e = r?.emplacements.find((y) => y.n === x);
+    const e = run?.emplacements.find((y) => y.n === x);
     return !e ? nomEtat(x) : e.nom ? `${x}. ${e.nom}` : nomEtat(x);
   };
-  const plein = r?.emplacements.some((e) => e.n === n);
+  const plein = run?.emplacements.some((e) => e.n === emplacement);
   const relancer = () => {
     const lancer = () => agir("relancer");
-    if (r?.finie || (r?.ephemere && !g.prevenir)) return lancer();
+    if (run?.finie || (run?.ephemere && !reglages.prevenir)) return lancer();
     demander({
       titre: t("Lancer une nouvelle tentative ?"),
-      texte: r?.ephemere ? phraseEffacer([r.nom]) : t("Cette run est gardée dans Sauvegardes."),
+      texte: run?.ephemere ? phraseEffacer([run.nom]) : t("Cette run est gardée dans Sauvegardes."),
       oui: t("Nouvelle tentative"),
       faire: lancer,
-      nePlus: r?.ephemere ? () => regler("prevenir", false) : undefined,
+      nePlus: run?.ephemere ? () => regler("prevenir", false) : undefined,
     });
   };
   return (
     <div className="pause">
-      <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: vu ? undefined : 0 }} />
+      <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: apercu ? undefined : 0 }} />
       {parametres && (
         <div className="boite large-boite parametres">
           <Parametres
@@ -253,111 +249,120 @@ function Menu({
         </div>
       )}
       {!parametres && (
-        <div className={"boite" + (r?.regles ? " large-boite" : "")}>
+        <div className={"boite" + (run?.regles ? " large-boite" : "")}>
           <div>
-            <h2>{r?.finie ? t`${r.nom} est terminée` : r?.nom}</h2>
-            {r?.finie && (r.ephemere || r.gardee) && (
+            <h2>{run?.finie ? t`${run.nom} est terminée` : run?.nom}</h2>
+            {run?.finie && (run.ephemere || run.gardee) && (
               <p className="sort">
-                {r.gardee ? t("Gardée dans Sauvegardes.") : t("Effacée en quittant, statistiques gardées.")}
+                {run.gardee ? t("Gardée dans Sauvegardes.") : t("Effacée en quittant, statistiques gardées.")}
               </p>
             )}
             <div className="menu-jeu">
-              {r?.finie && (
+              {run?.finie && (
                 <button className="fort" data-premier onClick={relancer}>
                   {t("Nouvelle tentative")}
                 </button>
               )}
-              {s.integre && (
+              {session.integre && (
                 <button
-                  className={r?.finie ? undefined : "fort"}
+                  className={run?.finie ? undefined : "fort"}
                   data-retour
-                  data-premier={r?.finie ? undefined : ""}
+                  data-premier={run?.finie ? undefined : ""}
                   onClick={() => agir("reprendre")}
                 >
                   {t("Reprendre")}
                 </button>
               )}
-              {r?.finie && (r.ephemere || r.gardee) && (
-                <button onClick={() => agir("garder", r.id, !r.gardee)}>
-                  {r.gardee ? t("Ne pas garder") : t("Garder cette run")}
+              {run?.finie && (run.ephemere || run.gardee) && (
+                <button onClick={() => agir("garder", run.id, !run.gardee)}>
+                  {run.gardee ? t("Ne pas garder") : t("Garder cette run")}
                 </button>
               )}
-              {!r?.finie && r?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
+              {!run?.finie && run?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
               <button data-y={t("Paramètres")} onClick={() => setParametres(true)}>
                 {t("Paramètres")}
               </button>
               <button onClick={() => agir("quitter")}>{t("Retour à l'accueil")}</button>
             </div>
+            <Choix
+              nom={t("Vitesse")}
+              valeur={session.vitesse}
+              choix={session.vitesses.map((v): [number, string] => [v, `x${v}`])}
+              changer={(v) => agir("vitesse", v)}
+            />
             <div className="compteurs">
               <div>
-                <strong>{chrono(s.temps)}</strong>
+                <strong>{chrono(session.temps)}</strong>
                 <span>{t("Temps de jeu")}</span>
               </div>
               <div>
-                <strong>{r?.morts}</strong>
-                <span>{(r?.morts ?? 0) > 1 ? t("Morts") : t("Mort")}</span>
+                <strong>{run?.morts}</strong>
+                <span>{(run?.morts ?? 0) > 1 ? t("Morts") : t("Mort")}</span>
               </div>
               <div className="commandes">
                 <button
                   aria-label={t("Enlever une mort")}
-                  disabled={!r?.morts}
-                  onClick={() => agir("morts", s.run, -1)}
+                  disabled={!run?.morts}
+                  onClick={() => agir("morts", session.run, -1)}
                 >
                   −1
                 </button>
-                <button aria-label={t("Ajouter une mort")} onClick={() => agir("morts", s.run, 1)}>
+                <button aria-label={t("Ajouter une mort")} onClick={() => agir("morts", session.run, 1)}>
                   {t("+1 mort")}
                 </button>
               </div>
             </div>
-            {r?.limite && (
+            {run?.limite && (
               <div className="compteurs">
                 <div>
-                  <strong>{r.limite.nom ? t`Niveau ${r.limite.niveau}` : t("Terminé")}</strong>
+                  <strong>{run.limite.nom ? t`Niveau ${run.limite.niveau}` : t("Terminé")}</strong>
                   <span>
-                    {r.limite.nom
-                      ? t`Maximum avant ${r.limite.nom}, ${r.limite.lieu.toLowerCase()}`
+                    {run.limite.nom
+                      ? t`Maximum avant ${run.limite.nom}, ${run.limite.lieu.toLowerCase()}`
                       : t("Dernier boss battu")}
                   </span>
                 </div>
                 <div className="commandes">
                   <button
                     aria-label={t("Revenir au boss précédent")}
-                    disabled={!r.limite.rang}
-                    onClick={() => agir("boss", s.run, -1)}
+                    disabled={!run.limite.rang}
+                    onClick={() => agir("boss", session.run, -1)}
                   >
                     −1
                   </button>
-                  <button disabled={!r.limite.nom} onClick={() => agir("boss", s.run, 1)}>
+                  <button disabled={!run.limite.nom} onClick={() => agir("boss", session.run, 1)}>
                     {t("Boss battu")}
                   </button>
                 </div>
               </div>
             )}
-            {r?.soins && (
+            {run?.soins && (
               <div className="compteurs">
                 <div>
                   <strong>
-                    {r.soins.faits}/{r.soins.max}
+                    {run.soins.faits}/{run.soins.max}
                   </strong>
                   <span>{t("Soins au Centre")}</span>
                 </div>
                 <div className="commandes">
                   <button
                     aria-label={t("Enlever un soin")}
-                    disabled={!r.soins.faits}
-                    onClick={() => agir("soins", s.run, -1)}
+                    disabled={!run.soins.faits}
+                    onClick={() => agir("soins", session.run, -1)}
                   >
                     −1
                   </button>
-                  <button aria-label={t("Ajouter un soin")} onClick={() => agir("soins", s.run, 1)}>
+                  <button aria-label={t("Ajouter un soin")} onClick={() => agir("soins", session.run, 1)}>
                     +1
                   </button>
-                  <button aria-pressed={r.soins.plus} onClick={() => agir("soinPlus", s.run)}>
+                  <button aria-pressed={run.soins.plus} onClick={() => agir("soinPlus", session.run)}>
                     {t("8e badge")}
                   </button>
-                  {r.soins.ligue !== null && (
-                    <button aria-pressed={r.soins.ligue} onClick={() => agir("soinPlus", s.run, "ligue")}>
+                  {run.soins.ligue !== null && (
+                    <button
+                      aria-pressed={run.soins.ligue}
+                      onClick={() => agir("soinPlus", session.run, "ligue")}
+                    >
                       {t("Ligue battue")}
                     </button>
                   )}
@@ -375,8 +380,8 @@ function Menu({
                   <button
                     key={x}
                     role="radio"
-                    aria-checked={x === n}
-                    className={r?.emplacements.some((e) => e.n === x) ? "plein" : undefined}
+                    aria-checked={x === emplacement}
+                    className={run?.emplacements.some((e) => e.n === x) ? "plein" : undefined}
                     title={occupe(x)}
                     onClick={() => setN(x)}
                   >
@@ -385,36 +390,38 @@ function Menu({
                 ))}
               </div>
               <button onClick={sauvegarder}>{t("Sauvegarder")}</button>
-              <button disabled={!plein || r?.strict} onClick={() => agir("charger", n)}>
+              <button disabled={!plein || run?.strict} onClick={() => agir("charger", emplacement)}>
                 {t("Charger")}
               </button>
             </div>
-            {r?.strict && <p>{t("Mode strict")}</p>}
-            {r?.options && (
+            {run?.strict && <p>{t("Mode strict")}</p>}
+            {run?.options && (
               <div className="depart">
                 <p>
-                  {j?.depart
-                    ? t("Départ gardé")
-                    : t("Sauter l'intro : sauvegarde dans le jeu avant le starter.")}
+                  {jeu?.depart
+                    ? t("Les nouvelles tentatives sautent l'intro.")
+                    : t("Sauvegarde d'abord dans le jeu, juste avant le starter.")}
                 </p>
                 <div className="commandes">
                   <button
                     onClick={async () => {
-                      if (await agir("garderDepart")) dire(t("Départ gardé."));
+                      if (await agir("garderDepart")) dire(t("Les nouvelles tentatives sautent l'intro."));
                     }}
                   >
-                    {j?.depart ? t("Remplacer le départ") : t("Garder ce départ")}
+                    {jeu?.depart ? t("Commencer d'ici") : t("Sauter l'intro")}
                   </button>
-                  {j?.depart && <button onClick={() => agir("oublierDepart", j.cle)}>{t("Oublier")}</button>}
+                  {jeu?.depart && (
+                    <button onClick={() => agir("oublierDepart", jeu.cle)}>{t("Ne plus sauter")}</button>
+                  )}
                 </div>
               </div>
             )}
           </div>
-          {r?.regles && (
+          {run?.regles && (
             <div className="regles">
               {etat.tirage && <Starter x={etat.tirage} />}
               <LiensRegles />
-              {r.regles.map((x) => (
+              {run.regles.map((x) => (
                 <section key={x.nom}>
                   <h3>{t`Règles ${x.nom}`}</h3>
                   <ul>

@@ -6,15 +6,15 @@
 
 1. Open `Installer-Cartouche` and click Install. Windows may say "Windows protected your PC", because the app is not signed: click "More info", then "Run anyway".
 2. Launch Cartouche from the Desktop.
-3. Choose the folder where you keep your games, or drop it in the window. A single ROM works too. Cartouche then downloads the emulator you need (Azahar for 3DS, melonDS for DS) and the UPR FVX randomizer from their official repositories. You only need Internet that one time.
+3. Choose the folder where you keep your games, or drop it in the window. A single ROM works too. Cartouche then downloads the emulator you need (Azahar for 3DS, melonDS for DS, mGBA for GBA) and the UPR FVX randomizer from their official repositories. You only need Internet that one time.
 
-You need a copy of a game you own: a `.nds` for DS, a **decrypted** `.3ds`, `.cci` or `.cxi` for 3DS. Cartouche never modifies this file and does not provide any game.
+You need a copy of a game you own: a `.gba` for GBA, a `.nds` for DS, a **decrypted** `.3ds`, `.cci` or `.cxi` for 3DS. Cartouche never modifies this file and does not provide any game.
 
 ## Your games folder
 
 Cartouche searches the folder and all its subfolders. Your files are only read, never moved. When it is done, it shows what it found and why a file was refused.
 
-- New games in the folder are added when Cartouche starts, or with "Search now" in Options.
+- New games in the folder are added when Cartouche starts and when you come back to its window, or with "Search now" in Options.
 - The most played game comes first. To arrange them yourself, drag an icon with the mouse. "Most played first", in Options, brings back the default order.
 - A game whose ROM is gone leaves the menu. It comes back with its runs when the ROM does, even from another place in the folder.
 - GBA, Game Boy and Switch games are sorted in their own tab, but can't be launched yet. Switch games are recognized by file name.
@@ -64,7 +64,9 @@ IronMon is a very hard challenge: almost everything is random, opponents are muc
 
 **Statistics.** In Saves, "Statistics" shows your attempts, play time and deaths.
 
-**Skip the intro.** Save in the game right before choosing your starter, then Esc and "Keep this start". All your new attempts on this game will start there, with new randomness.
+**Achievements.** The "Achievements" button on the home screen shows those of the chosen game and those that count all games. They unlock as you play, in normal and randomized games, and stay even if you delete the run. The first time, your play time and past runs count. A badge you already had unlocks when you open that game again; a League you already beat does not. In Options, "Achievements" removes the sound or turns them off. "Start over", at the bottom of the page, erases those of the game or of all games: after that, only new saves count.
+
+**Skip the intro.** Save in the game right before choosing your starter, then Esc and "Skip the intro". All your new attempts on this game will start there, with new randomness.
 
 The next version is prepared while you play. This needs 6 GB of free memory; otherwise it is created when you restart, in about ten seconds.
 
@@ -102,7 +104,7 @@ In Options, "Background" is set for each game: the legendary in 3D, the game's 2
 
 ## The two screens
 
-F10 changes their layout: one large and one small, side by side, one above the other, or only one. F7 swaps them. On DS, click in the bottom screen to touch it.
+F10 changes their layout: one large and one small, side by side, one above the other, or only one. F7 swaps them. On DS, click in the bottom screen to touch it. The GBA only has one screen.
 
 ## Choose the picture
 
@@ -113,7 +115,7 @@ At first, the picture is the console's own. Each game has its own setting, in Op
 - **Smoothing**: faces, text and drawn scenery. These are Azahar's filters; they can blur small drawings, such as the HP bar.
 - **Smooth edges**: removes the staircase effect around characters.
 
-On DS, resolution only changes 3D scenery, and smoothing is simply on or off.
+On DS, resolution only changes 3D scenery, and smoothing is simply on or off. On GBA, there is only smoothing: simple, xBR or MMPX.
 
 Mid-game, "Apply picture" restarts the game right where you were, in a few seconds.
 
@@ -151,7 +153,7 @@ When a new version is out, an "Update" banner appears. Cartouche closes, install
 
 ## In game
 
-Esc pauses and opens the Cartouche menu over the game: saves, new attempt, back to home. "Settings" adjusts sound, volume, speed, screens and the tracker without leaving the game. Esc again to resume.
+Esc pauses and opens the Cartouche menu over the game: saves, speed, new attempt, back to home. "Settings" adjusts sound, volume, screens and the tracker without leaving the game. Esc again to resume.
 
 | Action | Keyboard | Controller (holding Select) |
 | --- | --- | --- |
@@ -175,7 +177,7 @@ The table lists the buttons of an Xbox controller. In game, Esc then Settings sh
 
 All of these shortcuts can be changed, on keyboard and controller: click a key in Options, or in Settings during a game.
 
-**Speed**: x1 to x5 on 3DS. On DS, x1, x3 and x5, because melonDS only keeps two fast speeds. If your PC can't keep up, the game runs as fast as it can.
+**Speed**: in the Esc menu or with F6. x1 to x5 on 3DS and GBA. On DS, x1, x3 and x5, because melonDS only keeps two fast speeds. If your PC can't keep up, the game runs as fast as it can.
 
 **Windowed**: F11, or "Display" in Options. Cartouche remembers your choice, the window size and its position.
 
@@ -194,6 +196,6 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 - **The ROM is refused.** The message says why: encrypted, incomplete or unknown game.
 - **The game picture is black or broken.** Update your graphics driver (Nvidia, AMD or Intel). If that doesn't help, set "Graphics card" to OpenGL in Options.
 - **The game is slow.** Set "Picture style" back to "Original".
-- **The disk is filling up.** A run takes about 500 MB (less on DS). Lost or replaced IronMon runs are deleted as you go. For the others, delete the ones you no longer need in Saves, then "Free up space" in Options.
+- **The disk is filling up.** A run takes about 500 MB (much less on DS and GBA). Lost or replaced IronMon runs are deleted as you go. For the others, delete the ones you no longer need in Saves, then "Free up space" in Options.
 
 Your saves are in `%LOCALAPPDATA%\Cartouche`. Uninstalling the app does not delete them.

@@ -1,4 +1,5 @@
-// Images d'un jeu : celles de la ROM du joueur, celles de ses parties, ou la sienne. Rien n'est livré avec l'appli.
+// Images d'un jeu : celles de la ROM du joueur, celles de ses parties, ou la sienne. Rien n'est livré
+// avec l'appli.
 const fs = require("fs");
 const path = require("path");
 const logo = require("./logo.cjs");
@@ -12,21 +13,25 @@ const siLa = (f) => (fs.existsSync(f) ? f : null);
 const deRom = (cle, genre) => siLa(path.join(dossier, `${cle}-${genre}.png`));
 const perso = (cle) => TYPES.map((t) => siLa(path.join(dossier, `${cle}-perso${t}`))).find(Boolean) ?? null;
 
-/** Dernière image prise dans une partie de ce jeu. */
 function partie(cle, liste = runs.lister(), tempsMin = 0) {
-  const l = liste
+  const candidates = liste
     .filter((r) => r.jeu === cle)
-    .flatMap((r) =>
+    .flatMap((run) =>
       runs
-        .emplacements(r)
+        .emplacements(run)
         .filter((e) => e.image && e.temps >= tempsMin)
-        .map((e) => ({ date: e.date, f: runs.imageEtat(r.id, e.n) })),
+        .map((e) => ({ date: e.date, f: runs.imageEtat(run.id, e.n) })),
     );
-  return l.sort((a, b) => b.date - a.date)[0]?.f ?? null;
+  return candidates.sort((a, b) => b.date - a.date)[0]?.f ?? null;
 }
 
 /** Le légendaire de chaque jeu, dessiné en grand depuis la ROM : espece-forme. */
 const HEROS = {
+  rubis: "383-0",
+  saphir: "382-0",
+  emeraude: "384-0",
+  "rouge-feu": "6-0",
+  "vert-feuille": "3-0",
   x: "716-0",
   y: "717-0",
   "rubis-omega": "383-1",
@@ -50,7 +55,7 @@ const HEROS = {
 function fond(cle, choix, liste) {
   if (HEROS[cle] && (choix === "auto" || (choix === "image" && !deRom(cle, "fond"))))
     return { fichier: null, heros: HEROS[cle] + "-0-0-grand", genre: "heros", version: 1 };
-  const f =
+  const fichier =
     choix === "dessin"
       ? null
       : choix === "perso"
@@ -58,11 +63,11 @@ function fond(cle, choix, liste) {
         : choix === "partie"
           ? partie(cle, liste)
           : (deRom(cle, "fond") ?? partie(cle, liste, 15 * 60000));
-  if (!f) return null;
+  if (!fichier) return null;
   return {
-    fichier: f,
-    genre: f.startsWith(dossier) ? "image" : "partie",
-    version: Math.trunc(fs.statSync(f).mtimeMs),
+    fichier,
+    genre: fichier.startsWith(dossier) ? "image" : "partie",
+    version: Math.trunc(fs.statSync(fichier).mtimeMs),
   };
 }
 
@@ -78,7 +83,10 @@ function choisirPerso(cle, source) {
 
 const faits = (cle) => fs.existsSync(path.join(dossier, `${cle}.fait`));
 
-/** Logo du jeu dans la langue de l'appli. « logo » tout court : version française plus fine d'Ultra-Soleil et Ultra-Lune. */
+/**
+ * Logo du jeu dans la langue de l'appli. « logo » tout court : version française plus fine
+ * d'Ultra-Soleil et Ultra-Lune.
+ */
 const logoDe = (cle) =>
   (langue.langue() === "en" ? ["logo-en", "logo-fr", "logo"] : ["logo", "logo-fr", "logo-en"])
     .map((g) => deRom(cle, g))
@@ -90,15 +98,23 @@ const versionLogo = (cle) => {
   return f ? `${path.basename(f, ".png")}-${Math.trunc(fs.statSync(f).mtimeMs)}` : null;
 };
 
-/** Tire les logos de la ROM, une seule fois par jeu. Sans gravité si ça échoue : le nom du jeu reste écrit. @returns {boolean} vrai s'il y a du nouveau */
-function faireLogos({ cle, chemin, console: c = "3ds" }) {
+/**
+ * Tire les logos de la ROM, une seule fois par jeu. Sans gravité si ça échoue : le nom du jeu reste
+ * écrit. @returns {boolean} vrai s'il y a du nouveau
+ */
+function faireLogos({ cle, chemin, console: console = "3ds" }) {
   const fait = path.join(dossier, `${cle}.logos`);
-  if ((c !== "3ds" && c !== "ds") || fs.existsSync(fait) || !fs.existsSync(chemin)) return false;
+  if (!["3ds", "ds", "gba"].includes(console) || fs.existsSync(fait) || !fs.existsSync(chemin)) return false;
   fs.mkdirSync(dossier, { recursive: true });
-  for (const l of c === "ds" ? ["fr"] : ["fr", "en"]) {
+  for (const code of console === "3ds" ? ["fr", "en"] : ["fr"]) {
     try {
-      const p = c === "ds" ? logo.deDs(chemin) : logo.de3ds(chemin, l);
-      if (p) fs.writeFileSync(path.join(dossier, `${cle}-logo-${l}.png`), p);
+      const p =
+        console === "3ds"
+          ? logo.de3ds(chemin, code)
+          : console === "ds"
+            ? logo.deDs(chemin)
+            : logo.deGba(chemin);
+      if (p) fs.writeFileSync(path.join(dossier, `${cle}-logo-${code}.png`), p);
     } catch {}
   }
   fs.writeFileSync(fait, "");

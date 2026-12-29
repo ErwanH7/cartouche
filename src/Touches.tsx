@@ -24,18 +24,18 @@ const reserve = (k: string) =>
 
 /** Toutes les touches du jeu, au clavier et à la manette. Chaque changement est gardé tout de suite. */
 export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }) {
-  const ds = etat.jeux.length > 0 && etat.jeux.every((j) => j.console === "ds");
-  const c = etat.reglages.touches;
+  const sansEcranTactile = etat.jeux.length > 0 && etat.jeux.every((j) => j.console !== "3ds");
+  const touches = etat.reglages.touches;
   const [mode, setMode] = useState<Mode>(() => (manettePresente() ? "manette" : "clavier"));
   const [attente, setAttente] = useState<{ id: string; nom: string } | null>(null);
   const garder = (n: Touches) => agir("reglerTouches", n);
   const nom = (n: number) => (mode === "manette" ? nomBouton(n) : t(nomClavier(n)));
-  const croix = mode === "manette" && c.deplacer === "croix";
+  const croix = mode === "manette" && touches.deplacer === "croix";
   const depart =
     mode === "manette"
-      ? { ...c, manette: DEPART.manette, deplacer: DEPART.deplacer }
-      : { ...c, clavier: DEPART.clavier };
-  const change = JSON.stringify(depart) !== JSON.stringify(c);
+      ? { ...touches, manette: DEPART.manette, deplacer: DEPART.deplacer }
+      : { ...touches, clavier: DEPART.clavier };
+  const change = JSON.stringify(depart) !== JSON.stringify(touches);
   return (
     <section className="page">
       <h1>{t("Touches")}</h1>
@@ -46,15 +46,15 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
           role="radiogroup"
           aria-label={t("Appareil")}
         >
-          {(["clavier", "manette"] as const).map((m) => (
+          {(["clavier", "manette"] as const).map((appareil) => (
             <button
-              key={m}
+              key={appareil}
               role="radio"
-              aria-checked={mode === m}
-              data-premier={mode === m ? "" : undefined}
-              onClick={() => setMode(m)}
+              aria-checked={mode === appareil}
+              data-premier={mode === appareil ? "" : undefined}
+              onClick={() => setMode(appareil)}
             >
-              {m === "clavier" ? t("Clavier") : t("Manette")}
+              {appareil === "clavier" ? t("Clavier") : t("Manette")}
             </button>
           ))}
         </div>
@@ -74,44 +74,48 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
             </p>
           </div>
           <div className="segments" role="radiogroup" aria-label={t("Se déplacer avec")}>
-            {DEPLACER.map(([v, n]) => (
+            {DEPLACER.map(([valeur, nom]) => (
               <button
-                key={v}
+                key={valeur}
                 role="radio"
-                aria-checked={c.deplacer === v}
-                onClick={() => garder(deplacerAvec(c, v))}
+                aria-checked={touches.deplacer === valeur}
+                onClick={() => garder(deplacerAvec(touches, valeur))}
               >
-                {t(n)}
+                {t(nom)}
               </button>
             ))}
           </div>
         </div>
       )}
       <div className="groupes">
-        {GROUPES.filter((g) => !(ds && g.nom === "Petit stick C") && (!ds || !g.croix || mode === "manette"))
+        {GROUPES.filter(
+          (g) =>
+            !(sansEcranTactile && g.nom === "Petit stick C") &&
+            (!sansEcranTactile || !g.croix || mode === "manette"),
+        )
           .filter((g) => mode === "clavier" || (!g.clavierSeul && !(g.croix && croix)))
-          .map((g) => (
-            <div key={g.nom} className="groupe">
-              <h2>{t(g.nom)}</h2>
+          .map((groupe) => (
+            <div key={groupe.nom} className="groupe">
+              <h2>{t(groupe.nom)}</h2>
               <div className="touches">
-                {g.touches
-                  .filter(([id]) => !ds || !SEUL_3DS.includes(id))
-                  .map(([id, n]) => (
+                {groupe.touches
+                  .filter(([id]) => !sansEcranTactile || !SEUL_3DS.includes(id))
+                  .map(([id, nomTouche]) => (
                     <button
                       key={id}
-                      aria-label={[t(g.nom), t(n), nom(c[mode][id])].join(", ")}
+                      aria-label={[t(groupe.nom), t(nomTouche), nom(touches[mode][id])].join(", ")}
                       onClick={() =>
                         setAttente({
                           id,
                           nom:
-                            g.nom === "Boutons"
-                              ? t`le bouton ${n}`
-                              : [t(g.nom), t(n).toLowerCase()].join(", "),
+                            groupe.nom === "Boutons"
+                              ? t`le bouton ${nomTouche}`
+                              : [t(groupe.nom), t(nomTouche).toLowerCase()].join(", "),
                         })
                       }
                     >
-                      <span>{t(n)}</span>
-                      <kbd>{nom(c[mode][id])}</kbd>
+                      <span>{t(nomTouche)}</span>
+                      <kbd>{nom(touches[mode][id])}</kbd>
                     </button>
                   ))}
               </div>
@@ -127,16 +131,16 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
         <Attente
           mode={mode}
           nom={attente.nom}
-          lire={(e) => {
-            const v = codeClavier(e);
-            if (v === null) return { souci: reserve(e.key) };
-            const pris = Object.values(etat.reglages.raccourcis.clavier).some((k) => enJeu(k, { v }));
-            return pris ? { souci: t("Cette touche sert déjà à un raccourci.") } : { v };
+          lire={(evenement) => {
+            const code = codeClavier(evenement);
+            if (code === null) return { souci: reserve(evenement.key) };
+            const pris = Object.values(etat.reglages.raccourcis.clavier).some((k) => enJeu(k, { v: code }));
+            return pris ? { souci: t("Cette touche sert déjà à un raccourci.") } : { v: code };
           }}
           refuser={(n) => (croix && n >= 12 && n <= 15 ? t("La croix sert déjà à te déplacer.") : null)}
           fermer={() => setAttente(null)}
           choisir={(v) => {
-            garder({ ...c, [mode]: changer(c[mode], attente.id, v as number) });
+            garder({ ...touches, [mode]: changer(touches[mode], attente.id, v as number) });
             setAttente(null);
           }}
         />
@@ -145,7 +149,10 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
   );
 }
 
-/** Attend un appui. Échap annule, et au bout de dix secondes on abandonne : à la manette, aucun bouton ne peut servir à annuler. */
+/**
+ * Attend un appui. Échap annule, et au bout de dix secondes on abandonne : à la manette, aucun bouton ne
+ * peut servir à annuler.
+ */
 export function Attente<T>({
   mode,
   nom,
@@ -162,7 +169,7 @@ export function Attente<T>({
   choisir: (v: T | number) => void;
   fermer: () => void;
 }) {
-  const d = useRef<HTMLDialogElement>(null);
+  const boite = useRef<HTMLDialogElement>(null);
   const [souci, setSouci] = useState("");
   const [reste, setReste] = useState(10);
   const agit = useRef({ choisir, fermer });
@@ -173,30 +180,30 @@ export function Attente<T>({
     return () => clearTimeout(m);
   }, [reste]);
   useEffect(() => {
-    d.current?.showModal();
-    d.current?.focus();
-    const ecoute = (e: KeyboardEvent) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (e.type !== "keydown" || e.repeat) return;
-      if (e.key === "Escape") return agit.current.fermer();
+    boite.current?.showModal();
+    boite.current?.focus();
+    const ecoute = (evenement: KeyboardEvent) => {
+      evenement.preventDefault();
+      evenement.stopImmediatePropagation();
+      if (evenement.type !== "keydown" || evenement.repeat) return;
+      if (evenement.key === "Escape") return agit.current.fermer();
       if (mode === "manette") return;
-      const c = lire(e);
-      if (!c) return;
-      if ("souci" in c) {
-        setSouci(c.souci);
+      const code = lire(evenement);
+      if (!code) return;
+      if ("souci" in code) {
+        setSouci(code.souci);
         setReste(10);
-      } else agit.current.choisir(c.v);
+      } else agit.current.choisir(code.v);
     };
     addEventListener("keydown", ecoute, true);
     addEventListener("keyup", ecoute, true);
-    const lacher = attendreBouton((n) => {
+    const lacher = attendreBouton((bouton) => {
       if (mode !== "manette") return;
-      const non = n > 15 ? t("Ce bouton est réservé à Windows.") : refuser(n);
+      const non = bouton > 15 ? t("Ce bouton est réservé à Windows.") : refuser(bouton);
       if (non) {
         setSouci(non);
         setReste(10);
-      } else agit.current.choisir(n);
+      } else agit.current.choisir(bouton);
     });
     return () => {
       removeEventListener("keydown", ecoute, true);
@@ -206,7 +213,7 @@ export function Attente<T>({
   }, []);
   const absente = mode === "manette" && !manettePresente();
   return (
-    <dialog ref={d} className="attente-touche" tabIndex={-1} onCancel={(e) => e.preventDefault()}>
+    <dialog ref={boite} className="attente-touche" tabIndex={-1} onCancel={(e) => e.preventDefault()}>
       <h2>{mode === "manette" ? t("Appuie sur un bouton") : t("Appuie sur une touche")}</h2>
       <p>{t`Pour ${nom}.`}</p>
       {(souci || absente) && (

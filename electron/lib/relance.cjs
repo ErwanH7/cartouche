@@ -1,4 +1,5 @@
-// Relance rapide : la version suivante est préparée pendant que tu joues, et peut repartir d'une sauvegarde faite juste avant le starter.
+// Relance rapide : la version suivante est préparée pendant que tu joues, et peut repartir d'une
+// sauvegarde faite juste avant le starter.
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -6,6 +7,7 @@ const chemins = require("./chemins.cjs");
 const runs = require("./runs.cjs");
 const fvx = require("./fvx.cjs");
 const { outils } = require("./outils.cjs");
+const { consoleDe } = require("./rom.cjs");
 const { Souci, lire, ecrire } = require("./util.cjs");
 const prete = path.join(chemins.base, "prete");
 const info = path.join(prete, "prete.json");
@@ -14,7 +16,10 @@ const cleDe = (cle, options) => JSON.stringify([cle, options, outils.fvx.version
 const MEMOIRE = 6 * 2 ** 30;
 let travail = null; // { cle, fin }
 
-/** Crée une version randomisée dans un dossier. Avec certaines évolutions au hasard, FVX échoue pour une seed et réussit avec la suivante. */
+/**
+ * Crée une version randomisée dans un dossier. Avec certaines évolutions au hasard, FVX échoue pour une
+ * seed et réussit avec la suivante.
+ */
 async function creer({ rom, titre, famille, options, dossier, calme }) {
   let seed = fvx.nouvelleSeed();
   for (let essai = 1; ; essai++) {
@@ -41,14 +46,17 @@ async function creer({ rom, titre, famille, options, dossier, calme }) {
 
 const estPrete = (cle, options) => lire(info, null)?.cle === cleDe(cle, options);
 
-/** Prépare la version suivante sans gêner le jeu. Sans gravité si cela échoue : la relance sera seulement plus longue. */
+/**
+ * Prépare la version suivante sans gêner le jeu. Sans gravité si cela échoue : la relance sera seulement
+ * plus longue.
+ */
 function preparer(jeu, famille, options) {
   const cle = cleDe(jeu.cle, options);
   if (travail || estPrete(jeu.cle, options) || os.freemem() < MEMOIRE) return;
   const fin = (async () => {
     fs.rmSync(prete, { recursive: true, force: true });
     fs.mkdirSync(prete, { recursive: true });
-    const r = await creer({
+    const run = await creer({
       rom: jeu.chemin,
       titre: jeu.titre,
       famille,
@@ -56,7 +64,7 @@ function preparer(jeu, famille, options) {
       dossier: prete,
       calme: true,
     });
-    ecrire(info, { cle, ...r });
+    ecrire(info, { cle, ...run });
   })()
     .catch((e) => {
       console.error("Préparation :", e.message);
@@ -81,10 +89,10 @@ async function prendre(cle, options, dossier) {
 
 /* ---- Sauvegarde de départ : la sauvegarde du jeu lui-même, valable pour toutes les versions d'un même jeu. ---- */
 const depart = (cle) => path.join(chemins.base, "departs", cle);
-const estDs = (titre) => titre.length === 4;
+const unFichier = (cle) => consoleDe(cle) !== "3ds";
 
-const sauvegarde = (id, titre) =>
-  estDs(titre)
+const sauvegarde = ({ id, titre, jeu }) =>
+  unFichier(jeu)
     ? path.join(runs.dossierUser(id), "saves")
     : path.join(
         runs.dossierUser(id),
@@ -102,18 +110,24 @@ const aDepart = (cle) =>
   fs.existsSync(path.join(depart(cle), "00000001", "main")) ||
   fs.existsSync(path.join(depart(cle), "jeu.sav"));
 
-/** Place du nom du joueur dans la sauvegarde. Le jeu crée le fichier dès le premier démarrage : sans nom, la partie n'a jamais été sauvegardée. */
+/**
+ * Place du nom du joueur dans la sauvegarde. Le jeu crée le fichier dès le premier démarrage : sans nom,
+ * la partie n'a jamais été sauvegardée.
+ */
 const NOM = { xy: 0x14048, oras: 0x14048, sm: 0x1238, usum: 0x1438 };
 
-function sauvegardee(f, famille) {
+function sauvegardee(fichier, famille) {
   try {
-    return fs.readFileSync(f).readUInt16LE(NOM[famille]) !== 0;
+    return fs.readFileSync(fichier).readUInt16LE(NOM[famille]) !== 0;
   } catch {
     return false;
   }
 }
 
-/** Sauvegarde d'un jeu DS : ces jeux écrivent en deux endroits, tour à tour. Vide, la mémoire est remplie de 0xFF ou de zéros. */
+/**
+ * Sauvegarde d'un jeu DS : ces jeux écrivent en deux endroits, tour à tour. Vide, la mémoire est remplie
+ * de 0xFF ou de zéros.
+ */
 const NOM_DS = {
   dp: [0x64, 0x40064],
   pt: [0x68, 0x40068],
@@ -122,16 +136,25 @@ const NOM_DS = {
   nb2: [0x19404, 0x3f404],
 };
 
-function sauvegardeeDs(f, famille) {
+function sauvegardeeDs(fichier, famille) {
   try {
-    const b = fs.readFileSync(f);
+    const octets = fs.readFileSync(fichier);
     return NOM_DS[famille].some((o) => {
-      const v = b.readUInt16LE(o);
+      const v = octets.readUInt16LE(o);
       return v !== 0 && v !== 0xffff;
     });
   } catch {
     return false;
   }
+}
+
+/** Sauvegarde d'un jeu GBA : des blocs de 4 Ko, chacun signé par le jeu à la fin. */
+function sauvegardeeGba(fichier) {
+  try {
+    const b = fs.readFileSync(fichier);
+    for (let i = 0xff8; i + 4 <= 0x1c000; i += 0x1000) if (b.readUInt32LE(i) === 0x08012025) return true;
+  } catch {}
+  return false;
 }
 
 const savDe = (dossier) => {
@@ -143,24 +166,24 @@ const savDe = (dossier) => {
 };
 
 function garderDepart(run, famille) {
-  const de = sauvegarde(run.id, run.titre);
-  const sav = estDs(run.titre) && path.join(de, savDe(de) ?? "absent");
-  if (sav && sauvegardeeDs(sav, famille)) {
+  const source = sauvegarde(run);
+  const sav = unFichier(run.jeu) && path.join(source, savDe(source) ?? "absent");
+  if (sav && (consoleDe(run.jeu) === "gba" ? sauvegardeeGba(sav) : sauvegardeeDs(sav, famille))) {
     fs.rmSync(depart(run.jeu), { recursive: true, force: true });
     fs.mkdirSync(depart(run.jeu), { recursive: true });
     fs.copyFileSync(sav, path.join(depart(run.jeu), "jeu.sav"));
     return;
   }
-  if (sav || !sauvegardee(path.join(de, "00000001", "main"), famille))
+  if (sav || !sauvegardee(path.join(source, "00000001", "main"), famille))
     throw new Souci("Sauvegarde d'abord dans le jeu, juste avant de choisir ton starter.");
   fs.rmSync(depart(run.jeu), { recursive: true, force: true });
-  fs.cpSync(de, depart(run.jeu), { recursive: true });
+  fs.cpSync(source, depart(run.jeu), { recursive: true });
 }
 
 const oublierDepart = (cle) => fs.rmSync(depart(cle), { recursive: true, force: true });
 
 function poserDepart(run) {
-  if (aDepart(run.jeu)) fs.cpSync(depart(run.jeu), sauvegarde(run.id, run.titre), { recursive: true });
+  if (aDepart(run.jeu)) fs.cpSync(depart(run.jeu), sauvegarde(run), { recursive: true });
 }
 
 const attendre = () => travail?.fin;

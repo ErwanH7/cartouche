@@ -27,37 +27,37 @@ function declarer() {
  */
 function servir() {
   protocol.handle("etat", async (req) => {
-    const u = new URL(req.url);
-    const [a, b] = u.pathname.slice(1).split("/");
-    let f = null;
+    const adresse = new URL(req.url);
+    const [cle, nom] = adresse.pathname.slice(1).split("/");
+    let fichier = null;
     try {
-      if (u.host === "ecran") {
+      if (adresse.host === "ecran") {
         const i = session.image();
         return i
           ? new Response(i, { headers: { "content-type": "image/png", "cache-control": "no-store" } })
           : new Response(null, { status: 404 });
       }
-      if (u.host === "image") f = runs.imageEtat(a, Number(b));
-      else if (u.host === "modele") {
-        const j = jeux().find((x) => x.cle === a);
-        if (j) f = await imageDe(j, b);
+      if (adresse.host === "image") fichier = runs.imageEtat(cle, Number(nom));
+      else if (adresse.host === "modele") {
+        const j = jeux().find((x) => x.cle === cle);
+        if (j) fichier = await imageDe(j, nom);
       } else {
-        const j = [...jeux(), ...leDossier().autres].find((x) => x.cle === a);
-        const x = !j
+        const unJeu = [...jeux(), ...leDossier().autres].find((x) => x.cle === cle);
+        const x = !unJeu
           ? null
-          : b === "logo"
-            ? { fichier: visuels.logoDe(a) }
-            : visuels.fond(a, reglages().fonds?.[a] ?? "auto");
-        f = x?.heros ? await imageDe(j, x.heros) : x?.fichier;
+          : nom === "logo"
+            ? { fichier: visuels.logoDe(cle) }
+            : visuels.fond(cle, reglages().fonds?.[cle] ?? "auto");
+        fichier = x?.heros ? await imageDe(unJeu, x.heros) : x?.fichier;
       }
     } catch {}
-    if (!f || !fs.existsSync(f)) return new Response(null, { status: 404 });
+    if (!fichier || !fs.existsSync(fichier)) return new Response(null, { status: 404 });
     // La page dessine ces images dans une texture : sans cet en-tête, le navigateur l'interdit.
-    const r = await net.fetch(pathToFileURL(f).href);
-    return new Response(r.body, {
+    const reponse = await net.fetch(pathToFileURL(fichier).href);
+    return new Response(reponse.body, {
       headers: {
         "access-control-allow-origin": "*",
-        "content-type": r.headers.get("content-type") ?? "image/png",
+        "content-type": reponse.headers.get("content-type") ?? "image/png",
       },
     });
   });

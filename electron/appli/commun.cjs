@@ -1,6 +1,5 @@
 // Ce que plusieurs fichiers de l'appli lisent et changent. Rempli au démarrage par main.cjs.
 module.exports = {
-  /** La fenêtre de Cartouche. */
   fen: null,
   /** L'opération longue en cours : { texte, part }, ou null. */
   tache: null,
@@ -10,8 +9,6 @@ module.exports = {
   manette: false,
   /** Vrai pendant que le joueur écrit dans la fiche : le jeu ne reprend pas le clavier. */
   saisie: false,
-  /** La carte graphique à utiliser, une fois détectée. */
   carte: null,
-  /** Les mises à jour de Cartouche. */
   maj: null,
 };

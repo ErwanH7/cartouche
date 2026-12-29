@@ -4,20 +4,19 @@ import { t } from "../electron/lib/langue.cjs";
 
 export type Partage = { titre: string; aide: string; code: string };
 
-/** Montre un code déjà copié. */
 export function MontrerCode({ titre, aide, code, fermer }: Partage & { fermer: () => void }) {
-  const d = useRef<HTMLDialogElement>(null);
+  const boite = useRef<HTMLDialogElement>(null);
   const [copie, setCopie] = useState(false);
   const copier = async () => {
     if (await agir("copier", code)) setCopie(true);
   };
   useEffect(() => {
-    d.current?.showModal();
-    d.current?.querySelector<HTMLElement>("[data-retour]")?.focus();
+    boite.current?.showModal();
+    boite.current?.querySelector<HTMLElement>("[data-retour]")?.focus();
     copier();
   }, []);
   return (
-    <dialog ref={d} onClose={fermer}>
+    <dialog ref={boite} onClose={fermer}>
       <h2>{titre}</h2>
       <p>{aide}</p>
       <p className="code">{code}</p>
@@ -25,7 +24,7 @@ export function MontrerCode({ titre, aide, code, fermer }: Partage & { fermer: (
         <button className="fort" onClick={copier}>
           {copie ? t("Copier encore") : t("Copier")}
         </button>
-        <button data-retour onClick={() => d.current?.close()}>
+        <button data-retour onClick={() => boite.current?.close()}>
           {t("Fermer")}
         </button>
         <span role="status">{copie && t("Copié. Colle-le dans un message.")}</span>
@@ -41,28 +40,28 @@ export function EntrerCode({
   fermer: () => void;
   prereglage: (p: { id: string; nom: string; options: any }) => void;
 }) {
-  const d = useRef<HTMLDialogElement>(null);
-  const [v, setV] = useState("");
+  const boite = useRef<HTMLDialogElement>(null);
+  const [code, setV] = useState("");
   const [souci, setSouci] = useState("");
   // Si un code vient d'être copié, il est déjà là.
   useEffect(() => {
-    d.current?.showModal();
+    boite.current?.showModal();
     agir("coller").then((x) => {
       if (typeof x === "string" && /CARTOUCHE-/i.test(x)) setV(x.trim());
     });
   }, []);
   const lire = async () => {
-    const r = await window.cartouche.action("lireCode", v);
-    if (r.erreur) return setSouci(r.erreur);
-    d.current?.close();
-    prereglage(r.valeur);
+    const reponse = await window.cartouche.action("lireCode", code);
+    if (reponse.erreur) return setSouci(reponse.erreur);
+    boite.current?.close();
+    prereglage(reponse.valeur);
   };
   return (
-    <dialog ref={d} onClose={fermer}>
+    <dialog ref={boite} onClose={fermer}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (v.trim()) lire();
+          if (code.trim()) lire();
         }}
       >
         <h2>{t("Entrer un code")}</h2>
@@ -72,7 +71,7 @@ export function EntrerCode({
           className="champ"
           aria-label={t("Code")}
           placeholder="CARTOUCHE-…"
-          value={v}
+          value={code}
           spellCheck={false}
           autoFocus
           onChange={(e) => {
@@ -86,7 +85,7 @@ export function EntrerCode({
           </p>
         )}
         <div className="barre">
-          <button className="fort" disabled={!v.trim()}>
+          <button className="fort" disabled={!code.trim()}>
             {t("Utiliser ce code")}
           </button>
           <button
@@ -101,7 +100,7 @@ export function EntrerCode({
           >
             {t("Coller")}
           </button>
-          <button type="button" data-retour onClick={() => d.current?.close()}>
+          <button type="button" data-retour onClick={() => boite.current?.close()}>
             {t("Annuler")}
           </button>
         </div>

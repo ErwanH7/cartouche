@@ -1,4 +1,4 @@
-const T: Record<string, string> = {
+const TRACES: Record<string, string> = {
   continuer: "M7 4.5v15l12.5-7.5z",
   nouvelle: "M12 4.5v15M4.5 12h15",
   randomiser:
@@ -6,6 +6,8 @@ const T: Record<string, string> = {
   sauvegardes: "M5 4.500h11l3.500 3.500v11.500H5zM8.500 4.500v5h6.500v-5M8.500 19.500v-6h7v6",
   options:
     "M4 7h9M17.500 7H20M4 17h2.500M11 17h9M15.200 4.700a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600zM8.700 14.700a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600z",
+  succes:
+    "M7.500 4.500h9v5.200a4.500 4.500 0 0 1-9 0zM7.500 6H4.200c0 3 1.300 4.700 3.600 5M16.500 6h3.300c0 3-1.300 4.700-3.600 5M12 14.200v3.300M8.200 19.500h7.600",
   son: "M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11",
   muet: "M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.800 9.800l4.400 4.400M20.200 9.800l-4.400 4.400",
   theme: "M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16",
@@ -15,8 +17,8 @@ const T: Record<string, string> = {
   quitter: "M12 4v8M7.500 6.800a7 7 0 1 0 9 0",
 };
 
-export const Icone = ({ n }: { n: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className={"icone i-" + n}>
-    <path d={T[n]} />
+export const Icone = ({ nom }: { nom: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={"icone i-" + nom}>
+    <path d={TRACES[nom]} />
   </svg>
 );

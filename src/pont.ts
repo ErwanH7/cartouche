@@ -98,6 +98,8 @@ export type Reglages = {
   trackerTypes: boolean;
   /** Demander avant d'effacer l'ancienne run. */
   prevenir: boolean;
+  /** Annoncés avec un son, sans son, ou pas du tout. */
+  succes: "son" | "muet" | "non";
 };
 
 export type Tirage = {
@@ -111,6 +113,17 @@ export type Maj = {
   phase: "repos" | "telechargement" | "installation";
   part: number;
   vuLe: number;
+};
+
+export type Succes = {
+  id: string;
+  groupe: string;
+  rang: "bronze" | "argent" | "or" | "platine";
+  titre: string;
+  texte: string;
+  but: number;
+  fait: number;
+  date: number | null;
 };
 
 export type Nouveaute = { version: string; points: string[] };
@@ -139,7 +152,7 @@ export type Etat = {
     fiche: boolean;
     disposition: string;
     inverse: boolean;
-    console: "3ds" | "ds";
+    console: "3ds" | "ds" | "gba";
   } | null;
   tirage: Tirage | null;
   enchaine: boolean;
@@ -169,7 +182,7 @@ export type Attaque = {
 export type Fiche = {
   jeu: string;
   badges: { type: string; nom: string | null; pris: boolean }[] | null;
-  /** Où est le joueur, et les Pokémon sauvages déjà vus là. Jeux DS seulement. */
+  /** Où est le joueur, et les Pokémon sauvages déjà vus là. Jeux DS et GBA seulement. */
   lieu: { nom: string; vus: { image: string; nom: string; niveaux: [number, number] }[] } | null;
   coup: { nom: string; degats: number } | null;
   equipe: { image: string; nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
@@ -233,6 +246,7 @@ declare global {
       surEtat(f: (e: Etat) => void): void;
       surFiche(f: (x: Fiche | null) => void): void;
       surManette(f: (m: ManetteXbox | null) => void): void;
+      surSucces(f: (rang: Succes["rang"]) => void): void;
       surMessage(f: (m: Message) => void): void;
     };
   }
@@ -246,28 +260,28 @@ export const brancherErreurs = (f: typeof direErreur) => {
 
 /** Renvoie undefined et affiche le message si l'action échoue. */
 export async function agir(nom: string, ...a: unknown[]) {
-  const r = await window.cartouche.action(nom, ...a);
-  if (r.erreur) {
-    direErreur({ texte: r.erreur, genre: "erreur" });
+  const reponse = await window.cartouche.action(nom, ...a);
+  if (reponse.erreur) {
+    direErreur({ texte: reponse.erreur, genre: "erreur" });
     return undefined;
   }
-  return r.valeur ?? true;
+  return reponse.valeur ?? true;
 }
 
 export const duree = (ms: number) => {
-  const m = Math.floor(ms / 60000);
-  return m < 1
+  const minutes = Math.floor(ms / 60000);
+  return minutes < 1
     ? t("moins d'une minute")
-    : m < 60
-      ? `${m} min`
-      : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+    : minutes < 60
+      ? `${minutes} min`
+      : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
 };
 
 /** 3:07:42, pour le chrono en direct. */
 export const chrono = (ms: number) => {
-  const s = Math.floor(ms / 1000);
+  const secondes = Math.floor(ms / 1000);
   const d = (n: number) => String(n).padStart(2, "0");
-  return `${Math.floor(s / 3600)}:${d(Math.floor(s / 60) % 60)}:${d(s % 60)}`;
+  return `${Math.floor(secondes / 3600)}:${d(Math.floor(secondes / 60) % 60)}:${d(secondes % 60)}`;
 };
 
 export const pluriel = compter;
@@ -285,14 +299,18 @@ export const nomPrereglage = (r: Run) => t(r.nomPrereglage ?? ANCIENS[r.preregla
 export const quand = (t: number) =>
   new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-export type Vue = "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques";
+export type Vue =
+  "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques" | "succes";
 
 export const phraseEffacer = (noms: string[]) =>
   noms.length > 1
     ? t`${noms.join(", ")} seront effacées. Leurs statistiques restent. Pour garder une run, renomme-la.`
     : t`${noms[0]} sera effacée. Ses statistiques restent. Pour garder une run, renomme-la.`;
 
-/** Les runs qu'une nouvelle run efface : une seule run IronMon à la fois par jeu, les autres parties ne bougent pas. */
+/**
+ * Les runs qu'une nouvelle run efface : une seule run IronMon à la fois par jeu, les autres parties ne
+ * bougent pas.
+ */
 export const remplacees = (runs: Run[], cle: string, options: Options) =>
   options.ironmon && options.ironmon !== "non" ? runs.filter((r) => r.jeu === cle && r.ephemere) : [];
 

@@ -1,0 +1,11 @@
+// Les actions que la page peut demander par leur nom (voir main.cjs).
+const { etat } = require("../etat.cjs");
+
+module.exports = {
+  etat: () => etat(),
+  ...require("./jeux.cjs"),
+  ...require("./partie.cjs"),
+  ...require("./prereglages.cjs"),
+  ...require("./reglages.cjs"),
+  ...require("./runs.cjs"),
+};

@@ -1,4 +1,5 @@
-// Sons fabriqués à la volée, propres à chaque thème. Nuit violette reprend les sons de Cap (lame, métal, koto).
+// Sons fabriqués à la volée, propres à chaque thème. Nuit violette reprend les sons de Cap (lame, métal,
+// koto).
 export type Son = "bouge" | "valide" | "retour" | "page" | "insere" | "erreur";
 const NIVEAUX = { faible: 0.08, moyen: 0.15, fort: 0.3 };
 let niveau = NIVEAUX.moyen;
@@ -9,10 +10,10 @@ let repos = 0;
 let actif = true;
 let theme = "nuit";
 
-export const reglerSons = (a: boolean, t: string, v: keyof typeof NIVEAUX) => {
+export const reglerSons = (a: boolean, t: string, volume: keyof typeof NIVEAUX) => {
   actif = a;
   theme = t;
-  niveau = NIVEAUX[v];
+  niveau = NIVEAUX[volume];
   if (ctx) sortie.gain.value = niveau;
 };
 
@@ -35,48 +36,55 @@ function pret() {
 }
 
 const env = (t: number, force: number, montee: number, duree: number) => {
-  const g = ctx!.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(force, t + montee);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-  g.connect(sortie);
-  return g;
+  const gain = ctx!.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(force, t + montee);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  gain.connect(sortie);
+  return gain;
 };
 
-function onde(t: number, type: OscillatorType, f: number, force: number, duree: number, vers = f) {
-  const o = ctx!.createOscillator();
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (vers !== f) o.frequency.exponentialRampToValueAtTime(vers, t + duree * 0.6);
-  o.connect(env(t, force, 0.004, duree));
-  o.start(t);
-  o.stop(t + duree + 0.05);
+function onde(
+  t: number,
+  type: OscillatorType,
+  frequence: number,
+  force: number,
+  duree: number,
+  vers = frequence,
+) {
+  const oscillateur = ctx!.createOscillator();
+  oscillateur.type = type;
+  oscillateur.frequency.setValueAtTime(frequence, t);
+  if (vers !== frequence) oscillateur.frequency.exponentialRampToValueAtTime(vers, t + duree * 0.6);
+  oscillateur.connect(env(t, force, 0.004, duree));
+  oscillateur.start(t);
+  oscillateur.stop(t + duree + 0.05);
 }
 
-function souffle(t: number, duree: number, de: number, a: number, force: number) {
-  const s = ctx!.createBufferSource();
-  const f = ctx!.createBiquadFilter();
-  s.buffer = souffleur;
-  f.type = "bandpass";
-  f.Q.value = 1.4;
-  f.frequency.setValueAtTime(de, t);
-  f.frequency.exponentialRampToValueAtTime(a, t + duree);
-  s.connect(f).connect(env(t, force, duree * 0.4, duree));
-  s.start(t, Math.random() * 0.4, duree + 0.05);
+function souffle(t: number, duree: number, depart: number, arrivee: number, force: number) {
+  const source = ctx!.createBufferSource();
+  const filtre = ctx!.createBiquadFilter();
+  source.buffer = souffleur;
+  filtre.type = "bandpass";
+  filtre.Q.value = 1.4;
+  filtre.frequency.setValueAtTime(depart, t);
+  filtre.frequency.exponentialRampToValueAtTime(arrivee, t + duree);
+  source.connect(filtre).connect(env(t, force, duree * 0.4, duree));
+  source.start(t, Math.random() * 0.4, duree + 0.05);
 }
 
 const metal = (t: number, f: number) =>
   [2093, 3322, 4790].forEach((x, i) => onde(t, "sine", x, f / (i + 1.4), 0.5 - i * 0.09));
 
-const corde = (t: number, f: number, v: number) => {
-  onde(t, "triangle", f, v, 0.8);
-  onde(t, "sine", f * 2.01, v * 0.35, 0.4);
-  onde(t, "sawtooth", f * 1.003, v * 0.12, 0.1);
+const corde = (t: number, frequence: number, force: number) => {
+  onde(t, "triangle", frequence, force, 0.8);
+  onde(t, "sine", frequence * 2.01, force * 0.35, 0.4);
+  onde(t, "sawtooth", frequence * 1.003, force * 0.12, 0.1);
 };
 
-const bois = (t: number, f: number, v: number, d = 0.22) => {
-  onde(t, "sine", f, v, d);
-  onde(t, "sine", f * 3.93, v * 0.25, 0.06);
+const bois = (t: number, frequence: number, force: number, d = 0.22) => {
+  onde(t, "sine", frequence, force, d);
+  onde(t, "sine", frequence * 3.93, force * 0.25, 0.06);
 };
 
 const clac = (t: number) => {
@@ -158,6 +166,35 @@ const SONS: Record<string, Record<Son, (t: number) => void>> = {
     },
   },
 };
+
+/** Plus le succès est rare, plus la petite montée est longue. */
+const MONTEES = {
+  bronze: [587.33, 880],
+  argent: [587.33, 880, 1174.7],
+  or: [587.33, 739.99, 880, 1174.7],
+  platine: [587.33, 739.99, 880, 1174.7, 1480],
+};
+
+export function sonSucces(rang: keyof typeof MONTEES) {
+  if (!actif) return;
+  try {
+    const t = pret().currentTime + 0.02;
+    const note = {
+      nuit: corde,
+      pixel: (d: number, f: number, v: number) => bip(d, f, v, 0.16),
+      console: bois,
+    }[theme]!;
+    const montee = MONTEES[rang];
+    montee.forEach((f, i) => note(t + i * 0.09, f, 0.8));
+    // La dernière note reste en l'air.
+    const fin = t + (montee.length - 1) * 0.09;
+    onde(fin, "sine", montee[montee.length - 1], 0.5, 1.3);
+    onde(fin, "sine", montee[montee.length - 1] * 1.5, 0.22, 1.1);
+    metal(fin + 0.05, 0.12);
+  } catch {
+    /* pas de sortie audio */
+  }
+}
 
 export function son(quoi: Son) {
   if (!actif) return;
