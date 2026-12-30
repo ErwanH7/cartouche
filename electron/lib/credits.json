@@ -36,13 +36,18 @@
   },
   {
     "nom": "PKForge, de sofianeelhor",
-    "role": "L'inspiration du thème Pixel, de la barre des touches et de la banque",
+    "role": "L'inspiration du thème Pixel et de la barre des touches",
     "lien": "https://github.com/sofianeelhor/PKForge"
   },
   {
     "nom": "PKHeX, de Kaphotics et ses contributeurs",
     "role": "Les sauvegardes et les Pokémon de la banque",
     "lien": "https://github.com/kwsch/PKHeX"
+  },
+  {
+    "nom": "Trystero, de Dan Motzenbecker",
+    "role": "La liaison directe entre deux joueurs",
+    "lien": "https://github.com/dmotz/trystero"
   },
   {
     "nom": "Simple Icons",

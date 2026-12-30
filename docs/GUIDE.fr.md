@@ -110,9 +110,12 @@ Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 
 
 Sur l'accueil, « Banque » montre les Pokémon de tes parties, équipe et boîtes. Une partie apparaît quand tu as sauvegardé dans le jeu : les sauvegardes rapides ne comptent pas.
 
-- **Copier** garde un Pokémon dans la banque. Il reste aussi dans son jeu.
-- **Dans la banque**, valide un Pokémon pour le prendre, puis une autre place pour le poser. À la souris, tu peux aussi le tirer. Tu peux nommer les boîtes.
-- **Envoyer** le pose dans la première place libre d'un jeu, lui ou toute sa boîte. Il garde son niveau et reste aussi dans la banque.
+- Tes jeux sont en bas, en cartouches. Valide un jeu pour l'ouvrir : toutes ses parties sont sur une ligne, et celle qui est ouverte se renomme sur place.
+- **Dans la banque**, ou glisser un Pokémon sur « Ta banque », en garde une copie. Il reste aussi dans son jeu.
+- Valide un Pokémon pour le prendre, puis une autre place pour le poser. À la souris, tu peux aussi le tirer. Tu peux nommer les boîtes.
+- **Décor** change le fond d'une boîte, ou de toutes : ceux de tes jeux, lus dans tes ROM, et huit dessins de Cartouche.
+- Pour envoyer un Pokémon, glisse-le sur un jeu : il va dans la dernière partie jouée, ou dans celle que tu choisis sur la ligne. **Envoyer** fait pareil, pour lui ou toute sa boîte. Il garde son niveau et sa place dans la banque.
+- Une ombre et le nom du jeu montrent où il se trouve en ce moment.
 - **Chercher** trouve un Pokémon dans la banque et tous tes jeux : nom, type, attaque, talent, « shiny ».
 - **Importer** et **Exporter** lisent et écrivent les fichiers `.pk3` à `.pk7`, les mêmes que PKHeX et PKForge.
 - **Relâcher** le retire de la banque pour toujours.
@@ -127,6 +130,30 @@ La banque reste même si tu supprimes la run. Le cri vient de ton jeu. La descri
 - Une attaque de CS peut être oubliée en passant à une génération plus récente, comme dans les vrais jeux.
 - « Continuer » repart ensuite de ta sauvegarde faite dans le jeu. Une sauvegarde rapide d'avant l'envoi ne contient pas le Pokémon.
 - Avant chaque envoi, la sauvegarde est copiée dans `copies/banque`, dans le dossier de données de Cartouche.
+
+## Les cadeaux
+
+Certaines mises à jour offrent un Pokémon, en hommage à une distribution d'autrefois. « Récupérer », dans « Quoi de neuf », le range dans ta banque.
+
+- Chaque cadeau se prend une seule fois. Pas pris tout de suite ? Une icône de cadeau se secoue en haut de l'écran.
+- Tu peux l'échanger ou l'envoyer dans un jeu, comme les autres.
+- Il a un sceau et des reflets à lui. Cartouche le reconnaît à son identité : en capturer un et le renommer ne suffit pas.
+- Son dresseur est Cartouche. Les jeux GBA et DS n'acceptent que sept lettres : ils affichent CRTOUCH.
+
+## En ligne
+
+Sur l'accueil, « En ligne » sert à échanger des Pokémon de ta banque avec un autre joueur.
+
+1. Choisis un pseudo.
+2. L'un crée un salon et donne le code, l'autre le tape et rejoint. La fois d'après, vous êtes dans la liste d'amis : plus besoin de code si vous avez tous les deux Cartouche ouvert.
+3. Chacun propose un Pokémon et regarde la fiche de l'autre. L'échange part quand les deux ont validé. Échap passe l'animation.
+
+- Le Pokémon reçu est contrôlé, et la banque est copiée dans `copies/banque/echanges` avant chaque échange.
+- Si la connexion coupe au dernier moment, tu gardes les deux Pokémon plutôt que d'en perdre un.
+- Seuls le Pokémon et ton pseudo sont envoyés. Un Pokémon porte le nom et le numéro de son dresseur, comme dans le jeu. Aucune ROM ni sauvegarde ne part.
+- Des relais publics servent à vous trouver, puis vos deux PC se parlent directement : l'autre joueur peut voir ton adresse IP. Joue avec des gens de confiance.
+- « Visible par tes amis » sur Non : tes amis ne te voient plus connecté.
+- Certaines connexions bloquent la liaison directe. Essaie alors un autre réseau, comme le partage d'un téléphone.
 
 ## Les deux écrans
 

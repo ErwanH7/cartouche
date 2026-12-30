@@ -1,6 +1,7 @@
 // Tout ce que la page affiche, envoyé d'un bloc à chaque changement.
 const fs = require("fs");
 const { app } = require("electron");
+const amis = require("../lib/amis.cjs");
 const runs = require("../lib/runs.cjs");
 const touches = require("../lib/touches.cjs");
 const combinaisons = require("../lib/combinaisons.cjs");
@@ -15,6 +16,7 @@ const relance = require("../lib/relance.cjs");
 const { t } = require("../lib/langue.cjs");
 const { reglages, langueVoulue, nouveautesNonLues } = require("./reglages.cjs");
 const { leDossier, consolesUtiles, jeux } = require("./jeux.cjs");
+const cadeaux = require("./cadeaux.cjs");
 const { tirageDe, optionsDe, limiteDe, reglesDe, soinsDe } = require("./defi.cjs");
 const { graphismesDe } = require("./graphismes.cjs");
 const commun = require("./commun.cjs");
@@ -32,10 +34,12 @@ function etat() {
       touches: lesTouches,
       raccourcis: combinaisons.completer(choisis.raccourcis, lesTouches.clavier),
     },
+    enligne: amis.profil(),
     langue: langueVoulue(),
     version: app.getVersion(),
     maj: commun.maj.etat(),
     nouveautes: nouveautesNonLues(),
+    cadeau: cadeaux.enAttente(),
     carte: commun.carte,
     prets: consolesUtiles().every((c) => outils.prets(c)),
     tache: commun.tache && { ...commun.tache, texte: t(commun.tache.texte) },

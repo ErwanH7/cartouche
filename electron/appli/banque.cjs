@@ -1,6 +1,8 @@
 // Rassemble pour la page la banque et les Pokémon de chaque partie sauvegardée.
 const path = require("path");
 const banque = require("../lib/banque.cjs");
+const cadeaux = require("../lib/cadeaux.cjs");
+const fondsBoites = require("../lib/fonds-boites.cjs");
 const { GENERATION, dernierPokemon, generation } = require("../lib/familles.cjs");
 const { langue, t } = require("../lib/langue.cjs");
 const pokedex = require("../lib/pokedex.cjs");
@@ -12,9 +14,10 @@ const { Souci, lireSansSouci } = require("../lib/util.cjs");
 const { jeux } = require("./jeux.cjs");
 
 /** Lu à l'ouverture de la page : aucun jeu ne tourne pendant qu'elle est affichée. */
-let parties = new Map(); // run → { run, fiche, sauvegarde }
+let parties = new Map(); // run → { run, fiche, sauvegarde, presents }
 let ranges = new Map(); // octets → description
 let talents = [];
+let fonds = []; // [{ jeu, fonds }], les plus nets d'abord
 let langueLue = "";
 
 /** Les runs dont la partie existe encore, la dernière jouée d'abord. */
@@ -48,7 +51,24 @@ async function completerLecture(sauvegardes = []) {
   return reponse.sauvegardes;
 }
 
+const presents = ({ equipe, boites }) =>
+  new Set([equipe, ...boites.map((boite) => boite.places)].flat().filter(Boolean).map(banque.identite));
+
+/** Les fonds de boîtes des jeux du joueur. La première lecture prend un instant par jeu. */
+async function lireFonds() {
+  const recents = [...jeux()].sort((a, b) => generation(rom.famille(b.cle)) - generation(rom.famille(a.cle)));
+  await fondsBoites.preparer(recents);
+  fonds = fondsBoites.lister(recents.map(({ cle }) => cle));
+}
+
+/** Le décor tel que la page l'affiche, ou null s'il vient d'un jeu dont on n'a pas les images. */
+function decorDe(jeu, numero) {
+  const trouve = fonds.find((f) => f.jeu === jeu)?.fonds[numero];
+  return trouve ? { fond: `${jeu}/${numero}`, cadre: trouve.couleur } : null;
+}
+
 async function ouvrir() {
+  await lireFonds();
   const trouvees = sauvegardees();
   const lues = await completerLecture(trouvees);
   parties = new Map(
@@ -57,7 +77,7 @@ async function ouvrir() {
       .filter(({ sauvegarde }) => sauvegarde.etat === "lue")
       .map(({ run, sauvegarde }) => {
         const fiche = run.options ? lireSansSouci(path.join(runs.dossier(run.id), "fiche.json"), null) : null;
-        return [run.id, { run, fiche, sauvegarde }];
+        return [run.id, { run, fiche, sauvegarde, presents: presents(sauvegarde) }];
       }),
   );
   return vue();
@@ -76,6 +96,16 @@ function jeuxDuPokemon(espece, cle) {
 const familleDe = (jeu, numero) =>
   jeu ? rom.famille(jeu) : Object.keys(GENERATION).find((famille) => GENERATION[famille] === numero);
 
+/** Le jeu coupe les noms à sept lettres : la fiche d'un cadeau écrit celui du dresseur en entier. */
+function signature(pokemon) {
+  const cadeau = cadeaux.reconnaitre(pokemon);
+  if (!cadeau) return null;
+  return {
+    dresseur: "Cartouche",
+    cadeau: { version: cadeau.version, histoire: cadeau.histoire[langue()] },
+  };
+}
+
 function montrer(pokemon, propre, jeu, chromatiques) {
   const vu = banque.decrire(pokemon, propre, {
     famille: familleDe(jeu, pokemon.generation),
@@ -85,11 +115,24 @@ function montrer(pokemon, propre, jeu, chromatiques) {
   const femelle = vu.sexe === "♀" ? 1 : 0;
   return {
     ...vu,
+    ...signature(pokemon),
     image: {
       jeu: jeuxDuPokemon(vu.espece, jeu)[0]?.cle ?? null,
       nom: `${vu.espece}-${vu.forme}-${femelle}-${vu.shiny ? 1 : 0}`,
     },
   };
+}
+
+/** Un Pokémon qui n'est pas dans la banque. Lu seul : s'il est abîmé, le reste n'en souffre pas. */
+async function apercu({ octets, generation: numero, propre, jeu, chromatiques }) {
+  const reponse = await banque.interroger({
+    langue: langue(),
+    sauvegardes: [],
+    pokemon: [{ id: "recu", generation: numero, octets }],
+  });
+  talents = reponse.talents;
+  const lu = reponse.pokemon.recu;
+  return lu && montrer(lu, propre, jeu, chromatiques);
 }
 
 /** Une run dont les règles interdisent les Pokémon venus d'ailleurs. */
@@ -113,26 +156,43 @@ function vueDePartie({ run, fiche, sauvegarde }, connus) {
   return {
     run: run.id,
     jeu: run.jeu,
-    nom: run.nom,
+    nom: runs.obtenir(run.id).nom,
     dresseur: sauvegarde.dresseur,
     generation: generation(rom.famille(run.jeu)),
     seuilShiny: seuilShiny(rom.famille(run.jeu), run.options?.chromatiques),
     refus: refusDeRecevoir(run) && t(refusDeRecevoir(run)),
     reprise: !!runs.obtenir(run.id).reprise,
     equipe: sauvegarde.equipe.map(place),
-    boites: sauvegarde.boites.map((b) => ({ nom: b.nom, places: b.places.map(place) })),
+    boites: sauvegarde.boites.map((b) => ({
+      nom: b.nom,
+      ...decorDe(run.jeu, b.fond),
+      places: b.places.map(place),
+    })),
   };
+}
+
+/** La partie où il a été envoyé, tant qu'il y est encore. */
+function partieDe(pokemon, envoye) {
+  const la = envoye && parties.get(envoye.run);
+  return la?.presents.has(banque.identite(pokemon)) ? { run: la.run.id, jeu: la.run.jeu } : null;
+}
+
+function decorChoisi(fond = "") {
+  const [jeu, numero] = fond.split("/");
+  return jeu === "dessin" ? { fond } : decorDe(jeu, Number(numero));
 }
 
 function vueDeBanque() {
   return banque.boites().map((boite) => ({
     nom: boite.nom,
+    ...decorChoisi(boite.fond),
     places: boite.places.map((range) => {
       const pokemon = range && ranges.get(range.octets);
       if (!pokemon) return null;
       return {
         ...montrer(pokemon, range.propre, range.jeu, range.chromatiques),
-        venu: { jeu: range.jeu, run: range.nomRun, date: range.date },
+        venu: { jeu: range.jeu, run: range.nomRun, ami: range.ami, date: range.date },
+        dans: partieDe(pokemon, range.envoye),
       };
     }),
   }));
@@ -140,7 +200,11 @@ function vueDeBanque() {
 
 function vue() {
   const connus = new Set(dansLaBanque().map((p) => p.octets));
-  return { boites: vueDeBanque(), parties: [...parties.values()].map((p) => vueDePartie(p, connus)) };
+  return {
+    boites: vueDeBanque(),
+    parties: [...parties.values()].map((p) => vueDePartie(p, connus)),
+    fonds,
+  };
 }
 
 function partie(id) {
@@ -151,6 +215,7 @@ function partie(id) {
 
 /** Après un ajout dans la banque : seuls les nouveaux Pokémon sont lus. */
 async function relire() {
+  if (!fonds.length) await lireFonds();
   await completerLecture();
   return vue();
 }
@@ -188,6 +253,7 @@ module.exports = {
   ouvrir,
   vue,
   relire,
+  apercu,
   partie,
   refusDeRecevoir,
   jeuxDuPokemon,
@@ -196,4 +262,5 @@ module.exports = {
   deplacer: puisVoir(banque.deplacer),
   relacher: puisVoir(banque.relacher),
   nommer: puisVoir(banque.nommer),
+  decorer: puisVoir(banque.decorer),
 };

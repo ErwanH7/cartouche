@@ -128,12 +128,20 @@ export type Succes = {
 
 export type Nouveaute = { version: string; points: string[] };
 
+/** « cle » : le secret partagé avec cet ami. « vu » : la dernière fois qu'il était connecté. */
+export type Ami = { id: string; pseudo: string; cle: string; depuis: number; vu: number };
+
+export type EnLigne = { pseudo: string; visible: boolean; amis: Ami[] };
+
 export type Etat = {
+  enligne: EnLigne;
   reglages: Reglages;
   langue: "fr" | "en";
   version: string;
   maj: Maj;
   nouveautes: Nouveaute[];
+  /** Un cadeau attend d'être récupéré. */
+  cadeau: boolean;
   carte: { rendu: string; nom: string | null } | null;
   prets: boolean;
   tache: { texte: string; part: number | null; brasse?: boolean } | null;
@@ -302,7 +310,16 @@ export const quand = (t: number) =>
   new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 export type Vue =
-  "accueil" | "nouvelle" | "sauvegardes" | "options" | "touches" | "statistiques" | "succes" | "banque";
+  | "accueil"
+  | "nouvelle"
+  | "sauvegardes"
+  | "options"
+  | "touches"
+  | "statistiques"
+  | "succes"
+  | "banque"
+  | "enligne"
+  | "echange";
 
 export const phraseEffacer = (noms: string[]) =>
   noms.length > 1

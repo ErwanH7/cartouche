@@ -12,3 +12,5 @@ banque/bin/
 banque/obj/
 banque/sortie/
 electron/outil-banque.exe
+scripts/cadeau/bin/
+scripts/cadeau/obj/

@@ -1,4 +1,5 @@
 import { agir } from "../pont";
+import { NOMBRE_DE_FONDS } from "./fonds";
 import { t } from "../../electron/lib/langue.cjs";
 
 export type Attaque = { id: number; nom: string; type: string; pp: number; ppMax: number };
@@ -36,10 +37,26 @@ export type Pokemon = {
   /** Dans une partie : il est déjà dans la banque, tel quel. */
   garde?: boolean;
   /** Dans la banque : la partie d'où il vient. */
-  venu?: { jeu: string | null; run: string | null; date: number };
+  venu?: { jeu: string | null; run: string | null; ami: string | null; date: number };
+  /** Dans la banque : la partie où il a été envoyé, s'il y est encore. */
+  dans?: { run: string; jeu: string } | null;
+  /** Offert avec une mise à jour de Cartouche. */
+  cadeau?: { version: string; histoire: string };
 };
 
-export type Boite = { nom: string; places: (Pokemon | null)[] };
+/** « equipe » : les six Pokémon qui accompagnent le joueur, montrés comme une boîte. */
+export type Boite = {
+  nom: string;
+  places: (Pokemon | null)[];
+  equipe?: boolean;
+  /** « dessin/3 » ou « platine/17 ». Sans lui, chaque boîte a son dessin. */
+  fond?: string;
+  /** La couleur qui va avec le fond d'un jeu. */
+  cadre?: string;
+};
+
+/** « double » : un autre jeu de la liste a déjà le même. */
+export type FondsDunJeu = { jeu: string; fonds: { couleur: string; double: boolean }[] };
 
 export type Partie = {
   run: string;
@@ -55,7 +72,7 @@ export type Partie = {
   boites: Boite[];
 };
 
-export type Banque = { boites: Boite[]; parties: Partie[] };
+export type Banque = { boites: Boite[]; parties: Partie[]; fonds: FondsDunJeu[] };
 
 export type Place = { boite: number; place: number };
 
@@ -63,9 +80,19 @@ export type Notice = { categorie: string; texte: string; jeu: string };
 
 export const compte = (places: (Pokemon | null)[]) => places.filter(Boolean).length;
 
+export const typeDe = (pokemon: Pokemon | null | undefined) =>
+  pokemon && !pokemon.oeuf ? `t-${pokemon.types[0].toLowerCase()}` : "t-vide";
+
+export const appeler = (pokemon: Pokemon) => (pokemon.oeuf ? t("Œuf") : (pokemon.surnom ?? pokemon.nom));
+
 export const nomBoite = (boite: Boite, numero: number) => boite.nom || t`Boîte ${numero + 1}`;
 
+export const fondDe = (boite: Boite, numero: number) => boite.fond ?? `dessin/${numero % NOMBRE_DE_FONDS}`;
+
 export const ouvrir = (): Promise<Banque | undefined> => agir("ouvrirBanque");
+
+/** Les boîtes seules, sans relire les parties. */
+export const ouvrirBoites = (): Promise<Banque | undefined> => agir("ouvrirBoites");
 
 /** « boite » null : l'équipe. « place » null : toute la boîte. */
 export const copier = (
@@ -80,6 +107,8 @@ export const envoyer = (
   boite: number,
   place: number | null,
 ): Promise<{ texte: string; vue: Banque } | undefined> => agir("envoyerPokemon", run, boite, place);
+
+export const annulerEnvoi = (): Promise<Banque | undefined> => agir("annulerEnvoi");
 
 /** « true » si le joueur ferme la fenêtre sans choisir. */
 export const importer = (): Promise<{ copies: number; vue: Banque } | true | undefined> =>
@@ -100,3 +129,7 @@ export const relacher = (ou: Place): Promise<Banque | undefined> => agir("relach
 
 export const nommer = (boite: number, nom: string): Promise<Banque | undefined> =>
   agir("nommerBoite", boite, nom);
+
+/** « boite » null : toutes. */
+export const decorer = (boite: number | null, fond: string): Promise<Banque | undefined> =>
+  agir("decorerBoite", boite, fond);

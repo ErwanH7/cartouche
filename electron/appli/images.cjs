@@ -3,6 +3,7 @@ const fs = require("fs");
 const { net, protocol } = require("electron");
 const { pathToFileURL } = require("url");
 const runs = require("../lib/runs.cjs");
+const fondsBoites = require("../lib/fonds-boites.cjs");
 const { cri } = require("../lib/cris/index.cjs");
 const session = require("../lib/session.cjs");
 const visuels = require("../lib/visuels.cjs");
@@ -41,9 +42,10 @@ async function reponseDuModele(cle, nom) {
 /**
  * etat://ecran : l'image figée du jeu derrière le menu.
  * etat://image/<run>/<emplacement> : vignette d'une sauvegarde.
- * etat://visuel/<jeu>/<logo|fond> : images du jeu.
+ * etat://visuel/<jeu>/<logo|fond|heros> : images du jeu.
+ * etat://boite/<jeu>/<numero> : un de ses fonds de boîte.
  * etat://modele/<jeu>/<nom> : un Pokémon.
- * etat://anime/<jeu>/<nom> : le même, animé.
+ * etat://anime/<jeu>/<nom>[-gestes] : le même, animé, avec ses gestes.
  * etat://cri/<jeu>/<espece> : son cri, ou celui d'un autre jeu qui le connaît.
  */
 function servir() {
@@ -61,6 +63,7 @@ function servir() {
       if (adresse.host === "anime") return await reponseDuModele(cle, nom);
       if (adresse.host === "cri") return reponseDuCri(cle, Number(nom));
       if (adresse.host === "image") fichier = runs.imageEtat(cle, Number(nom));
+      else if (adresse.host === "boite") fichier = fondsBoites.imageDe(cle, Number(nom));
       else if (adresse.host === "modele") {
         const j = jeux().find((x) => x.cle === cle);
         if (j) fichier = await imageDe(j, nom);
@@ -70,7 +73,7 @@ function servir() {
           ? null
           : nom === "logo"
             ? { fichier: visuels.logoDe(cle) }
-            : visuels.fond(cle, reglages().fonds?.[cle] ?? "auto");
+            : visuels.fond(cle, nom === "heros" ? "auto" : (reglages().fonds?.[cle] ?? "auto"));
         fichier = x?.heros ? await imageDe(unJeu, x.heros) : x?.fichier;
       }
     } catch {}

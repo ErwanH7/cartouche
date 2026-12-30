@@ -11,8 +11,9 @@ module.exports = {
   deplacerBanque: banque.deplacer,
   relacherBanque: banque.relacher,
   nommerBoite: banque.nommer,
+  decorerBoite: banque.decorer,
   noticePokemon: banque.notice,
   importerPokemon: fichiers.choisirPuisImporter,
   exporterPokemon: fichiers.choisirPuisExporter,
-  ...puisPousser({ envoyerPokemon: transfert.envoyer }),
+  ...puisPousser({ envoyerPokemon: transfert.envoyer, annulerEnvoi: transfert.annuler }),
 };

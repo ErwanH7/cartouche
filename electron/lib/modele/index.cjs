@@ -31,8 +31,21 @@ function rang(table, especes, espece, forme, femelle) {
 /** La table compte quatre octets par espèce, plus une ligne de fin, puis deux par modèle. */
 const nombre = (table, n, A) => (table.length - 2 * ((n - A.debut) / A.pas)) / 4 - 1;
 
-/** Le modèle, son animation d'attente et ses textures, tels que le jeu les range. */
-function lireModele(rom, famille, { espece, forme = 0, femelle = false, brillant = false }) {
+/** Rang de l'attente et des gestes parmi les mouvements de combat, le même dans tous les jeux 3DS. */
+const ATTENTE = 0;
+/** Pour chaque geste, du plus voulu au moins voulu. Ceux qui volent sortent de leur Ball autrement. */
+const GESTES = { sortie: [[3, 4, 5], [6]], cri: [[12], [8]] };
+
+const lireGestes = (poseDe) =>
+  Object.fromEntries(
+    Object.entries(GESTES).flatMap(([nom, choix]) => {
+      const poses = choix.map((rangs) => rangs.map(poseDe)).find((suite) => suite.every(Boolean));
+      return poses ? [[nom, poses]] : [];
+    }),
+  );
+
+/** Le modèle, ses mouvements et ses textures, tels que le jeu les range. */
+function lireModele(rom, famille, { espece, forme = 0, femelle = false, brillant = false, gestes = false }) {
   const archives = ARCHIVES[famille];
   if (!archives) return null;
   const garc = rom.garc(archives.garc);
@@ -57,7 +70,8 @@ function lireModele(rom, famille, { espece, forme = 0, femelle = false, brillant
   const lu = sept
     ? modele7(modele[0], [...paquet(modele[2]), ...paquet(modele[3])].map(programme7))
     : modele6(modele[0]);
-  return { lu, pose: sept ? pose7(anim[0]) : pose6(anim[0], 0), textures };
+  const poseDe = (numero) => (sept ? pose7(anim[numero]) : pose6(anim[0], numero));
+  return { lu, pose: poseDe(ATTENTE), gestes: gestes ? lireGestes(poseDe) : {}, textures };
 }
 
 /** Le modèle figé au début de son animation. */

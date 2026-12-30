@@ -7,6 +7,7 @@ const touches = require("../lib/touches.cjs");
 const combinaisons = require("../lib/combinaisons.cjs");
 const premierPlan = require("../lib/premier-plan.cjs");
 const { t } = require("../lib/langue.cjs");
+const commun = require("./commun.cjs");
 const { charger, relancerEnJeu } = require("./parties.cjs");
 const { dossierCaptures, reglages } = require("./reglages.cjs");
 const { basculerPleinEcran, regler } = require("./changements.cjs");
@@ -68,6 +69,7 @@ let raccourcisActifs = false;
 function surveiller() {
   cadre.poser();
   const c = session.courante();
+  cadre.couvrirEcran(commun.fen, c?.pid);
   const voulu = !!c && premierPlan.pid() === c.pid;
   if (voulu === raccourcisActifs) return;
   raccourcisActifs = voulu;
@@ -87,7 +89,9 @@ function surveiller() {
 let veille = null;
 
 function commencerVeille() {
-  veille ??= setInterval(surveiller, 250);
+  if (veille) return;
+  veille = setInterval(surveiller, 250);
+  surveiller();
 }
 
 function arreterVeille() {

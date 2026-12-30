@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { t } from "../../electron/lib/langue.cjs";
 import { TYPES } from "../types";
 import { Fenetre } from "./Fenetre";
-import { Dessin } from "./Grille";
+import { Dessin } from "./Place";
 import { nomBoite, type Banque, type Pokemon } from "./modele";
 
 const MAX = 24;
@@ -18,10 +18,10 @@ const simple = (texte: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-function tous(banque: Banque, nomDe: (run: string) => string): Trouve[] {
+function tous(banque: Banque, nomDe: (jeu: string) => string): Trouve[] {
   const lieux = [
     { run: null, nom: t("Banque"), equipe: [] as Pokemon[], boites: banque.boites },
-    ...banque.parties.map((p) => ({ run: p.run, nom: nomDe(p.run), equipe: p.equipe, boites: p.boites })),
+    ...banque.parties.map((p) => ({ run: p.run, nom: nomDe(p.jeu), equipe: p.equipe, boites: p.boites })),
   ];
   return lieux.flatMap(({ run, nom, equipe, boites }) => [
     ...equipe.map((pokemon, place) => ({
@@ -63,7 +63,7 @@ export function Chercher({
   fermer,
 }: {
   banque: Banque;
-  nomDe: (run: string) => string;
+  nomDe: (jeu: string) => string;
   choisir: (lieu: Lieu) => void;
   fermer: () => void;
 }) {

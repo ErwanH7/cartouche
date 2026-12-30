@@ -86,7 +86,8 @@ internal sealed class Lecteur(string langue)
             .Select(place => sauvegarde.GetBoxSlotAtIndex(numero, place))
             .Select(pk => Present(pk) ? Decrire(pk) : null)
             .ToList();
-        return new Boite(nom, places);
+        var fond = (sauvegarde as IBoxDetailWallpaper)?.GetBoxWallpaper(numero);
+        return new Boite(nom, fond, places);
     }
 
     private Pokemon Decrire(PKM pk)

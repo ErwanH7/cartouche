@@ -168,53 +168,67 @@
   .tuile:focus {
     font-stretch: 100%;
   }
-  /* Actions en liste, comme le menu de Cap : une étoile marque celle qui est choisie. */
+  /* Une rangée de cases : celle qui est choisie s'élargit et s'allume. */
   .actions {
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
   }
   .action {
-    background: none;
-    border: 0;
-    padding: 3px 0;
-    font-size: clamp(19px, min(2.5vw, 2.7vh), 38px);
-    line-height: 1.2;
-    font-weight: 700;
-    font-stretch: 100%;
-    color: var(--doux);
+    flex: 1 1 0;
+    min-width: 0;
+    height: clamp(88px, 13vh, 132px);
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 10px 12px 18px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: clamp(16px, 1.25vw, 24px);
+    font-weight: 750;
+    font-stretch: 96%;
+    line-height: 1.1;
+    border-color: var(--trait);
+    border-radius: 0 0 26px 0;
+    transition:
+      flex-grow 0.45s var(--vite),
+      font-stretch 0.45s var(--vite),
+      background 0.15s,
+      color 0.15s;
+  }
+  .action:first-child {
+    border-radius: 40px 0 26px 0;
+    padding-left: 26px;
+  }
+  .action:only-child {
+    flex: 0 1 300px;
   }
   .action i {
-    width: 0;
-    height: 0.7em;
-    background: #fff;
-    mask: var(--etoile) center / contain no-repeat;
-    transition:
-      width 0.3s var(--vite),
-      margin 0.3s var(--vite),
-      rotate 0.6s var(--vite);
-    rotate: -180deg;
+    font-size: clamp(20px, 1.7vw, 32px);
+    color: var(--accent);
+    transition: scale 0.45s var(--vite);
+    transform-origin: 0 50%;
   }
-  .action i svg {
-    display: none;
+  .action:disabled i {
+    color: inherit;
   }
-  .action:hover:not(:disabled) {
-    background: none;
-    color: var(--texte);
+  .action:hover:not(:disabled, :focus) {
+    font-stretch: 96%;
+    border-color: var(--accent);
   }
   .action:focus {
+    flex-grow: 1.45;
+    background: var(--accent);
+    border-color: var(--accent);
     outline: 0;
-    box-shadow: none;
-    color: #fff;
+    color: #000;
     font-weight: 900;
-    font-stretch: 125%;
-    text-shadow: 0 0 22px #8c64ff;
+    font-stretch: 118%;
+    box-shadow: 0 0 34px #8c64ff;
   }
   .action:focus i {
-    width: 0.7em;
-    margin-right: 0.35em;
-    rotate: 0deg;
+    color: #000;
+    scale: 1.15;
   }
 
   .preset {

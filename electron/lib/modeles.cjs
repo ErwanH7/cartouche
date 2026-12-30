@@ -160,16 +160,17 @@ async function imageDs(dossier, jeu, nom, autres) {
   );
 }
 
-/** « sources » : les jeux 3DS où chercher, [jeu, famille]. Rend null si aucun ne connaît ce Pokémon. */
+/** « -gestes » après le nom ajoute la sortie de la Ball et le cri. « sources » : les jeux 3DS où chercher, [jeu, famille]. Rend null si aucun ne connaît ce Pokémon. */
 async function animation(sources, nom) {
-  const demande = /^(\d{1,4})-(\d{1,2})-([01])-([01])$/.exec(nom);
+  const demande = /^(\d{1,4})-(\d{1,2})-([01])-([01])(-gestes)?$/.exec(nom);
   if (!demande) return null;
-  const [, espece, forme, femelle, brillant] = demande;
+  const [, espece, forme, femelle, brillant, gestes] = demande;
   const quoi = {
     espece: +espece,
     forme: +forme,
     femelle: femelle === "1",
     brillant: brillant === "1",
+    gestes: !!gestes,
   };
   for (const [jeu, famille] of sources) {
     const bloc = await demander("animer", [jeu.chemin, famille, quoi]);

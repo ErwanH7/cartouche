@@ -1,4 +1,4 @@
-// Un modèle et son animation d'attente, rangés en un seul bloc que la page donne à la carte graphique :
+// Un modèle et ses mouvements, rangés en un seul bloc que la page donne à la carte graphique :
 // taille de l'entête, entête en JSON, puis les tableaux de nombres. L'entête dit où commence chacun.
 const { inverse, mul } = require("./matrices.cjs");
 const { CACHES, IMAGES, squelette, triangles } = require("./pose.cjs");
@@ -20,16 +20,32 @@ function rangement() {
   return { ranger, morceaux };
 }
 
+const nombreImages = (pose) => Math.max(1, pose?.[IMAGES] ?? 1);
+
 /** Les matrices de tous les os à chaque image : collés au repos (« peau ») ou pris tels quels. */
-function mouvement(os, pose, rigide) {
-  const images = Math.max(1, pose?.[IMAGES] ?? 1);
+function mouvement(os, poses, rigide) {
+  const images = poses.flatMap((pose) => Array.from({ length: nombreImages(pose) }, (_, i) => [pose, i]));
   const repos = squelette(os).map(inverse);
-  const matrices = new Float32Array(images * os.length * NOMBRES_PAR_OS);
-  for (let image = 0; image < images; image++)
+  const matrices = new Float32Array(images.length * os.length * NOMBRES_PAR_OS);
+  images.forEach(([pose, image], rang) =>
     squelette(os, pose, image).forEach((monde, i) =>
-      matrices.set(rigide ? monde : mul(monde, repos[i]), (image * os.length + i) * NOMBRES_PAR_OS),
-    );
+      matrices.set(rigide ? monde : mul(monde, repos[i]), (rang * os.length + i) * NOMBRES_PAR_OS),
+    ),
+  );
   return matrices;
+}
+
+/** Où commence chaque mouvement, une fois tous mis bout à bout. */
+function placerSuites(mouvements) {
+  let debut = 0;
+  return Object.fromEntries(
+    Object.entries(mouvements).map(([nom, poses]) => {
+      const nombre = poses.reduce((total, pose) => total + nombreImages(pose), 0);
+      const suite = { debut, nombre };
+      debut += nombre;
+      return [nom, suite];
+    }),
+  );
 }
 
 /** Quatre os par sommet, et la part de chacun. Sans os, tout suit le premier de la liste. */
@@ -51,7 +67,9 @@ function attaches(s) {
   return { os, poids };
 }
 
-function vivant({ lu, pose, textures }) {
+function vivant({ lu, pose, gestes, textures }) {
+  const mouvements = { attente: [pose], ...gestes };
+  const poses = Object.values(mouvements).flat();
   const { ranger, morceaux } = rangement();
   const visibles = lu.parties.filter((partie) => !pose?.[CACHES]?.has(partie.nom));
   const parties = visibles.map(({ mat, rang, prio, sommets: s, subs }) => {
@@ -79,11 +97,11 @@ function vivant({ lu, pose, textures }) {
     if (texture) images[nom] = { l: texture.l, h: texture.h, px: ranger(texture.px) };
   }
   const entete = {
-    images: Math.max(1, pose?.[IMAGES] ?? 1),
+    suites: placerSuites(mouvements),
     nombreOs: lu.os.length,
-    peau: ranger(mouvement(lu.os, pose, false)),
+    peau: ranger(mouvement(lu.os, poses, false)),
     monde: visibles.some((p) => p.subs.some((sub) => sub.rigide))
-      ? ranger(mouvement(lu.os, pose, true))
+      ? ranger(mouvement(lu.os, poses, true))
       : null,
     parties,
     textures: images,

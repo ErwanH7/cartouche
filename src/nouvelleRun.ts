@@ -8,6 +8,7 @@ export function commencerRun({
   cle,
   options,
   prereglage,
+  nom,
   demander,
   avant,
 }: {
@@ -15,13 +16,14 @@ export function commencerRun({
   cle: string;
   options: Options;
   prereglage: string;
+  nom?: string;
   demander: (question: Question) => void;
   avant?: () => void;
 }) {
   const perdues = remplacees(etat.runs, cle, options);
   const faire = () => {
     avant?.();
-    agir("nouvelleRun", { cle, options, prereglage, remplace: perdues.map((run) => run.id) });
+    agir("nouvelleRun", { cle, options, prereglage, nom, remplace: perdues.map((run) => run.id) });
   };
   const question = { titre: t("Commencer une nouvelle run ?"), oui: t("Nouvelle run"), faire };
   if (perdues.length && etat.reglages.prevenir)

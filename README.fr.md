@@ -38,6 +38,8 @@ Fichiers acceptés : `.gba` pour la Game Boy Advance, `.nds` pour la DS, `.3ds`,
 - **L'image au choix.** Celle de la console, ou plus nette et lissée. Chaque jeu a son réglage, modifiable en pleine partie.
 - **Des runs bien rangées.** Chaque run a son dossier. Les sauvegardes ne se mélangent jamais.
 - **Une banque.** Vois les Pokémon de toutes tes parties, garde ceux que tu veux dans des boîtes à part, et envoie-les dans un jeu de la même génération ou plus récent. Une copie de la sauvegarde est faite avant chaque envoi.
+- **Des cadeaux.** Certaines mises à jour offrent un Pokémon, en hommage aux distributions d'autrefois.
+- **En ligne.** Échange des Pokémon de ta banque avec un ami, grâce à un code. Ni compte ni serveur : vos deux PC se parlent directement.
 - **Pour les vidéos.** Tentatives, chrono, morts, mode strict, et un affichage pour OBS.
 - **À ta façon.** Trois thèmes, français ou anglais, touches au choix. En bas de chaque menu, les touches utiles sont toujours affichées.
 
@@ -102,8 +104,9 @@ Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à 
 - [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) de Besteon et ses contributeurs, licence MIT : la fiche reprend son affichage, ses pages, ses couleurs et ses icônes, et il a montré où les jeux GBA rangent l'équipe et les combats en mémoire. Merci à eux. Sa licence est dans [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) de kcblack42 a aidé à trouver où les jeux rangent l'équipe, les combats et les badges en mémoire.
 - [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS, et à savoir où est le joueur.
-- [PKForge](https://github.com/sofianeelhor/PKForge) de sofianeelhor a inspiré le thème Pixel, la barre des touches et la banque.
+- [PKForge](https://github.com/sofianeelhor/PKForge) de sofianeelhor a inspiré le thème Pixel et la barre des touches.
 - [PKHeX](https://github.com/kwsch/PKHeX) de Kaphotics et ses contributeurs, licence GPL-3.0, lit les sauvegardes et y pose les Pokémon pour la banque.
+- [Trystero](https://github.com/dmotz/trystero) de Dan Motzenbecker, licence MIT, relie les deux joueurs en ligne.
 - Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) et [Jersey 10](https://fonts.google.com/specimen/Jersey+10), licence OFL.
 - Construit avec [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) et [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.

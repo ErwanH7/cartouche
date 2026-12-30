@@ -29,6 +29,9 @@ import { OptionsPage } from "./Options";
 import { PageTouches } from "./Touches";
 import { Partie } from "./Partie";
 import { PageBanque } from "./banque/PageBanque";
+import { PageEchange } from "./enligne/PageEchange";
+import { PageEnLigne } from "./enligne/PageEnLigne";
+import { useEnLigne } from "./enligne/suivi";
 
 export function App() {
   const [etat, setEtat] = useState<Etat | null>(null);
@@ -98,6 +101,8 @@ export function App() {
     !!question,
   ]);
 
+  useEnLigne(etat, vue, setVue, setMessage);
+
   definir(etat?.langue ?? "fr");
   document.documentElement.lang = etat?.langue ?? "fr";
   if (!etat) return <main className="attente">{message?.texte}</main>;
@@ -143,7 +148,7 @@ export function App() {
         onDrop={deposer}
         // Une image de la page n'est pas une ROM déposée.
         onDragStart={(e) => e.preventDefault()}
-        className={`vue-${vue}${survol ? " survol" : ""}`}
+        className={`vue-${vue}${vue === "echange" ? " vue-banque" : ""}${survol ? " survol" : ""}`}
         onClickCapture={(e) => {
           const b = (e.target as HTMLElement).closest("button");
           if (b && !b.disabled) son(b.dataset.retour !== undefined ? "retour" : "valide");
@@ -200,16 +205,17 @@ export function App() {
               jeu={jeu}
               demander={setQuestion}
               fermer={accueil}
-              lancer={(prereglage, options) => {
+              lancer={(prereglage, options, nom) => {
                 if (!options) {
                   accueil();
-                  return void agir("nouvelleRun", { cle: jeu.cle, normale: true });
+                  return void agir("nouvelleRun", { cle: jeu.cle, normale: true, nom });
                 }
                 commencerRun({
                   etat,
                   cle: jeu.cle,
                   options,
                   prereglage,
+                  nom,
                   demander: setQuestion,
                   avant: () => setVue("accueil"),
                 });
@@ -229,14 +235,9 @@ export function App() {
             <Statistiques etat={etat} jeu={jeu} fermer={() => aller("sauvegardes")} />
           )}
           {vue === "succes" && jeu && <PageSucces jeu={jeu} fermer={accueil} demander={setQuestion} />}
-          {vue === "banque" && (
-            <PageBanque
-              etat={etat}
-              fermer={accueil}
-              demander={setQuestion}
-              dire={(texte) => setMessage({ genre: "info", texte })}
-            />
-          )}
+          {vue === "banque" && <PageBanque etat={etat} fermer={accueil} demander={setQuestion} />}
+          {vue === "enligne" && <PageEnLigne etat={etat} fermer={accueil} demander={setQuestion} />}
+          {vue === "echange" && <PageEchange etat={etat} />}
           {vue === "options" && (
             <OptionsPage
               etat={etat}

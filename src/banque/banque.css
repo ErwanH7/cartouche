@@ -1,619 +1,190 @@
-/* Banque : lieux à gauche, grand damier penché au milieu, fiche du Pokémon à droite sur toute la hauteur.
-   L'idée vient de la banque de PKForge ; dessin et code sont ceux de Cartouche.
-   Tout suit la même pente : le damier, ses outils et le bord de la fiche restent parallèles. */
+/* Banque : la fiche à gauche, la boîte ouverte à droite, les parties en cartouches en bas.
+   Tout se mesure en « --u », pour garder les mêmes proportions dans chaque fenêtre. */
 .vue-banque {
-  --tan: 0.171;
-  --penche: skewX(-9.7deg);
-  --droit: skewX(9.7deg);
-  --bord-page: clamp(28px, 4vw, 72px);
-  --haut: calc(100vh - var(--barre));
-  --ecart: clamp(16px, 2.2vw, 42px);
-  --nav: clamp(184px, 12.5vw, 240px);
-  --outils: 62px;
-  --onglet: 58px;
-  /* Tout ce qui n'est pas une rangée du damier ou de l'équipe : titre, outils, marges. */
-  --case: round(down, min((var(--haut) - 236px) / 5.72, 7.2vw), 2px);
-  --pente: calc(var(--case) * var(--tan));
-  --plateau: calc(var(--case) * 6 + var(--pente) * 5);
+  --marge-b: clamp(20px, 2.6vw, 52px);
+  --rang-outils: 52px;
+  --u: min(1.02vw, (100vh - var(--barre) - var(--rang-outils) - 20px) / 53.5);
+  --etoile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z'/%3E%3C/svg%3E");
   position: relative;
-  overflow-x: clip;
+  overflow: clip;
 }
-.vue-banque .contenu {
+main.vue-banque .contenu {
   height: 100vh;
   min-height: 0;
   box-sizing: border-box;
-  padding: 26px var(--bord-page) var(--barre);
+  padding: 12px var(--marge-b) var(--barre);
 }
 .vue-banque header {
   position: absolute;
-  top: 24px;
-  right: var(--bord-page);
+  top: 12px;
+  right: var(--marge-b);
   z-index: 3;
 }
 .vue-banque .marque {
   display: none;
 }
+.vue-banque .page {
+  padding: 0;
+}
 .banque {
   max-width: none;
-  padding: 0;
+  height: 100%;
   display: grid;
-  grid-template-columns: var(--nav) var(--plateau);
-  gap: 0 var(--ecart);
-  align-items: start;
+  grid-template: var(--rang-outils) calc(var(--u) * 43) minmax(0, 1fr) / minmax(0, calc(var(--u) * 38)) calc(
+      var(--u) * 60
+    );
+  gap: 8px calc(var(--u) * 1.4);
+  justify-content: center;
+  font-size: max(12px, calc(var(--u) * 0.95));
+  user-select: none;
 }
-.banque nav {
-  display: grid;
-  gap: 18px;
-}
-.banque nav h1 {
-  height: var(--onglet);
-  margin: 0;
-  display: flex;
-  align-items: center;
+.banque > [role="status"] {
+  grid-column: 1 / -1;
 }
 
-/* Les lieux */
-.lieux-b {
-  list-style: none;
-  margin: 0;
-  padding: 6px 12px;
-  display: grid;
-  gap: 8px;
-  max-height: calc(var(--haut) - 220px);
-  overflow: hidden auto;
-}
-.banque .lieux-b button {
-  width: 100%;
-  height: 72px;
-  padding: 0 14px 0 8px;
-  display: grid;
-  grid-template: 1fr 1fr / 52px minmax(0, 1fr);
-  column-gap: 8px;
-  text-align: left;
-  transform: var(--penche);
-}
-.lieux-b button > * {
-  transform: var(--droit);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lieux-b i {
-  grid-row: 1 / 3;
-  place-self: center;
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-}
-.lieux-b i img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.lieux-b strong {
-  align-self: end;
-  font-size: 18px;
-  line-height: 1.25;
-}
-.lieux-b span {
-  align-self: start;
-  font-size: 14px;
-  line-height: 1.35;
-  opacity: 0.8;
-}
-
-/* Au-dessus du damier */
-.titre-b {
+/* Les outils, en haut */
+.banque .outils-b {
+  grid-column: 1 / -1;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: var(--onglet);
-  width: var(--plateau);
-  padding-left: calc(var(--pente) * 5);
-  box-sizing: border-box;
-}
-.titre-b .onglet {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 100%;
-  flex: none;
-  white-space: nowrap;
-  margin-right: auto;
-  padding: 0 54px 0 22px;
-  color: var(--texte-onglet);
-  background: var(--fond-onglet);
-  clip-path: polygon(10px 0, calc(100% - 36px) 0, 100% 100%, 0 100%);
-}
-.titre-b .onglet b {
-  font-size: 46px;
-  line-height: 1;
-}
-.titre-b .onglet strong {
-  max-width: 170px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 20px;
-}
-.banque .titre-b .nom.petit {
-  width: 132px;
-  font-size: 20px;
-  color: inherit;
-}
-.titre-b .onglet span {
-  font-size: 19px;
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-.banque .titre-b .fleche-b {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.titre-b .fleche-b .icone {
-  width: 20px;
-  height: 20px;
-}
-.languettes-b {
-  display: flex;
-  min-width: 0;
   align-items: center;
   gap: 2px;
 }
-.banque .languettes-b button {
-  all: unset;
-  box-sizing: border-box;
-  flex: 0 1 8px;
-  width: 8px;
-  min-width: 2px;
-  height: 16px;
-  transform: skewX(-12deg);
-  cursor: pointer;
-  background: var(--trait);
-  opacity: 0.6;
+.banque .outils-b h1 {
+  width: auto;
+  margin: 0 20px 0 12px;
+  padding: 0;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--titre-b, var(--texte));
+  background: none;
+  clip-path: none;
 }
-.banque .languettes-b .pleine {
-  opacity: 1;
-  background: color-mix(in srgb, var(--accent) 55%, var(--trait));
-}
-.banque .languettes-b [aria-current="true"] {
-  opacity: 1;
-  background: var(--accent);
-  height: 30px;
-  flex-shrink: 0;
-}
-
-/* Le damier est une plaque : une tranche dessous et une ombre. */
-.damier {
-  position: relative;
-  width: var(--plateau);
-}
-.damier::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(var(--pente) * 2.5);
-  transform: var(--penche);
-  background: var(--sombre-b);
-  box-shadow:
-    0 10px 0 var(--tranche),
-    0 34px 50px rgb(0 0 0 / var(--ombre));
-}
-.damier .rangee {
-  display: flex;
-  width: calc(var(--case) * 6);
-}
-/* Chaque rangée avance un peu moins que celle du dessus : le bord reste droit et penché. */
-.damier .rangee:nth-child(1) {
-  margin-left: calc(var(--pente) * 4.5);
-}
-.damier .rangee:nth-child(2) {
-  margin-left: calc(var(--pente) * 3.5);
-}
-.damier .rangee:nth-child(3) {
-  margin-left: calc(var(--pente) * 2.5);
-}
-.damier .rangee:nth-child(4) {
-  margin-left: calc(var(--pente) * 1.5);
-}
-.damier .rangee:nth-child(5) {
-  margin-left: calc(var(--pente) * 0.5);
-}
-.banque .place.place {
-  all: unset;
-  position: relative;
-  box-sizing: border-box;
-  width: var(--case);
-  height: var(--case);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  font-size: 12px;
-  text-align: center;
-}
-.banque .place.place:focus,
-.banque .place.place[aria-current="true"] {
-  z-index: 1;
-}
-html[data-entree="manette"] .banque .place,
-html[data-entree="clavier"] .banque .place {
-  cursor: none;
-}
-.place::before,
-.place::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: var(--penche);
-}
-.place::before {
-  --sol: var(--clair-b);
-  background: var(--marque-vide) center / 20% no-repeat var(--sol);
-}
-.damier .rangee:nth-child(odd) .place:nth-child(even)::before,
-.damier .rangee:nth-child(even) .place:nth-child(odd)::before,
-.equipe-b .place:nth-child(even)::before {
-  --sol: var(--sombre-b);
-}
-/* Une place prise s'éclaire de la couleur du Pokémon. */
-.place.prise::before {
-  background:
-    radial-gradient(ellipse 62% 24% at 50% 82%, rgb(0 0 0 / 0.34), transparent 72%),
-    radial-gradient(
-      circle at 50% 46%,
-      color-mix(in srgb, var(--t) var(--lueur), var(--sol)),
-      color-mix(in srgb, var(--t) calc(var(--lueur) * 0.3), var(--sol)) 78%
-    );
-}
-.place > * {
-  position: relative;
-}
-.place img {
-  width: 88%;
-  height: 88%;
-  object-fit: contain;
-}
-.oeuf {
-  width: 54%;
-  fill: #f6edd6;
-  stroke: #b9a77c;
-}
-
-/* Le curseur : les quatre coins d'un cadre. */
-.place::after {
-  display: none;
-  inset: 0;
-  --coin: 27%;
-  --gras: 5px;
-  background:
-    linear-gradient(var(--vise) 0 0) 0 0 / var(--coin) var(--gras),
-    linear-gradient(var(--vise) 0 0) 0 0 / var(--gras) var(--coin),
-    linear-gradient(var(--vise) 0 0) 100% 0 / var(--coin) var(--gras),
-    linear-gradient(var(--vise) 0 0) 100% 0 / var(--gras) var(--coin),
-    linear-gradient(var(--vise) 0 0) 0 100% / var(--coin) var(--gras),
-    linear-gradient(var(--vise) 0 0) 0 100% / var(--gras) var(--coin),
-    linear-gradient(var(--vise) 0 0) 100% 100% / var(--coin) var(--gras),
-    linear-gradient(var(--vise) 0 0) 100% 100% / var(--gras) var(--coin);
-  background-repeat: no-repeat;
-}
-.place[aria-current="true"]::after {
-  display: block;
-  opacity: 0.5;
-}
-.place:focus::after,
-.place[aria-current="true"]:has(.porte)::after {
-  display: block;
-  opacity: 1;
-  inset: -5px;
-  animation: b-vise 1.1s ease-in-out infinite alternate;
-}
-.place > :is(img, svg) {
-  transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.5, 1);
-}
-.place:focus > :is(img, svg) {
-  transform: translateY(-4%) scale(1.14);
-}
-.place.tenue > :is(img, svg) {
-  opacity: 0.25;
-  transform: none;
-}
-/* Le Pokémon tenu flotte au-dessus de la place visée. */
-.place .porte {
-  position: absolute;
-  inset: -16% 0 16%;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  filter: drop-shadow(0 16px 5px rgb(0 0 0 / 0.45));
-  animation: b-porte 0.7s ease-in-out infinite alternate;
-}
-.place:has(.porte):not(.tenue) > :is(img, svg) {
-  opacity: 0.35;
-}
-.place .shiny,
-.place .garde {
-  position: absolute;
-}
-.place .shiny {
-  top: 7%;
-  right: 5%;
-}
-.place .garde {
-  bottom: 9%;
-  right: 14%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--fond);
-}
-.banque .shiny {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  min-width: 17px;
-  min-height: 17px;
-  background: #ffcf3f;
-  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
-}
-
-/* Sous le damier : l'équipe d'une partie, ou les boîtes voisines dans la banque. */
-.equipe-b,
-.voisines-b {
-  height: calc(var(--case) * 0.66);
-  margin-top: 24px;
-  display: flex;
-}
-.equipe-b .place.place {
-  width: calc(var(--case) * 0.66);
-  height: calc(var(--case) * 0.66);
-}
-.voisines-b {
-  gap: 8px;
-  padding-left: 6px;
-}
-.banque .voisines-b button {
+.banque .outil-b.outil-b {
   all: unset;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 100%;
-  padding: 0 12px 0 10px;
+  height: 40px;
+  padding: 0 13px;
   cursor: pointer;
-  background: var(--sombre-b);
-  transform: var(--penche);
-  opacity: 0.6;
-}
-.voisines-b b {
-  transform: var(--droit);
-  font-size: 17px;
-}
-.banque .voisines-b button:hover,
-.banque .voisines-b [aria-current="true"] {
-  opacity: 1;
-}
-.banque .voisines-b [aria-current="true"] {
-  background: var(--clair-b);
-  box-shadow: inset 0 -4px 0 var(--accent);
-}
-.voisines-b .mini {
-  --petit: clamp(5px, calc(var(--case) * 0.07), 9px);
-  transform: none;
-}
-.mini {
-  --petit: 13px;
-  display: grid;
-  grid-template-columns: repeat(6, var(--petit));
-  gap: 2px;
-  transform: var(--penche);
-}
-.mini i {
-  height: var(--petit);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-}
-.mini .pris {
-  background: color-mix(in srgb, var(--t) 80%, #fff);
-}
-
-/* Les outils : une seule bande, de la largeur du damier. */
-.outils-b {
-  display: flex;
-  height: var(--outils);
-  width: calc(var(--case) * 6);
-  margin: 14px 0 0 -4px;
-  transform: var(--penche);
-  background: var(--fond-outils);
-}
-.banque .outil-b {
-  all: unset;
-  box-sizing: border-box;
-  flex: 1 1 0;
-  min-width: 0;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 3px;
-  cursor: pointer;
-  font-size: 14px;
+  font-family: var(--titre, inherit);
+  font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
   color: var(--texte);
 }
-.banque .outil-b + .outil-b {
-  border-left: 2px solid var(--fond);
-}
-.outil-b > * {
-  transform: var(--droit);
-}
-.outil-b span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .outil-b .icone {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   color: var(--accent);
 }
-.banque .outil-b:disabled {
-  opacity: 0.35;
+.banque .outil-b.outil-b:disabled {
+  opacity: 0.38;
   cursor: default;
 }
-.banque .outil-b:is(:hover, :focus):not(:disabled) {
-  color: var(--texte-onglet);
-  background: var(--fond-onglet);
+.banque .outil-b.outil-b:is(:hover, :focus):not(:disabled) {
+  color: var(--sur-accent);
+  background: var(--accent);
 }
-.banque .outil-b:is(:hover, :focus):not(:disabled) .icone {
+.banque .outil-b.outil-b:is(:hover, :focus):not(:disabled) .icone {
   color: inherit;
 }
-.banque .outil-b:focus {
-  outline: 3px solid var(--vise);
-  outline-offset: 2px;
-  z-index: 1;
-}
 
-/* La fiche : du haut de la page jusqu'à la barre des touches, derrière un trait oblique parallèle au
-   damier. */
-.banque aside {
-  --biais: calc(var(--haut) * var(--tan));
-  position: absolute;
-  top: 0;
-  bottom: var(--barre);
-  right: 0;
-  /* Bord droit du damier, reporté le long de la pente jusqu'en bas de la page. */
-  left: calc(
-    var(--bord-page) + var(--nav) + var(--ecart) * 2 + var(--plateau) - (var(--haut) - 26px - var(--onglet)) *
-      var(--tan)
-  );
+/* La fiche */
+.fiche-b {
+  position: relative;
   isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
   display: grid;
-  grid-template-rows: 47% minmax(0, 1fr);
-  color: var(--texte-portrait);
+  grid-template-rows: minmax(0, 1fr) auto auto 15.2em auto;
+  background: var(--papier);
+  border-radius: 0 0 calc(var(--u) * 2) 0;
 }
-.banque aside::before,
-.banque aside::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  clip-path: polygon(var(--biais) 0, 100% 0, 100% 100%, 0 100%);
-  background: var(--trait-portrait);
-}
-.banque aside::after {
-  z-index: -1;
-  left: 8px;
-  background:
-    linear-gradient(transparent 47%, var(--panneau) 47%), var(--trame),
-    linear-gradient(
-      99.7deg,
-      transparent 0 46%,
-      rgb(255 255 255 / 0.09) 46% 58%,
-      transparent 58% 64%,
-      rgb(255 255 255 / 0.06) 64% 86%,
-      transparent 86%
-    ),
-    linear-gradient(
-      color-mix(in srgb, var(--t) var(--part-type), var(--fond-portrait)),
-      color-mix(in srgb, var(--t) calc(var(--part-type) * 0.55), var(--fond-portrait)) 47%
-    );
-  transition: --t 0.2s;
+.fiche-b.t-vide {
+  display: grid;
+  grid-template: none;
+  place-content: center;
+  justify-items: center;
+  gap: 1em;
+  color: var(--doux);
 }
 .t-vide {
   --t: var(--trait);
 }
+.fiche-b.t-vide .oeuf {
+  width: calc(var(--u) * 10);
+}
 .portrait {
+  --clair-t: color-mix(in srgb, var(--t) 64%, #fff);
   position: relative;
   isolation: isolate;
   min-height: 0;
-  padding: 20px 0 10px calc(var(--biais) * 0.86 + 26px);
-  display: grid;
-  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1fr);
-  align-items: end;
+  color: #120b26;
 }
-.portrait.vide-b {
-  display: grid;
-  grid-template-columns: 1fr;
-  place-items: center;
-  padding-right: var(--bord-page);
-}
-.vide-b p {
-  font-size: 22px;
-  color: inherit;
-  text-align: center;
-  text-wrap: balance;
-}
-.portrait > .oeuf {
-  width: 150px;
-  place-self: center;
-}
-/* Le type en très grand, fondu dans le décor. */
-.trace-type {
+.portrait::before,
+.portrait::after {
+  content: "";
   position: absolute;
   z-index: -1;
-  right: -4%;
-  bottom: -2%;
-  height: 104%;
-  fill: #fff;
-  opacity: 0.09;
+  inset: 0;
+  background: var(--clair-t);
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);
+  transition: background 0.3s;
 }
-.identite {
-  position: relative;
+/* L'étoile de Cartouche, derrière le Pokémon. */
+.portrait::after {
+  inset: -6% 14% 0;
+  background: #fff;
+  opacity: 0.36;
+  clip-path: none;
+  mask: var(--etoile) center / contain no-repeat;
+}
+.fiche-b.unique .portrait::before {
+  background: var(--reflets) 0 0 / 300% 100%;
+  animation: reflets 9s linear infinite;
+}
+.portrait p {
+  position: absolute;
   z-index: 1;
-  display: grid;
-  gap: 7px;
-  justify-items: start;
-  min-width: 0;
-  padding-bottom: 14px;
-}
-.identite p {
+  left: 4%;
+  top: 3%;
   margin: 0;
-  font-size: 17px;
-  line-height: 1.2;
+  display: grid;
+  max-width: 44%;
   color: inherit;
+  font-weight: 700;
+  line-height: 1.3;
 }
-.portrait h2 {
-  margin: 4px 0 0;
-  /* Un nom long rétrécit au lieu de passer à la ligne. */
-  font-size: clamp(16px, min(2.3vw, var(--place-nom, 18.5vw) / var(--lettres)), 44px);
-  line-height: 1;
-  color: inherit;
-  white-space: nowrap;
+.portrait > strong {
+  position: absolute;
+  z-index: 1;
+  right: 4%;
+  top: 2%;
+  font-size: calc(var(--u) * 2.5);
+  line-height: 1.1;
 }
-.portrait h2 .shiny {
-  margin-left: 0.25em;
+.portrait > strong small {
+  font-size: 0.6em;
 }
-.identite > strong {
-  font-size: clamp(44px, 4.6vw, 88px);
-  line-height: 0.95;
-}
-.identite small {
-  font-size: 0.4em;
-}
-.identite > strong i {
-  font-size: 0.55em;
+.portrait > strong i {
   font-style: normal;
 }
-.identite .male {
-  color: #a5d8ff;
-}
-.identite .femelle {
-  color: #ffb9d5;
-}
 .portrait .vivant {
-  height: calc(100% - 66px);
-  min-height: 0;
-  margin-right: calc(var(--bord-page) * 0.5);
-  align-self: end;
-  position: relative;
-  animation: b-arrive 0.28s cubic-bezier(0.2, 1.1, 0.4, 1);
+  position: absolute;
+  inset: 5% 17% 3%;
+  animation: b-arrive 0.38s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .portrait .modele {
   position: absolute;
   inset: 0;
+}
+.portrait .modele img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
 }
 .vivant canvas {
   position: absolute;
@@ -634,302 +205,946 @@ html[data-entree="clavier"] .banque .place {
 .vivant.pret img {
   visibility: hidden;
 }
-.portrait .vivant::before {
-  content: "";
+.banque .cri-b.cri-b {
+  all: unset;
   position: absolute;
-  inset: auto 8% 0;
-  height: 15%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.38), transparent);
+  z-index: 1;
+  right: 4%;
+  top: calc(var(--u) * 4);
+  padding: 0.5em;
+  cursor: pointer;
+  color: #120b26;
 }
-.portrait .modele img {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom;
+.cri-b .icone {
+  width: calc(var(--u) * 1.9);
+  height: calc(var(--u) * 1.9);
+}
+.cri-b:hover .icone {
+  transform: scale(1.18);
+}
+.identite {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3em 1em;
+  min-width: 0;
+  padding: 0 5% calc(var(--u) * 0.6);
+}
+.fiche-b h2 {
+  margin: 0;
+  /* Un nom long rétrécit au lieu de passer à la ligne. */
+  font-size: min(calc(var(--u) * 3), calc(var(--u) * 48 / var(--lettres)));
+  line-height: 1.05;
+  color: var(--texte);
+  white-space: nowrap;
+}
+.fiche-b h2 .shiny {
+  margin-left: 0.25em;
 }
 .types-b {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0.4em;
 }
 .types-b span {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 14px 3px 7px;
-  font-size: 16px;
-  font-weight: 700;
+  gap: 0.35em;
+  padding: 0.25em 0.8em 0.25em 0.4em;
+  font-size: 1em;
+  font-weight: 750;
+}
+.types-b [class^="t-"] {
   color: #fff;
-  --plaque: color-mix(in srgb, var(--t) 45%, #000);
-}
-/* Le fond penche, le texte reste droit. */
-.types-b span {
-  position: relative;
-  isolation: isolate;
-}
-.types-b span::before,
-.onglets-b button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: var(--penche);
-  background: var(--plaque);
-}
-/* Une bulle avec sa pointe vers le Pokémon. */
-.banque .cri-b {
-  position: absolute;
-  top: 88px;
-  right: var(--bord-page);
-  z-index: 2;
-  width: 62px;
-  height: 48px;
-  margin: 0;
-  padding: 0 0 10px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  color: #24202a;
-  background: #fff;
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 36% 78%, 16% 100%, 18% 78%, 0 78%);
-}
-.banque .cri-b:is(:hover, :focus) {
-  outline: 0;
-  background: var(--vise-cri);
-}
-.cri-b:active .icone {
-  transform: scale(1.25);
-}
-.cri-b .icone {
-  width: 27px;
-  height: 27px;
-}
-
-/* Le bas de la fiche */
-.fiche-b {
-  min-height: 0;
-  padding: 0 var(--bord-page) 14px calc(var(--biais) * 0.5 + 30px);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  color: var(--texte);
+  background: var(--t);
 }
 .onglets-b {
   display: flex;
-  margin: 0 calc(var(--bord-page) * -1) 0 -12px;
+  padding: 0 5%;
+  gap: 0.3em;
 }
 .banque .onglets-b button {
   all: unset;
-  position: relative;
-  isolation: isolate;
   flex: 1;
-  padding: 13px 4px 12px;
+  padding: 0.4em 0;
   text-align: center;
   cursor: pointer;
   font-family: var(--titre, inherit);
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 1.05em;
+  font-weight: 750;
   color: var(--doux);
-  --plaque: var(--fond-outils);
+  border-bottom: 3px solid var(--trait);
 }
 .banque .onglets-b button:hover {
   color: var(--texte);
 }
 .banque .onglets-b [aria-current="true"] {
-  color: var(--texte-onglet);
-  --plaque: var(--fond-onglet);
+  color: var(--texte);
+  border-color: var(--accent);
 }
 .contenu-b {
   min-height: 0;
   overflow: hidden auto;
-  padding: 18px 0 0;
+  scrollbar-width: thin;
+  padding: calc(var(--u) * 0.8) 5%;
 }
-.infos-b {
-  margin: 0;
+.resume-b {
+  margin: 0 0 calc(var(--u) * 0.7);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 18px;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 1em;
 }
-.infos-b div {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+.resume-b div {
   min-width: 0;
-  padding: 7px 14px;
-  background: var(--bande);
 }
-.infos-b .large {
-  grid-column: 1 / -1;
-}
+.resume-b dt,
 .infos-b dt {
-  flex: none;
-  font-size: 14px;
+  font-size: 0.88em;
   color: var(--doux);
 }
+.resume-b dd,
 .infos-b dd {
-  margin: 0 0 0 auto;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.duo-b {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(var(--u) * 1.4);
+}
+.barres-b,
+.attaques-b {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.barres-b {
+  display: grid;
+  align-content: space-between;
+}
+.barres-b li {
+  display: grid;
+  grid-template-columns: 5.2em 1fr 2.2em;
+  gap: 0.5em;
+  align-items: center;
+  line-height: 1.45;
+}
+.barres-b span {
+  white-space: nowrap;
+}
+.barres-b b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.jauge {
+  display: block;
+  height: 0.5em;
+  background: var(--creux);
+}
+.jauge::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--plein) * 100%);
+  background: color-mix(in srgb, var(--t) 72%, #fff);
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fiche-b .monte :is(span, th, b) {
+  color: var(--monte);
+}
+.fiche-b .baisse :is(span, th, b) {
+  color: var(--baisse);
+}
+.attaques-b {
+  display: grid;
+  gap: 0.35em;
+}
+.attaques-b li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.32em 0.7em;
+  font-weight: 700;
+  background: var(--creux);
+  border-left: 0.4em solid var(--t);
+}
+.attaques-b span {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 17px;
-  font-weight: 700;
 }
-.dex-b {
-  margin: 14px 0 0;
-  padding: 0 0 0 16px;
-  border-left: 5px solid var(--t);
-  font-size: 17px;
-  line-height: 1.4;
-}
-.dex-b p {
-  margin: 0;
-  max-width: 68ch;
-  color: inherit;
-}
-.dex-b cite {
-  font-style: normal;
-  font-size: 14px;
+.attaques-b small {
+  font-size: 0.9em;
   color: var(--doux);
-}
-.duo-b {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  align-items: center;
-  gap: 18px;
-}
-.radar {
-  width: 100%;
-  overflow: visible;
-  max-height: 34vh;
-}
-.radar .toile {
-  fill: var(--bande);
-  stroke: var(--trait);
-}
-.radar .forme {
-  fill: color-mix(in srgb, var(--t) 70%, transparent);
-  stroke: color-mix(in srgb, var(--t) 55%, #fff);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-.radar text {
-  text-anchor: middle;
-  font-size: 12px;
-  fill: var(--doux);
-}
-.radar .valeur {
-  font-size: 17px;
-  font-weight: 800;
-  fill: var(--texte);
-}
-.radar .monte tspan {
-  fill: var(--monte);
-}
-.radar .baisse tspan {
-  fill: var(--baisse);
+  font-variant-numeric: tabular-nums;
 }
 .stats-b {
   width: 100%;
   margin: 0;
-  font-size: 17px;
+  font-size: 1em;
   font-variant-numeric: tabular-nums;
 }
 .stats-b :is(th, td) {
-  padding: 6px 8px 6px 0;
+  padding: 0.18em 0.6em 0.18em 0;
   border: 0;
   text-align: right;
   background: none;
 }
-.stats-b :is(th, td):first-child {
+.stats-b tr > :first-child {
   width: auto;
   text-align: left;
 }
 .stats-b thead th {
   color: var(--doux);
-  font-size: 14px;
 }
 .stats-b thead [colspan] {
   text-align: left;
 }
-.stats-b .jauge {
+.stats-b td:has(.jauge) {
   width: 34%;
 }
-.stats-b .jauge i {
-  display: block;
-  height: 10px;
-  min-width: 4px;
-  background: color-mix(in srgb, var(--t) 75%, #fff);
-  transform: var(--penche);
-}
-.stats-b .monte :is(th, b) {
-  color: var(--monte);
-}
-.stats-b .baisse :is(th, b) {
-  color: var(--baisse);
-}
-.attaques-b {
-  list-style: none;
+.infos-b {
   margin: 0;
-  padding: 0;
   display: grid;
-  gap: 9px;
-  font-size: 21px;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35em 1.4em;
 }
-.attaques-b li {
+.infos-b div {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 13px 18px;
+  align-items: baseline;
+  gap: 0.8em;
+  min-width: 0;
+}
+.infos-b dt {
+  flex: none;
+}
+.infos-b .large {
+  grid-column: 1 / -1;
+}
+.dex-b {
+  margin: 0.8em 0 0;
+  padding: 0 0 0 0.9em;
+  border-left: 4px solid var(--t);
+  line-height: 1.35;
+}
+.dex-b cite {
+  display: block;
+  font-style: normal;
+  font-size: 0.9em;
+  color: var(--doux);
+}
+.banque .ici-b {
+  max-width: none;
+  margin: 0;
+  padding: 0.55em 5%;
   color: #fff;
-  font-weight: 700;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--t) 88%, #000),
-    color-mix(in srgb, var(--t) 42%, #14101c)
-  );
-}
-.attaques-b .ic-type {
-  width: 30px;
-  height: 30px;
-}
-.attaques-b span {
-  flex: 1;
-}
-.attaques-b small {
-  font-size: 0.8em;
-  font-variant-numeric: tabular-nums;
+  font-size: 1.05em;
+  font-weight: 750;
+  background: color-mix(in srgb, var(--jeu, var(--coque-banque)) 84%, #000);
 }
 
-@keyframes b-vise {
+/* La boîte ouverte. Sa couleur est celle du décor, ou celle du jeu. */
+.rangement {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: calc(var(--u) * 4.6) minmax(0, 1fr);
+}
+.titre-b {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr) calc(var(--u) * 5);
+  color: #fff;
+  background: var(--coque-b);
+  transition: background 0.4s;
+}
+.titre-b > div {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 0.35);
+}
+.titre-b strong,
+.banque .titre-b .nom.nom {
+  width: 60%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+  font-family: var(--titre, inherit);
+  font-size: calc(var(--u) * 1.75);
+  font-weight: 800;
+  line-height: 1.1;
+  color: inherit;
+  background: none;
+}
+.banque .titre-b .nom.nom:is(:hover, :focus) {
+  background: rgb(0 0 0 / 0.22);
+}
+.banque .fleche-b.fleche-b {
+  all: unset;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.banque .fleche-b.fleche-b:hover {
+  background: rgb(0 0 0 / 0.24);
+}
+.fleche-b .icone {
+  width: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 2.4);
+}
+.languettes-b {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.languettes-b span {
+  flex: none;
+  margin-right: 0.8em;
+  font-size: max(12px, calc(var(--u) * 0.85));
+  line-height: 1;
+}
+.banque .languettes-b button {
+  all: unset;
+  flex: 0 1 auto;
+  width: 13px;
+  min-width: 4px;
+  height: 11px;
+  cursor: pointer;
+  opacity: 0.45;
+  background: radial-gradient(circle closest-side, transparent 38%, #fff 44% 74%, transparent 82%);
+}
+.banque .languettes-b .pleine {
+  background: radial-gradient(circle closest-side, #fff 68%, transparent 78%);
+}
+.banque .languettes-b [aria-current="true"] {
+  opacity: 1;
+  scale: 1.35;
+}
+.piste-b {
+  position: relative;
+  overflow: hidden;
+  border: calc(var(--u) * 0.45) solid var(--coque-b);
+  border-top: 0;
+  border-radius: 0 0 calc(var(--u) * 2) 0;
+  transition: border-color 0.4s;
+}
+.page-b {
+  position: absolute;
+  inset: 0;
+}
+.fond-b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+/* Ceux de la 3DS sont plus hauts que la boîte : le bas compte plus que le ciel. */
+.fond-b:is([src*="/x/"], [src*="/y/"], [src*="-omega/"], [src*="-alpha/"], [src*="soleil/"], [src*="lune/"]) {
+  object-position: 50% 62%;
+  image-rendering: auto;
+}
+.page-b > .fond-b {
+  position: absolute;
+}
+.vient-droite {
+  animation: b-vient-droite 0.42s cubic-bezier(0.3, 0, 0.15, 1);
+}
+.vient-gauche {
+  animation: b-vient-gauche 0.42s cubic-bezier(0.3, 0, 0.15, 1);
+}
+.sort-gauche {
+  animation: b-sort-gauche 0.42s cubic-bezier(0.3, 0, 0.15, 1) forwards;
+}
+.sort-droite {
+  animation: b-sort-droite 0.42s cubic-bezier(0.3, 0, 0.15, 1) forwards;
+}
+.places {
+  position: absolute;
+  inset: calc(var(--u) * 1.5) calc(var(--u) * 1.4) calc(var(--u) * 0.4);
+  display: grid;
+  grid-template: repeat(5, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+}
+.banque .place.place {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  color: #120b26;
+  text-align: center;
+  cursor: default;
+}
+.banque .place.prise {
+  cursor: grab;
+}
+html[data-entree="manette"] .banque .place,
+html[data-entree="clavier"] .banque .place {
+  cursor: none;
+}
+/* L'ombre au sol */
+.place.prise::before {
+  content: "";
+  position: absolute;
+  inset: auto 22% 5%;
+  height: 13%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.24);
+}
+/* Un cadeau de Cartouche se repère dans la boîte. */
+.place.unique::before {
+  inset: auto 8% 1%;
+  height: 26%;
+  opacity: 0.85;
+  background: var(--reflets) 0 0 / 300% 100%;
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  animation: reflets 6s linear infinite;
+}
+.place > :is(img, svg, span:not([class])) {
+  position: absolute;
+  left: 4%;
+  top: 0;
+  width: 92%;
+  height: 93%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.oeuf {
+  fill: #f6edd6;
+  stroke: #b9a77c;
+}
+.place > .oeuf {
+  top: 16%;
+  height: 74%;
+}
+.place:is(:hover, [aria-current="true"]) > :is(img, svg) {
+  translate: 0 -7%;
+}
+/* Le curseur : un triangle qui hoche au-dessus de la place choisie. */
+.place[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -9%;
+  width: calc(var(--u) * 1.7);
+  height: calc(var(--u) * 1.1);
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: b-hoche 0.7s ease-in-out infinite alternate;
+}
+.place:focus::after {
+  background: linear-gradient(#fff 0 0) 50% 0 / 58% 52% no-repeat var(--vise);
+}
+.place:has(.porte)::after {
+  display: none;
+}
+.place.visee {
+  background: rgb(255 255 255 / 0.34);
+}
+.place.tenue > :is(img, svg) {
+  opacity: 0.22;
+}
+/* Envoyé dans un jeu : il reste son ombre, et le nom du jeu. */
+.partie-ailleurs > :is(img, svg) {
+  filter: brightness(0);
+  opacity: 0.38;
+}
+.place > .ailleurs {
+  position: absolute;
+  inset: auto 2% 3%;
+  overflow: hidden;
+  padding: 0.28em 0.2em;
+  color: #fff;
+  font-size: max(11px, calc(var(--u) * 0.82));
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--jeu) 84%, #000);
+}
+.place .shiny,
+.place .garde {
+  position: absolute;
+}
+.place .shiny {
+  left: 8%;
+  top: 6%;
+}
+.place .garde {
+  right: 12%;
+  bottom: 8%;
+  width: calc(var(--u) * 0.8);
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--coque-banque);
+}
+.banque .shiny,
+.cadeau .shiny,
+.scene-e .shiny {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  min-width: 17px;
+  min-height: 17px;
+  background: #ffcf3f;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+}
+.banque .place .shiny {
+  background: #fff36b;
+  outline: 0;
+  width: calc(var(--u) * 1.3);
+  height: calc(var(--u) * 1.3);
+  filter: drop-shadow(0 0 1px #000);
+}
+/* Le Pokémon tenu : au clavier il flotte au-dessus de la place, à la souris il suit la main. */
+.porte {
+  position: absolute;
+  z-index: 4;
+  inset: -34% 0 34%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(var(--u) * 1.1) 4px rgb(0 0 0 / 0.4));
+  animation: b-porte 0.7s ease-in-out infinite alternate;
+}
+.porte img,
+.main-b img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.main-b {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 8.4);
+  pointer-events: none;
+  filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 0.4) rgb(0 0 0 / 0.5));
+}
+html:has(.main-b) * {
+  cursor: grabbing !important;
+}
+
+/* L'étagère : une cartouche par partie. */
+.etagere {
+  grid-column: 1 / -1;
+  position: relative;
+  min-height: 0;
+  margin: 0 calc(var(--marge-b) * -1);
+  width: 100vw;
+  justify-self: center;
+}
+.cartouches-b {
+  position: absolute;
+  inset: calc(var(--u) * -3) 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: safe center;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 3) var(--marge-b) calc(var(--u) * 2.1);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.banque .cartouche-b.cartouche-b {
+  all: unset;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--u) * 7.7);
+  height: calc(var(--u) * 8.2);
+  cursor: pointer;
+  pointer-events: auto;
+  color: #fff;
+  transition:
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s,
+    filter 0.3s;
+}
+.banque .cartouche-b.gba {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 7.4);
+}
+.cartouche-b > svg:not(.icone) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 calc(var(--u) * 0.2) calc(var(--u) * 0.25) rgb(0 0 0 / 0.45));
+}
+.matieres {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.cartouche-b .coque {
+  fill: var(--jeu);
+}
+.cartouche-b .arete {
+  fill: none;
+  stroke: color-mix(in srgb, var(--jeu) 45%, #000);
+  stroke-width: 1;
+}
+.cartouche-b .circuit {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.16);
+  stroke-width: 1.4;
+}
+.cartouche-b .ombre,
+.cartouche-b .lumiere {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.38);
+  stroke-width: 1;
+}
+.cartouche-b .lumiere {
+  stroke: rgb(255 255 255 / 0.32);
+}
+.cartouche-b .bandeau {
+  fill: rgb(0 0 0 / 0.2);
+  stroke: rgb(0 0 0 / 0.3);
+  stroke-width: 0.6;
+  filter: drop-shadow(0 0.8px 0 rgb(255 255 255 / 0.3));
+}
+.cartouche-b svg text {
+  fill: color-mix(in srgb, var(--jeu) 62%, #fff);
+  font-size: 8.4px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  text-anchor: middle;
+}
+.cartouche-b .creux {
+  fill: rgb(0 0 0 / 0.42);
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 0.8;
+}
+/* L'étiquette : le logo en haut, le Pokémon de la jaquette dessous, jamais l'un sur l'autre. */
+.etiquette-b {
+  position: absolute;
+  inset: 9.6% 8.4% 33.6%;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 43% 57%;
+  border-radius: calc(var(--u) * 0.16);
+  background:
+    radial-gradient(62% 44% at 50% 76%, color-mix(in srgb, var(--jeu) 38%, #fff), transparent),
+    linear-gradient(#0d0a18 44%, var(--jeu) 74%);
+}
+.n3ds .etiquette-b {
+  right: 15%;
+}
+.gba .etiquette-b {
+  inset: 23.4% 10.2% 24.5%;
+  grid-template: 100% / 56% 44%;
+  background:
+    radial-gradient(34% 74% at 78% 52%, color-mix(in srgb, var(--jeu) 38%, #fff), transparent),
+    linear-gradient(90deg, #0d0a18 54%, var(--jeu) 82%);
+}
+/* Le vernis */
+.etiquette-b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    112deg,
+    rgb(255 255 255 / 0.26) 0 24%,
+    rgb(255 255 255 / 0.05) 24.5% 40%,
+    transparent 40.5%
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+.etiquette-b > * {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+.etiquette-b > :first-child {
+  padding: 4% 5% 0;
+}
+.gba .etiquette-b > :first-child {
+  padding: 3%;
+}
+.etiquette-b > .heros-b {
+  scale: 1.12;
+}
+.etiquette-b > b {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  line-height: 1.05;
+}
+.cartouche-b small {
+  position: absolute;
+  inset: 69.2% 6% auto;
+  overflow: hidden;
+  text-align: center;
+  font-size: max(11px, calc(var(--u) * 0.72));
+  font-weight: 750;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+}
+.cartouche-b.gba small {
+  top: 77%;
+}
+/* Ta banque : une boîte de rangement, pas une cartouche. */
+.banque .cartouche-b.ta-banque {
+  height: calc(var(--u) * 6.8);
+  margin-right: calc(var(--u) * 1.4);
+  --jeu: var(--coque-banque);
+}
+.ta-banque .couvercle {
+  fill: color-mix(in srgb, var(--coque-banque) 78%, #fff);
+}
+.ta-banque .sous-couvercle {
+  fill: rgb(0 0 0 / 0.3);
+}
+.ta-banque > .icone {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  width: calc(var(--u) * 2.3);
+  height: calc(var(--u) * 2.3);
+  translate: -50% 0;
+}
+.ta-banque > b {
+  position: absolute;
+  inset: 60% 4% auto;
+  text-align: center;
+  line-height: 1.05;
+}
+.banque .cartouche-b.cartouche-b:is(:hover, :focus, .ouverte) {
+  translate: 0 calc(var(--u) * -1.2);
+}
+.banque .cartouche-b.cartouche-b:focus::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 3px solid var(--vise);
+}
+.tend .cartouche-b.cartouche-b {
+  translate: 0 calc(var(--u) * -1);
+}
+.banque .tend .cartouche-b.refuse {
+  translate: 0 calc(var(--u) * 2.4);
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.banque .tend .cartouche-b.visee:not(.refuse) {
+  translate: 0 calc(var(--u) * -2.4);
+}
+.banque .cartouche-b.recoit {
+  animation: b-recoit 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.planche-b {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  height: calc(var(--u) * 3.4);
+  padding: 0 var(--marge-b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  white-space: nowrap;
+  font-size: max(13px, calc(var(--u) * 1.05));
+  font-weight: 700;
+  color: var(--texte);
+  background: var(--planche);
+  border-top: calc(var(--u) * 0.35) solid var(--accent);
+}
+.parties-b {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.banque .parties-b.parties-b :is(button, .nom) {
+  all: unset;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 3em;
+  max-width: 16em;
+  height: calc(var(--u) * 2.3);
+  padding: 0 0.9em;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  color: var(--texte);
+  background: var(--creux);
+  box-shadow: inset 0 -3px 0 var(--jeu);
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.banque .parties-b.parties-b .nom {
+  field-sizing: content;
+  color: #fff;
+  background: color-mix(in srgb, var(--jeu) 84%, #000);
+  cursor: text;
+}
+.banque .parties-b.parties-b :is(.visee, button:hover, button:focus) {
+  color: var(--sur-accent);
+  background: var(--accent);
+}
+.banque .parties-b.parties-b .nom:focus {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.banque .parties-b.parties-b .refuse {
+  opacity: 0.35;
+}
+.banque .planche-b > button {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.banque .planche-b > button:is(:hover, :focus) {
+  color: var(--accent);
+}
+
+@keyframes b-hoche {
   to {
-    inset: -1px;
+    translate: 0 -40%;
   }
 }
 @keyframes b-porte {
   to {
-    transform: translateY(-7%);
+    translate: 0 -5%;
   }
 }
 @keyframes b-arrive {
   from {
     opacity: 0;
-    transform: translateX(36px);
+    translate: 0 9%;
+  }
+}
+@keyframes b-vient-droite {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes b-vient-gauche {
+  from {
+    translate: -100% 0;
+  }
+}
+@keyframes b-sort-gauche {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes b-sort-droite {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes b-recoit {
+  25% {
+    translate: 0 calc(var(--u) * 1.6);
+  }
+  60% {
+    translate: 0 calc(var(--u) * -1.6);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .place::after,
-  .place .porte,
-  .portrait .vivant {
-    animation: none !important;
+  .porte,
+  .portrait .vivant,
+  .page-b,
+  .recoit {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
 /* Les fenêtres */
 dialog.fenetre-b {
   width: min(860px, 100%);
+}
+/* Le décor se choisit à la place de la fiche : la boîte reste visible et change à côté. */
+dialog.decor-b {
+  position: fixed;
+  inset: calc(12px + var(--rang-outils) + 8px) auto auto max(var(--marge-b), calc(50vw - var(--u) * 49.7));
+  width: calc(var(--u) * 38);
+  height: calc(var(--u) * 43);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 22px 26px;
+  box-sizing: border-box;
+}
+.banque:has(.decor-b) .fiche-b {
+  visibility: hidden;
+}
+dialog.decor-b[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.decor-b::backdrop {
+  background: none;
+}
+.decor-b .segments {
+  max-width: none;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+.banque .decor-b .segments button {
+  padding: 0.35em 0.75em;
+  font-size: max(13px, calc(var(--u) * 0.95));
+}
+.banque .decor-b h2 {
+  margin: 0 0 10px;
+  font-size: calc(var(--u) * 2);
+}
+.fonds-b {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  padding: 5px;
+}
+.banque .fonds-b.fonds-b button {
+  all: unset;
+  cursor: pointer;
+}
+.fonds-b .fond-b {
+  height: auto;
+  aspect-ratio: 144 / 98;
+}
+.banque .fonds-b.fonds-b [aria-current="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.banque .fonds-b.fonds-b button:is(:hover, :focus) {
+  outline: 3px solid var(--texte);
+  outline-offset: 2px;
 }
 dialog.envoyer-b {
   width: min(620px, 100%);
@@ -942,9 +1157,35 @@ dialog.envoyer-b {
 .envoyer-b p {
   margin: 12px 0 0;
 }
-.fenetre-b .runs {
-  padding: 6px;
-  margin: 0 -6px;
+.jeux-b {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.jeux-b li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+  border-left: 5px solid var(--jeu);
+}
+.jeux-b strong {
+  font-size: 17px;
+  flex-basis: 100%;
+}
+.jeux-b span {
+  opacity: 0.8;
+}
+.jeux-b button {
+  padding: 7px 14px;
+  font-size: 16px;
+}
+.jeux-b [aria-current="true"] {
+  color: var(--sur-accent);
+  background: var(--accent);
 }
 .fenetre-b .choisis {
   padding: 6px;
@@ -973,254 +1214,116 @@ dialog.envoyer-b {
 .minis small {
   opacity: 0.8;
 }
+.mini {
+  display: grid;
+  grid-template-columns: repeat(6, 13px);
+  gap: 2px;
+}
+.mini i {
+  height: 13px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.mini .pris {
+  background: color-mix(in srgb, var(--t) 80%, #fff);
+}
 
 [data-theme="nuit"] .vue-banque {
-  --clair-b: #2a1d50;
-  --sombre-b: #1b1136;
-  --tranche: #0d0720;
-  --ombre: 0.7;
-  --lueur: 62%;
-  --marque-vide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23a488ff' fill-opacity='.17' d='M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z'/%3E%3C/svg%3E");
-  --vise: #fff;
-  --vise-cri: #d8ccff;
+  --titre-b: var(--accent);
+  --papier: #0e0a1c;
+  --creux: #21183f;
+  --planche: #1a1138;
+  --coque-banque: #4a33a0;
+  --sur-accent: #0b0618;
+  --vise: #a488ff;
   --monte: #7ee0a4;
   --baisse: #ff8f8f;
-  --fond-onglet: #a488ff;
-  --texte-onglet: #0b0618;
-  --fond-outils: #21163f;
-  --bande: rgb(164 136 255 / 0.11);
-  --panneau: #0c0719;
-  --texte-portrait: #fff;
-  --trait-portrait: #a488ff;
-  --fond-portrait: #0a0618;
-  --part-type: 82%;
-  --trame: linear-gradient(transparent, transparent);
-  background: radial-gradient(ellipse 60% 70% at 34% 46%, #1c1140, transparent 75%), #05030b;
-}
-[data-theme="nuit"] .banque h1 {
-  font-size: clamp(36px, 2.7vw, 54px);
+  background: #05030b;
 }
 [data-theme="nuit"] .vue-banque .decor {
   display: none;
 }
-[data-theme="nuit"] .banque .lieux-b button {
-  background: #1b1136;
-  border: 0;
-  border-radius: 0;
-}
-[data-theme="nuit"] .banque .lieux-b button:hover {
-  background: #2a1d50;
-}
-[data-theme="nuit"] .banque .lieux-b [aria-current="true"] {
-  background: var(--accent);
-  color: #0b0618;
+[data-theme="nuit"] .banque :is(h2, .portrait > strong, .titre-b strong, .titre-b .nom) {
+  font-weight: 900;
+  font-stretch: 112%;
 }
 [data-theme="console"] .vue-banque {
-  --clair-b: #fff;
-  --sombre-b: #dfe5ec;
-  --tranche: #b3bdc9;
-  --ombre: 0.16;
-  --lueur: 40%;
-  --marque-vide: radial-gradient(circle closest-side, #c3ccd7 0 34%, transparent 38%);
-  --vise: #0b8fb0;
-  --vise-cri: #bdeefa;
+  --papier: #fff;
+  --creux: #e6ebf1;
+  --planche: #fff;
+  --coque-banque: #0b7e9c;
+  --sur-accent: #fff;
+  --vise: #19b3d6;
   --monte: #16794a;
   --baisse: #c2371f;
-  --fond-onglet: #3b414b;
-  --texte-onglet: #fff;
-  --fond-outils: #fff;
-  --bande: #eef1f5;
-  --panneau: #fff;
-  --texte-portrait: #fff;
-  --trait-portrait: #3b414b;
-  --fond-portrait: #3b414b;
-  --part-type: 90%;
-  --trame: linear-gradient(transparent, transparent);
 }
-[data-theme="console"] .banque .lieux-b button {
-  border-radius: 16px;
+[data-theme="console"] :is(.fiche-b, .piste-b) {
+  border-radius: 0 0 calc(var(--u) * 2) calc(var(--u) * 2);
 }
-[data-theme="console"] .banque .lieux-b [aria-current="true"] {
-  background: var(--accent);
-  color: #fff;
+[data-theme="console"] .fiche-b {
+  border-radius: calc(var(--u) * 2);
 }
-[data-theme="console"] .banque .onglets-b button {
-  --plaque: #e3e8ee;
+[data-theme="console"] .titre-b {
+  overflow: hidden;
+  border-radius: calc(var(--u) * 2) calc(var(--u) * 2) 0 0;
 }
-[data-theme="console"] .banque .onglets-b [aria-current="true"] {
-  --plaque: var(--fond-onglet);
+[data-theme="console"] :is(.types-b span, .attaques-b li, .jauge, .jauge::before, .place > .ailleurs) {
+  border-radius: 99px;
+}
+[data-theme="console"] .banque .outil-b.outil-b {
+  border-radius: 99px;
+}
+[data-theme="console"] .attaques-b li {
+  border-radius: 0 99px 99px 0;
 }
 [data-theme="console"] .minis button {
   border-radius: 24px;
 }
 [data-theme="pixel"] .vue-banque {
-  --clair-b: #655e6a;
-  --sombre-b: #524b58;
-  --tranche: #1a0616;
-  --ombre: 0.45;
-  --lueur: 58%;
-  --marque-vide: conic-gradient(from 45deg, rgb(255 255 255 / 0.09) 0 100%);
+  --titre-b: var(--accent);
+  --papier: #21091f;
+  --creux: #45193f;
+  --planche: #45193f;
+  --coque-banque: #8d3f79;
+  --sur-accent: #21091f;
   --vise: #ff9fd2;
-  --vise-cri: #a6ecf7;
   --monte: #9df2b4;
   --baisse: #ff9a8f;
-  --fond-onglet: #16050f;
-  --texte-onglet: #fff3fa;
-  --fond-outils: #45193f;
-  --bande: rgb(255 159 210 / 0.1);
-  --panneau: #21091f;
-  --texte-portrait: #fff;
-  --trait-portrait: #ffd3ea;
-  --fond-portrait: #3a1535;
-  --part-type: 84%;
-  --trame: conic-gradient(rgb(0 0 0 / 0.1) 25%, transparent 0 50%, rgb(0 0 0 / 0.1) 0 75%, transparent 0) 0
-    0 / 8px 8px;
 }
-[data-theme="pixel"] .place::before {
-  background-size: 10% 10%;
+[data-theme="pixel"] :is(.fiche-b, .piste-b) {
+  border-radius: 0;
 }
-[data-theme="pixel"] .place.prise::before {
-  background-size: auto;
+[data-theme="pixel"] .banque .outils-b h1 {
+  font-size: 36px;
 }
-[data-theme="pixel"] .banque h1 {
-  margin-left: calc(var(--bord-page) * -1);
-  padding-left: var(--bord-page);
+[data-theme="pixel"] .banque .outil-b.outil-b {
+  font-size: 21px;
+  font-weight: 400;
 }
-[data-theme="pixel"] .banque .lieux-b button {
-  margin: 0;
-  --bord: transparent;
+[data-theme="pixel"] .fiche-b h2 {
+  font-size: min(calc(var(--u) * 3.8), calc(var(--u) * 64 / var(--lettres)));
 }
-[data-theme="pixel"] .banque .lieux-b [aria-current="true"] {
-  background: var(--accent);
-  color: var(--encre);
+[data-theme="pixel"] .portrait > strong {
+  font-size: calc(var(--u) * 3.2);
 }
-[data-theme="pixel"] .banque .outil-b:is(:hover, :focus):not(:disabled) {
-  color: var(--encre);
-  background: var(--accent);
+[data-theme="pixel"] .banque .onglets-b button,
+[data-theme="pixel"] :is(.barres-b, .stats-b) b {
+  font-size: 1.3em;
+  line-height: 1.1;
 }
-[data-theme="pixel"] .banque .onglets-b [aria-current="true"] {
-  color: var(--encre);
-  --plaque: var(--accent);
+[data-theme="pixel"] .titre-b strong,
+[data-theme="pixel"] .banque .titre-b .nom.nom {
+  font-size: calc(var(--u) * 2.3);
+  font-weight: 400;
 }
-[data-theme="pixel"] .lieux-b strong {
-  font-size: 23px;
-}
-[data-theme="pixel"] .lieux-b span,
-[data-theme="pixel"] .voisines-b b {
-  font-size: 17px;
-}
-[data-theme="pixel"] .portrait h2 {
-  --place-nom: 25vw;
-  font-size: clamp(20px, min(3vw, var(--place-nom) / var(--lettres)), 60px);
-}
-[data-theme="pixel"] .identite > strong {
-  font-size: clamp(56px, 5.8vw, 112px);
-}
-[data-theme="pixel"] .identite p b {
-  font-size: 23px;
-}
-[data-theme="pixel"] .banque .outil-b {
-  font-size: 18px;
-}
-[data-theme="pixel"] .banque .onglets-b button {
-  font-size: 23px;
-}
-[data-theme="pixel"] .stats-b :is(th, b),
-[data-theme="pixel"] .radar .valeur {
-  font-size: 23px;
-  line-height: 1;
-}
-
 @media (max-width: 1450px) {
-  .duo-b {
-    grid-template-columns: 1fr;
-  }
-  .radar {
+  .banque .outils-b h1 {
     display: none;
   }
-}
-@media (max-height: 860px), (max-width: 1450px) {
-  .vue-banque {
-    --outils: 52px;
-    --onglet: 50px;
-    --case: round(down, min((var(--haut) - 212px) / 5.72, 6.4vw), 2px);
-  }
-  .banque .titre-b .nom.petit {
-    width: 92px;
-  }
-  .titre-b .onglet b {
-    font-size: 36px;
-  }
-  .banque .lieux-b button {
-    height: 58px;
-    padding: 0 6px 0 4px;
-    column-gap: 6px;
-    grid-template-columns: 38px minmax(0, 1fr);
-  }
-  .lieux-b i {
-    width: 38px;
-    height: 38px;
-  }
-  .lieux-b strong {
+  .banque .outil-b.outil-b {
+    padding: 0 9px;
     font-size: 14px;
   }
-  .lieux-b span {
-    font-size: 12px;
-  }
-  .vue-banque .banque .outil-b.outil-b {
-    font-size: 12px;
-  }
-  [data-theme="pixel"] .vue-banque .banque .outil-b.outil-b {
-    font-size: 15px;
-  }
-  .outil-b .icone {
-    width: 20px;
-    height: 20px;
-  }
-  .infos-b {
-    gap: 4px 10px;
-  }
-  .infos-b div {
-    padding: 4px 9px;
-    gap: 8px;
-  }
-  .infos-b dt {
-    font-size: 12px;
-  }
-  .infos-b dd {
-    font-size: 14px;
-  }
-  .contenu-b {
-    padding-top: 10px;
-  }
-  .dex-b {
-    margin-top: 9px;
-    font-size: 14px;
-    line-height: 1.3;
-  }
-  .banque .onglets-b button {
-    padding: 8px 4px;
-    font-size: 16px;
-  }
-  .stats-b {
-    font-size: 15px;
-  }
-  .stats-b :is(th, td) {
-    padding-block: 3px;
-  }
-  .attaques-b {
-    gap: 6px;
-    font-size: 17px;
-  }
-  .attaques-b li {
-    padding: 7px 12px;
-  }
-  .attaques-b .ic-type {
-    width: 24px;
-    height: 24px;
-  }
-  .identite p,
-  .types-b span {
-    font-size: 14px;
+  [data-theme="pixel"] .banque .outil-b.outil-b {
+    font-size: 18px;
   }
 }

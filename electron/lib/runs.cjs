@@ -118,6 +118,12 @@ function noterEtat(run, emplacement, png) {
  * Un nom vide rend le nom d'origine. Une nouvelle sauvegarde au même endroit repart sans nom : l'ancien
  * ne voudrait plus rien dire.
  */
+const NOM_MAX = 40;
+const nomPropre = (nom) =>
+  String(nom ?? "")
+    .trim()
+    .slice(0, NOM_MAX);
+
 function renommerEtat(run, emplacement, nom) {
   const infos = lire(metaEtat(run.id, emplacement), null);
   if (!infos) throw new Souci("Cet emplacement est vide.");
@@ -259,6 +265,7 @@ module.exports = {
   emplacements,
   verifierEtat,
   noterEtat,
+  nomPropre,
   renommerEtat,
   supprimerEtat,
   imageEtat,

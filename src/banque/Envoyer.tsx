@@ -1,19 +1,11 @@
 // Envoyer un Pokémon, ou toute sa boîte, dans la sauvegarde d'un jeu.
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { t } from "../../electron/lib/langue.cjs";
+import { couleurDe } from "./couleurs";
+import { avertissements, refusDe } from "./envoi";
 import { Fenetre } from "./Fenetre";
-import { compte, type Boite, type Partie, type Pokemon } from "./modele";
-
-function refusDe(partie: Partie, envoyes: Pokemon[]) {
-  if (partie.refus) return partie.refus;
-  if (envoyes.every((pokemon) => pokemon.generation > partie.generation))
-    return t("Ce jeu est trop ancien pour lui.");
-  return null;
-}
-
-/** Le taux de shiny d'une run peut rendre shiny un Pokémon qui ne l'est pas ailleurs. */
-const perdSonEclat = (partie: Partie, envoyes: Pokemon[]) =>
-  envoyes.some((pokemon) => pokemon.shiny && pokemon.eclat >= partie.seuilShiny);
+import { appeler, compte, type Boite, type Partie, type Pokemon } from "./modele";
+import { parJeu } from "./parJeu";
 
 export function Envoyer({
   pokemon,
@@ -26,7 +18,7 @@ export function Envoyer({
   pokemon: Pokemon;
   boite: Boite;
   parties: Partie[];
-  nomDe: (run: string) => string;
+  nomDe: (jeu: string) => string;
   envoyer: (run: string, toute: boolean) => void;
   fermer: () => void;
 }) {
@@ -50,35 +42,40 @@ export function Envoyer({
       {nombre > 1 && (
         <div className="segments" role="radiogroup" aria-label={t("Envoyer")}>
           <button role="radio" aria-checked={!toute} onClick={() => setToute(false)}>
-            {pokemon.surnom ?? pokemon.nom}
+            {appeler(pokemon)}
           </button>
           <button role="radio" aria-checked={toute} onClick={() => setToute(true)}>
             {t`Toute la boîte (${nombre})`}
           </button>
         </div>
       )}
-      <ul className="runs">
-        {parties.map((destination) => {
-          const refus = refusDe(destination, envoyes);
+      <ul className="jeux-b">
+        {parJeu(parties).map((rayon) => {
+          const refus = rayon.parties.map((destination) => refusDe(destination, envoyes));
           return (
-            <li key={destination.run}>
-              <button
-                disabled={!!refus}
-                aria-current={destination.run === choisie}
-                onClick={() => setChoisie(destination.run)}
-              >
-                <strong>{nomDe(destination.run)}</strong>
-                <span>{refus ?? `${destination.nom}, ${destination.dresseur}`}</span>
-              </button>
+            <li key={rayon.jeu} style={{ "--jeu": couleurDe(rayon.jeu) } as CSSProperties}>
+              <strong>{nomDe(rayon.jeu)}</strong>
+              {refus.every(Boolean) ? (
+                <span>{refus[0]}</span>
+              ) : (
+                rayon.parties.map((destination, numero) => (
+                  <button
+                    key={destination.run}
+                    disabled={!!refus[numero]}
+                    title={refus[numero] ?? destination.dresseur}
+                    aria-current={destination.run === choisie}
+                    onClick={() => setChoisie(destination.run)}
+                  >
+                    {destination.nom}
+                  </button>
+                ))
+              )}
             </li>
           );
         })}
       </ul>
-      <p>{t("Il reste aussi dans ta banque. Ta sauvegarde est copiée avant.")}</p>
-      {possible && partie.reprise && (
-        <p>{t("« Continuer » repartira de ta dernière sauvegarde faite dans le jeu.")}</p>
-      )}
-      {possible && perdSonEclat(partie, envoyes) && <p>{t("Il ne sera pas shiny dans ce jeu.")}</p>}
+      <p>{t("Il garde sa place dans ta banque. Ta sauvegarde est copiée avant.")}</p>
+      {possible && avertissements(partie, envoyes).map((texte) => <p key={texte}>{texte}</p>)}
     </Fenetre>
   );
 }
