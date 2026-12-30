@@ -240,7 +240,7 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 
 - **OBS overlay**: turn it on in Options. In OBS, add a "Browser" source with the address `http://127.0.0.1:47823/`. The attempt, timer, deaths and level cap appear on a transparent background.
 - **Recording the game**: in OBS, use a "Display Capture". A "Window Capture" would only get the game or only the tracker.
-- **Strict mode**: in New game, "Run rules". Loading a save state becomes impossible. Quitting and resuming where you were still works.
+- **Strict mode**: in New game, "Run rules". The Nuzlocke preset turns it on. Loading a save state becomes impossible, unless you choose "Lift strict mode" in the game menu or in Saves: this is permanent. Quitting and resuming where you were still works.
 - **Log**: in Saves. It lists every encounter and every team, so it is full of spoilers. Cartouche never shows it without warning you.
 
 ## If something goes wrong

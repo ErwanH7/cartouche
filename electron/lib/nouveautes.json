@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.16.1",
+    "fr": [
+      "Corrigé : Cartouche ne s'ouvrait pas à la première installation.",
+      "Mode strict : le jeu dit que le chargement est bloqué, et tu peux le lever sur place."
+    ],
+    "en": [
+      "Fixed: Cartouche did not open on a first install.",
+      "Strict mode: the game says that loading is locked, and you can lift it right there."
+    ]
+  },
+  {
     "version": "1.16.0",
     "fr": [
       "En ligne : échange des Pokémon de ta banque avec un ami, grâce à un code.",

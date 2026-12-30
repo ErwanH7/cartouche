@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { placer } from "../electron/lib/plan.cjs";
 import { t } from "../electron/lib/langue.cjs";
+import { LeverStrict } from "./ModeStrict";
 import { nomEtat } from "./Sauvegardes";
 import { phraseEffacer, type Question } from "./pont";
 import { agir, chrono, type Etat, type Fiche, type Reglages } from "./pont";
@@ -394,7 +395,14 @@ function Menu({
                 {t("Charger")}
               </button>
             </div>
-            {run?.strict && <p>{t("Mode strict")}</p>}
+            {run?.strict && (
+              <div className="depart">
+                <p>{t("Mode strict : chargement bloqué.")}</p>
+                <div className="commandes">
+                  <LeverStrict run={run.id} demander={demander} />
+                </div>
+              </div>
+            )}
             {run?.options && (
               <div className="depart">
                 <p>

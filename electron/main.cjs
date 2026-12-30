@@ -2,7 +2,7 @@
 // et les émulateurs.
 const fs = require("fs");
 const path = require("path");
-const { app, ipcMain } = require("electron");
+const { app, dialog, ipcMain } = require("electron");
 const carte = require("./lib/carte.cjs");
 const chemins = require("./lib/chemins.cjs");
 const langue = require("./lib/langue.cjs");
@@ -13,11 +13,12 @@ const { Souci } = require("./lib/util.cjs");
 const commun = require("./appli/commun.cjs");
 const images = require("./appli/images.cjs");
 const actions = require("./appli/actions/index.cjs");
+const { marquerNouveautesLues } = require("./appli/cadeaux.cjs");
 const { lancerObs } = require("./appli/changements.cjs");
 const { pousser } = require("./appli/etat.cjs");
 const { ID, ouvrirFenetre } = require("./appli/fenetre.cjs");
 const { fermerPastille } = require("./appli/messages.cjs");
-const { langueVoulue, marquerNouveautesLues } = require("./appli/reglages.cjs");
+const { langueVoulue } = require("./appli/reglages.cjs");
 require("./appli/deroulement.cjs");
 
 const { t } = langue;
@@ -79,6 +80,13 @@ function demarrer() {
   choisirCarte();
 }
 
+/** Sans ça, l'appli resterait ouverte sans fenêtre, et bloquerait les lancements suivants. */
+function abandonner(erreur) {
+  console.error(erreur);
+  dialog.showErrorBox("Cartouche", t`Cartouche n'a pas pu démarrer : ${erreur.message}`);
+  app.exit(1);
+}
+
 commun.maj = majs.creer({
   version: app.getVersion(),
   installee: app.isPackaged,
@@ -99,7 +107,7 @@ else {
     commun.fen?.show();
     commun.fen?.focus();
   });
-  app.whenReady().then(demarrer);
+  app.whenReady().then(demarrer).catch(abandonner);
   app.on("before-quit", fermerPastille);
   app.on("window-all-closed", () => app.quit());
 }

@@ -240,7 +240,7 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 
 - **Affichage OBS** : active-le dans Options. Dans OBS, ajoute une source « Navigateur » avec l'adresse `http://127.0.0.1:47823/`. La tentative, le chrono, les morts et la limite de niveau s'affichent sur fond transparent.
 - **Filmer le jeu** : dans OBS, prends une « Capture d'écran ». Une « Capture de fenêtre » ne prendrait que le jeu ou que la fiche.
-- **Mode strict** : dans Nouvelle partie, « Règles de la run ». Charger une sauvegarde instantanée devient impossible. Quitter et reprendre où tu en étais marche toujours.
+- **Mode strict** : dans Nouvelle partie, « Règles de la run ». Le préréglage Nuzlocke l'active. Charger une sauvegarde instantanée devient impossible, sauf si tu choisis « Lever le mode strict » dans le menu du jeu ou dans Sauvegardes : c'est définitif. Quitter et reprendre où tu en étais marche toujours.
 - **Journal** : dans Sauvegardes. Il contient toutes les rencontres et toutes les équipes, donc des spoilers. Cartouche ne le montre jamais sans te prévenir.
 
 ## En cas de souci
