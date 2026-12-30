@@ -27,9 +27,9 @@ function installerMaj() {
   return commun.maj.installer();
 }
 
-/** Tous les Pokémon, pour choisir ses favoris. Les clés avec un tiret sont des formes. */
-async function listerEspeces() {
-  const { jeu, l: fiches } = await especes();
+/** Tous les Pokémon, pour choisir ses favoris ou ses starters. Les clés avec un tiret sont des formes. */
+async function listerEspeces(cle) {
+  const { jeu, l: fiches } = await especes(cle);
   const colonne = langueVoulue() === "en" ? 1 : 0;
   return {
     jeu,

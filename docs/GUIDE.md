@@ -17,27 +17,27 @@ Cartouche searches the folder and all its subfolders. Your files are only read, 
 - New games in the folder are added when Cartouche starts and when you come back to its window, or with "Search now" in Options.
 - The most played game comes first. To arrange them yourself, drag an icon with the mouse. "Most played first", in Options, brings back the default order.
 - A game whose ROM is gone leaves the menu. It comes back with its runs when the ROM does, even from another place in the folder.
-- GBA, Game Boy and Switch games are sorted in their own tab, but can't be launched yet. Switch games are recognized by file name.
+- Game Boy and Switch games are sorted in their own tab, but can't be launched yet. Switch games are recognized by file name.
 - A game in an archive (zip, 7z, rar) must be extracted first.
 
-## Start a run
+## Start a game
 
-1. Choose your game, then Randomize.
-2. Pick a preset: Light, Nuzlocke, Hardcore, Chaos or IronMon.
+1. Choose your game, then New game.
+2. Pick Vanilla for the original game, unchanged, or a randomized preset: Light, Nuzlocke, Hardcore, Chaos or IronMon.
 3. If you like, "Detailed settings" opens every setting, by category. The number next to a category says how many things change in it.
-4. "Create the run and play".
+4. "Create the run and play", or "Start" for Vanilla.
 
-Next time, "New run" uses the same settings with new randomness. The old run stays in Saves, except in IronMon: there is only one IronMon run at a time per game. It is deleted when you start another one, after a confirmation, or when you quit after losing. Its statistics stay. Your other saves of the same game (normal, Nuzlocke) are not touched. To keep an IronMon run, rename it in Saves or choose "Keep this run" after losing. "Don't ask again" skips the confirmation; you can turn it back on in Options.
+Next time, your last settings are already selected: just start, with new randomness. The old run stays in Saves, except in IronMon: there is only one IronMon run at a time per game. It is deleted when you start another one, after a confirmation, or when you quit after losing. Its statistics stay. Your other saves of the same game (Vanilla, Nuzlocke) are not touched. To keep an IronMon run, rename it in Saves or choose "Keep this run" after losing. "Don't ask again" skips the confirmation; you can turn it back on in Options.
 
 **Shinies.** "Shiny rate" goes from the game's own rate to 1 in 2, and also applies to trainers' Pokémon. It is set when the run is created.
 
 ## Keep your settings
 
-In Randomize, "Create my own" saves the settings shown under the name you want. It appears next to the others, for all your games. Light, Nuzlocke, Hardcore and Chaos can be edited too: change what you want, then "Save to". "Restore the original" undoes everything. The four IronMon presets keep their official settings, but you can make a copy.
+In New game, "Create my own" saves the settings shown under the name you want. It appears next to the others, for all your games. Light, Nuzlocke, Hardcore and Chaos can be edited too: change what you want, then "Save to". "Restore the original" undoes everything. The four IronMon presets keep their official settings, but you can make a copy.
 
 ## Share your settings
 
-In Randomize, "Share a code" copies a code you can send in a message. Your friend opens Randomize, then "Enter a code". They get the same settings as you and can change them, but their own run: the code never contains the randomness, so you won't have the same starters or the same Pokémon.
+In New game, "Share a code" copies a code you can send in a message. Your friend opens New game, then "Enter a code". They get the same settings as you and can change them, but their own run: the code never contains the randomness, so you won't have the same starters or the same Pokémon.
 
 ## Play a Nuzlocke
 
@@ -52,7 +52,7 @@ In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the K
 
 IronMon is a very hard challenge: almost everything is random, opponents are much stronger and death is permanent. You lose often, and you start again.
 
-1. In Randomize, pick IronMon, then a difficulty: Standard, Ultimate, Kaizo or Survival. The settings are the community's for your game. Start with Standard.
+1. In New game, pick IronMon, then a difficulty: Standard, Ultimate, Kaizo or Survival. The settings are the community's for your game. Start with Standard.
 2. In game, Esc shows the rules for your difficulty. Cartouche reminds you of them; following them is up to you. A link opens the official rules.
 3. When your whole team has fainted, Cartouche notices and offers "New attempt". You can also restart at any time with Shift + F1, twice.
 
@@ -65,6 +65,8 @@ IronMon is a very hard challenge: almost everything is random, opponents are muc
 **Statistics.** In Saves, "Statistics" shows your attempts, play time and deaths.
 
 **Achievements.** The "Achievements" button on the home screen shows those of the chosen game and those that count all games. They unlock as you play, in normal and randomized games, and stay even if you delete the run. The first time, your play time and past runs count. A badge you already had unlocks when you open that game again; a League you already beat does not. In Options, "Achievements" removes the sound or turns them off. "Start over", at the bottom of the page, erases those of the game or of all games: after that, only new saves count.
+
+**Choose your starters.** In New game, "Detailed settings", "Starters and gifts", set Starters to "My choice". Pick up to three Pokémon among those that exist in the game, legendaries included. A slot left on "Random" gets a surprise Pokémon, never a legendary. The starters given later in X, Y, Omega Ruby and Alpha Sapphire are also random.
 
 **Skip the intro.** Save in the game right before choosing your starter, then Esc and "Skip the intro". All your new attempts on this game will start there, with new randomness.
 
@@ -100,7 +102,31 @@ The Pokémon's picture comes from your game. In 3D, it is its real model, includ
 
 ## Home screen background
 
+In Options, "Pokémon pictures" switches every Pokémon in the menus, the bank and the tracker between 3D and 2D.
+
 In Options, "Background" is set for each game: the legendary in 3D, the game's 2D artwork, your last session, your own picture, or a simple landscape.
+
+## The bank
+
+On the home screen, “Bank” shows the Pokémon from your games, team and boxes. A game appears once you have saved in-game: quick saves do not count.
+
+- **Copy** keeps a Pokémon in the bank. It also stays in its game.
+- **In the bank**, confirm on a Pokémon to pick it up, then on another slot to place it. With the mouse, you can also drag it. You can name the boxes.
+- **Send** puts it in the first free slot of a game, on its own or with its whole box. It keeps its level and also stays in the bank.
+- **Search** finds a Pokémon in the bank and in all your games: name, type, move, ability, “shiny”.
+- **Import** and **Export** read and write `.pk3` to `.pk7` files, the same ones as PKHeX and PKForge.
+- **Release** removes it from the bank forever.
+- **C**, or pressing the right stick, plays its cry.
+
+The bank stays even if you delete the run. The cry comes from your game. The Pokédex entry comes from one of your 3DS games: without a 3DS game, it is not shown.
+
+### Send to a game
+
+- The game must be of the same generation or newer. IronMon runs and runs in strict mode receive nothing.
+- In a randomized game, the Pokémon takes that game's types, abilities and stats. It keeps its level.
+- An HM move may be forgotten when moving to a newer generation, as in the real games.
+- “Continue” then starts from your in-game save. A quick save made before the transfer does not contain the Pokémon.
+- Before each transfer, the save is copied to `copies/banque`, in Cartouche's data folder.
 
 ## The two screens
 
@@ -187,7 +213,7 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 
 - **OBS overlay**: turn it on in Options. In OBS, add a "Browser" source with the address `http://127.0.0.1:47823/`. The attempt, timer, deaths and level cap appear on a transparent background.
 - **Recording the game**: in OBS, use a "Display Capture". A "Window Capture" would only get the game or only the tracker.
-- **Strict mode**: in Randomize, "Run rules". Loading a save state becomes impossible. Quitting and resuming where you were still works.
+- **Strict mode**: in New game, "Run rules". Loading a save state becomes impossible. Quitting and resuming where you were still works.
 - **Log**: in Saves. It lists every encounter and every team, so it is full of spoilers. Cartouche never shows it without warning you.
 
 ## If something goes wrong

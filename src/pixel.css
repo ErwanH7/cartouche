@@ -216,6 +216,7 @@
     gap: 6px;
     height: clamp(86px, 13vh, 118px);
     font-size: 26px;
+    white-space: nowrap;
     background: var(--fond);
   }
   .action:only-child {

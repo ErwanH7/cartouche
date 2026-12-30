@@ -16,8 +16,8 @@
 | In game | In battle |
 | --- | --- |
 | ![The game with the Pokémon tracker](docs/en/partie.jpg) | ![A battle with the opponent's tracker](docs/en/combat.jpg) |
-| **Randomize** | **The menu, with the rules** |
-| ![The Randomize screen](docs/en/randomiser.jpg) | ![The in-game menu](docs/en/menu.jpg) |
+| **New game** | **The menu, with the rules** |
+| ![The New game screen](docs/en/randomiser.jpg) | ![The in-game menu](docs/en/menu.jpg) |
 
 ## Install
 
@@ -32,11 +32,12 @@ Accepted files: `.gba` for Game Boy Advance, `.nds` for DS, decrypted `.3ds`, `.
 ## What Cartouche does
 
 - **One folder, all your games.** Cartouche looks through subfolders and sorts what it finds by console. A game only shows up if its ROM is there.
-- **A run in one click.** Light, Nuzlocke, Hardcore, Chaos or IronMon. More than 100 settings sit behind "Detailed settings": species, types, moves, trainers, items, dialogue, buildings, shiny rate.
+- **The original game or a randomized one.** Vanilla to play without changing anything. Otherwise Light, Nuzlocke, Hardcore, Chaos or IronMon. More than 100 settings sit behind "Detailed settings": species, types, moves, trainers, items, dialogue, buildings, shiny rate.
 - **Your own presets.** Edit ours or create yours. A code sends them to a friend: same settings, but each player gets their own run.
 - **The game inside the app.** Esc opens the menu over the game: saves, speed, sound, new attempt.
 - **Pick your picture.** The console's own, or sharper and smoothed. Each game has its own setting, which you can change mid-game.
 - **Tidy runs.** Each run has its own folder. Saves never mix.
+- **A bank.** See the Pokémon from all your games, keep the ones you want in separate boxes, and send them to a game of the same generation or newer. The save is backed up before each transfer.
 - **Made for videos.** Attempts, timer, deaths, strict mode, and an OBS overlay.
 - **Your way.** Three themes, English or French, custom controls. Useful buttons are always shown at the bottom of each menu.
 
@@ -101,7 +102,8 @@ Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 - [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) by Besteon and contributors, MIT license: our tracker uses its layout, pages, colors and icons, and it showed where the GBA games keep the party and battles in memory. Thank you. Its license is in [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) by kcblack42 helped find where the games keep the party, battles and badges in memory.
 - [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) by Brian0255 helped do the same for DS, and find where the player is.
-- [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor inspired the Pixel theme and the button bar.
+- [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor inspired the Pixel theme, the button bar and the bank.
+- [PKHeX](https://github.com/kwsch/PKHeX) by Kaphotics and its contributors, GPL-3.0, reads the saves and places the Pokémon for the bank.
 - Fonts: [Archivo](https://github.com/Omnibus-Type/Archivo), [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) and [Jersey 10](https://fonts.google.com/specimen/Jersey+10), OFL license.
 - Built with [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) and [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) by gdkchan made it possible to understand the games' 3D models.
@@ -109,7 +111,7 @@ Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 
 ## Build
 
-Node 24 and a JDK 25 (`.jdk` folder or `CARTOUCHE_JDK` variable).
+Node 24 and a JDK 25 (`.jdk` folder or `CARTOUCHE_JDK` variable). For the bank, the .NET 10 SDK (`.dotnet` folder or installed).
 
 ```
 npm install
@@ -117,6 +119,7 @@ npm start          # run
 npm run lint       # code style
 npm test           # check
 npm run build:java # rebuild the Java tool
+npm run build:banque # build the bank tool
 npm run dist       # build the installer
 ```
 

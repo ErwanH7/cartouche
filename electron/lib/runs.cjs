@@ -4,7 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 const chemins = require("./chemins.cjs");
 const { consoleDe } = require("./rom.cjs");
-const { Souci, lire, ecrire, horodatage } = require("./util.cjs");
+const { Souci, lire, lireSansSouci, ecrire, horodatage } = require("./util.cjs");
 
 const dossier = (id) => {
   if (!/^[a-z0-9-]+$/.test(id || "")) throw new Souci("Cette run n'existe pas.");
@@ -43,8 +43,8 @@ function lister() {
   if (!fs.existsSync(chemins.runs)) return [];
   return fs
     .readdirSync(chemins.runs)
-    .filter((d) => fs.existsSync(path.join(chemins.runs, d, "run.json")))
-    .map((d) => obtenir(d))
+    .map((d) => lireSansSouci(path.join(chemins.runs, d, "run.json"), null))
+    .filter(Boolean)
     .sort((a, b) => b.creee - a.creee);
 }
 
@@ -91,7 +91,7 @@ const imageEtat = (id, n) => path.join(dossierEtats(id), `${n}.png`);
 function emplacements(run) {
   const trouves = [];
   for (let emplacement = 0; emplacement <= REPRISE; emplacement++) {
-    const infos = lire(metaEtat(run.id, emplacement), null);
+    const infos = lireSansSouci(metaEtat(run.id, emplacement), null);
     if (infos && fs.existsSync(fichierEtat(run, emplacement)))
       trouves.push({ ...infos, n: emplacement, image: fs.existsSync(imageEtat(run.id, emplacement)) });
   }
@@ -163,7 +163,7 @@ function copier(run) {
   ecrire(path.join(vers, "copie.json"), { type: "sauvegardes", run: run.id, date: Date.now() });
   const auto = fs
     .readdirSync(chemins.copies)
-    .filter((d) => lire(path.join(chemins.copies, d, "copie.json"), {}).type === "sauvegardes")
+    .filter((d) => lireSansSouci(path.join(chemins.copies, d, "copie.json"), {}).type === "sauvegardes")
     .sort();
   for (const d of auto.slice(0, -COPIES_GARDEES))
     fs.rmSync(path.join(chemins.copies, d), { recursive: true, force: true });
@@ -218,7 +218,7 @@ function supprimees() {
   if (!fs.existsSync(chemins.copies)) return [];
   return fs
     .readdirSync(chemins.copies)
-    .map((d) => ({ ...lire(path.join(chemins.copies, d, "copie.json"), {}), dossier: d }))
+    .map((d) => ({ ...lireSansSouci(path.join(chemins.copies, d, "copie.json"), {}), dossier: d }))
     .filter((c) => c.type === "run")
     .reverse();
 }

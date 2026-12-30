@@ -175,6 +175,26 @@ const MONTEES = {
   platine: [587.33, 739.99, 880, 1174.7, 1480],
 };
 
+let criEnCours: AudioBufferSourceNode | null = null;
+
+/** Le cri d'un Pokémon, lu dans un jeu du joueur. Un nouveau cri coupe le précédent. */
+export async function jouerCri(adresse: string) {
+  if (!actif) return;
+  try {
+    const reponse = await fetch(adresse);
+    if (!reponse.ok) return;
+    const contexte = pret();
+    const onde = await contexte.decodeAudioData(await reponse.arrayBuffer());
+    criEnCours?.stop();
+    criEnCours = contexte.createBufferSource();
+    criEnCours.buffer = onde;
+    criEnCours.connect(sortie);
+    criEnCours.start();
+  } catch (erreur) {
+    console.error("Cri :", erreur);
+  }
+}
+
 export function sonSucces(rang: keyof typeof MONTEES) {
   if (!actif) return;
   try {

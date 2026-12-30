@@ -60,7 +60,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
   const effacees = runs
     .lister()
     .filter((r) => r.jeu === cle && runs.estIronmon(opts) && runs.estEphemere(r) && remplace.includes(r.id));
-  const nomPrereglage = normale ? "Sans randomisation" : String(prereglage || "Personnalisé").slice(0, 30);
+  const nomPrereglage = normale ? "Vanilla" : String(prereglage || "Personnalisé").slice(0, 30);
   if (opts) options.traduire(opts, famille); // refuse tout de suite une association impossible
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
     await outils.installer(avance, rom.consoleDe(cle));
@@ -99,7 +99,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
         id,
         jeu: cle,
         titre: unJeu.titre,
-        nom: normale ? t`Partie normale ${numero}` : `Run ${numero}`,
+        nom: normale ? `Vanilla ${numero}` : `Run ${numero}`,
         numero,
         nomPrereglage,
         options: opts,

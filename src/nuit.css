@@ -177,7 +177,7 @@
     background: none;
     border: 0;
     padding: 3px 0;
-    font-size: clamp(21px, min(2.5vw, 3.2vh), 38px);
+    font-size: clamp(19px, min(2.5vw, 2.7vh), 38px);
     line-height: 1.2;
     font-weight: 700;
     font-stretch: 100%;
@@ -228,7 +228,7 @@
   .preset strong {
     font-weight: 900;
   }
-  .p-leger {
+  .p-vanilla {
     border-radius: 40px 0 13px 0;
   }
   .champ {
@@ -482,5 +482,10 @@
   }
   100% {
     translate: 0 110%;
+  }
+}
+@media (max-height: 740px) {
+  [data-theme="nuit"] .tuiles {
+    margin: 8px 0 10px;
   }
 }

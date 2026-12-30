@@ -1,0 +1,100 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { base, req } from "./aide";
+
+const banque = req("../electron/lib/banque.cjs");
+const page = req("../electron/appli/banque.cjs");
+const fichiers = req("../electron/appli/fichiers-pk.cjs");
+const { envoyer } = req("../electron/appli/transfert.cjs");
+const { notice } = req("../electron/lib/pokedex.cjs");
+const { wav, pcm8, differencesGba } = req("../electron/lib/cris/onde.cjs");
+
+const outil = path.join(import.meta.dirname, "../electron/outil-banque.exe");
+/** Un Draco fabriqué pour les essais, au format des jeux GBA. */
+const DRACO =
+  "k6WnSjkwCt/O3ejdof8AAAAAAgLD5+HV4NXqAAT0AACUAA0AKrUIAAAAAAAhAC0AoAA5ACMoHg8AFAAAAAAAAAAAAAAAEIUhWbHrDgAAAAA=";
+
+// L'outil se compile à part (npm run build:banque).
+describe.skipIf(!fs.existsSync(outil))("Banque : les fichiers .pk", () => {
+  beforeEach(() => fs.rmSync(path.join(base, "banque.json"), { force: true }));
+  const ecrire = (nom: string, octets: Buffer) => {
+    const chemin = path.join(base, nom);
+    fs.writeFileSync(chemin, octets);
+    return chemin;
+  };
+
+  it("importe puis exporte les mêmes octets, sans remplacer un fichier", async () => {
+    const source = Buffer.from(DRACO, "base64");
+    const { copies, vue } = await fichiers.importer([ecrire("draco.pk3", source)]);
+    expect(copies).toBe(1);
+    expect(vue.boites[0].places[0]).toMatchObject({ nom: "Draco", generation: 3, shiny: true });
+    expect(fichiers.exporter(base, 0, 0)).toBe(1);
+    expect(fichiers.exporter(base, 0, null)).toBe(1);
+    const sortis = fs.readdirSync(base).filter((nom) => nom.startsWith("148 - "));
+    expect(sortis.length).toBe(2);
+    for (const nom of sortis) expect(fs.readFileSync(path.join(base, nom)).equals(source)).toBe(true);
+  });
+  it("refuse un fichier abîmé", async () => {
+    const abime = Buffer.from(DRACO, "base64");
+    abime[40] ^= 0xff;
+    await expect(fichiers.importer([ecrire("abime.pk3", abime)])).rejects.toThrow(/lisible/);
+    expect(banque.boites()[0].places.some(Boolean)).toBe(false);
+  });
+});
+
+describe("Banque : envoyer vers un jeu", () => {
+  it("protège les runs IronMon et strictes", () => {
+    expect(page.refusDeRecevoir({ options: { ironmon: "kaizo" } })).toMatch(/IronMon/);
+    expect(page.refusDeRecevoir({ options: {}, strict: true })).toMatch(/strict/);
+    expect(page.refusDeRecevoir({ options: null })).toBe(null);
+  });
+  it("refuse une run inconnue", async () => {
+    await expect(envoyer("absente", 0, 0)).rejects.toThrow(/n'existe plus/);
+  });
+});
+
+describe("Pokédex", () => {
+  const liste = (textes: Record<number, string>) => Array.from({ length: 722 }, (_, i) => textes[i] ?? "");
+  const ecrirePokedex = (famille: string, premier: string, second: string) => {
+    const langue = {
+      categories: liste({ 25: "Pokémon Souris" }),
+      descriptions: [liste({ 25: premier }), liste({ 25: second })],
+    };
+    fs.mkdirSync(path.join(base, "commun"), { recursive: true });
+    const chemin = path.join(base, "commun", `pokedex-${famille}.json`);
+    fs.writeFileSync(chemin, JSON.stringify({ fr: langue, en: langue }));
+  };
+  const jeu = (cle: string, famille: string) => ({ cle, famille, chemin: "" });
+
+  it("prend le texte de la bonne version, ou d'un autre jeu s'il manque", () => {
+    ecrirePokedex("xy", "texte de X", "texte de Y");
+    ecrirePokedex("usum", "", "");
+    expect(notice([jeu("y", "xy")], 25, "fr").texte).toBe("texte de Y");
+    expect(notice([jeu("ultra-soleil", "usum"), jeu("x", "xy")], 25, "fr")).toEqual({
+      categorie: "Pokémon Souris",
+      texte: "texte de X",
+      jeu: "x",
+    });
+    expect(notice([jeu("ultra-soleil", "usum")], 25, "fr").texte).toBe("");
+  });
+  it("ne dit rien d'un Pokémon plus récent que le jeu", () => {
+    expect(notice([jeu("x", "xy"), jeu("platine", "pt")], 722, "fr")).toBe(null);
+  });
+});
+
+describe("Cris", () => {
+  it("écrit un fichier WAV de la bonne durée", () => {
+    const son = wav(pcm8(Buffer.from([0, 127, 128, 255])), 8000);
+    expect(son.toString("latin1", 0, 4) + son.toString("latin1", 8, 12)).toBe("RIFFWAVE");
+    expect(son.readUInt32LE(40)).toBe(8);
+    expect([0, 1, 2, 3].map((i) => son.readInt16LE(44 + 2 * i))).toEqual([0, 32512, -32768, -256]);
+  });
+  it("ajoute les écarts du format GBA", () => {
+    const bloc = Buffer.alloc(33);
+    bloc[0] = 10; // départ
+    bloc[1] = 0x01; // +1
+    bloc[2] = 0x2f; // +4, puis -1
+    expect(differencesGba(bloc, 4).map((valeur: number) => valeur >> 8)).toEqual([10, 11, 15, 14]);
+  });
+});

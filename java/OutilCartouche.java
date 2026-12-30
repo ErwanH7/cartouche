@@ -4,7 +4,7 @@
 //   verifier <rom>                      : ouvrir la ROM avec FVX et dire si elle est exploitable
 //   reglages <sortie.rnqs> cle=valeur…  : écrire un fichier de réglages FVX
 //   randomiser <rom> <sortie> <reglages.rnqs> <seed> [portes=… dialogues=… chromatiques=… boss=…
-// famille=… fiche=… finales=…] : créer le mod LayeredFS et <sortie>.log
+// famille=… fiche=… finales=… starters=…] : créer le mod LayeredFS et <sortie>.log
 //   fiche <rom> <famille> <sortie.json> <finales> : écrire les données d'origine pour la fiche du Pokémon
 //   lieux <rom> <famille> <sortie.json>  : écrire le nom de chaque carte
 //   dessins <rom> <dossier> <numero-forme> : écrire les dessins des Pokémon d'un jeu DS ou GBA, et un
@@ -77,6 +77,9 @@ public class OutilCartouche {
         if (!demande.equals(reglagesFvx.toString())) System.out.println(
             "AJUSTE=" + demande + " -> " + reglagesFvx
         );
+        if (monde.containsKey("starters")) {
+            Starters.regler(reglagesFvx, ouverture.getRomHandler(), monde.get("starters"), seed);
+        }
         // Un jeu 3DS donne un dossier de fichiers changés, un jeu DS ou GBA une ROM entière. L'original
         // n'est jamais touché.
         boolean ds = ouverture.getRomHandler().generationOfPokemon() < 6;
@@ -100,6 +103,8 @@ public class OutilCartouche {
             if (!res.wasSaveSuccessful()) throw res.getException();
             if (!res.wasLogSuccessful()) throw res.getLogException();
             log.print(resume);
+            // Quand tout est choisi d'avance, FVX écrit que rien n'a changé.
+            if (monde.containsKey("starters")) log.print(Starters.resume(handler));
         }
         if (monde.containsKey("famille")) {
             Fiche.ecrire(

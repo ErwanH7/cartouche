@@ -54,6 +54,13 @@ const DESSINS: Record<string, string> = {
     "M12 19.300C5.800 15 4 12.200 4 9.500a4.100 4.100 0 0 1 8-1.300 4.100 4.100 0 0 1 8 1.300c0 2.700-1.800 5.500-8 9.800z",
 };
 
+/** Le dessin d'un type sans son rond, pour le mettre en grand dans un décor. */
+export const TraceType = ({ nom }: { nom: string }) => (
+  <svg viewBox="0 0 24 24" className="trace-type" aria-hidden="true">
+    <path fillRule="evenodd" d={DESSINS[nom] ?? DESSINS.NORMAL} />
+  </svg>
+);
+
 export const IconeType = ({ nom }: { nom: string }) => (
   <svg
     viewBox="0 0 24 24"

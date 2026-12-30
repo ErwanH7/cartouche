@@ -17,27 +17,27 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 - Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche et quand tu reviens sur sa fenêtre, ou avec « Chercher maintenant » dans Options.
 - Le jeu le plus joué est en premier. Pour les ranger autrement, tire une icône à la souris. « Le plus joué en premier », dans Options, rend l'ordre de départ.
 - Un jeu dont la ROM a disparu quitte le menu. Il revient avec ses runs quand la ROM revient, même rangée ailleurs dans le dossier.
-- Les jeux GBA, Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
+- Les jeux Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
 - Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
 
-## Commencer une run
+## Commencer une partie
 
-1. Choisis ton jeu, puis Randomiser.
-2. Prends un préréglage : Léger, Nuzlocke, Hardcore, Chaos ou IronMon.
+1. Choisis ton jeu, puis Nouvelle partie.
+2. Prends Vanilla pour le jeu d'origine, sans aucun changement, ou un préréglage randomisé : Léger, Nuzlocke, Hardcore, Chaos ou IronMon.
 3. Si tu veux, « Régler en détail » ouvre tous les réglages, par catégorie. Le nombre à côté d'une catégorie dit combien de choses y changent.
-4. « Créer la run et jouer ».
+4. « Créer la run et jouer », ou « Commencer » pour Vanilla.
 
-La fois suivante, « Nouvelle run » reprend les mêmes réglages avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf en IronMon : il n'y a qu'une run IronMon à la fois par jeu. Elle est effacée quand tu en lances une autre, après confirmation, ou quand tu quittes après une défaite. Ses statistiques restent. Tes autres parties du même jeu (normale, Nuzlocke) ne bougent pas. Pour garder une run IronMon, renomme-la dans Sauvegardes ou choisis « Garder cette run » après la défaite. « Ne plus demander » passe la confirmation ; elle se remet dans Options.
+La fois suivante, tes derniers réglages sont déjà choisis : il ne reste qu'à lancer, avec un nouveau hasard. L'ancienne run reste dans Sauvegardes, sauf en IronMon : il n'y a qu'une run IronMon à la fois par jeu. Elle est effacée quand tu en lances une autre, après confirmation, ou quand tu quittes après une défaite. Ses statistiques restent. Tes autres parties du même jeu (Vanilla, Nuzlocke) ne bougent pas. Pour garder une run IronMon, renomme-la dans Sauvegardes ou choisis « Garder cette run » après la défaite. « Ne plus demander » passe la confirmation ; elle se remet dans Options.
 
 **Les shiny.** « Taux de shiny » va de celui du jeu à 1 sur 2, et vaut aussi pour les Pokémon des dresseurs. Il est fixé à la création de la run.
 
 ## Garder tes réglages
 
-Dans Randomiser, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
+Dans Nouvelle partie, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
 
 ## Partager tes réglages
 
-Dans Randomiser, « Partager un code » copie un code à envoyer par message. Ton ami ouvre Randomiser, puis « Entrer un code ». Il a les mêmes réglages que toi et peut les changer, mais sa propre run : le code ne contient jamais le hasard, donc vous n'avez ni les mêmes starters ni les mêmes Pokémon.
+Dans Nouvelle partie, « Partager un code » copie un code à envoyer par message. Ton ami ouvre Nouvelle partie, puis « Entrer un code ». Il a les mêmes réglages que toi et peut les changer, mais sa propre run : le code ne contient jamais le hasard, donc vous n'avez ni les mêmes starters ni les mêmes Pokémon.
 
 ## Faire un Nuzlocke
 
@@ -52,7 +52,7 @@ Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon domina
 
 IronMon est un défi très dur : presque tout est au hasard, les adversaires sont bien plus forts et la mort est définitive. On perd souvent, et on recommence.
 
-1. Dans Randomiser, prends IronMon, puis une difficulté : Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
+1. Dans Nouvelle partie, prends IronMon, puis une difficulté : Standard, Ultimate, Kaizo ou Survival. Les réglages sont ceux de la communauté pour ton jeu. Commence par Standard.
 2. En jeu, Échap affiche les règles de ton niveau. Cartouche les rappelle, à toi de les respecter. Un lien ouvre les règles officielles.
 3. Quand toute ton équipe est K.O., Cartouche le voit et te propose « Nouvelle tentative ». Tu peux aussi relancer à tout moment avec Maj + F1, deux fois.
 
@@ -65,6 +65,8 @@ IronMon est un défi très dur : presque tout est au hasard, les adversaires son
 **Statistiques.** Dans Sauvegardes, « Statistiques » montre tes tentatives, ton temps de jeu et tes morts.
 
 **Succès.** Le bouton « Succès » de l'accueil montre ceux du jeu choisi et ceux qui comptent tous les jeux. Ils se débloquent en jouant, en partie normale comme en randomisé, et restent même si tu supprimes la run. À la première ouverture, ton temps de jeu et tes runs déjà jouées comptent. Un badge gagné avant se débloque quand tu relances la partie ; une Ligue déjà terminée, non. Dans Options, « Succès » enlève le son ou les désactive. « Repartir de zéro », en bas de la page, efface ceux du jeu ou de tous les jeux : ensuite, seules tes nouvelles parties comptent.
+
+**Choisir tes starters.** Dans Nouvelle partie, « Régler en détail », « Starters et cadeaux », mets Starters sur « Je choisis ». Prends jusqu'à trois Pokémon parmi ceux qui existent dans le jeu, légendaires compris. Une place laissée « Au hasard » reçoit un Pokémon surprise, jamais légendaire. Les starters offerts plus tard dans X, Y, Rubis Oméga et Saphir Alpha sont aussi tirés au hasard.
 
 **Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Sauter l'intro ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
 
@@ -100,7 +102,31 @@ L'image du Pokémon vient de ta cartouche. En 3D, c'est son vrai modèle : sexe,
 
 ## L'arrière-plan de l'accueil
 
+Dans Options, « Images des Pokémon » met tous les Pokémon des menus, de la banque et de la fiche en 3D ou en 2D.
+
 Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 3D, l'illustration 2D du jeu, ta dernière partie, ton image, ou un simple paysage.
+
+## La banque
+
+Sur l'accueil, « Banque » montre les Pokémon de tes parties, équipe et boîtes. Une partie apparaît quand tu as sauvegardé dans le jeu : les sauvegardes rapides ne comptent pas.
+
+- **Copier** garde un Pokémon dans la banque. Il reste aussi dans son jeu.
+- **Dans la banque**, valide un Pokémon pour le prendre, puis une autre place pour le poser. À la souris, tu peux aussi le tirer. Tu peux nommer les boîtes.
+- **Envoyer** le pose dans la première place libre d'un jeu, lui ou toute sa boîte. Il garde son niveau et reste aussi dans la banque.
+- **Chercher** trouve un Pokémon dans la banque et tous tes jeux : nom, type, attaque, talent, « shiny ».
+- **Importer** et **Exporter** lisent et écrivent les fichiers `.pk3` à `.pk7`, les mêmes que PKHeX et PKForge.
+- **Relâcher** le retire de la banque pour toujours.
+- **C**, ou le stick droit enfoncé, joue son cri.
+
+La banque reste même si tu supprimes la run. Le cri vient de ton jeu. La description du Pokédex vient d'un de tes jeux 3DS : sans jeu 3DS, elle n'apparaît pas.
+
+### Envoyer vers un jeu
+
+- Le jeu doit être de la même génération ou plus récent. Les runs IronMon et en mode strict ne reçoivent rien.
+- Dans un jeu randomisé, le Pokémon prend les types, talents et statistiques de ce jeu. Il garde son niveau.
+- Une attaque de CS peut être oubliée en passant à une génération plus récente, comme dans les vrais jeux.
+- « Continuer » repart ensuite de ta sauvegarde faite dans le jeu. Une sauvegarde rapide d'avant l'envoi ne contient pas le Pokémon.
+- Avant chaque envoi, la sauvegarde est copiée dans `copies/banque`, dans le dossier de données de Cartouche.
 
 ## Les deux écrans
 
@@ -187,7 +213,7 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 
 - **Affichage OBS** : active-le dans Options. Dans OBS, ajoute une source « Navigateur » avec l'adresse `http://127.0.0.1:47823/`. La tentative, le chrono, les morts et la limite de niveau s'affichent sur fond transparent.
 - **Filmer le jeu** : dans OBS, prends une « Capture d'écran ». Une « Capture de fenêtre » ne prendrait que le jeu ou que la fiche.
-- **Mode strict** : dans Randomiser, « Règles de la run ». Charger une sauvegarde instantanée devient impossible. Quitter et reprendre où tu en étais marche toujours.
+- **Mode strict** : dans Nouvelle partie, « Règles de la run ». Charger une sauvegarde instantanée devient impossible. Quitter et reprendre où tu en étais marche toujours.
 - **Journal** : dans Sauvegardes. Il contient toutes les rencontres et toutes les équipes, donc des spoilers. Cartouche ne le montre jamais sans te prévenir.
 
 ## En cas de souci

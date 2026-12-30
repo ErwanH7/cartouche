@@ -27,3 +27,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## PKHeX
+
+https://github.com/kwsch/PKHeX
+
+`electron/outil-banque.exe` (code dans `banque/`) contient PKHeX.Core 26.12.2, de Kaphotics et ses contributeurs, non modifié, sous licence GPL-3.0-or-later, comme Cartouche : voir `LICENSE`. Il contient aussi le moteur .NET de Microsoft, sous licence MIT : https://github.com/dotnet/runtime

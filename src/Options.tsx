@@ -202,14 +202,6 @@ export function OptionsPage({
           />
           <div className="ligne">
             <div>
-              <strong>{t("Partie sans randomisation")}</strong>
-            </div>
-            <button onClick={() => agir("nouvelleRun", { cle: jeu.cle, normale: true })}>
-              {t("Commencer")}
-            </button>
-          </div>
-          <div className="ligne">
-            <div>
               <strong>{t("Retirer de la liste")}</strong>
               <p>{t("Ta ROM et tes runs sont conservées.")}</p>
             </div>
