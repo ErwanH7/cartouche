@@ -128,7 +128,14 @@ public class OutilCartouche {
 
             @Override
             protected Object handleGetObject(String cle) {
-                return cle.equals("Log.pe.NONE") ? "None" : null;
+                return switch (cle) {
+                    case "Log.pe.NONE" -> "None";
+                    // Méthodes d'évolution des hacks, que FVX ne connaît pas.
+                    case "Log.pe.STEPS" -> "Walk %s steps together";
+                    case "Log.pe.STONE_NIGHT" -> "Use %s at night";
+                    case "Log.pe.LEVEL_NATURE", "Log.pe.LEVEL_OTHER_NATURE" -> "Level-up, depending on nature";
+                    default -> null;
+                };
             }
 
             @Override

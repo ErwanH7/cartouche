@@ -1,6 +1,6 @@
 // Mises à jour, comme dans Cap. Deux sources, la plus récente gagne :
 //  - ce PC : cartouche/release/version.json, écrit par « npm run release » ;
-//  - GitHub : la dernière version publiée. La demande ne contient aucune donnée.
+//  - une adresse donnée par CARTOUCHE_MAJ_API, dans la forme de GitHub.
 // L'installateur fait le remplacement une fois l'appli fermée, puis la relance. Les parties ne bougent pas.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
@@ -13,7 +13,8 @@ const { langue } = require("./langue.cjs");
 const DEPOT = "Ismalav/cartouche";
 const DOSSIER = process.env.CARTOUCHE_MAJ_DIR || path.join(os.homedir(), "cartouche", "release");
 const TRAVAIL = path.join(chemins.base, "maj");
-const API = process.env.CARTOUCHE_MAJ_API || `https://api.github.com/repos/${DEPOT}/releases/latest`;
+// Le Cartouche officiel ne connaît ni les hacks ni le Soul Link : cette édition ne le propose pas.
+const API = process.env.CARTOUCHE_MAJ_API;
 
 function plusRecent(installateur, b) {
   const nombres = (v) =>
@@ -51,6 +52,7 @@ function creer({ version, installee, quitter, change }) {
     }
   };
   const surGithub = async () => {
+    if (!API) return null;
     try {
       const reponse = await fetch(API, {
         headers: { "User-Agent": "Cartouche", Accept: "application/vnd.github+json" },

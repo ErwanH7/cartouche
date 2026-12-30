@@ -9,6 +9,7 @@ const GENERATION = {
   hgss: 4,
   nb: 5,
   nb2: 5,
+  bb2: 5,
   xy: 6,
   oras: 6,
   sm: 7,
@@ -18,7 +19,7 @@ const generation = (famille) => GENERATION[famille];
 const consoleDe = (famille) => (generation(famille) < 4 ? "gba" : generation(famille) < 6 ? "ds" : "3ds");
 /**
  * Les règles d'IronMon sont communes à certains jeux : Diamant et Perle suivent Platine, Ultra-Soleil et
- * Ultra-Lune suivent Soleil et Lune.
+ * Ultra-Lune suivent Soleil et Lune. Boundless Black 2 suit Noir 2, dont il est tiré.
  */
-const reglesDe = (famille) => ({ usum: "sm", dp: "pt" })[famille] ?? famille;
+const reglesDe = (famille) => ({ usum: "sm", dp: "pt", bb2: "nb2" })[famille] ?? famille;
 module.exports = { GENERATION, generation, consoleDe, reglesDe };

@@ -4,6 +4,7 @@ const { etat } = require("../etat.cjs");
 module.exports = {
   etat: () => etat(),
   ...require("./jeux.cjs"),
+  ...require("./lien.cjs"),
   ...require("./partie.cjs"),
   ...require("./prereglages.cjs"),
   ...require("./reglages.cjs"),

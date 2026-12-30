@@ -9,6 +9,8 @@ import { Choix } from "./Choix";
 import { memeImage, ReglagesImage } from "./Graphismes";
 import { premier } from "./navigation";
 import { Raccourcis } from "./Raccourcis";
+import { SoulLink } from "./SoulLink";
+import { PanneauLien } from "./tracker/PanneauLien";
 import { Starter } from "./tracker/Starter";
 import { Tracker } from "./tracker/Tracker";
 
@@ -39,6 +41,13 @@ export function Partie({
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [largeur, hauteur] = useTaille();
   const plan = placer(largeur, hauteur, session);
+  // Sur DS, la disposition « large » laisse cette place vide quand il n'y a pas de fiche.
+  const libre =
+    etat.lien?.code && !plan.fiche && session.console === "ds" && session.disposition === "large"
+      ? placer(largeur, hauteur, { ...session, fiche: true }).fiche
+      : null;
+  const taille = libre ? Math.max(11.5, Math.min(libre.l / 25, libre.h / 29)) : 0;
+  const run = etat.runs.find((x) => x.id === session.run);
   useEffect(() => {
     window.cartouche.surFiche(setFiche);
   }, []);
@@ -55,6 +64,17 @@ export function Partie({
           }}
         >
           <Tracker f={fiche} etat={etat} regler={regler} />
+        </aside>
+      )}
+      {!session.menu && session.integre && libre && etat.lien && (
+        <aside style={{ left: libre.x, top: libre.y, width: libre.l, height: libre.h, fontSize: taille }}>
+          <PanneauLien
+            lien={etat.lien}
+            jeu={run?.jeu ?? ""}
+            style={etat.reglages.images}
+            theme={etat.reglages.trackerTheme}
+            hauteur={libre.h / taille}
+          />
         </aside>
       )}
       {(session.menu || !session.integre) && (
@@ -203,6 +223,7 @@ function Menu({
   const reglages = etat.reglages;
   const [emplacement, setN] = useState(() => premierLibre(run?.emplacements ?? []));
   const [parametres, setParametres] = useState(false);
+  const [salon, setSalon] = useState(false);
   const [image] = useState(() => `etat://ecran/${Date.now()}`);
   const [apercu, setVu] = useState(false);
   const enregistrer = async () => {
@@ -248,7 +269,22 @@ function Menu({
           />
         </div>
       )}
-      {!parametres && (
+      {salon && (
+        <div className="boite salon">
+          <SoulLink
+            lien={etat.lien}
+            jeu={jeu?.cle ?? ""}
+            style={reglages.images}
+            dire={dire}
+            demander={demander}
+            fermer={() => {
+              setSalon(false);
+              requestAnimationFrame(premier);
+            }}
+          />
+        </div>
+      )}
+      {!parametres && !salon && (
         <div className={"boite" + (run?.regles ? " large-boite" : "")}>
           <div>
             <h2>{run?.finie ? t`${run.nom} est terminée` : run?.nom}</h2>
@@ -282,6 +318,7 @@ function Menu({
               <button data-y={t("Paramètres")} onClick={() => setParametres(true)}>
                 {t("Paramètres")}
               </button>
+              <button onClick={() => setSalon(true)}>{t("Nuzlocke et Soul Link")}</button>
               <button onClick={() => agir("quitter")}>{t("Retour à l'accueil")}</button>
             </div>
             <Choix

@@ -43,13 +43,14 @@ describe("Jeux DS", () => {
     expect(t.masqueDs(b, [0.9, 0, 0, 0], t.DEPART)).toBe(n("A") | n("Up") | n("Right"));
   });
   /** Un Pokémon chiffré comme dans la mémoire du jeu. */
-  const creer = (pid: number, espece: number, taille: number) => {
+  const creer = (pid: number, espece: number, taille: number, zone = 0) => {
     const c = Buffer.alloc(taille);
     const r = Buffer.alloc(taille);
     c.writeUInt16LE(espece, 8);
     c.writeUInt16LE(33, 0x28);
     c[0x30] = 35;
     c[0x41] = 3;
+    c.writeUInt16LE(zone, 0x80);
     c[0x8c] = 5;
     c.writeUInt16LE(18, 0x8e);
     c.writeUInt16LE(20, 0x90);
@@ -89,6 +90,53 @@ describe("Jeux DS", () => {
       expect(e[0].stats[0]).toBe(20);
       expect(j.combat(e, null)).toBe(null);
     }
+  });
+  it("lit Boundless Black 2 : l'équipe, la zone de capture, le lieu et le combat", () => {
+    const ram = Buffer.alloc(0x400000);
+    const lire = (a: number, n: number) => ram.subarray(a & 0x3fffff, (a & 0x3fffff) + n);
+    const base = 0x239d94;
+    const moi = creer(0x12345678, 498, 220, 117);
+    // 713 est le numéro du hack pour Passerouge, 661 dans le Pokédex.
+    const eux = creer(0x0badcafe, 713, 220);
+    ram.writeUInt32LE(0x02239cc4, 0x24); // la cartouche française décale tout de 0xd0
+    ram[base + 0x19720] = 6;
+    ram[base + 0x19724] = 1;
+    moi.copy(ram, base + 0x19728);
+    ram.writeUInt16LE(437, base + 0x19e24);
+    [moi, eux].forEach((bloc, i) => {
+      const combattant = 0x2a0000 + i * 0x400;
+      const pk = combattant + 0x200;
+      bloc.copy(ram, pk);
+      ram.writeUInt32LE(0x02000000 + combattant, base + 0x62dd8 + i * 0x1c);
+      ram.writeUInt32LE(0x02000000 + pk, combattant);
+      ram.writeUInt16LE(20, combattant + 0x0e);
+      ram.writeUInt16LE(7, combattant + 0x10);
+      ram[combattant + 0x18] = 5;
+      ram.fill(6, combattant + 0xfc, combattant + 0x103);
+      ram.writeUInt16LE(33, combattant + 0x104);
+      ram[combattant + 0x106] = 30;
+      ram[combattant + 0x107] = 35;
+    });
+    const j = m.creer("bb2", lire);
+    const e = j.equipe();
+    expect(e).toHaveLength(1);
+    expect(e[0]).toMatchObject({ espece: 498, zone: 117 });
+    expect([j.lieu(), j.sauvage()]).toEqual([437, true]);
+    const c = j.combat(e, null);
+    expect([...c.moi, ...c.eux].map((x: any) => [x.espece, x.pv])).toEqual([
+      [498, 7],
+      [661, 7],
+    ]);
+    ram.writeUInt16LE(162, base + 0x62d5e);
+    expect(j.sauvage()).toBe(false);
+    // Nuzlocke : deux octets écrits, et le Pokémon reste lisible, à 0 PV.
+    const avant = Buffer.from(ram);
+    const ecrire = (a: number, b: Buffer) => b.copy(ram, a & 0x3fffff) > 0;
+    const k = m.creer("bb2", lire, ecrire);
+    expect(k.assommer(1)).toBe(false);
+    expect(k.assommer(e[0].pid)).toBe(true);
+    expect(k.equipe()).toEqual([{ ...e[0], pv: 0 }]);
+    expect([...ram].filter((x, i) => x !== avant[i]).length).toBeLessThanOrEqual(2);
   });
   it("écrit des réglages sans micro ni raccourcis de melonDS", () => {
     const { reglages, toml } = req("../electron/lib/melon.cjs");

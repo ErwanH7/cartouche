@@ -126,6 +126,45 @@ export type Succes = {
   date: number | null;
 };
 
+/** « iv » : PV, attaque, défense, att. spé., déf. spé., vitesse. null si on ne les connaît pas. */
+export type Lie = { pid: number; nom: string; image: string; mort: boolean; iv: number[] | null };
+
+/** Ce que fait l'ami en ce moment. */
+export type Statut = {
+  lieu: string;
+  badges: number | null;
+  combat: { nom: string; niveau: number; sauvage: boolean } | null;
+  equipe: { nom: string; image: string; niveau: number; pv: number; pvMax: number }[];
+};
+
+export type Ami = { joueur: string; nom: string; vu: number; autreJeu: boolean; statut: Statut | null };
+
+/** « autres » : dans l'ordre de « amis ». « jouee » : ma rencontre est passée, sans capture dans l'équipe. */
+export type Paire = { zone: string; moi: Lie | null; autres: (Lie | null)[]; jouee: boolean };
+
+/** Le Soul Link de la partie en cours. */
+export type Lien = {
+  /** Un seul Pokémon par zone, et les perdus restent K.O. */
+  nuzlocke: boolean;
+  bloquable: boolean;
+  bloques: (Lie & { zone: string; raison: "zone" | "mort" | "lien" })[];
+  /** Mon nom, vide tant qu'on ne le connaît pas. */
+  nom: string;
+  amis: Ami[];
+  /** Joueurs au plus dans un salon. */
+  places: number;
+  /** null : la partie n'est dans aucun salon. */
+  code: string | null;
+  enLigne: boolean;
+  complet: boolean;
+  paires: Paire[];
+  ignores: (Lie & { zone: string })[];
+};
+
+/** Le mien est encore debout, mais un de ses liens est mort. */
+export const auPc = ({ moi, autres }: Paire) => !!moi && !moi.mort && autres.some((x) => x?.mort);
+export const perdus = (lien: Lien | null) => (lien?.paires ?? []).filter(auPc).map((x) => x.moi!);
+
 export type Nouveaute = { version: string; points: string[] };
 
 export type Etat = {
@@ -156,6 +195,7 @@ export type Etat = {
   } | null;
   tirage: Tirage | null;
   enchaine: boolean;
+  lien: Lien | null;
   mesPrereglages: Prereglage[];
   adresseObs: string;
   supprimees: { dossier: string; nom: string; jeu: string; date: number }[];

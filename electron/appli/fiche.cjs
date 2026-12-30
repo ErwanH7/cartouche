@@ -15,6 +15,7 @@ const { t } = require("../lib/langue.cjs");
 const { jeu } = require("./jeux.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { direEnJeu } = require("./messages.cjs");
+const lien = require("./lien.cjs");
 const succes = require("./succes.cjs");
 const { soins } = require("./compteurs.cjs");
 const { reglesDe, limiteDe, phraseLimite } = require("./defi.cjs");
@@ -140,9 +141,12 @@ async function lireFiche() {
     });
     // La fiche n'attend pas les noms de lieux.
     fvx
-      .lieux(jeu(run.jeu).chemin, lue.famille, path.join(chemins.commun, `cartes-${run.jeu}.json`))
+      .lieux(jeu(run.jeu).chemin, lue.famille, path.join(chemins.commun, `zones-${run.jeu}.json`))
       .then((noms) => (lue.noms = noms))
-      .catch((e) => console.error("Lieux :", e.message));
+      .catch((e) => {
+        lue.sansNoms = true;
+        console.error("Lieux :", e.message);
+      });
   }
   const enCours = lecture;
   if (!enCours?.donnees) return;
@@ -192,6 +196,7 @@ async function lireFiche() {
   )
     direEnJeu(soins(run.id, 1));
   const tombes = suivi.tombes(instant, enCours.m, run.tombes ?? []);
+  lien.observer(run, instant, tombes, enCours, sauvage);
   if (tombes.length) {
     const total = (run.morts ?? 0) + tombes.length;
     const finie = suivi.fini(instant) && !!reglesDe(run);

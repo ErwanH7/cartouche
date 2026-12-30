@@ -1,4 +1,5 @@
-// Lit l'équipe, le combat et le sac des jeux DS dans la mémoire de melonDS. Rien n'y est écrit.
+// Lit l'équipe, le combat et le sac des jeux DS dans la mémoire de melonDS. Une seule chose y est écrite :
+// les PV à zéro d'un Pokémon interdit par les règles Nuzlocke (assommer).
 // Places relevées dans NDS-Ironmon-Tracker (Brian0255, GPL-3.0) pour les cartouches américaines. Selon
 // la langue, tout se décale : le décalage est mesuré ici.
 const processus = require("./processus.cjs");
@@ -18,6 +19,7 @@ function ouvrir(pid, code) {
     if (processus.lire(processusJeu, base + TITRE + 0x0c, 4)?.toString("latin1") === code)
       return {
         lire: (a, n) => processus.lire(processusJeu, base + (a & (TAILLE - 1)), n) ?? Buffer.alloc(n),
+        ecrire: (a, octets) => processus.ecrire(pid, base + (a & (TAILLE - 1)), octets),
         fermer: () => processus.fermer(processusJeu),
       };
   processus.fermer(processusJeu);
@@ -28,7 +30,7 @@ function ouvrir(pid, code) {
  * Déchiffre un Pokémon des générations 4 et 5. Rend null si l'emplacement est vide ou en cours
  * d'écriture.
  */
-function dechiffrer(brut) {
+function dechiffrer(brut, especes = 650) {
   const pid = brut.readUInt32LE(0);
   const somme = brut.readUInt16LE(6);
   if (!pid && !somme) return null;
@@ -44,7 +46,21 @@ function dechiffrer(brut) {
   for (let i = DEBUT; i < FIN; i += 2) total = (total + clair.readUInt16LE(i)) & 0xffff;
   const espece = clair.readUInt16LE(8);
   const niveau = clair[0x8c];
-  return total === somme && espece > 0 && espece < 650 && niveau > 0 && niveau <= 100 ? clair : null;
+  return total === somme && espece > 0 && espece < especes && niveau > 0 && niveau <= 100 ? clair : null;
+}
+
+/** Le nom du dresseur d'origine. La génération 4 a sa propre table : seuls lettres et chiffres sont lus. */
+function dresseur(bloc, gen) {
+  let nom = "";
+  for (let i = 0x68; i < 0x78; i += 2) {
+    const c = bloc.readUInt16LE(i);
+    if (!c || c === 0xffff) break;
+    if (gen === 5) nom += String.fromCharCode(c);
+    else if (c >= 0x121 && c < 0x12b) nom += c - 0x121;
+    else if (c >= 0x12b && c < 0x145) nom += String.fromCharCode(65 + c - 0x12b);
+    else if (c >= 0x145 && c < 0x15f) nom += String.fromCharCode(97 + c - 0x145);
+  }
+  return nom;
 }
 
 function decrire(bloc, gen) {
@@ -63,7 +79,11 @@ function decrire(bloc, gen) {
     exp: bloc.readUInt32LE(0x10),
     talent: bloc[0x15],
     nature: gen === 5 ? bloc[0x41] : pid % 25,
+    // Où il a été attrapé. Platine, HeartGold et SoulSilver ont leur propre case, vide dans les autres.
+    zone: (gen === 4 && u16(0x46)) || u16(0x80),
     oeuf: !!((genes >>> 30) & 1),
+    genes: (genes & 0x3fffffff) >>> 0,
+    dresseur: dresseur(bloc, gen),
     attaques: [0, 1, 2, 3]
       .map((i) => ({ id: u16(0x28 + i * 2), pp: bloc[0x30 + i], plus: bloc[0x34 + i] }))
       .filter((a) => a.id),
@@ -72,6 +92,29 @@ function decrire(bloc, gen) {
     pv: u16(0x8e),
     stats: [0x90, 0x92, 0x94, 0x98, 0x9a, 0x96].map(u16),
   };
+}
+
+/** Les Balls, de la Master Ball à l'Honor Ball et la suite, puis celles de Johto et la Rêve Ball. */
+const estBall = (id) => (id >= 1 && id <= 16) || (id >= 492 && id <= 500) || id === 576;
+const aDesBalls = (contenu) => poche(contenu).some((x) => estBall(x.id));
+
+const PV = 0x8e;
+
+/**
+ * Met à zéro les PV d'un Pokémon de l'équipe. Ils sont chiffrés par le pid, hors de la somme de contrôle :
+ * seuls ces deux octets changent. Un soin les rend. « equipe » : adresse du premier Pokémon.
+ */
+function assommer({ lire, ecrire }, equipe, taille, nombre, pid) {
+  for (let i = 0; i < nombre; i++) {
+    const adresse = equipe + i * taille;
+    // Relu juste avant d'écrire : le joueur a pu changer l'ordre de l'équipe.
+    const brut = lire(adresse, taille);
+    if (brut.readUInt32LE(0) !== pid || !dechiffrer(brut, 1086)) continue;
+    const zero = Buffer.alloc(PV + 2 - FIN);
+    chiffre(zero, 0, zero.length, pid);
+    return ecrire(adresse + PV, zero.subarray(PV - FIN));
+  }
+  return false;
 }
 
 const maxPp = (attaque, donnees) => {
@@ -96,9 +139,9 @@ const enReserve = (pokemon, donnees) => ({
   attaques: pokemon.attaques.map((a) => ({ id: a.id, pp: a.pp, ppMax: maxPp(a, donnees) })),
 });
 
-const plausible = (combattant) =>
+const plausible = (combattant, especes = 650) =>
   combattant.espece > 0 &&
-  combattant.espece < 650 &&
+  combattant.espece < especes &&
   combattant.pvMax > 0 &&
   combattant.pvMax < 1000 &&
   combattant.pv <= combattant.pvMax &&
@@ -159,7 +202,7 @@ const QUATRE = {
 const POKE4 = 236;
 const STRUCT = 0xc0;
 
-function quatre(adresses, lire) {
+function quatre(adresses, lire, ecrire) {
   let base = 0;
   const u32 = (a) => lire(a, 4).readUInt32LE(0);
   const enRam = (a) => a >= 0x02000000 && a < 0x02400000;
@@ -216,6 +259,10 @@ function quatre(adresses, lire) {
       const b = trouver();
       return b ? liste(b + adresses.equipe, nombre(b)) : [];
     },
+    assommer(pid) {
+      const b = trouver();
+      return !!b && assommer({ lire, ecrire }, b + adresses.equipe, POKE4, nombre(b), pid);
+    },
     combat(equipe, donnees) {
       if (!base) return null;
       const moi = terrain(0, donnees);
@@ -236,6 +283,8 @@ function quatre(adresses, lire) {
     sac(combat) {
       return base ? poche(lire(base + (combat ? adresses.sacCombat : adresses.sac), (40 + 64) * 4)) : null;
     },
+    /** Les Balls suivent les soins et les baies. */
+    balls: () => !!base && aDesBalls(lire(base + adresses.sac + (40 + 64) * 4, 24 * 4)),
     badges: () => (base ? adresses.badges.flatMap((o) => bits(lire(base + o, 1))) : null),
     /** 0 : aucune carte n'est encore chargée. */
     lieu: () => (base && lire(base + adresses.lieu, 2).readUInt16LE()) || null,
@@ -269,12 +318,30 @@ const CINQ = {
     lieu: 0x41b5c,
     dresseur: 0x5262e,
   },
+  // Boundless Black 2 : relevé en jeu, dans la version 1.0.9 française.
+  bb2: {
+    pointeur: 0x24,
+    equipe: 0x19728,
+    combat: 0x62dd8,
+    sac: 0x194f8,
+    badges: 0x21a24,
+    lieu: 0x19e24,
+    dresseur: 0x62d5e,
+  },
 };
 
 const POKE5 = 220;
 const CASES = 48 + 64;
 
-function cinq(adresses, lire) {
+function cinq(adresses, lire, ecrire, national = null) {
+  // Un hack ajoute des espèces, rangées à sa façon : « national » donne leur vrai numéro.
+  const max = national ? 1086 : 650;
+  const decoder = (octets) => {
+    const clair = dechiffrer(octets, max);
+    const vrai = clair && national?.[clair.readUInt16LE(8)];
+    if (vrai) clair.writeUInt16LE(vrai, 8);
+    return clair;
+  };
   let ici = 0;
   const ram = (a) => a >= 0x02000000 && a < 0x02400000;
   const u32 = (a) => lire(a, 4).readUInt32LE(0);
@@ -282,7 +349,7 @@ function cinq(adresses, lire) {
     const octets = lire(a, POKE5 * nombre);
     const pokemons = [];
     for (let i = 0; i < nombre; i++) {
-      const clair = dechiffrer(octets.subarray(i * POKE5, (i + 1) * POKE5));
+      const clair = decoder(octets.subarray(i * POKE5, (i + 1) * POKE5));
       if (!clair) break;
       pokemons.push(decrire(clair, 5));
     }
@@ -312,7 +379,7 @@ function cinq(adresses, lire) {
     for (let i = 0; i + 8 + POKE5 < octets.length; i += 4) {
       if (octets.readUInt32LE(i) !== 6) continue;
       const n = octets.readUInt32LE(i + 4);
-      if (n < 1 || n > 6 || !dechiffrer(octets.subarray(i + 8, i + 8 + POKE5))) continue;
+      if (n < 1 || n > 6 || !decoder(octets.subarray(i + 8, i + 8 + POKE5))) continue;
       const x = 0x02000000 + i + 8;
       if (!mieux || Math.abs(x - adresse) < Math.abs(mieux - adresse)) mieux = x;
     }
@@ -324,7 +391,7 @@ function cinq(adresses, lire) {
     const octets = lire(adresse, 0x140);
     const u16 = (i) => octets.readUInt16LE(i);
     const pk = octets.readUInt32LE(0);
-    const bloc = ram(pk) && dechiffrer(lire(pk, POKE5));
+    const bloc = ram(pk) && decoder(lire(pk, POKE5));
     if (!bloc) return null;
     const pokemon = decrire(bloc, 5);
     const combattant = {
@@ -337,7 +404,7 @@ function cinq(adresses, lire) {
         .map((i) => ({ id: u16(0x104 + i * 14), pp: octets[0x106 + i * 14], ppMax: octets[0x107 + i * 14] }))
         .filter((x) => x.id),
     };
-    return plausible(combattant) && combattant.attaques.every((x) => x.pp <= x.ppMax && x.ppMax <= 64)
+    return plausible(combattant, max) && combattant.attaques.every((x) => x.pp <= x.ppMax && x.ppMax <= 64)
       ? combattant
       : null;
   }
@@ -345,6 +412,10 @@ function cinq(adresses, lire) {
     equipe() {
       const a = trouver();
       return a ? liste(a, u32(a - 4)) : [];
+    },
+    assommer(pid) {
+      const a = trouver();
+      return !!a && assommer({ lire, ecrire }, a, POKE5, u32(a - 4), pid);
     },
     combat(equipe, donnees) {
       if (!ici) return null;
@@ -361,6 +432,8 @@ function cinq(adresses, lire) {
     sac() {
       return ici ? poche(lire(vers(adresses.sac), CASES * 4)) : null;
     },
+    /** Les Balls sont avec les objets, au début du sac : les soins viennent 502 cases plus loin. */
+    balls: () => !!ici && aDesBalls(lire(vers(adresses.sac) - 502 * 4, 310 * 4)),
     badges: () => (ici ? bits(lire(vers(adresses.badges), 1)) : null),
     lieu: () => (ici && lire(vers(adresses.lieu), 2).readUInt16LE()) || null,
     sauvage: () => !!ici && lire(vers(adresses.dresseur), 2).readUInt16LE() === 0,
@@ -368,7 +441,11 @@ function cinq(adresses, lire) {
   };
 }
 
-const creer = (famille, lire) =>
-  generation(famille) === 4 ? quatre(QUATRE[famille], lire) : cinq(CINQ[famille], lire);
+const NATIONAL = { bb2: require("./hacks.json").IMWE.national };
+
+const creer = (famille, lire, ecrire) =>
+  generation(famille) === 4
+    ? quatre(QUATRE[famille], lire, ecrire)
+    : cinq(CINQ[famille], lire, ecrire, NATIONAL[famille]);
 
 module.exports = { ouvrir, creer, dechiffrer, decrire, enReserve, plausible, monter };

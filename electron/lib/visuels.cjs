@@ -48,6 +48,7 @@ const HEROS = {
   noir: "643-0",
   blanc: "644-0",
   noir2: "646-2",
+  "boundless-black-2": "646-2",
   blanc2: "646-1",
 };
 

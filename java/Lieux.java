@@ -96,7 +96,7 @@ final class Lieux {
 
     /**
      * Français puis anglais pour chaque carte, dans l'ordre du jeu. Une cartouche DS n'a qu'une langue :
-     * elle sert deux fois.
+     * elle sert deux fois. Le numéro du nom suit : un Pokémon garde celui de l'endroit de sa capture.
      */
     static void ecrire(RomHandler handler, String famille, String sortie) throws Exception {
         if (handler.generationOfPokemon() == 3) {
@@ -115,7 +115,7 @@ final class Lieux {
                 int n = t.nom(i);
                 String fr = n < noms.getFirst().size() ? noms.getFirst().get(n) : "",
                     en = n < noms.getLast().size() ? noms.getLast().get(n) : "";
-                ecrit.print((i == 0 ? "" : ",\n") + "[" + Fiche.txt(fr) + "," + Fiche.txt(en) + "]");
+                ecrit.print((i == 0 ? "" : ",\n") + "[" + Fiche.txt(fr) + "," + Fiche.txt(en) + "," + n + "]");
             }
             ecrit.print("]\n");
         }

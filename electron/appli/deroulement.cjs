@@ -9,6 +9,7 @@ const { limiteDe, optionsDe, phraseLimite, reglesDe } = require("./defi.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { tourFiche } = require("./fiche.cjs");
 const { jeu } = require("./jeux.cjs");
+const lien = require("./lien.cjs");
 const { reglages } = require("./reglages.cjs");
 const { dire, direEnJeu, fermerPastille } = require("./messages.cjs");
 const { compterRuns } = require("./succes.cjs");
@@ -23,6 +24,7 @@ session.ev.on("maj", () => {
   pousser();
   if (!courante?.pret || annonce === courante.pid) return;
   annonce = courante.pid;
+  lien.ouvrir(courante.run);
   tourFiche(courante.pid);
   const joue = runs.obtenir(courante.run);
   if (reglesDe(joue))
@@ -65,6 +67,7 @@ function effacerPerdue(id) {
 
 session.ev.on("fin", (erreur, id) => {
   arreterVeille();
+  lien.fermer();
   // « enchaine » : le jeu va rouvrir tout de suite, ou la run suivante s'en charge.
   if (!erreur && !commun.enchaine) effacerPerdue(id);
   pousser();

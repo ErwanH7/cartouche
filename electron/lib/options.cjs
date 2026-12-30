@@ -44,17 +44,31 @@ function traduire(choisies, famille) {
   // et les jeux DS et GBA.
   const hasard = ["RandomizeWildPokemon", "StartersMod"].some((k) => remplie(k, choisies, famille));
   if ((famille === "xy" || machine !== "3ds") && hasard) reglagesFvx.push("RandomizeIntroMon=true");
+  // Des dizaines de boss de Boundless Black 2 ont un Méga : hors du mode « Au hasard », où c'est un
+  // réglage, leur pierre suit toujours le nouveau Pokémon.
+  if (
+    famille === "bb2" &&
+    !["UNCHANGED", "RANDOM"].includes(choisies.TrainersMod) &&
+    !remplie("TrainersUseLocalPokemon", choisies, famille)
+  )
+    reglagesFvx.push("SwapTrainerMegaEvos=true");
   // Une Méga attrapée ou reçue garde sa forme au rechargement ; une Méga-Évolution faite en combat
   // s'arrête toujours après le combat.
   if (machine === "3ds" && (hasard || remplie("StaticPokemonMod", choisies, famille)))
     reglagesFvx.push("tweak:RETAIN_ALT_FORMES=true");
   // Sur DS, cette aide n'existe que pour certaines cartouches : FVX l'ignore pour les autres, l'appli ne
   // la promet donc pas.
-  if (machine === "ds") reglagesFvx.push("tweak:FASTEST_TEXT=true");
+  // Le programme de Boundless Black 2 n'est pas celui de Noir 2 : l'aide y est inconnue.
+  if (machine === "ds" && famille !== "bb2") reglagesFvx.push("tweak:FASTEST_TEXT=true");
   // Réglages officiels d'IronMon qui n'ont pas d'équivalent dans le catalogue.
   if (choisies.ironmon !== "non") {
     const m = ironmon.moteur[reglesDe(famille)];
-    for (const [k, v] of Object.entries({ ...m.tous, ...m[choisies.ironmon] })) reglagesFvx.push(`${k}=${v}`);
+    for (const [k, v] of Object.entries({ ...m.tous, ...m[choisies.ironmon] })) {
+      // Boundless Black 2 a déjà les attaques et les statistiques récentes : les remettre à la génération 6
+      // les abîmerait.
+      if (famille === "bb2" && k.startsWith("Update")) continue;
+      reglagesFvx.push(`${k}=${v}`);
+    }
   }
   return { fvx: reglagesFvx, cartouche: reglagesCartouche };
 }

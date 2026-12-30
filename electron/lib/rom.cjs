@@ -30,6 +30,18 @@ const JEUX_DS = {
   IRA: { cle: "blanc", nom: "Pokémon Blanc", famille: "nb" },
   IRE: { cle: "noir2", nom: "Pokémon Noir 2", famille: "nb2" },
   IRD: { cle: "blanc2", nom: "Pokémon Blanc 2", famille: "nb2" },
+  // Un jeu refait par des fans, tiré de Noir 2 : il a son propre code. « hack » : hors des succès.
+  IMW: { cle: "boundless-black-2", nom: "Boundless Black 2", famille: "bb2", hack: true },
+};
+
+/**
+ * Un hack change de disposition à chaque version, sans changer de code : seules celles-ci sont connues.
+ * SHA-256 des 512 premiers octets.
+ */
+const VERSIONS = {
+  "boundless-black-2": {
+    "89beed4777ee7d71a20d866b921857e5dbe0262190913804c736728e2d6396b1": "1.0.9 FR (RC4)",
+  },
 };
 
 /** Jeux GBA, sur le même principe. */
@@ -152,6 +164,14 @@ function deDs(fichier, tete, infos) {
     );
   if (tete.readUInt32LE(0x80) > infos.size)
     throw new Souci("La ROM est incomplète : il manque la fin du fichier. Refais l'extraction ou la copie.");
+  const empreinte = crypto.createHash("sha256").update(tete).digest("hex");
+  if (jeu.hack && !VERSIONS[jeu.cle][empreinte])
+    throw Object.assign(
+      new Souci(
+        t`Cette version de ${jeu.nom} n'est pas prise en charge. Version connue : ${Object.values(VERSIONS[jeu.cle]).join(", ")}.`,
+      ),
+      { autreJeu: true },
+    );
   return {
     ...jeu,
     titre: code,
@@ -159,7 +179,7 @@ function deDs(fichier, tete, infos) {
     taille: infos.size,
     modifie: Math.trunc(infos.mtimeMs),
     produit: `NTR-${code}`,
-    empreinte: crypto.createHash("sha256").update(tete).digest("hex"),
+    empreinte,
   };
 }
 

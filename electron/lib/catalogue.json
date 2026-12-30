@@ -301,6 +301,7 @@
       "hgss",
       "nb",
       "nb2",
+      "bb2",
       "xy",
       "oras",
       "sm",
@@ -475,6 +476,7 @@
       "pt",
       "hgss",
       "nb2",
+      "bb2",
       "e",
       "frlg"
      ],
@@ -499,6 +501,7 @@
       "pt",
       "hgss",
       "nb2",
+      "bb2",
       "e",
       "frlg"
      ],
@@ -515,6 +518,7 @@
       "pt",
       "hgss",
       "nb2",
+      "bb2",
       "e",
       "frlg"
      ],
@@ -803,7 +807,8 @@
       "sm",
       "usum",
       "nb",
-      "nb2"
+      "nb2",
+      "bb2"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -924,7 +929,8 @@
       "pt",
       "hgss",
       "nb",
-      "nb2"
+      "nb2",
+      "bb2"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -934,6 +940,7 @@
      "nom": "Garder des Méga-Évolutions",
      "type": "oui",
      "pour": [
+      "bb2",
       "xy",
       "oras",
       "sm",
@@ -1406,6 +1413,7 @@
       "hgss",
       "nb",
       "nb2",
+      "bb2",
       "rs",
       "e",
       "frlg"
@@ -1433,6 +1441,7 @@
       "hgss",
       "nb",
       "nb2",
+      "bb2",
       "rs",
       "e",
       "frlg"

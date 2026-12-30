@@ -11,4 +11,6 @@ module.exports = {
   saisie: false,
   carte: null,
   maj: null,
+  /** Ce que la page montre du Soul Link. Donné par lien.cjs. */
+  lien: () => null,
 };

@@ -103,9 +103,10 @@ const COMMUNS = {
 };
 
 const tous = (faits) => Object.entries(faits).map(([cle, f]) => ({ cle, f }));
-const ligues = (faits) => tous(faits).filter(({ f }) => f.finales[0]).length;
+const hacks = new Set(TOUS.filter((j) => j.hack).map((j) => j.cle));
+const ligues = (faits) => tous(faits).filter(({ cle, f }) => !hacks.has(cle) && f.finales[0]).length;
 const badges = (faits) => tous(faits).reduce((s, { f }) => s + f.badges.filter(Boolean).length, 0);
-const JEUX = TOUS.length;
+const JEUX = TOUS.filter((j) => !j.hack).length;
 
 /** Ceux qui comptent tous les jeux ensemble. */
 const GLOBAUX = [

@@ -54,23 +54,30 @@ function direEnJeu(texte, duree = 2300, rang = "") {
   }, duree);
 }
 
-/** Les succès passent l'un après l'autre, sans couper un autre message. */
+/** Ces messages passent l'un après l'autre, sans couper le précédent. */
 let attente = [];
 let suivant = null;
 
 function direSucces(nouveaux) {
   if (reglages().succes === "non") return;
-  attente.push(...nouveaux);
+  attente.push(...nouveaux.map((x) => ({ texte: x.titre, duree: 3500, rang: x.rang })));
+  avancer();
+}
+
+function direATour(texte, duree) {
+  attente.push({ texte, duree, rang: "" });
+  avancer();
+}
+
+function avancer() {
   if (suivant || !attente.length) return;
   suivant = setTimeout(
     () => {
       suivant = null;
-      const trophee = attente.shift();
-      if (trophee) {
-        direEnJeu(trophee.titre, 3500, trophee.rang);
-        if (reglages().succes === "son") commun.fen.webContents.send("succes", trophee.rang);
-      }
-      direSucces([]);
+      const { texte, duree, rang } = attente.shift();
+      direEnJeu(texte, duree, rang);
+      if (rang && reglages().succes === "son") commun.fen.webContents.send("succes", rang);
+      avancer();
     },
     Math.max(0, libre - Date.now() + 300),
   );
@@ -105,4 +112,4 @@ async function travail(texte, faire) {
   }
 }
 
-module.exports = { dire, direEnJeu, direSucces, direVitesse, fermerPastille, travail };
+module.exports = { dire, direATour, direEnJeu, direSucces, direVitesse, fermerPastille, travail };

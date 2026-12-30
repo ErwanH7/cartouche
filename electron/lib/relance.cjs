@@ -134,6 +134,7 @@ const NOM_DS = {
   hgss: [0x64, 0x40064],
   nb: [0x19404, 0x3d404],
   nb2: [0x19404, 0x3f404],
+  bb2: [0x19404, 0x3f404],
 };
 
 function sauvegardeeDs(fichier, famille) {

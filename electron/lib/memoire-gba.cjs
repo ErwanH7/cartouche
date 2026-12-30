@@ -103,6 +103,7 @@ function decrire(bloc, donnees) {
     exp: bloc.readUInt32LE(DEBUT + 4),
     talent: fiche?.k?.[divers >>> 31] || fiche?.k?.[0] || 0,
     nature: pid % 25,
+    zone: bloc[DEBUT + 3 * BLOC + 1],
     oeuf: !!((divers >>> 30) & 1),
     attaques: [0, 1, 2, 3]
       .map((i) => ({

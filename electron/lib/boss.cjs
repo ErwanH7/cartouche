@@ -153,6 +153,9 @@ const BOSS = {
   ],
 };
 
+// Boundless Black 2 garde les numéros de Noir 2 pour ses champions, son Conseil 4 et Iris.
+BOSS.bb2 = BOSS.nb2;
+
 /**
  * Les combats sans badge : le Maître d'abord, puis le boss caché s'il y en a un. Plusieurs numéros : le
  * dresseur a plusieurs équipes, selon le starter, la version ou la difficulté.
@@ -171,6 +174,7 @@ const FINALES = {
   sm: [[477, 478, 479]],
   usum: [[494, 495, 496]],
 };
+FINALES.bb2 = FINALES.nb2;
 const demandeFinales = (famille) => FINALES[famille].map((l) => l.join("+")).join(";");
 
 const demande = (famille) => BOSS[famille].map((b) => b.qui.join("+")).join(";");

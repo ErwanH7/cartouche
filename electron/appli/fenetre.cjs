@@ -10,13 +10,14 @@ const { enregistrer, reglages } = require("./reglages.cjs");
 const { basculerPleinEcran } = require("./changements.cjs");
 const { basEnfonce } = require("../lib/premier-plan.cjs");
 const { attendre } = require("../lib/util.cjs");
+const edition = require("../lib/edition.json");
 
 const ICONE = path.join(__dirname, "..", "icone.ico");
 /**
  * Windows retient une icône par identifiant : la version de développement a le sien, sinon le logo
  * d'Electron reste dans la barre des tâches.
  */
-const ID = app.isPackaged ? "Ismalav.Cartouche.Console" : "Ismalav.Cartouche.Dev";
+const ID = app.isPackaged ? edition.identifiant : edition.identifiant + ".Dev";
 
 /** La dernière place de la fenêtre, si elle est encore sur un écran branché. */
 function placeGardee() {
@@ -46,7 +47,7 @@ function ouvrirFenetre() {
     minHeight: 600,
     backgroundColor: "#101418",
     autoHideMenuBar: true,
-    title: "Cartouche",
+    title: edition.nom,
     icon: ICONE,
     fullscreen: pleinEcran,
     webPreferences: {
@@ -63,7 +64,7 @@ function ouvrirFenetre() {
       appIconPath: process.execPath,
       appIconIndex: 0,
       relaunchCommand: `"${process.execPath}"`,
-      relaunchDisplayName: "Cartouche",
+      relaunchDisplayName: edition.nom,
     });
   else fen.setAppDetails({ appId: ID, appIconPath: ICONE, appIconIndex: 0 });
   fen.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
