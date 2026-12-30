@@ -234,6 +234,13 @@ function Menu({
       nePlus: run?.ephemere ? () => regler("prevenir", false) : undefined,
     });
   };
+  const redemarrer = () =>
+    demander({
+      titre: t("Redémarrer le jeu ?"),
+      texte: t("Tu repars de ta dernière sauvegarde faite dans le jeu."),
+      oui: t("Redémarrer"),
+      faire: () => agir("redemarrer"),
+    });
   return (
     <div className="pause">
       <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: apercu ? undefined : 0 }} />
@@ -280,6 +287,7 @@ function Menu({
                 </button>
               )}
               {!run?.finie && run?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
+              {!run?.strict && <button onClick={redemarrer}>{t("Redémarrer le jeu")}</button>}
               <button data-y={t("Paramètres")} onClick={() => setParametres(true)}>
                 {t("Paramètres")}
               </button>

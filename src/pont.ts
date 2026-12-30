@@ -79,6 +79,8 @@ export type Reglages = {
   touches: Touches;
   raccourcis: Combinaisons;
   favoris: number[];
+  /** Les préréglages fournis que le joueur a supprimés. */
+  prereglagesCaches: string[];
   /** Ordre des jeux choisi à la main. Vide : le plus joué en premier. */
   ordre: string[];
   trackerTheme: "classique" | "violet" | "clair";

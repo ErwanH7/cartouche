@@ -33,6 +33,24 @@ async function attendreFichier(fichier) {
 }
 
 /**
+ * Azahar n'écoute ses raccourcis qu'au premier plan : sinon la vitesse attend, et « mesures » réessaie.
+ * x1 = vitesse normale. Au-delà, son Turbo, parti de 200 % et réglé par crans de 5 %.
+ */
+function accorder(moi) {
+  const { vitesse, reelle = 1 } = moi;
+  if (vitesse === reelle || fenetre.pid() !== moi.proc.pid) return;
+  moi.reelle = vitesse;
+  if (vitesse === 1) return touche(moi, fenetre.F20);
+  touche(moi, fenetre.F19);
+  const crans = (vitesse * 100 - moi.turbo) / 5;
+  if (crans) touche(moi, crans > 0 ? fenetre.F21 : fenetre.F22, Math.abs(crans));
+  moi.turbo = vitesse * 100;
+}
+
+/** Tenus ensemble, ces boutons ramènent les jeux Pokémon à leur écran titre. */
+const RETOUR_AU_TITRE = ["button_l", "button_r", "button_start"];
+
+/**
  * Azahar pose un témoin pendant qu'il charge les shaders gardés d'un jeu, et l'efface après. S'il est
  * resté, le chargement a été coupé : Azahar bloquerait le jeu sur un message. On efface alors les
  * shaders de ce jeu, il les refait en jouant.
@@ -90,14 +108,24 @@ module.exports = {
     const h = fenetre.principale(moi.proc.pid);
     return h && [h];
   },
-  async mesures() {
+  async mesures(moi) {
     const m = await rpc.mesures();
+    if (m?.fpsSysteme > 0 && moi.pret) accorder(moi);
     return m && { marche: m.fpsSysteme > 0 };
   },
   pause: (moi) => touche(moi, fenetre.F4),
   capture: (moi, grand) => rpc.capture(grand ? 0 : 1),
   sauver: async (moi, n, f) => (await rpc.sauverEtat(n)) && (await attendreFichier(f)),
   charger: (moi, n) => rpc.chargerEtat(n),
+  /** Faux si Azahar lit lui-même la manette : Cartouche ne peut alors pas appuyer à la place du joueur. */
+  async redemarrer(moi) {
+    if (!moi.relais) return false;
+    const masque = RETOUR_AU_TITRE.reduce((m, nom) => m | (1 << touches.TOUTES_3DS.indexOf(nom)), 0);
+    module.exports.boutons(moi, masque);
+    await attendre(400);
+    module.exports.boutons(moi, 0);
+    return true;
+  },
   /** Lancé muet, Azahar est à volume zéro : il faut alors remonter le volume. */
   son(moi, actif) {
     if (actif && moi.volumeNul) {
@@ -125,13 +153,8 @@ module.exports = {
     touche(moi, fenetre.F24, 40);
     touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
   },
-  /** x1 = vitesse normale. Au-delà, le Turbo d'Azahar, parti de 200 % et réglé par crans de 5 %. */
-  vitesse(moi, vitesse) {
-    if (vitesse === 1) return touche(moi, fenetre.F20);
-    touche(moi, fenetre.F19);
-    const crans = (vitesse * 100 - moi.turbo) / 5;
-    if (crans) touche(moi, crans > 0 ? fenetre.F21 : fenetre.F22, Math.abs(crans));
-    moi.turbo = vitesse * 100;
+  vitesse(moi) {
+    accorder(moi);
   },
   disposition: (moi) => touche(moi, fenetre.F23),
   inverser: (moi) => touche(moi, fenetre.F7),

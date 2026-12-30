@@ -6,6 +6,7 @@
   --accent: #a488ff;
   --trait: #3d2c78;
   --coque: #a488ff;
+  --encre: #000;
   --police: "Archivo Variable", sans-serif;
   --vite: cubic-bezier(0.16, 1, 0.3, 1);
   --etoile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z'/%3E%3C/svg%3E");

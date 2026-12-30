@@ -22,6 +22,7 @@ const { attendre } = require("./util.cjs");
  */
 const F = (n) => [0x7c + n - 13, 16777276 + n - 13];
 const PAUSE = F(13);
+const REDEMARRER = F(14);
 const RAPIDE = F(19);
 const MAX = F(20);
 const PLEIN = F(24);
@@ -83,6 +84,7 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     "Instance0.Keyboard": {
       ...clavier,
       HK_Pause: PAUSE[1],
+      HK_Reset: REDEMARRER[1],
       HK_FastForwardToggle: RAPIDE[1],
       HK_SlowMoToggle: MAX[1],
       HK_FullscreenToggle: PLEIN[1],
@@ -295,6 +297,12 @@ module.exports = {
     await cadre.viser();
     await attendre(60);
     await enFile(moi, () => appuyer(moi, [F8]));
+    return true;
+  },
+  async redemarrer(moi) {
+    await cadre.viser();
+    await attendre(60);
+    await enFile(moi, () => appuyer(moi, REDEMARRER));
     return true;
   },
   son: (moi, actif) => {

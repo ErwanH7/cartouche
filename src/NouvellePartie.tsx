@@ -15,6 +15,7 @@ import {
 import { agir, pluriel, type Etat, type Jeu, type Options, type Question } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
 
+import { Icone } from "./icones";
 import { Favoris } from "./Favoris";
 import { Starters } from "./Starters";
 import { combien } from "../electron/lib/favoris.cjs";
@@ -65,7 +66,8 @@ export function NouvellePartie({
     [jeu.famille],
   );
   // Une version à moi d'un préréglage fourni prend sa place dans la liste.
-  const fournis = FOURNIS.map((prereglage) => {
+  const caches = etat.reglages.prereglagesCaches;
+  const fournis = FOURNIS.filter((p) => !caches.includes(p.id)).map((prereglage) => {
     const a = etat.mesPrereglages.find((x) => x.id === prereglage.id);
     return a ? { ...a, aide: t("Ma version") } : prereglage;
   });
@@ -74,7 +76,9 @@ export function NouvellePartie({
     .filter((p) => !estFourni(p.id))
     .map((p) => ({ ...p, aide: t("Mon préréglage") }));
   const tous = [...fournis, ...ironmon, ...miens];
-  const choisi = vanilla ? undefined : tous.find((p) => egales(p.options, options));
+  // Deux préréglages peuvent avoir les mêmes réglages : celui qu'on vient de prendre passe devant.
+  const memes = vanilla ? [] : tous.filter((p) => egales(p.options, options));
+  const choisi = memes.find((p) => p.id === base) ?? memes.at(0);
   const mien = etat.mesPrereglages.find((p) => p.id === choisi?.id);
   const modifie = !vanilla && !choisi && [...fournis, ...etat.mesPrereglages].find((p) => p.id === base);
   const soucis = vanilla ? [] : conflits(options, jeu.famille);
@@ -93,22 +97,43 @@ export function NouvellePartie({
     setBase(prereglage.id);
     setVanilla(false);
   };
+  const supprimable = (id?: string) => tous.some((p) => p.id === id) && !ironmon.some((p) => p.id === id);
+  const supprimer = ({ id, nom }: { id: string; nom: string }) =>
+    demander({
+      titre: t`Supprimer « ${t(nom)} » ?`,
+      texte: estFourni(id)
+        ? t("Tes runs ne changent pas. Tu pourras le remettre.")
+        : t("Tes runs ne changent pas."),
+      oui: t("Supprimer"),
+      faire: () => agir("supprimerPrereglage", id),
+    });
   const carte = (
     prereglage: { id: string; nom: string; aide: string; options: Options },
     genre: string,
     i = 1,
   ) => (
-    <button
-      key={prereglage.id}
-      role="radio"
-      aria-checked={prereglage === choisi}
-      data-premier={(choisi ? prereglage === choisi : !vanilla && !i) ? "" : undefined}
-      className={"preset p-" + genre}
-      onClick={() => prendre(prereglage)}
-    >
-      <strong>{t(prereglage.nom)}</strong>
-      <span>{t(prereglage.aide)}</span>
-    </button>
+    <div className="place-preset" role="presentation" key={prereglage.id}>
+      <button
+        role="radio"
+        aria-checked={prereglage === choisi}
+        data-premier={(choisi ? prereglage === choisi : !vanilla && !i) ? "" : undefined}
+        className={"preset p-" + genre}
+        onClick={() => prendre(prereglage)}
+      >
+        <strong>{t(prereglage.nom)}</strong>
+        <span>{t(prereglage.aide)}</span>
+      </button>
+      <button
+        className="oter"
+        data-hors-parcours
+        tabIndex={-1}
+        title={t("Supprimer")}
+        aria-label={t`Supprimer « ${t(prereglage.nom)} »`}
+        onClick={() => supprimer(prereglage)}
+      >
+        <Icone nom="retirer" />
+      </button>
+    </div>
   );
   const partager = async () => {
     const nom = choisi?.nom ?? t("Personnalisé");
@@ -191,30 +216,23 @@ export function NouvellePartie({
           {mien && (
             <>
               <button onClick={() => setNommer({ id: mien.id, nom: mien.nom })}>{t("Renommer")}</button>
-              {estFourni(mien.id) ? (
+              {estFourni(mien.id) && (
                 <button
                   onClick={() => {
-                    agir("supprimerPrereglage", mien.id);
+                    agir("rendrePrereglage", mien.id);
                     setO(PREREGLAGES[mien.id]);
                   }}
                 >
                   {t("Rendre l'original")}
                 </button>
-              ) : (
-                <button
-                  onClick={() =>
-                    demander({
-                      titre: t`Supprimer « ${mien.nom} » ?`,
-                      texte: t("Tes runs ne changent pas."),
-                      oui: t("Supprimer"),
-                      faire: () => agir("supprimerPrereglage", mien.id),
-                    })
-                  }
-                >
-                  {t("Supprimer")}
-                </button>
               )}
             </>
+          )}
+          {choisi && supprimable(choisi.id) && (
+            <button onClick={() => supprimer(choisi)}>{t("Supprimer")}</button>
+          )}
+          {!!caches.length && (
+            <button onClick={() => agir("remettrePrereglages")}>{t("Remettre ceux d'origine")}</button>
           )}
           <button
             aria-expanded={detail}

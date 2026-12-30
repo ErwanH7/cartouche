@@ -5,6 +5,7 @@ const path = require("path");
 const { app, dialog, ipcMain } = require("electron");
 const carte = require("./lib/carte.cjs");
 const chemins = require("./lib/chemins.cjs");
+const journal = require("./lib/journal.cjs");
 const langue = require("./lib/langue.cjs");
 const majs = require("./lib/maj.cjs");
 const session = require("./lib/session.cjs");
@@ -17,11 +18,14 @@ const { marquerNouveautesLues } = require("./appli/cadeaux.cjs");
 const { lancerObs } = require("./appli/changements.cjs");
 const { pousser } = require("./appli/etat.cjs");
 const { ID, ouvrirFenetre } = require("./appli/fenetre.cjs");
+const rapport = require("./appli/rapport.cjs");
 const { fermerPastille } = require("./appli/messages.cjs");
 const { langueVoulue } = require("./appli/reglages.cjs");
 require("./appli/deroulement.cjs");
 
 const { t } = langue;
+rapport.surveiller();
+rapport.suivrePartie();
 
 /** La page demande une action par son nom. Une erreur prévue revient en clair, les autres sont notées. */
 ipcMain.handle("action", async (_e, nom, ...args) => {
@@ -29,8 +33,11 @@ ipcMain.handle("action", async (_e, nom, ...args) => {
   try {
     return { valeur: await actions[nom](...args) };
   } catch (erreur) {
-    if (erreur instanceof Souci) return { erreur: erreur.message };
-    console.error(erreur);
+    if (erreur instanceof Souci) {
+      journal.noter(`Refusé, ${nom} :`, erreur.message);
+      return { erreur: erreur.message };
+    }
+    console.error(nom, erreur);
     return {
       erreur:
         erreur.code === "ENOSPC"
@@ -57,14 +64,15 @@ function surveillerMaj() {
  */
 function lireManette() {
   let dernier;
+  const ouverte = () => !!commun.fen && !commun.fen.isDestroyed();
   const envoyer = (manette) => {
     const cle = JSON.stringify(manette && [manette.boutons, manette.axes.map((v) => Math.round(v * 20))]);
-    if (cle === dernier || !commun.fen || commun.fen.isDestroyed()) return;
+    if (cle === dernier || !ouverte()) return;
     dernier = cle;
     commun.fen.webContents.send("manette", manette);
   };
   commun.fen.webContents.on("did-finish-load", () => (dernier = undefined));
-  xinput.suivre(envoyer, () => !!session.courante() || !!commun.fen?.isFocused?.());
+  xinput.suivre(envoyer, () => !!session.courante() || (ouverte() && commun.fen.isFocused()));
 }
 
 function demarrer() {
@@ -75,6 +83,7 @@ function demarrer() {
   // Première installation : rien n'est nouveau pour ce joueur.
   if (!fs.existsSync(chemins.jeux)) marquerNouveautesLues();
   ouvrirFenetre();
+  rapport.commencer();
   lireManette();
   surveillerMaj();
   choisirCarte();

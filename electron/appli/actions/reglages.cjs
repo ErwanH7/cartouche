@@ -15,6 +15,7 @@ const { basculerPleinEcran, regler } = require("../changements.cjs");
 const commun = require("../commun.cjs");
 const { especes } = require("../defi.cjs");
 const { dossierCaptures, enregistrer, langueVoulue, reglages } = require("../reglages.cjs");
+const rapport = require("../rapport.cjs");
 const { puisPousser } = require("./envoi.cjs");
 
 function installerMaj() {
@@ -50,6 +51,7 @@ async function ouvrirCaptures() {
 }
 
 module.exports = {
+  creerRapport: () => rapport.creer(),
   installerMaj,
   ouvrirCaptures,
   regler,

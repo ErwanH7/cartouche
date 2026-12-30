@@ -1,6 +1,6 @@
 {
   "name": "cartouche",
-  "version": "1.16.2",
+  "version": "1.16.3",
   "description": "Menu de console pour jouer à ses propres jeux 3DS, DS et GBA et les randomiser",
   "main": "electron/main.cjs",
   "author": "Ismalav",

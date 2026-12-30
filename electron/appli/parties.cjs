@@ -172,6 +172,7 @@ async function relancer() {
   }
 }
 
+const DELAI_SECOND_APPUI = 4000;
 let demandeRelance = 0;
 
 /** En jeu, la touche demande un second appui : sauf si la run est finie, une erreur coûterait trop cher. */
@@ -179,7 +180,7 @@ async function relancerEnJeu() {
   const run = runs.obtenir(session.courante().run);
   const maintenant = Date.now();
   if (!run.options) throw new Souci("La relance rapide sert aux runs randomisées.");
-  if (!run.finie && maintenant - demandeRelance > 4000) {
+  if (!run.finie && maintenant - demandeRelance > DELAI_SECOND_APPUI) {
     demandeRelance = maintenant;
     return runs.estEphemere(run)
       ? t`Appuie encore une fois : ${run.nom} sera effacée`
@@ -257,20 +258,47 @@ async function jouer(id, emplacement) {
   if (emplacement !== undefined && emplacement !== runs.REPRISE) reprendreRun(id);
 }
 
-/**
- * L'émulateur ne lit ses réglages d'image qu'au démarrage : on ferme et on rouvre le jeu au même
- * endroit.
- */
-async function appliquerGraphismes() {
+function partiePrete() {
   const courante = session.courante();
   if (!courante?.pret || courante.fin) throw new Souci("Le jeu n'est pas encore prêt.");
+  return courante;
+}
+
+/** Ferme et rouvre l'émulateur : au même endroit avec la reprise, sinon à la sauvegarde du jeu. */
+async function rouvrir(id, { reprise }) {
   commun.enchaine = true;
   try {
-    await session.quitter();
-    await jouer(courante.run);
+    await session.quitter({ reprise });
+    await jouer(id);
   } finally {
     commun.enchaine = false;
   }
+}
+
+/** L'émulateur ne lit ses réglages d'image qu'au démarrage. */
+const appliquerGraphismes = () => rouvrir(partiePrete().run, { reprise: true });
+
+/** Repart de la dernière sauvegarde faite dans le jeu, sans toucher à la run. */
+async function redemarrer() {
+  const { run: id } = partiePrete();
+  refuserStrict(runs.obtenir(id));
+  reprendreRun(id);
+  if (!(await session.redemarrer())) await rouvrir(id, { reprise: false });
+}
+
+let demandeRedemarrage = 0;
+
+/** En jeu, la touche demande un second appui : ce qui n'est pas sauvegardé serait perdu. */
+async function redemarrerEnJeu() {
+  refuserStrict(runs.obtenir(partiePrete().run));
+  const maintenant = Date.now();
+  if (maintenant - demandeRedemarrage > DELAI_SECOND_APPUI) {
+    demandeRedemarrage = maintenant;
+    return t("Appuie encore une fois pour redémarrer le jeu");
+  }
+  demandeRedemarrage = 0;
+  await redemarrer();
+  return t("Jeu redémarré");
 }
 
 module.exports = {
@@ -278,6 +306,8 @@ module.exports = {
   nouvelleRun,
   relancer,
   relancerEnJeu,
+  redemarrer,
+  redemarrerEnJeu,
   charger,
   batimentsOrigine,
   jouer,

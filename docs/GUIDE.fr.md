@@ -33,7 +33,7 @@ La fois suivante, tes derniers réglages sont déjà choisis : il ne reste qu'à
 
 ## Garder tes réglages
 
-Dans Nouvelle partie, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
+Dans Nouvelle partie, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. La croix d'un préréglage le supprime, et « Remettre ceux d'origine » fait revenir ceux de Cartouche. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
 
 ## Partager tes réglages
 
@@ -98,7 +98,7 @@ Un Pokémon K.O. est compté comme une mort tout seul, une fois. Tu peux corrige
 
 La fiche s'affiche seulement pendant une run IronMon. Pour la cacher : Échap, Paramètres. Une run créée avant la version 1.3.0 affiche une fiche réduite.
 
-L'image du Pokémon vient de ta cartouche. En 3D, c'est son vrai modèle : sexe, forme et couleurs chromatiques compris. L'adversaire est toujours montré sous sa forme de base, car Cartouche ne sait pas lire la sienne.
+L'image du Pokémon vient de ta cartouche. En 3D, c'est son vrai modèle : sexe, forme et couleurs chromatiques compris. Une Méga-Évolution ou un changement de forme en plein combat met aussitôt à jour l'image, les types, le talent et les statistiques, pour toi comme pour l'adversaire.
 
 ## L'arrière-plan de l'accueil
 
@@ -220,6 +220,7 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 | Capture | F8 | X |
 | Chargement rapide | F9 | LB |
 | Menu du jeu | Échap | Start |
+| Redémarrer le jeu (deux fois) | Maj + F9 | Stick droit enfoncé |
 | Nouvelle tentative (deux fois) | Maj + F1 | Croix droite |
 | Retour à l'accueil | F1 | |
 | Inverser les écrans | F7 | |
@@ -245,6 +246,7 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 
 ## En cas de souci
 
+- **Un bug ou un plantage ?** Après un plantage, Cartouche pose tout seul un rapport, un fichier texte, sur ton Bureau. Pour un autre bug, fais-le dans Options, « Créer un rapport ». Envoie-le sur le Discord. Il contient ta version, ton matériel, tes réglages et les dernières erreurs, mais pas ton nom, et rien ne part tout seul.
 - **Je suis bloqué par un bâtiment mélangé.** Sauvegarde dans le jeu, quitte, puis dans Sauvegardes choisis « Je suis bloqué ». Les bâtiments reprennent leur place, le reste de la run ne change pas.
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.

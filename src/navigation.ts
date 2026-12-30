@@ -132,6 +132,7 @@ const rubriques = () => (marquee("rubriques") ? [...couche().querySelectorAll("h
  */
 export type Aide = { boutons: number[]; touches: string[]; texte: string; faire: () => void };
 
+const PRESQUE_ENSEMBLE = 150;
 const PRECEDENT = "KeyQ";
 const SUIVANT = "KeyE";
 const PLUS = "KeyR";
@@ -282,6 +283,8 @@ export function brancherNavigation(options: {
   // Boutons de la disposition « standard » du navigateur : 0 bas, 1 droite, 2 gauche, 3 haut, 8 Select,
   // 9 Start.
   let avant: boolean[] = [];
+  /** L'heure du dernier appui de chaque bouton : le doigt arrive souvent juste avant celui de Select. */
+  const appuyeA: number[] = [];
   let repete = 0;
   let sensVu = "";
   let present: string | null = null;
@@ -361,6 +364,9 @@ export function brancherNavigation(options: {
     const neuf = (i: number) => boutons[i] && !avant[i];
     const t = performance.now();
     if (boutons.some((x, i) => x && !avant[i])) options.surEntree("manette");
+    boutons.forEach((_, i) => {
+      if (neuf(i)) appuyeA[i] = t;
+    });
     tenir(boutons, manette.axes);
     if (attend) {
       const bouton = boutons.findIndex((_, i) => neuf(i));
@@ -371,7 +377,8 @@ export function brancherNavigation(options: {
     if (options.enJeu()) {
       if (boutons[8])
         for (const [n, i] of Object.entries(options.combinaisons()))
-          if (i !== null && neuf(i)) options.raccourci(n);
+          if (i !== null && (neuf(i) || (neuf(8) && boutons[i] && t - appuyeA[i] < PRESQUE_ENSEMBLE)))
+            options.raccourci(n);
     } else if (document.hasFocus()) {
       const [x, y] = manette.axes;
       const sens =
@@ -410,14 +417,14 @@ export function brancherNavigation(options: {
     lire();
     setTimeout(
       boucle,
-      !presente ? 1000 : options.enJeu() ? (options.relais() ? 8 : 33) : document.hasFocus() ? 16 : 500,
+      !presente ? 1000 : options.enJeu() ? (options.relais() ? 8 : 16) : document.hasFocus() ? 16 : 500,
     );
   };
   addEventListener("gamepadconnected", lire);
   window.cartouche.surManette((lue) => {
-    const arrive = !xbox;
     xbox = lue;
-    if (arrive || !lue) lire();
+    // Lue à chaque changement : un appui bref ne tombe pas entre deux regards de la boucle.
+    lire();
   });
   boucle();
 }
