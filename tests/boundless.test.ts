@@ -37,7 +37,7 @@ it("laisse choisir un starter récent, seulement dans ce jeu", () => {
   expect(() => traduire(choix, "nb2")).toThrow();
 });
 
-it("tient les hacks hors de la banque", () => {
+it("reconnaît un hack", () => {
   expect(rom.estHack("boundless-black-2")).toBe(true);
   expect(rom.estHack("noir2")).toBe(false);
 });

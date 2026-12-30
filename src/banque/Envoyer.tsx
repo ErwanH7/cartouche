@@ -6,6 +6,8 @@ import { compte, type Boite, type Partie, type Pokemon } from "./modele";
 
 function refusDe(partie: Partie, envoyes: Pokemon[]) {
   if (partie.refus) return partie.refus;
+  if (envoyes.every((pokemon) => pokemon.monde !== partie.monde))
+    return t("Un Pokémon d'un jeu modifié ne va que dans ce même jeu, qui ne reçoit que les siens.");
   if (envoyes.every((pokemon) => pokemon.generation > partie.generation))
     return t("Ce jeu est trop ancien pour lui.");
   return null;

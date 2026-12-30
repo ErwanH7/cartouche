@@ -4,8 +4,10 @@ const path = require("path");
 const banque = require("../lib/banque.cjs");
 const chemins = require("../lib/chemins.cjs");
 const { t } = require("../lib/langue.cjs");
+const rom = require("../lib/rom.cjs");
 const relance = require("../lib/relance.cjs");
 const runs = require("../lib/runs.cjs");
+const hack = require("../lib/sauvegarde-hack.cjs");
 const session = require("../lib/session.cjs");
 const { Souci, horodatage } = require("../lib/util.cjs");
 const page = require("./banque.cjs");
@@ -18,6 +20,7 @@ const REFUS = {
   oeuf: "Un œuf ne peut aller que dans un jeu de la même génération.",
   espece: "Ce Pokémon n'existe pas dans ce jeu.",
   attaque: "Une de ses attaques n'existe pas dans ce jeu.",
+  monde: "Un Pokémon d'un jeu modifié ne va que dans ce même jeu, qui ne reçoit que les siens.",
   plein: "Les boîtes de ce jeu sont pleines.",
 };
 
@@ -30,20 +33,26 @@ function copierSauvegarde(run, chemin) {
     fs.rmSync(path.join(dossier, ancienne));
 }
 
+/** Le même travail que l'outil de la banque, pour la sauvegarde d'un hack. */
+function poserDansUnHack({ source, sortie, pokemon }, cle) {
+  const avant = fs.readFileSync(source);
+  const { octets, poses } = hack.poser(avant, cle, pokemon);
+  if (!octets) {
+    if (!poses.length) throw new Souci("Impossible de lire tes sauvegardes.");
+    return { reussi: false, poses };
+  }
+  fs.writeFileSync(sortie, octets, { flush: true });
+  return { reussi: hack.estIntacte(avant, fs.readFileSync(sortie), poses), poses };
+}
+
 /** Écrit à côté, contrôle, puis remplace d'un coup : la sauvegarde n'est jamais à moitié écrite. */
 async function ecrire(run, chemin, voyageurs) {
   const sortie = `${chemin}.banque`;
   try {
-    const { envoi } = await banque.interroger({
-      langue: "en",
-      sauvegardes: [],
-      pokemon: [],
-      envoi: {
-        source: chemin,
-        sortie,
-        pokemon: voyageurs,
-      },
-    });
+    const demande = { source: chemin, sortie, pokemon: voyageurs };
+    const envoi = rom.estHack(run.jeu)
+      ? poserDansUnHack(demande, run.jeu)
+      : (await banque.interroger({ langue: "en", sauvegardes: [], pokemon: [], envoi: demande })).envoi;
     if (envoi.reussi) {
       copierSauvegarde(run, chemin);
       fs.renameSync(sortie, chemin);
@@ -65,7 +74,7 @@ function preparer(boite, place, { fiche, run }) {
     if (!vus[i] || (place !== null && place !== i)) return [];
     const experience = banque.experienceDansLeJeu(vus[i], fiche, run.options);
     const { octets, generation } = range;
-    return [{ id: String(i), octets, generation, niveau: vus[i].niveau, experience }];
+    return [{ id: String(i), octets, generation, niveau: vus[i].niveau, experience, monde: vus[i].monde }];
   });
 }
 
@@ -90,7 +99,14 @@ async function envoyer(id, boite, place) {
   if (refus) throw new Souci(refus);
   const voyageurs = preparer(boite, place, partie);
   if (!voyageurs.length) throw new Souci("Cette place est vide.");
-  const poses = await ecrire(run, relance.fichierSauvegarde(run), voyageurs);
+  // Un hack et les jeux officiels ne donnent pas les mêmes numéros aux Pokémon.
+  const monde = rom.estHack(run.jeu) ? run.jeu : null;
+  const admis = voyageurs.filter((v) => v.monde === monde);
+  const refuses = voyageurs.filter((v) => v.monde !== monde).map((v) => ({ id: v.id, refus: "monde" }));
+  const poses = [
+    ...(admis.length ? await ecrire(run, relance.fichierSauvegarde(run), admis) : []),
+    ...refuses,
+  ];
   return { texte: bilan(poses, partie), vue: await page.ouvrir() };
 }
 

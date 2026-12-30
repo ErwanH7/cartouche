@@ -241,6 +241,19 @@ final class Fiche {
                             espece.getGenderRatio()
                     );
                 }
+                // Un hack a plus de 255 talents, et ses Pokémon n'en gardent que huit bits : de quoi retrouver
+                // lequel c'est.
+                if (famille.equals("bb2")) {
+                    ecrit.print(
+                        ",\"h\":[" +
+                            espece.getAbility1() +
+                            "," +
+                            espece.getAbility2() +
+                            "," +
+                            espece.getAbility3() +
+                            "]"
+                    );
+                }
                 ecrit.print(",\"a\":[");
                 String v = "";
                 for (MoveLearnt apprise : apprises.getOrDefault(espece.getNumber(), List.of())) {

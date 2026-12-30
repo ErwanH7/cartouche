@@ -33,6 +33,8 @@ export type Pokemon = {
   niveauRencontre: number;
   date: string | null;
   image: { jeu: string | null; nom: string };
+  /** Le jeu modifié d'où il vient, ou null : il ne va que là. */
+  monde: string | null;
   /** Dans une partie : il est déjà dans la banque, tel quel. */
   garde?: boolean;
   /** Dans la banque : la partie d'où il vient. */
@@ -44,6 +46,7 @@ export type Boite = { nom: string; places: (Pokemon | null)[] };
 export type Partie = {
   run: string;
   jeu: string;
+  monde: string | null;
   nom: string;
   dresseur: string;
   generation: number;

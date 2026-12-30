@@ -1257,6 +1257,8 @@
   "Les boîtes de ce jeu sont pleines.": "This game's boxes are full.",
   "Une run IronMon ne reçoit pas de Pokémon.": "An IronMon run can't receive Pokémon.",
   "Une run en mode strict ne reçoit pas de Pokémon.": "A run in strict mode can't receive Pokémon.",
+  "Un Pokémon d'un jeu modifié ne va que dans ce même jeu, qui ne reçoit que les siens.": "A Pokémon from a modified game can only go to that same game, which only takes its own.",
+  "Un Pokémon d'un jeu modifié ne s'exporte pas.": "A Pokémon from a modified game can't be exported.",
   "Une run en Soul Link ne reçoit pas de Pokémon.": "A Soul Link run can't receive Pokémon.",
   "Infos": "Info",
   "Stats": "Stats"
