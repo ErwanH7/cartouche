@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { LiensRegles } from "./Partie";
 import {
   active,
@@ -16,6 +16,7 @@ import { agir, pluriel, type Etat, type Jeu, type Options, type Question } from 
 import { t } from "../electron/lib/langue.cjs";
 
 import { Favoris } from "./Favoris";
+import { Starters } from "./Starters";
 import { combien } from "../electron/lib/favoris.cjs";
 import { EntrerCode, MontrerCode, type Partage } from "./Codes";
 
@@ -35,7 +36,8 @@ const AIDES_IRONMON: Record<string, string> = {
 
 const egales = (a: Options, b: Options) => TOUTES.every((d) => a[d.id] === b[d.id]);
 
-export function Randomiser({
+/** Les réglages d'une nouvelle partie : le jeu d'origine, ou un préréglage du randomiseur. */
+export function NouvellePartie({
   etat,
   jeu,
   lancer,
@@ -44,13 +46,15 @@ export function Randomiser({
 }: {
   etat: Etat;
   jeu: Jeu;
-  lancer: (prereglage: string, o: Options) => void;
+  /** Sans réglages : le jeu d'origine. */
+  lancer: (prereglage: string, options: Options | null) => void;
   fermer: () => void;
   demander: (q: Question) => void;
 }) {
   const [options, setO] = useState<Options>(
     () => etat.runs.find((r) => r.jeu === jeu.cle && r.options)?.options ?? PREREGLAGES.hardcore,
   );
+  const [vanilla, setVanilla] = useState(() => etat.runs.find((r) => r.jeu === jeu.cle)?.options === null);
   const [base, setBase] = useState("");
   const [cat, setCat] = useState("starters");
   const [nommer, setNommer] = useState<{ id?: string; nom: string } | null>(null);
@@ -69,10 +73,10 @@ export function Randomiser({
     .filter((p) => !estFourni(p.id))
     .map((p) => ({ ...p, aide: t("Mon préréglage") }));
   const tous = [...fournis, ...ironmon, ...miens];
-  const choisi = tous.find((p) => egales(p.options, options));
+  const choisi = vanilla ? undefined : tous.find((p) => egales(p.options, options));
   const mien = etat.mesPrereglages.find((p) => p.id === choisi?.id);
-  const modifie = !choisi && [...fournis, ...etat.mesPrereglages].find((p) => p.id === base);
-  const soucis = conflits(options, jeu.famille);
+  const modifie = !vanilla && !choisi && [...fournis, ...etat.mesPrereglages].find((p) => p.id === base);
+  const soucis = vanilla ? [] : conflits(options, jeu.famille);
   const categorie = cats.find((x) => x.id === cat) ?? cats[0];
   const changes = (x: typeof categorie) =>
     x.options.filter((d) => active(d, options, jeu.famille) && options[d.id] !== defaut(d)).length;
@@ -82,10 +86,11 @@ export function Randomiser({
   const [entrer, setEntrer] = useState(false);
   const [favoris, setFavoris] = useState(false);
   const [detail, setDetail] = useState(false);
-  const niveau = ironmon.find((p) => p.niveau === options.ironmon);
+  const niveau = vanilla ? undefined : ironmon.find((p) => p.niveau === options.ironmon);
   const prendre = (prereglage: { id: string; options: Options }) => {
     setO(prereglage.options);
     setBase(prereglage.id);
+    setVanilla(false);
   };
   const carte = (
     prereglage: { id: string; nom: string; aide: string; options: Options },
@@ -96,7 +101,7 @@ export function Randomiser({
       key={prereglage.id}
       role="radio"
       aria-checked={prereglage === choisi}
-      data-premier={(choisi ? prereglage === choisi : !i) ? "" : undefined}
+      data-premier={(choisi ? prereglage === choisi : !vanilla && !i) ? "" : undefined}
       className={"preset p-" + genre}
       onClick={() => prendre(prereglage)}
     >
@@ -110,15 +115,25 @@ export function Randomiser({
     if (typeof code === "string")
       setPartage({
         titre: t`Partager « ${nom} »`,
-        aide: t("À coller dans Randomiser, « Entrer un code ». Mêmes réglages, autre hasard."),
+        aide: t("À coller dans Nouvelle partie, « Entrer un code ». Mêmes réglages, autre hasard."),
         code,
       });
   };
 
   return (
     <section className="page large">
-      <h1>{t("Randomiser")}</h1>
+      <h1>{t("Nouvelle partie")}</h1>
       <div className="presets" role="radiogroup" aria-label={t("Préréglage")}>
+        <button
+          role="radio"
+          aria-checked={vanilla}
+          data-premier={vanilla ? "" : undefined}
+          className="preset p-vanilla"
+          onClick={() => setVanilla(true)}
+        >
+          <strong>Vanilla</strong>
+          <span>{t("Le jeu d'origine")}</span>
+        </button>
         {fournis.map((p, i) => carte(p, p.id, i))}
         <button
           role="radio"
@@ -133,7 +148,7 @@ export function Randomiser({
           <span>{t("Quatre difficultés")}</span>
         </button>
         {miens.map((p) => carte(p, "mien"))}
-        <button className="preset p-mien" onClick={() => setNommer({ nom: "" })}>
+        <button className="preset p-mien" disabled={vanilla} onClick={() => setNommer({ nom: "" })}>
           <strong>{t("Créer le mien")}</strong>
           <span>{t("À partir des réglages affichés")}</span>
         </button>
@@ -164,59 +179,61 @@ export function Randomiser({
           </div>
         </div>
       )}
-      <div className="barre fine">
-        {modifie && (
+      {!vanilla && (
+        <div className="barre fine">
+          {modifie && (
+            <button
+              onClick={() => agir("garderPrereglage", { id: modifie.id, options })}
+            >{t`Enregistrer dans « ${t(modifie.nom)} »`}</button>
+          )}
+          {!choisi && <button onClick={() => setNommer({ nom: "" })}>{t("Garder comme nouveau")}</button>}
+          {mien && (
+            <>
+              <button onClick={() => setNommer({ id: mien.id, nom: mien.nom })}>{t("Renommer")}</button>
+              {estFourni(mien.id) ? (
+                <button
+                  onClick={() => {
+                    agir("supprimerPrereglage", mien.id);
+                    setO(PREREGLAGES[mien.id]);
+                  }}
+                >
+                  {t("Rendre l'original")}
+                </button>
+              ) : (
+                <button
+                  onClick={() =>
+                    demander({
+                      titre: t`Supprimer « ${mien.nom} » ?`,
+                      texte: t("Tes runs ne changent pas."),
+                      oui: t("Supprimer"),
+                      faire: () => agir("supprimerPrereglage", mien.id),
+                    })
+                  }
+                >
+                  {t("Supprimer")}
+                </button>
+              )}
+            </>
+          )}
           <button
-            onClick={() => agir("garderPrereglage", { id: modifie.id, options })}
-          >{t`Enregistrer dans « ${t(modifie.nom)} »`}</button>
-        )}
-        {!choisi && <button onClick={() => setNommer({ nom: "" })}>{t("Garder comme nouveau")}</button>}
-        {mien && (
-          <>
-            <button onClick={() => setNommer({ id: mien.id, nom: mien.nom })}>{t("Renommer")}</button>
-            {estFourni(mien.id) ? (
-              <button
-                onClick={() => {
-                  agir("supprimerPrereglage", mien.id);
-                  setO(PREREGLAGES[mien.id]);
-                }}
-              >
-                {t("Rendre l'original")}
-              </button>
-            ) : (
-              <button
-                onClick={() =>
-                  demander({
-                    titre: t`Supprimer « ${mien.nom} » ?`,
-                    texte: t("Tes runs ne changent pas."),
-                    oui: t("Supprimer"),
-                    faire: () => agir("supprimerPrereglage", mien.id),
-                  })
-                }
-              >
-                {t("Supprimer")}
-              </button>
-            )}
-          </>
-        )}
-        <button
-          aria-expanded={detail}
-          data-y={detail ? t("Cacher les réglages") : t("Régler en détail")}
-          onClick={() => {
-            setDetail(!detail);
-            if (!detail)
-              requestAnimationFrame(() =>
-                document.querySelector(".cats")?.scrollIntoView({ block: "start", behavior: "smooth" }),
-              );
-          }}
-        >
-          {detail ? t("Cacher les réglages") : t("Régler en détail")}
-        </button>
-        <button onClick={partager}>{t("Partager un code")}</button>
-        <button onClick={() => setEntrer(true)}>{t("Entrer un code")}</button>
-        {!choisi && <span>{t("Pas encore gardés.")}</span>}
-      </div>
-      {detail && (
+            aria-expanded={detail}
+            data-y={detail ? t("Cacher les réglages") : t("Régler en détail")}
+            onClick={() => {
+              setDetail(!detail);
+              if (!detail)
+                requestAnimationFrame(() =>
+                  document.querySelector(".cats")?.scrollIntoView({ block: "start", behavior: "smooth" }),
+                );
+            }}
+          >
+            {detail ? t("Cacher les réglages") : t("Régler en détail")}
+          </button>
+          <button onClick={partager}>{t("Partager un code")}</button>
+          <button onClick={() => setEntrer(true)}>{t("Entrer un code")}</button>
+          {!choisi && <span>{t("Pas encore gardés.")}</span>}
+        </div>
+      )}
+      {detail && !vanilla && (
         <div className="deux cats">
           <ul className="runs" data-pages={t("Catégorie")}>
             {cats.map((x) => {
@@ -254,9 +271,14 @@ export function Randomiser({
               </button>
             </div>
             {categorie.options
-              .filter((d) => active(d, options, jeu.famille))
+              .filter((d) => d.type !== "espece" && active(d, options, jeu.famille))
               .map((d) => (
-                <Ligne key={d.id} option={d} valeur={options[d.id]} changer={(v) => changer(d.id, v)} />
+                <Fragment key={d.id}>
+                  <Ligne option={d} valeur={options[d.id]} changer={(v) => changer(d.id, v)} />
+                  {d.id === "StartersMod" && options.StartersMod === "CUSTOM" && (
+                    <Starters jeu={jeu} options={options} changer={changer} />
+                  )}
+                </Fragment>
               ))}
           </div>
         </div>
@@ -266,19 +288,21 @@ export function Randomiser({
           className="fort"
           data-start={t("Jouer")}
           disabled={!!soucis.length}
-          onClick={() => lancer(choisi?.nom ?? "Personnalisé", options)}
+          onClick={() => lancer(choisi?.nom ?? "Personnalisé", vanilla ? null : options)}
         >
-          {t("Créer la run et jouer")}
+          {vanilla ? t("Commencer") : t("Créer la run et jouer")}
         </button>
         <button data-retour onClick={fermer}>
           {t("Retour")}
         </button>
         <p role="status">
-          {(soucis[0] && t(soucis[0])) ??
-            t`${pluriel(
-              cats.reduce((s, x) => s + changes(x), 0),
-              "changement",
-            )} sur ${jeu.nom}. Préréglage : ${t(choisi?.nom ?? "Personnalisé")}.`}
+          {vanilla
+            ? t`${jeu.nom}, sans rien changer.`
+            : ((soucis[0] && t(soucis[0])) ??
+              t`${pluriel(
+                cats.reduce((s, x) => s + changes(x), 0),
+                "changement",
+              )} sur ${jeu.nom}. Préréglage : ${t(choisi?.nom ?? "Personnalisé")}.`)}
         </p>
       </div>
       {favoris && (
@@ -295,8 +319,7 @@ export function Randomiser({
         <EntrerCode
           fermer={() => setEntrer(false)}
           prereglage={(choisi) => {
-            setO(choisi.options);
-            setBase(choisi.id);
+            prendre(choisi);
           }}
         />
       )}

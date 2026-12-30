@@ -31,7 +31,8 @@ function rang(table, especes, espece, forme, femelle) {
 /** La table compte quatre octets par espèce, plus une ligne de fin, puis deux par modèle. */
 const nombre = (table, n, A) => (table.length - 2 * ((n - A.debut) / A.pas)) / 4 - 1;
 
-function charger(rom, famille, { espece, forme = 0, femelle = false, brillant = false }) {
+/** Le modèle, son animation d'attente et ses textures, tels que le jeu les range. */
+function lireModele(rom, famille, { espece, forme = 0, femelle = false, brillant = false }) {
   const archives = ARCHIVES[famille];
   if (!archives) return null;
   const garc = rom.garc(archives.garc);
@@ -56,7 +57,15 @@ function charger(rom, famille, { espece, forme = 0, femelle = false, brillant = 
   const lu = sept
     ? modele7(modele[0], [...paquet(modele[2]), ...paquet(modele[3])].map(programme7))
     : modele6(modele[0]);
-  return { parties: poser(lu, sept ? pose7(anim[0]) : pose6(anim[0], 0)), textures, os: lu.os };
+  return { lu, pose: sept ? pose7(anim[0]) : pose6(anim[0], 0), textures };
 }
 
-module.exports = { ARCHIVES, rang, nombre, charger };
+/** Le modèle figé au début de son animation. */
+function charger(rom, famille, quoi) {
+  const modele = lireModele(rom, famille, quoi);
+  if (!modele) return null;
+  const { lu, pose, textures } = modele;
+  return { parties: poser(lu, pose), textures, os: lu.os };
+}
+
+module.exports = { ARCHIVES, rang, nombre, charger, lireModele };

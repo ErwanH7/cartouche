@@ -43,6 +43,14 @@ describe("Options", () => {
     expect(() =>
       options.traduire(options.valider({ BSTMod: "SHUFFLE", EvolutionsMod: "RANDOM" }), "xy"),
     ).toThrow());
+  it("envoie les starters choisis, s'ils existent dans le jeu", () => {
+    const o = options.valider({ StartersMod: "CUSTOM", Starter1: 5, Starter3: 722 });
+    expect(options.traduire(o, "sm").cartouche).toContain("starters=5,0,722");
+    expect(options.conflits(o, "xy")).toHaveLength(1);
+    expect(() => options.traduire(o, "xy")).toThrow(/starters/);
+    const autre = options.valider({ ...o, StartersMod: "RANDOM_BASIC" });
+    expect(options.traduire(autre, "xy").cartouche.join()).not.toContain("starters");
+  });
   it("prépare chaque préréglage pour chaque jeu", () => {
     for (const p of Object.values(options.PREREGLAGES))
       for (const f of ["xy", "oras", "sm", "usum"])

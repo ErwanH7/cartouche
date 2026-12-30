@@ -68,6 +68,7 @@ const CARTOUCHES_GBA = new Set(
 const TOUS = [JEUX, JEUX_DS, JEUX_GBA].flatMap((x) => Object.values(x));
 const ordre = (cle) => TOUS.findIndex((j) => j.cle === cle);
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
+const estHack = (cle) => !!TOUS.find((j) => j.cle === cle)?.hack;
 const consoleDe = (cle) => familles.consoleDe(famille(cle));
 const UNITE = 0x200;
 
@@ -222,4 +223,4 @@ function controler(jeu) {
     );
 }
 
-module.exports = { TOUS, analyser, controler, famille, consoleDe, ordre, JEUX, JEUX_DS, JEUX_GBA };
+module.exports = { TOUS, analyser, controler, famille, estHack, consoleDe, ordre, JEUX, JEUX_DS, JEUX_GBA };

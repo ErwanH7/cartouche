@@ -16,8 +16,8 @@
 | En jeu                                                 | En combat                                                      |
 | ------------------------------------------------------ | -------------------------------------------------------------- |
 | ![Le jeu avec la fiche du Pokémon](docs/fr/partie.jpg) | ![Un combat avec la fiche de l'adversaire](docs/fr/combat.jpg) |
-| **Randomiser**                                         | **Le menu, avec les règles**                                   |
-| ![L'écran Randomiser](docs/fr/randomiser.jpg)          | ![Le menu pendant une partie](docs/fr/menu.jpg)                |
+| **Nouvelle partie** | **Le menu, avec les règles** |
+| ![L'écran Nouvelle partie](docs/fr/randomiser.jpg) | ![Le menu pendant une partie](docs/fr/menu.jpg) |
 
 ## Installer
 
@@ -32,11 +32,12 @@ Fichiers acceptés : `.gba` pour la Game Boy Advance, `.nds` pour la DS, `.3ds`,
 ## Ce que fait Cartouche
 
 - **Un dossier, tous tes jeux.** Cartouche fouille les sous-dossiers et range ce qu'il trouve par console. Un jeu n'apparaît que si sa ROM est là.
-- **Une run en un clic.** Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues, bâtiments, taux de shiny.
+- **Le jeu d'origine ou randomisé.** Vanilla pour jouer sans rien changer. Sinon Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues, bâtiments, taux de shiny.
 - **Tes préréglages.** Modifie les nôtres ou crée les tiens. Un code les envoie à un ami : mêmes réglages, mais chacun sa run.
 - **Le jeu dans l'application.** Échap ouvre le menu par-dessus la partie : sauvegardes, vitesse, son, nouvelle tentative.
 - **L'image au choix.** Celle de la console, ou plus nette et lissée. Chaque jeu a son réglage, modifiable en pleine partie.
 - **Des runs bien rangées.** Chaque run a son dossier. Les sauvegardes ne se mélangent jamais.
+- **Une banque.** Vois les Pokémon de toutes tes parties, garde ceux que tu veux dans des boîtes à part, et envoie-les dans un jeu de la même génération ou plus récent. Une copie de la sauvegarde est faite avant chaque envoi.
 - **Pour les vidéos.** Tentatives, chrono, morts, mode strict, et un affichage pour OBS.
 - **À ta façon.** Trois thèmes, français ou anglais, touches au choix. En bas de chaque menu, les touches utiles sont toujours affichées.
 
@@ -102,7 +103,8 @@ Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à 
 - [Ironmon-Tracker](https://github.com/besteon/Ironmon-Tracker) de Besteon et ses contributeurs, licence MIT : la fiche reprend son affichage, ses pages, ses couleurs et ses icônes, et il a montré où les jeux GBA rangent l'équipe et les combats en mémoire. Merci à eux. Sa licence est dans [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - [Citra-Tracker-v2](https://github.com/kcblack42/Citra-Tracker-v2) de kcblack42 a aidé à trouver où les jeux rangent l'équipe, les combats et les badges en mémoire.
 - [NDS-Ironmon-Tracker](https://github.com/Brian0255/NDS-Ironmon-Tracker) de Brian0255 a aidé à faire de même pour la DS, et à savoir où est le joueur.
-- [PKForge](https://github.com/sofianeelhor/PKForge) de sofianeelhor a inspiré le thème Pixel et la barre des touches.
+- [PKForge](https://github.com/sofianeelhor/PKForge) de sofianeelhor a inspiré le thème Pixel, la barre des touches et la banque.
+- [PKHeX](https://github.com/kwsch/PKHeX) de Kaphotics et ses contributeurs, licence GPL-3.0, lit les sauvegardes et y pose les Pokémon pour la banque.
 - Polices : [Archivo](https://github.com/Omnibus-Type/Archivo) et [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) et [Jersey 10](https://fonts.google.com/specimen/Jersey+10), licence OFL.
 - Construit avec [Electron](https://github.com/electron/electron), [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) et [Koffi](https://koffi.dev).
 - [SPICA](https://github.com/gdkchan/SPICA) de gdkchan a permis de comprendre les modèles 3D des jeux.
@@ -110,7 +112,7 @@ Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à 
 
 ## Compiler
 
-Node 24 et un JDK 25 (dossier `.jdk` ou variable `CARTOUCHE_JDK`).
+Node 24 et un JDK 25 (dossier `.jdk` ou variable `CARTOUCHE_JDK`). Pour la banque, le SDK .NET 10 (dossier `.dotnet` ou installé).
 
 ```
 npm install
@@ -118,6 +120,7 @@ npm start          # lancer
 npm run lint       # style du code
 npm test           # vérifier
 npm run build:java # recompiler l'outil Java
+npm run build:banque # compiler l'outil de la banque
 npm run dist       # fabriquer l'installateur
 npm run release -- minor "Ce qui change" "What changed"  # nouvelle version, proposée par l'appli installée sur ce PC
 npm run release -- envoyer                # la mettre en ligne sur GitHub

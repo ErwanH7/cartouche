@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.15.0",
+    "fr": [
+      "Banque de Pokémon : garde tes Pokémon hors de tes sauvegardes et envoie-les dans un autre jeu, de la même génération ou plus récent.",
+      "Les Pokémon de la banque bougent en 3D.",
+      "Nouvelle partie : Vanilla lance le jeu d'origine, sans randomiser.",
+      "Choisis toi-même tes trois starters.",
+      "Images 2D ou 3D : un seul réglage pour la banque, les favoris, les starters et la fiche.",
+      "Nouvel installateur, plus léger.",
+      "Corrigé : une partie ou une sauvegarde abîmée ne bloque plus l'accueil."
+    ],
+    "en": [
+      "Pokémon bank: keep your Pokémon outside your saves and send them to another game, of the same generation or newer.",
+      "Pokémon in the bank move in 3D.",
+      "New game: Vanilla starts the original game, without randomizing.",
+      "Choose your three starters yourself.",
+      "2D or 3D pictures: one setting for the bank, favorites, starters and tracker.",
+      "New, smaller installer.",
+      "Fixed: a damaged run or save no longer blocks the home screen."
+    ]
+  },
+  {
     "version": "1.14.0",
     "fr": [
       "Jeux GBA : Émeraude et Rouge Feu, avec le randomizer et la fiche IronMon. Rubis, Saphir et Vert Feuille devraient marcher aussi.",

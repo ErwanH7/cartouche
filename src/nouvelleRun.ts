@@ -9,7 +9,6 @@ export function commencerRun({
   options,
   prereglage,
   demander,
-  toujoursConfirmer = false,
   avant,
 }: {
   etat: Etat;
@@ -17,7 +16,6 @@ export function commencerRun({
   options: Options;
   prereglage: string;
   demander: (question: Question) => void;
-  toujoursConfirmer?: boolean;
   avant?: () => void;
 }) {
   const perdues = remplacees(etat.runs, cle, options);
@@ -32,7 +30,5 @@ export function commencerRun({
       texte: phraseEffacer(perdues.map((run) => run.nom)),
       nePlus: () => agir("regler", "prevenir", false),
     });
-  else if (!perdues.length && toujoursConfirmer)
-    demander({ ...question, texte: t`Préréglage : ${prereglage}. Tes autres parties sont gardées.` });
   else faire();
 }

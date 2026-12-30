@@ -11,6 +11,8 @@ const SUIVIS = [
   "data-y",
   "data-start",
   "data-pages",
+  "data-onglets",
+  "data-cri",
   "data-retour",
   "data-couche",
 ];

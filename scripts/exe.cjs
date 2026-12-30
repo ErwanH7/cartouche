@@ -11,6 +11,10 @@ const lancer = (programme, args, cwd) =>
   execFileSync(programme, args, { cwd, stdio: "inherit", shell: process.platform === "win32" });
 
 if (!fs.existsSync(path.join(racine, "dist", "index.html"))) throw new Error("Lance d'abord vite build.");
+if (!fs.existsSync(path.join(racine, "electron", "outil-banque.exe")))
+  console.warn(
+    "Sans electron/outil-banque.exe, la banque ne marchera pas : npm run build:banque (SDK .NET 10).",
+  );
 const copie = fs.mkdtempSync(path.join(os.tmpdir(), "cartouche-exe-"));
 try {
   for (const x of [

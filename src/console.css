@@ -203,14 +203,14 @@
   .a-nouvelle {
     --c: #e08a00;
   }
-  .a-randomiser {
-    --c: #7a5bd6;
-  }
   .a-sauvegardes {
     --c: #1c9a5b;
   }
   .a-succes {
     --c: #c2489b;
+  }
+  .a-banque {
+    --c: #1f7fd0;
   }
   .a-options {
     --c: #66707e;
@@ -242,6 +242,9 @@
   }
   .preset strong {
     color: var(--c);
+  }
+  .p-vanilla {
+    --c: #2b6fb8;
   }
   .p-leger {
     --c: #14804a;
@@ -529,5 +532,10 @@
       width: 62px;
       height: 62px;
     }
+  }
+}
+@media (max-height: 740px) {
+  [data-theme="console"] .contenu:has(.tuiles) .accueil {
+    padding-top: calc(62vh - 27vh - 86px);
   }
 }

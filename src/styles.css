@@ -797,6 +797,11 @@ body:has(.partie) {
   }
 }
 
+/* Un dessin de la console, agrandi sans flou. */
+img.dessin {
+  image-rendering: pixelated;
+}
+
 /* Favoris d'IronMon, et le tirage du starter. */
 dialog.favoris {
   width: min(860px, 100%);
@@ -826,6 +831,18 @@ dialog.favoris {
   width: 52px;
   height: 52px;
   object-fit: contain;
+}
+.choisis i {
+  grid-row: 1 / 3;
+  width: 52px;
+
+  font-size: 30px;
+  line-height: 52px;
+  text-align: center;
+  opacity: 0.6;
+}
+.starters-choisis {
+  margin: 14px 0;
 }
 .choisis strong {
   font-size: 17px;

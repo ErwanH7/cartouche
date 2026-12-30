@@ -17,9 +17,12 @@ const GENERATION = {
 };
 const generation = (famille) => GENERATION[famille];
 const consoleDe = (famille) => (generation(famille) < 4 ? "gba" : generation(famille) < 6 ? "ds" : "3ds");
+/** Numéro du dernier Pokémon connu de ces jeux. */
+const DERNIERS = { 3: 386, 4: 493, 5: 649, 6: 721, sm: 802, usum: 807, bb2: 1025 };
+const dernierPokemon = (famille) => DERNIERS[famille] ?? DERNIERS[generation(famille)];
 /**
  * Les règles d'IronMon sont communes à certains jeux : Diamant et Perle suivent Platine, Ultra-Soleil et
  * Ultra-Lune suivent Soleil et Lune. Boundless Black 2 suit Noir 2, dont il est tiré.
  */
 const reglesDe = (famille) => ({ usum: "sm", dp: "pt", bb2: "nb2" })[famille] ?? famille;
-module.exports = { GENERATION, generation, consoleDe, reglesDe };
+module.exports = { GENERATION, generation, dernierPokemon, consoleDe, reglesDe };

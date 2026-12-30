@@ -1,11 +1,13 @@
-// Les images que la page demande par une adresse « etat:// ».
+// Les images et les cris que la page demande par une adresse « etat:// ».
 const fs = require("fs");
 const { net, protocol } = require("electron");
 const { pathToFileURL } = require("url");
 const runs = require("../lib/runs.cjs");
+const { cri } = require("../lib/cris/index.cjs");
 const session = require("../lib/session.cjs");
 const visuels = require("../lib/visuels.cjs");
-const { imageDe } = require("./dossier.cjs");
+const { jeuxDuPokemon } = require("./banque.cjs");
+const { animationDe, imageDe } = require("./dossier.cjs");
 const { jeux, leDossier } = require("./jeux.cjs");
 const { reglages } = require("./reglages.cjs");
 
@@ -19,11 +21,30 @@ function declarer() {
   ]);
 }
 
+function reponseDuCri(cle, espece) {
+  const son = cri(jeuxDuPokemon(espece, cle), espece);
+  return new Response(son, {
+    status: son ? 200 : 404,
+    headers: { "content-type": "audio/wav", "access-control-allow-origin": "*" },
+  });
+}
+
+async function reponseDuModele(cle, nom) {
+  const unJeu = jeux().find((x) => x.cle === cle);
+  const bloc = unJeu && (await animationDe(unJeu, nom));
+  return new Response(bloc || null, {
+    status: bloc ? 200 : 404,
+    headers: { "content-type": "application/octet-stream", "access-control-allow-origin": "*" },
+  });
+}
+
 /**
  * etat://ecran : l'image figée du jeu derrière le menu.
  * etat://image/<run>/<emplacement> : vignette d'une sauvegarde.
  * etat://visuel/<jeu>/<logo|fond> : images du jeu.
  * etat://modele/<jeu>/<nom> : un Pokémon.
+ * etat://anime/<jeu>/<nom> : le même, animé.
+ * etat://cri/<jeu>/<espece> : son cri, ou celui d'un autre jeu qui le connaît.
  */
 function servir() {
   protocol.handle("etat", async (req) => {
@@ -37,6 +58,8 @@ function servir() {
           ? new Response(i, { headers: { "content-type": "image/png", "cache-control": "no-store" } })
           : new Response(null, { status: 404 });
       }
+      if (adresse.host === "anime") return await reponseDuModele(cle, nom);
+      if (adresse.host === "cri") return reponseDuCri(cle, Number(nom));
       if (adresse.host === "image") fichier = runs.imageEtat(cle, Number(nom));
       else if (adresse.host === "modele") {
         const j = jeux().find((x) => x.cle === cle);

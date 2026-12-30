@@ -9,6 +9,7 @@ import {
   type Reglages,
   type Vue,
 } from "./pont";
+import { StyleDesImages } from "./Pokemon";
 import { AjouterJeux, BilanDossier, consolesDe, jeuxDe, Reconnus } from "./Dossier";
 import { reglerSons, son } from "./sons";
 import { premier } from "./navigation";
@@ -20,13 +21,14 @@ import { brancherPage } from "./branchements";
 import { commencerRun } from "./nouvelleRun";
 import { Entete } from "./Entete";
 import { Accueil, Machine } from "./Accueil";
-import { Randomiser } from "./Randomiser";
+import { NouvellePartie } from "./NouvellePartie";
 import { Sauvegardes } from "./Sauvegardes";
 import { Statistiques } from "./Statistiques";
 import { PageSucces } from "./Succes";
 import { OptionsPage } from "./Options";
 import { PageTouches } from "./Touches";
 import { Partie } from "./Partie";
+import { PageBanque } from "./banque/PageBanque";
 
 export function App() {
   const [etat, setEtat] = useState<Etat | null>(null);
@@ -128,147 +130,154 @@ export function App() {
   const occupe = !!etat.tache || !!etat.session || etat.enchaine;
 
   return (
-    <main
-      data-depot={t("Dépose ta ROM ou ton dossier ici")}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setSurvol(true);
-      }}
-      onDragLeave={(e) => {
-        if (!e.relatedTarget) setSurvol(false);
-      }}
-      onDrop={deposer}
-      // Une image de la page n'est pas une ROM déposée.
-      onDragStart={(e) => e.preventDefault()}
-      className={`vue-${vue}${survol ? " survol" : ""}`}
-      onClickCapture={(e) => {
-        const b = (e.target as HTMLElement).closest("button");
-        if (b && !b.disabled) son(b.dataset.retour !== undefined ? "retour" : "valide");
-      }}
-    >
-      <Decor
-        lire={() => ({
-          jeu: courant.current.cle,
-          theme: courant.current.etat?.reglages.theme ?? "nuit",
-          actif: !courant.current.etat?.session?.pret,
-          fixe: courant.current.vue !== "accueil",
-          fond: fondDe(courant.current.etat?.jeux.find((j) => j.cle === courant.current.cle)),
-        })}
-      />
-      <div className="contenu" inert={occupe}>
-        <Entete
-          etat={etat}
-          console={vue === "accueil" ? laConsole : undefined}
-          changerConsole={(choisie) => {
-            setConsoleChoisie(choisie);
-            localStorage.console = choisie;
-          }}
-          demander={setQuestion}
+    <StyleDesImages value={etat.reglages.images}>
+      <main
+        data-depot={t("Dépose ta ROM ou ton dossier ici")}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setSurvol(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.relatedTarget) setSurvol(false);
+        }}
+        onDrop={deposer}
+        // Une image de la page n'est pas une ROM déposée.
+        onDragStart={(e) => e.preventDefault()}
+        className={`vue-${vue}${survol ? " survol" : ""}`}
+        onClickCapture={(e) => {
+          const b = (e.target as HTMLElement).closest("button");
+          if (b && !b.disabled) son(b.dataset.retour !== undefined ? "retour" : "valide");
+        }}
+      >
+        <Decor
+          lire={() => ({
+            jeu: courant.current.cle,
+            theme: courant.current.etat?.reglages.theme ?? "nuit",
+            actif: !courant.current.etat?.session?.pret,
+            fixe: courant.current.vue !== "accueil",
+            fond: fondDe(courant.current.etat?.jeux.find((j) => j.cle === courant.current.cle)),
+          })}
         />
-        <BandeauMaj etat={etat} />
-        {vue === "accueil" &&
-          (lesConsoles.length > 0 && !jeu ? (
-            <Reconnus
-              etat={etat}
-              console={laConsole}
-              cle={autre}
-              setCle={setAutre}
-              ajouter={() => setAjout(true)}
-              options={() => aller("options")}
-            />
-          ) : jeu ? (
-            <Accueil
+        <div className="contenu" inert={occupe}>
+          <Entete
+            etat={etat}
+            console={vue === "accueil" ? laConsole : undefined}
+            changerConsole={(choisie) => {
+              setConsoleChoisie(choisie);
+              localStorage.console = choisie;
+            }}
+            demander={setQuestion}
+          />
+          <BandeauMaj etat={etat} />
+          {vue === "accueil" &&
+            (lesConsoles.length > 0 && !jeu ? (
+              <Reconnus
+                etat={etat}
+                console={laConsole}
+                cle={autre}
+                setCle={setAutre}
+                ajouter={() => setAjout(true)}
+                options={() => aller("options")}
+              />
+            ) : jeu ? (
+              <Accueil etat={etat} jeu={jeu} setCle={setCle} aller={aller} choisir={() => setAjout(true)} />
+            ) : (
+              <section className="vide">
+                <h1>{t("Insère ton premier jeu")}</h1>
+                <p>{t("Choisis ton dossier de ROM, ou dépose-le ici.")}</p>
+                <div className="barre">
+                  <button data-premier className="fort" onClick={dossier}>
+                    {t("Choisir un dossier")}
+                  </button>
+                  <button onClick={choisir}>{t("Choisir un seul fichier")}</button>
+                </div>
+              </section>
+            ))}
+          {vue === "nouvelle" && jeu && (
+            <NouvellePartie
+              key={jeu.cle}
               etat={etat}
               jeu={jeu}
-              setCle={setCle}
-              aller={aller}
               demander={setQuestion}
-              choisir={() => setAjout(true)}
+              fermer={accueil}
+              lancer={(prereglage, options) => {
+                if (!options) {
+                  accueil();
+                  return void agir("nouvelleRun", { cle: jeu.cle, normale: true });
+                }
+                commencerRun({
+                  etat,
+                  cle: jeu.cle,
+                  options,
+                  prereglage,
+                  demander: setQuestion,
+                  avant: () => setVue("accueil"),
+                });
+              }}
+            />
+          )}
+          {vue === "sauvegardes" && jeu && (
+            <Sauvegardes
+              etat={etat}
+              jeu={jeu}
+              fermer={accueil}
+              demander={setQuestion}
+              statistiques={() => aller("statistiques")}
+            />
+          )}
+          {vue === "statistiques" && jeu && (
+            <Statistiques etat={etat} jeu={jeu} fermer={() => aller("sauvegardes")} />
+          )}
+          {vue === "succes" && jeu && <PageSucces jeu={jeu} fermer={accueil} demander={setQuestion} />}
+          {vue === "banque" && (
+            <PageBanque
+              etat={etat}
+              fermer={accueil}
+              demander={setQuestion}
+              dire={(texte) => setMessage({ genre: "info", texte })}
+            />
+          )}
+          {vue === "options" && (
+            <OptionsPage
+              etat={etat}
+              jeu={jeu}
+              fermer={accueil}
+              demander={setQuestion}
+              regler={regler}
+              touches={() => aller("touches")}
+              dossier={dossier}
+              relire={async () => recu(await agir("relireDossier"))}
+            />
+          )}
+          {vue === "touches" && <PageTouches etat={etat} fermer={() => aller("options")} />}
+        </div>
+        {(!etat.session?.pret || etat.session.menu || !etat.session.integre) && (
+          <Barre entree={entree} langue={etat.langue} />
+        )}
+        {occupe &&
+          (etat.session?.pret && !etat.session.fin ? (
+            <Partie
+              etat={etat}
+              regler={regler}
+              demander={setQuestion}
+              dire={(texte) => setMessage({ genre: "info", texte })}
             />
           ) : (
-            <section className="vide">
-              <h1>{t("Insère ton premier jeu")}</h1>
-              <p>{t("Choisis ton dossier de ROM, ou dépose-le ici.")}</p>
-              <div className="barre">
-                <button data-premier className="fort" onClick={dossier}>
-                  {t("Choisir un dossier")}
-                </button>
-                <button onClick={choisir}>{t("Choisir un seul fichier")}</button>
-              </div>
-            </section>
+            <Machine etat={etat} jeu={jeu} theme={theme} />
           ))}
-        {vue === "randomiser" && jeu && (
-          <Randomiser
-            key={jeu.cle}
-            etat={etat}
-            jeu={jeu}
-            demander={setQuestion}
-            fermer={accueil}
-            lancer={(prereglage, options) =>
-              commencerRun({
-                etat,
-                cle: jeu.cle,
-                options,
-                prereglage,
-                demander: setQuestion,
-                avant: () => setVue("accueil"),
-              })
-            }
-          />
+        {ajout && <AjouterJeux fermer={() => setAjout(false)} dossier={dossier} fichier={choisir} />}
+        {bilan && !occupe && <BilanDossier bilan={bilan} fermer={() => setBilan(null)} />}
+        {!occupe && !bilan && etat.nouveautes.length > 0 && (
+          <QuoiDeNeuf versions={etat.nouveautes} fermer={() => agir("nouveautesLues")} />
         )}
-        {vue === "sauvegardes" && jeu && (
-          <Sauvegardes
-            etat={etat}
-            jeu={jeu}
-            fermer={accueil}
-            demander={setQuestion}
-            statistiques={() => aller("statistiques")}
-          />
+        {question && <Confirmer question={question} fermer={() => setQuestion(null)} />}
+        {message && (
+          <div className={`message ${message.genre}`} role="alert">
+            <span>{message.texte}</span>
+            {message.genre === "erreur" && <button onClick={() => setMessage(null)}>{t("Fermer")}</button>}
+          </div>
         )}
-        {vue === "statistiques" && jeu && (
-          <Statistiques etat={etat} jeu={jeu} fermer={() => aller("sauvegardes")} />
-        )}
-        {vue === "succes" && jeu && <PageSucces jeu={jeu} fermer={accueil} demander={setQuestion} />}
-        {vue === "options" && (
-          <OptionsPage
-            etat={etat}
-            jeu={jeu}
-            fermer={accueil}
-            demander={setQuestion}
-            regler={regler}
-            touches={() => aller("touches")}
-            dossier={dossier}
-            relire={async () => recu(await agir("relireDossier"))}
-          />
-        )}
-        {vue === "touches" && <PageTouches etat={etat} fermer={() => aller("options")} />}
-      </div>
-      {(!etat.session?.pret || etat.session.menu || !etat.session.integre) && (
-        <Barre entree={entree} langue={etat.langue} />
-      )}
-      {occupe &&
-        (etat.session?.pret && !etat.session.fin ? (
-          <Partie
-            etat={etat}
-            regler={regler}
-            demander={setQuestion}
-            dire={(texte) => setMessage({ genre: "info", texte })}
-          />
-        ) : (
-          <Machine etat={etat} jeu={jeu} theme={theme} />
-        ))}
-      {ajout && <AjouterJeux fermer={() => setAjout(false)} dossier={dossier} fichier={choisir} />}
-      {bilan && !occupe && <BilanDossier bilan={bilan} fermer={() => setBilan(null)} />}
-      {!occupe && !bilan && etat.nouveautes.length > 0 && (
-        <QuoiDeNeuf versions={etat.nouveautes} fermer={() => agir("nouveautesLues")} />
-      )}
-      {question && <Confirmer question={question} fermer={() => setQuestion(null)} />}
-      {message && (
-        <div className={`message ${message.genre}`} role="alert">
-          <span>{message.texte}</span>
-          {message.genre === "erreur" && <button onClick={() => setMessage(null)}>{t("Fermer")}</button>}
-        </div>
-      )}
-    </main>
+      </main>
+    </StyleDesImages>
   );
 }

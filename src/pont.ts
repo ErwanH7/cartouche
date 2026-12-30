@@ -331,16 +331,18 @@ const ANCIENS: Record<string, string> = {
   hardcore: "Hardcore",
   chaos: "Chaos",
   personnalise: "Personnalisé",
-  normale: "Sans randomisation",
+  normale: "Vanilla",
+  "Sans randomisation": "Vanilla",
 };
 
-export const nomPrereglage = (r: Run) => t(r.nomPrereglage ?? ANCIENS[r.prereglage ?? ""] ?? "Personnalisé");
+export const nomPrereglage = ({ nomPrereglage: nom, prereglage }: Run) =>
+  t(ANCIENS[nom ?? prereglage ?? ""] ?? nom ?? "Personnalisé");
 
 export const quand = (t: number) =>
   new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 export type Vue =
-  "accueil" | "randomiser" | "sauvegardes" | "options" | "touches" | "statistiques" | "succes";
+  "accueil" | "nouvelle" | "sauvegardes" | "options" | "touches" | "statistiques" | "succes" | "banque";
 
 export const phraseEffacer = (noms: string[]) =>
   noms.length > 1

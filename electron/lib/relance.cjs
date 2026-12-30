@@ -8,7 +8,7 @@ const runs = require("./runs.cjs");
 const fvx = require("./fvx.cjs");
 const { outils } = require("./outils.cjs");
 const { consoleDe } = require("./rom.cjs");
-const { Souci, lire, ecrire } = require("./util.cjs");
+const { Souci, lire, lireSansSouci, ecrire } = require("./util.cjs");
 const prete = path.join(chemins.base, "prete");
 const info = path.join(prete, "prete.json");
 const cleDe = (cle, options) => JSON.stringify([cle, options, outils.fvx.version]);
@@ -44,7 +44,7 @@ async function creer({ rom, titre, famille, options, dossier, calme }) {
   }
 }
 
-const estPrete = (cle, options) => lire(info, null)?.cle === cleDe(cle, options);
+const estPrete = (cle, options) => lireSansSouci(info, null)?.cle === cleDe(cle, options);
 
 /**
  * Prépare la version suivante sans gêner le jeu. Sans gravité si cela échoue : la relance sera seulement
@@ -158,27 +158,29 @@ function sauvegardeeGba(fichier) {
   return false;
 }
 
-const savDe = (dossier) => {
-  try {
-    return fs.readdirSync(dossier).find((x) => x.endsWith(".sav"));
-  } catch {
-    return undefined;
+/** Le fichier où le jeu sauvegarde, ou null. Une ROM renommée a pu en laisser un ancien à côté. */
+function fichierSauvegarde(run) {
+  const dossier = sauvegarde(run);
+  if (!unFichier(run.jeu)) {
+    const fichier = path.join(dossier, "00000001", "main");
+    return fs.existsSync(fichier) ? fichier : null;
   }
-};
+  if (!fs.existsSync(dossier)) return null;
+  const date = (fichier) => fs.statSync(fichier).mtimeMs;
+  const fichiers = fs.readdirSync(dossier).filter((nom) => nom.endsWith(".sav"));
+  return fichiers.map((nom) => path.join(dossier, nom)).sort((a, b) => date(b) - date(a))[0] ?? null;
+}
 
 function garderDepart(run, famille) {
-  const source = sauvegarde(run);
-  const sav = unFichier(run.jeu) && path.join(source, savDe(source) ?? "absent");
-  if (sav && (consoleDe(run.jeu) === "gba" ? sauvegardeeGba(sav) : sauvegardeeDs(sav, famille))) {
-    fs.rmSync(depart(run.jeu), { recursive: true, force: true });
-    fs.mkdirSync(depart(run.jeu), { recursive: true });
-    fs.copyFileSync(sav, path.join(depart(run.jeu), "jeu.sav"));
-    return;
-  }
-  if (sav || !sauvegardee(path.join(source, "00000001", "main"), famille))
+  const fichier = fichierSauvegarde(run);
+  const contient = { "3ds": sauvegardee, ds: sauvegardeeDs, gba: sauvegardeeGba }[consoleDe(run.jeu)];
+  if (!fichier || !contient(fichier, famille))
     throw new Souci("Sauvegarde d'abord dans le jeu, juste avant de choisir ton starter.");
-  fs.rmSync(depart(run.jeu), { recursive: true, force: true });
-  fs.cpSync(source, depart(run.jeu), { recursive: true });
+  oublierDepart(run.jeu);
+  if (unFichier(run.jeu)) {
+    fs.mkdirSync(depart(run.jeu), { recursive: true });
+    fs.copyFileSync(fichier, path.join(depart(run.jeu), "jeu.sav"));
+  } else fs.cpSync(sauvegarde(run), depart(run.jeu), { recursive: true });
 }
 
 const oublierDepart = (cle) => fs.rmSync(depart(cle), { recursive: true, force: true });
@@ -192,6 +194,7 @@ const attendre = () => travail?.fin;
 module.exports = {
   attendre,
   creer,
+  fichierSauvegarde,
   preparer,
   prendre,
   estPrete,

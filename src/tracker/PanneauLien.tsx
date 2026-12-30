@@ -1,9 +1,9 @@
 // Le Soul Link pendant le jeu, au-dessus du petit écran : les liens, ce qui demande une action en premier.
 import { useState, type CSSProperties } from "react";
+import { Modele } from "../Pokemon";
 import { t } from "../../electron/lib/langue.cjs";
 import { auPc, type Lie, type Lien, type Paire } from "../pont";
 import { Compagnon, Iv, nomAmi, nomMoi } from "./Compagnon";
-import { Modele } from "./pictogrammes";
 
 /** À mettre au PC, à attraper, en vie, puis perdus. */
 const rang = (x: Paire) => {
@@ -14,13 +14,11 @@ const rang = (x: Paire) => {
 function Cote({
   x,
   jeu,
-  style,
   jouee,
   survoler,
 }: {
   x: Lie | null;
   jeu: string;
-  style: string;
   jouee?: boolean;
   survoler: (x: Lie | null) => void;
 }) {
@@ -31,7 +29,7 @@ function Cote({
       onMouseEnter={() => survoler(x)}
       onMouseLeave={() => survoler(null)}
     >
-      <Modele jeu={jeu} nom={x.image} texte="" style={style} />
+      <Modele jeu={jeu} nom={x.image} texte="" />
       <span className="nom-lie">{x.nom}</span>
     </span>
   );
@@ -41,13 +39,11 @@ function Cote({
 export function PanneauLien({
   lien,
   jeu,
-  style,
   theme,
   hauteur,
 }: {
   lien: Lien;
   jeu: string;
-  style: string;
   theme: string;
   hauteur: number;
 }) {
@@ -70,7 +66,7 @@ export function PanneauLien({
         </span>
       </div>
       {lien.amis.map((a) => (
-        <Compagnon key={a.joueur} ami={a} jeu={jeu} style={style} serre={lien.amis.length > 1} />
+        <Compagnon key={a.joueur} ami={a} jeu={jeu} serre={lien.amis.length > 1} />
       ))}
       {paires.length > 0 && (
         <div className="camps-lien">
@@ -88,9 +84,9 @@ export function PanneauLien({
             {rang(x) === 0 && <b>{t("Au PC !")}</b>}
           </p>
           <div>
-            <Cote x={x.moi} jeu={jeu} style={style} jouee={x.jouee} survoler={setSurvol} />
+            <Cote x={x.moi} jeu={jeu} jouee={x.jouee} survoler={setSurvol} />
             {x.autres.map((y, k) => (
-              <Cote key={k} x={y} jeu={jeu} style={style} survoler={setSurvol} />
+              <Cote key={k} x={y} jeu={jeu} survoler={setSurvol} />
             ))}
           </div>
         </div>

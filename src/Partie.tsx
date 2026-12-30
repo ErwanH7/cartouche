@@ -71,7 +71,6 @@ export function Partie({
           <PanneauLien
             lien={etat.lien}
             jeu={run?.jeu ?? ""}
-            style={etat.reglages.images}
             theme={etat.reglages.trackerTheme}
             hauteur={libre.h / taille}
           />
@@ -274,7 +273,6 @@ function Menu({
           <SoulLink
             lien={etat.lien}
             jeu={jeu?.cle ?? ""}
-            style={reglages.images}
             dire={dire}
             demander={demander}
             fermer={() => {

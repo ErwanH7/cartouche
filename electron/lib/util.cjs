@@ -21,11 +21,21 @@ function lire(fichier, defaut) {
   }
 }
 
+/** Dans une liste, un fichier abîmé ne doit pas cacher tous les autres. */
+function lireSansSouci(fichier, defaut) {
+  try {
+    return lire(fichier, defaut);
+  } catch (e) {
+    console.error(e.message);
+    return defaut;
+  }
+}
+
 /** Écriture par fichier temporaire : une coupure de courant ne laisse pas de fichier à moitié écrit. */
 function ecrire(fichier, valeur) {
   fs.mkdirSync(path.dirname(fichier), { recursive: true });
   const tmp = fichier + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(valeur, null, 2));
+  fs.writeFileSync(tmp, JSON.stringify(valeur, null, 2), { flush: true });
   fs.renameSync(tmp, fichier);
 }
 
@@ -36,4 +46,4 @@ const horodatage = (date = new Date()) => {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}_${p(date.getHours())}-${p(date.getMinutes())}-${p(date.getSeconds())}`;
 };
 
-module.exports = { Souci, lire, ecrire, attendre, horodatage };
+module.exports = { Souci, lire, lireSansSouci, ecrire, attendre, horodatage };

@@ -1,12 +1,13 @@
 {
   "name": "cartouche",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "Menu de console pour jouer à ses propres jeux 3DS, DS et GBA et les randomiser",
   "main": "electron/main.cjs",
   "author": "Ismalav",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "build:java": "node scripts/java.cjs",
+    "build:banque": "node scripts/banque.cjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint electron scripts && prettier --check electron src tests scripts",
@@ -14,7 +15,7 @@
     "start": "vite build && electron .",
     "release": "node scripts/publier.cjs",
     "exe": "vite build && node scripts/exe.cjs",
-    "dist": "npm run typecheck && npm run lint && npm test && vite build && electron-builder --win dir --config electron-builder.config.cjs && node scripts/installateur.cjs"
+    "dist": "npm run typecheck && npm run lint && npm test && npm run build:banque && vite build && electron-builder --win dir --config electron-builder.config.cjs && node scripts/installateur.cjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

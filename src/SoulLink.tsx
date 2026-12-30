@@ -1,11 +1,11 @@
 // Le Soul Link, dans le menu de la partie : le salon, puis les liens zone par zone.
 import { useEffect, useState } from "react";
 import { t } from "../electron/lib/langue.cjs";
+import { Modele } from "./Pokemon";
 import { Choix } from "./Choix";
 import { premier } from "./navigation";
 import { agir, auPc, type Ami, type Lie, type Lien, type Question } from "./pont";
 import { Compagnon, Iv, nomAmi, nomMoi } from "./tracker/Compagnon";
-import { Modele } from "./tracker/pictogrammes";
 
 function Entrer({ fermer }: { fermer: () => void }) {
   const [code, setCode] = useState("");
@@ -108,14 +108,12 @@ function Regles({ lien }: { lien: Lien }) {
 export function SoulLink({
   lien,
   jeu,
-  style,
   dire,
   demander,
   fermer,
 }: {
   lien: Lien | null;
   jeu: string;
-  style: string;
   dire: (x: string) => void;
   demander: (q: Question) => void;
   fermer: () => void;
@@ -155,7 +153,7 @@ export function SoulLink({
       onMouseLeave={() => setSurvol(null)}
     >
       {survol === x && <Iv x={x} />}
-      <Modele jeu={jeu} nom={x.image} texte="" style={style} />
+      <Modele jeu={jeu} nom={x.image} texte="" />
       {x.nom}
     </span>
   );
@@ -187,7 +185,7 @@ export function SoulLink({
       <div className="tracker en-menu">
         {lien.amis.map((a) => (
           <div key={a.joueur} className="ami-menu">
-            <Compagnon ami={a} jeu={jeu} style={style} />
+            <Compagnon ami={a} jeu={jeu} />
             {a.autreJeu && (
               <p className="souci">{t`${nomAmi(a)} joue à un autre jeu : vos zones ne correspondent pas.`}</p>
             )}
