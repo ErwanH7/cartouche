@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.16.4",
+    "fr": [
+      "Corrigé : sur la fiche, l'image du Pokémon ne cache plus ses types."
+    ],
+    "en": [
+      "Fixed: on the tracker, the Pokémon picture no longer covers its types."
+    ]
+  },
+  {
     "version": "1.16.3",
     "fr": [
       "Fiche : les méga-évolutions et les changements de forme en combat s'affichent aussitôt.",

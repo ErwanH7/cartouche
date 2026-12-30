@@ -75,7 +75,7 @@ export function Fiche({
   return (
     <aside className={`fiche-b ${typeDe(pokemon)}${pokemon.cadeau ? " unique" : ""}`}>
       <Portrait pokemon={pokemon} categorie={dex?.categorie} />
-      <div className="identite">
+      <div className="identite-b">
         <NomDuPokemon nom={pokemon.surnom ?? pokemon.nom} shiny={pokemon.shiny} />
         <div className="types-b">
           {pokemon.types.map((type) => (
@@ -120,7 +120,7 @@ function Portrait({ pokemon, categorie }: { pokemon: Pokemon; categorie?: string
   const { image } = pokemon;
   const [geste, setGeste] = useState<GesteVoulu | null>(null);
   return (
-    <div className="portrait">
+    <div className="portrait-b">
       <p>
         {t`N° ${String(pokemon.espece).padStart(3, "0")}`}
         {pokemon.surnom && <b>{pokemon.nom}</b>}
