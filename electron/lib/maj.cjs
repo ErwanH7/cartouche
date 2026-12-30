@@ -1,7 +1,8 @@
 // Mises à jour, comme dans Cap. Deux sources, la plus récente gagne :
 //  - ce PC : cartouche/release/version.json, écrit par « npm run release » ;
 //  - GitHub : la dernière version publiée. La demande ne contient aucune donnée.
-// L'installateur fait le remplacement une fois l'appli fermée, puis la relance. Les parties ne bougent pas.
+// L'installateur fait le remplacement une fois l'appli fermée, puis la relance. Sous Linux, Cartouche
+// remplace lui-même son AppImage. Les parties ne bougent pas.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const { once } = require("events");
@@ -17,7 +18,10 @@ const DOSSIER = process.env.CARTOUCHE_MAJ_DIR || path.join(os.homedir(), "cartou
 const TRAVAIL = path.join(chemins.base, "maj");
 const API = process.env.CARTOUCHE_MAJ_API || `https://api.github.com/repos/${DEPOT}/releases/latest`;
 
+const appimage = LINUX ? require("./linux/appimage.cjs") : null;
 const INSTALLATEUR = LINUX ? /^Cartouche-.*\.AppImage$/i : /^Installer-Cartouche-.*\.exe$/i;
+
+const nomDe = (version) => (LINUX ? `Cartouche-${version}.AppImage` : `Installer-Cartouche-${version}.exe`);
 
 function plusRecent(installateur, b) {
   const nombres = (v) =>
@@ -39,9 +43,9 @@ function notesPour(texte, code) {
 }
 
 /** Selon la raison du refus, Windows fait échouer « spawn » tout de suite ou par un événement. */
-async function demarrer(fichier, parametres) {
+async function demarrer(fichier, parametres, env = process.env) {
   try {
-    const processus = spawn(fichier, parametres, { detached: true, stdio: "ignore", cwd: os.tmpdir() });
+    const processus = spawn(fichier, parametres, { detached: true, stdio: "ignore", cwd: os.tmpdir(), env });
     await once(processus, "spawn");
     processus.unref();
   } catch (erreur) {
@@ -62,7 +66,7 @@ function creer({ version, installee, quitter, change }) {
   const surCePc = () => {
     try {
       const publiee = JSON.parse(fs.readFileSync(path.join(DOSSIER, "version.json"), "utf8"));
-      const f = path.join(DOSSIER, `Installer-Cartouche-${publiee.version}.exe`);
+      const f = path.join(DOSSIER, nomDe(publiee.version));
       return fs.existsSync(f) ? { version: publiee.version, notes: publiee.notes, fichier: f } : null;
     } catch {
       return null;
@@ -125,7 +129,8 @@ function creer({ version, installee, quitter, change }) {
   }
   async function installer() {
     if (etat.phase !== "repos") return;
-    if (!installee) throw new Souci("Seule l'application installée peut se mettre à jour.");
+    if (!installee || (LINUX && !process.env.APPIMAGE))
+      throw new Souci("Seule l'application installée peut se mettre à jour.");
     if (!source) throw new Souci("Aucune nouvelle version.");
     try {
       poser({ phase: "telechargement", part: 0 });
@@ -133,11 +138,15 @@ function creer({ version, installee, quitter, change }) {
       fs.mkdirSync(TRAVAIL, { recursive: true });
       const fichier = source.fichier ?? (await telecharger(source.enLigne));
       poser({ phase: "installation", part: 1 });
-      await demarrer(fichier, [
-        "/maj",
-        `/pid=${process.pid}`,
-        ...(process.env.CARTOUCHE_MAJ_CIBLE ? [`/dossier=${process.env.CARTOUCHE_MAJ_CIBLE}`] : []),
-      ]);
+      if (LINUX) {
+        appimage.remplacer(fichier, process.env.APPIMAGE);
+        await demarrer(...appimage.relance(process.env.APPIMAGE, process.pid));
+      } else
+        await demarrer(fichier, [
+          "/maj",
+          `/pid=${process.pid}`,
+          ...(process.env.CARTOUCHE_MAJ_CIBLE ? [`/dossier=${process.env.CARTOUCHE_MAJ_CIBLE}`] : []),
+        ]);
       quitter();
     } catch (erreur) {
       poser({ phase: "repos" });

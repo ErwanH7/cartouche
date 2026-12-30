@@ -96,7 +96,12 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   };
   const moi = partie;
   proc.once("error", () =>
-    finir(moi, t`${pilote.nom} n'a pas pu démarrer. Ton antivirus l'a peut-être bloqué.`),
+    finir(
+      moi,
+      LINUX
+        ? t`${pilote.nom} n'a pas pu démarrer.`
+        : t`${pilote.nom} n'a pas pu démarrer. Ton antivirus l'a peut-être bloqué.`,
+    ),
   );
   proc.once("exit", () => {
     if (moi.finVoulue) return finir(moi, null);

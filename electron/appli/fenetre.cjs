@@ -12,7 +12,7 @@ const { basEnfonce } = require("../lib/premier-plan.cjs");
 const { attendre } = require("../lib/util.cjs");
 const { LINUX } = require("../lib/plateforme.cjs");
 
-const ICONE = path.join(__dirname, "..", "icone.ico");
+const ICONE = path.join(__dirname, "..", LINUX ? "icone.png" : "icone.ico");
 /**
  * Windows retient une icône par identifiant : la version de développement a le sien, sinon le logo
  * d'Electron reste dans la barre des tâches.
@@ -48,8 +48,7 @@ function ouvrirFenetre() {
     backgroundColor: "#101418",
     autoHideMenuBar: true,
     title: "Cartouche",
-    // Linux ne lit pas ce format, et prend l'icône du raccourci.
-    ...(!LINUX && { icon: ICONE }),
+    icon: ICONE,
     fullscreen: pleinEcran && !LINUX,
     webPreferences: {
       preload: path.join(__dirname, "..", "preload.cjs"),

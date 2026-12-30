@@ -8,6 +8,8 @@
 2. Lance Cartouche depuis le Bureau.
 3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS, mGBA pour la GBA) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
 
+**Sous Linux**, prends `Cartouche-….AppImage` à la place des deux premières étapes : range le fichier où tu veux, autorise son exécution (clic droit, « Propriétés »), puis ouvre-le. Sous Wayland, il faut XWayland, présent d'office sur la plupart des systèmes.
+
 Il te faut la copie d'un jeu que tu possèdes : un `.gba` pour la GBA, un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
 
 ## Ton dossier de jeux
@@ -174,7 +176,7 @@ En pleine partie, « Appliquer l'image » relance le jeu là où tu en étais, e
 
 ## Changer la langue
 
-Options, « Langue ». Automatique donne le français si Windows est en français, l'anglais sinon. Au premier démarrage d'une partie, le jeu propose lui-même sa langue ; elle ne peut plus changer ensuite dans cette partie.
+Options, « Langue ». Automatique donne le français si ton système est en français, l'anglais sinon. Au premier démarrage d'une partie, le jeu propose lui-même sa langue ; elle ne peut plus changer ensuite dans cette partie.
 
 ## Renommer
 
@@ -203,6 +205,8 @@ Options, puis « Changer les touches ». Choisis une action, appuie sur la touch
 ## Mettre à jour
 
 Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Cartouche se ferme, s'installe et se relance. Tes runs ne bougent pas.
+
+Sous Linux, Cartouche remplace son AppImage, qui garde son nom et sa place. Si elle est dans un dossier protégé, il te le dit : télécharge alors la nouvelle version toi-même.
 
 ## En jeu
 
@@ -234,7 +238,7 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 
 **Fenêtré** : F11, ou « Affichage » dans Options. Cartouche retient ton choix, la taille et la place de la fenêtre.
 
-**Plus de son ?** Une manette PlayStation branchée devient souvent la sortie de son de Windows. Clique sur l'icône du son dans la barre des tâches et choisis ton casque ou tes enceintes.
+**Plus de son ?** Une manette PlayStation branchée devient souvent la sortie de son du PC. Clique sur l'icône du son du bureau et choisis ton casque ou tes enceintes.
 
 ## Pour tes vidéos
 
@@ -251,4 +255,4 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 - **Le jeu rame.** Remets « Style de l'image » sur « D'origine ».
 - **Le disque se remplit.** Une run pèse environ 500 Mo (beaucoup moins sur DS et GBA). Les runs IronMon perdues ou remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
-Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.
+Tes parties sont dans `%LOCALAPPDATA%\Cartouche` (Linux : `~/.local/share/Cartouche`). Désinstaller l'appli ne les efface pas.

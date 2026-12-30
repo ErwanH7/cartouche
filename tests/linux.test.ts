@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { base, req } from "./aide";
 
 const { dezipper } = req("../electron/lib/linux/archives.cjs");
@@ -89,5 +89,49 @@ describe.runIf(process.platform === "linux")("touches envoyées à l'émulateur"
     const signes = DS.map((x: { clavier: string }) => fenetre.versWindows(clavier[x.clavier]).signe);
     expect(new Set(signes).size).toBe(DS.length);
     expect(signes.every((s: number) => (s >= 0x20 && s < 0x7f) || s >= 0xff00)).toBe(true);
+  });
+});
+
+describe.skipIf(process.platform !== "linux")("AppImage", () => {
+  const { sansAppImage, remplacer, relance } = req("../electron/lib/linux/appimage.cjs");
+  const dossier = path.join(base, "appimage");
+  const cible = path.join(dossier, "Cartouche 1.AppImage");
+  const attendre = async (fichier: string) => {
+    for (let i = 0; i < 100 && !fs.existsSync(fichier); i++) await new Promise((r) => setTimeout(r, 50));
+  };
+
+  it("rend aux émulateurs l'environnement du joueur", () => {
+    const env = {
+      APPDIR: "/tmp/.mount_x",
+      PATH: "/tmp/.mount_x:/tmp/.mount_x/usr/sbin:/usr/bin",
+      LD_LIBRARY_PATH: "/tmp/.mount_x/usr/lib",
+      HOME: "/home/a",
+    };
+    expect(sansAppImage(env)).toEqual({ APPDIR: "/tmp/.mount_x", PATH: "/usr/bin", HOME: "/home/a" });
+    expect(sansAppImage({ PATH: "/usr/bin:" })).toEqual({ PATH: "/usr/bin:" });
+  });
+
+  it("remplace l'ancienne version, puis la rouvre une fois l'appli fermée", async () => {
+    fs.mkdirSync(dossier, { recursive: true });
+    const nouvelle = path.join(dossier, "nouvelle");
+    const temoin = path.join(dossier, "ouverte");
+    fs.writeFileSync(cible, "ancienne");
+    fs.writeFileSync(nouvelle, `#!/bin/sh\ntouch "${temoin}"\n`);
+    remplacer(nouvelle, cible);
+    const appli = spawn("sleep", ["30"]);
+    const [commande, parametres, env] = relance(cible, appli.pid);
+    spawn(commande, parametres, { env });
+    await new Promise((r) => setTimeout(r, 500));
+    expect(fs.existsSync(temoin)).toBe(false);
+    appli.kill();
+    await attendre(temoin);
+    expect(fs.existsSync(temoin)).toBe(true);
+  });
+
+  it("garde l'ancienne version si le remplacement échoue", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fs.writeFileSync(cible, "ancienne");
+    expect(() => remplacer(path.join(dossier, "absente"), cible)).toThrow("page GitHub");
+    expect(fs.readFileSync(cible, "utf8")).toBe("ancienne");
   });
 });

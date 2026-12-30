@@ -11,6 +11,7 @@ const session = require("./lib/session.cjs");
 const xinput = require("./lib/xinput.cjs");
 const { Souci } = require("./lib/util.cjs");
 const { LINUX } = require("./lib/plateforme.cjs");
+if (LINUX) require("./lib/linux/appimage.cjs").assainir();
 const commun = require("./appli/commun.cjs");
 const images = require("./appli/images.cjs");
 const actions = require("./appli/actions/index.cjs");

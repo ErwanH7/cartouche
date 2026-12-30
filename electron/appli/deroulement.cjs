@@ -35,7 +35,10 @@ session.ev.on("maj", () => {
       if (oui)
         setTimeout(() => {
           if (session.courante()?.pid === courante.pid)
-            direEnJeu("Le son sort sur ta manette. Choisis ton casque ou tes enceintes dans Windows.", 6000);
+            direEnJeu(
+              "Le son sort sur ta manette. Choisis ton casque ou tes enceintes dans les réglages de son.",
+              6000,
+            );
         }, 5500);
     });
   const limite = limiteDe(runs.obtenir(courante.run));

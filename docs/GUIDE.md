@@ -8,6 +8,8 @@
 2. Launch Cartouche from the Desktop.
 3. Choose the folder where you keep your games, or drop it in the window. A single ROM works too. Cartouche then downloads the emulator you need (Azahar for 3DS, melonDS for DS, mGBA for GBA) and the UPR FVX randomizer from their official repositories. You only need Internet that one time.
 
+**On Linux**, use `Cartouche-….AppImage` instead of the first two steps: put the file wherever you like, allow running it as a program (right-click, "Properties"), then open it. On Wayland you need XWayland, which most systems include.
+
 You need a copy of a game you own: a `.gba` for GBA, a `.nds` for DS, a **decrypted** `.3ds`, `.cci` or `.cxi` for 3DS. Cartouche never modifies this file and does not provide any game.
 
 ## Your games folder
@@ -174,7 +176,7 @@ Mid-game, "Apply picture" restarts the game right where you were, in a few secon
 
 ## Change the language
 
-Options, "Language". Automatic gives French if Windows is in French, English otherwise. The first time you start a save, the game asks for its own language; it can't be changed later in that save.
+Options, "Language". Automatic gives French if your system is in French, English otherwise. The first time you start a save, the game asks for its own language; it can't be changed later in that save.
 
 ## Rename
 
@@ -203,6 +205,8 @@ Options, then "Change keys". Choose an action, then press the key or button you 
 ## Update
 
 When a new version is out, an "Update" banner appears. Cartouche closes, installs it and restarts. Your runs are not touched.
+
+On Linux, Cartouche replaces its AppImage, which keeps its name and place. If it is in a protected folder, the app tells you: download the new version yourself.
 
 ## In game
 
@@ -234,7 +238,7 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 
 **Windowed**: F11, or "Display" in Options. Cartouche remembers your choice, the window size and its position.
 
-**No sound?** A connected PlayStation controller often becomes the Windows sound output. Click the sound icon in the taskbar and pick your headset or speakers.
+**No sound?** A connected PlayStation controller often becomes the PC's sound output. Click the sound icon on your desktop and pick your headset or speakers.
 
 ## For your videos
 
@@ -251,4 +255,4 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 - **The game is slow.** Set "Picture style" back to "Original".
 - **The disk is filling up.** A run takes about 500 MB (much less on DS and GBA). Lost or replaced IronMon runs are deleted as you go. For the others, delete the ones you no longer need in Saves, then "Free up space" in Options.
 
-Your saves are in `%LOCALAPPDATA%\Cartouche`. Uninstalling the app does not delete them.
+Your saves are in `%LOCALAPPDATA%\Cartouche` (Linux: `~/.local/share/Cartouche`). Uninstalling the app does not delete them.

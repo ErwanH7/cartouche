@@ -98,7 +98,7 @@ async function* fichiers(dossier) {
       entrees = await fs.promises.readdir(courant, { withFileTypes: true });
     } catch (e) {
       if (profondeur) continue;
-      throw new Souci("Ce dossier est introuvable ou Windows refuse de l'ouvrir.");
+      throw new Souci("Ce dossier est introuvable ou le système refuse de l'ouvrir.");
     }
     for (const x of entrees.sort((a, b) => a.name.localeCompare(b.name))) {
       if (++vus > MAX)
