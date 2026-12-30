@@ -6,7 +6,7 @@
 
 <p align="center">Your Pokémon 3DS, DS and GBA games in a console-style menu, on Windows.<br>A randomized run in one click, IronMon with its tracker next to the game, on a controller or keyboard.</p>
 
-<p align="center"><a href="https://discord.gg/yMKKBxzg2J"><b>Join the Discord</b></a></p>
+<p align="center"><a href="https://discord.gg/yXTdvHwZBx"><b>Join the Discord</b></a></p>
 
 > [!IMPORTANT]
 > **Cartouche does not include any game or ROM, and never will.** You need a copy of a game you own. Please don't ask for ROMs or links here.
