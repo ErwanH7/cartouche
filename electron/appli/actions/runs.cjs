@@ -13,7 +13,7 @@ const succes = require("../succes.cjs");
 const { puisPousser } = require("./envoi.cjs");
 
 function renommer(id, nom) {
-  nom = String(nom).trim().slice(0, 40);
+  nom = runs.nomPropre(nom);
   if (!nom) throw new Souci("Donne un nom à la run.");
   runs.modifier(id, { nom });
 }

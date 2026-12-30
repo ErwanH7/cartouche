@@ -118,4 +118,15 @@ describe("Banque : les boîtes", () => {
     banque.nommer(0, "  Favoris ");
     expect(banque.boites()[0].nom).toBe("Favoris");
   });
+  it("change le décor d'une boîte, ou de toutes et des suivantes", () => {
+    banque.ranger(Array.from({ length: 31 }, (_, i) => range(`p${i}`)));
+    const fonds = () => banque.boites().map((boite: { fond?: string }) => boite.fond);
+    banque.decorer(1, "platine/17");
+    expect(fonds()).toEqual([undefined, "platine/17", undefined]);
+    banque.decorer(null, "dessin/3");
+    banque.ranger(Array.from({ length: 30 }, (_, i) => range(`q${i}`)));
+    expect(fonds()).toEqual(["dessin/3", "dessin/3", "dessin/3", "dessin/3"]);
+    expect(() => banque.decorer(9, "dessin/3")).toThrow(/décor/);
+    expect(() => banque.decorer(0, "../secret/1")).toThrow(/décor/);
+  });
 });

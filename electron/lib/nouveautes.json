@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.16.0",
+    "fr": [
+      "En ligne : échange des Pokémon de ta banque avec un ami, grâce à un code.",
+      "L'échange a son animation : ton Pokémon crie, rentre dans sa Ball et part, puis l'autre arrive.",
+      "Un cadeau : Zigzaton shiny, impossible à obtenir autrement.",
+      "Nouvelle banque : glisse un Pokémon sur un jeu pour l'envoyer, et vois dans quel jeu il est.",
+      "Choisis le décor de tes boîtes, avec ceux de tes jeux.",
+      "Donne un nom à une partie dès sa création, ou plus tard.",
+      "Thème nuit : le menu de l'accueil passe à l'horizontale.",
+      "Corrigé : la barre des tâches entre deux parties, et la barre de menus de l'émulateur GBA.",
+      "Mise à jour : un message clair quand Windows ou l'antivirus bloque l'installateur.",
+      "3DS : le lissage Anime4K est désactivé, il peut planter sur certaines cartes graphiques."
+    ],
+    "en": [
+      "Online: trade Pokémon from your bank with a friend, using a code.",
+      "Trades are animated: your Pokémon cries out, goes into its Ball and leaves, then the other one arrives.",
+      "A gift: shiny Zigzagoon, impossible to get any other way.",
+      "New bank: drag a Pokémon onto a game to send it, and see which game it is in.",
+      "Pick a backdrop for your boxes, including the ones from your games.",
+      "Name a save when you create it, or later.",
+      "Night theme: the home menu is now horizontal.",
+      "Fixed: the taskbar showing between runs, and the GBA emulator's menu bar.",
+      "Updates: a clear message when Windows or the antivirus blocks the installer.",
+      "3DS: Anime4K smoothing is disabled, it can crash on some graphics cards."
+    ]
+  },
+  {
     "version": "1.15.1",
     "fr": [
       "Corrigé : le lien du Discord."

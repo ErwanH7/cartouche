@@ -150,7 +150,7 @@ const echappe = (s) =>
  */
 const VOLUMES = { faible: [0.2, 13], moyen: [0.45, 21], fort: [1, 32] };
 // Numéros d'Azahar : enum TextureFilter et AntiAliasing (src/common/settings.h).
-const FILTRES = { aucun: 0, anime4k: 1, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 };
+const FILTRES = { aucun: 0, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 };
 const CONTOURS = { 0: 0, 2: 1, 4: 2, 8: 3 };
 
 function imposes({

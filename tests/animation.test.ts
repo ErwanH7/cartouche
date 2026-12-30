@@ -39,11 +39,17 @@ describe("animation d'un modèle", () => {
         ],
       },
       pose: { [IMAGES]: 20, Tronc: { t: [courbe([0, 20], lire([0, 10]))] } },
+      gestes: { cri: [{ [IMAGES]: 1 }, { [IMAGES]: 3, Tronc: { t: [7] } }] },
       textures: { peau: () => ({ l: 1, h: 1, px: Buffer.from([1, 2, 3, 255]) }) },
     });
     const lu = lireBloc(new Uint8Array(bloc).buffer);
-    expect([lu.images, lu.nombreOs, lu.monde]).toEqual([20, 1, null]);
+    expect([lu.suites, lu.nombreOs, lu.monde]).toEqual([
+      { attente: { debut: 0, nombre: 20 }, cri: { debut: 20, nombre: 4 } },
+      1,
+      null,
+    ]);
     expect(lu.peau[10 * 12 + 9]).toBeCloseTo(5);
+    expect(lu.peau[22 * 12 + 9]).toBeCloseTo(7);
     expect([...lu.parties[0].subs[0].tri]).toEqual([0, 1, 2]);
     expect([...lu.parties[0].poids.slice(0, 4)]).toEqual([1, 0, 0, 0]);
     expect([...lu.textures["peau.tga"].px]).toEqual([1, 2, 3, 255]);

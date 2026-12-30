@@ -47,6 +47,8 @@ function fabriquer(equipe: Buffer[] = []) {
     equipe.forEach((p, i) => hack.fermer(p).copy(s, copie + 0x18e08 + 220 * i));
     s.write("Zoé", copie + 0x19404, "utf16le");
     s.write("BOÎTE 25", copie + 0x35f00, "utf16le");
+    for (let i = 0; i < 24; i++) s[copie + 0x3c4 + i] = i;
+    for (let i = 0; i < 16; i++) s[copie + 0x36180 + i] = (i + 8) % 16;
     for (const [debut, taille, rang] of blocs) {
       const c = crc(s.subarray(copie + debut, copie + debut + taille));
       s.writeUInt16LE(c, copie + debut + taille + 2);
@@ -120,6 +122,10 @@ describe("Sauvegarde de Boundless Black 2", () => {
       individuelles: [31, 0, 0, 0, 0, 7],
       attaques: [{ nom: "Charge", ppMax: 35 }],
     });
+  });
+  it("lit le décor des boîtes d'origine et des boîtes ajoutées", () => {
+    const { boites } = hack.lire(fabriquer());
+    expect([23, 24, 39].map((n) => boites[n].fond)).toEqual([23, 8, 7]);
   });
   it("reconnaît une sauvegarde vide ou abîmée, et se sert de la copie", () => {
     expect(hack.lire(Buffer.alloc(0x100000, 0xff)).etat).toBe("vide");

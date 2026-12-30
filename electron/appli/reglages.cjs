@@ -89,8 +89,6 @@ const langueVoulue = () => {
 
 const nouveautesNonLues = () => nouveautes.nonLues(reglages().versionLue, app.getVersion(), langueVoulue());
 
-const marquerNouveautesLues = () => enregistrer({ versionLue: app.getVersion() });
-
 const dossierCaptures = () => path.join(app.getPath("pictures"), "Cartouche");
 
 module.exports = {
@@ -101,6 +99,5 @@ module.exports = {
   reglages,
   langueVoulue,
   nouveautesNonLues,
-  marquerNouveautesLues,
   dossierCaptures,
 };

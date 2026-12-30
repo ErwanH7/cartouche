@@ -217,6 +217,15 @@ const nomDeBoite = (octets, copie, n) =>
     NOM_DE_BOITE,
   );
 
+/** Le décor de chaque boîte, rangé juste après les noms. */
+const fondDeBoite = (octets, copie, n) =>
+  octets[
+    copie +
+      (n < BOITES_D_ORIGINE
+        ? 4 + BOITES_D_ORIGINE * NOM_DE_BOITE + n
+        : NOMS_EN_PLUS.debut + (BOITES - BOITES_D_ORIGINE) * NOM_DE_BOITE + n - BOITES_D_ORIGINE)
+  ];
+
 const placeDans = (copie, boite, place) => copie + boiteDe(boite).debut + place * POKEMON;
 
 /** Les Pokémon en clair, ou l'état « vide » (jamais sauvegardé) ou « illisible ». */
@@ -235,6 +244,7 @@ function lire(octets) {
     ).filter(Boolean),
     boites: Array.from({ length: BOITES }, (_boite, n) => ({
       nom: nomDeBoite(octets, copie, n),
+      fond: fondDeBoite(octets, copie, n),
       places: Array.from({ length: PLACES }, (_place, i) => ouvrir(octets.subarray(placeDans(copie, n, i)))),
     })),
   };

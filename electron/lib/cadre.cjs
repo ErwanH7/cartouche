@@ -35,6 +35,7 @@ function demander(quoi, x) {
   });
 }
 
+const poignee = (fen) => Number(fen.getNativeWindowHandle().readBigInt64LE());
 const adresse = (h) => Number(typeof h === "object" ? koffi.address(h) : h);
 
 let cadre = null; // { fen, voir, visible, parent, jeux: [{ h, z }] }
@@ -73,7 +74,11 @@ function poser(forcer) {
           : null,
     };
   });
-  return demander("poser", { parent: cadre.parent, jeux, forcer: !!forcer });
+  return demander("poser", {
+    parent: cadre.parent,
+    jeux,
+    forcer: !!forcer,
+  });
 }
 
 const voiler = (h) => demander("voiler", { h: adresse(h) });
@@ -88,7 +93,7 @@ function attacher(fenetresDuJeu, fen, voir) {
     voir,
     visible: false,
     jeux: fenetresDuJeu.map((h) => ({ h })),
-    parent: Number(fen.getNativeWindowHandle().readBigInt64LE()),
+    parent: poignee(fen),
   };
   fenetresDuJeu.forEach(voiler);
   poser(true);
@@ -96,6 +101,14 @@ function attacher(fenetresDuJeu, fen, voir) {
 
 /** Place d'une fenêtre du jeu, ou null si la disposition ne la montre pas. */
 const zone = (h) => cadre?.jeux.find((x) => x.h === h)?.z ?? null;
+
+/** « emulateur » : le programme du jeu en cours, ou null après la partie. */
+function couvrirEcran(fen, emulateur) {
+  if (!fen || fen.isDestroyed()) return;
+  const parent = poignee(fen);
+  if (!emulateur || !fen.isFullScreen()) return demander("decouvrir", { parent });
+  return demander("couvrir", { parent, programmes: [emulateur, process.pid] });
+}
 
 const viser = async () => {
   if (cadre) await demander("viser", { h: adresse(cadre.jeux[0].h) });
@@ -120,9 +133,10 @@ function cacher() {
  */
 async function detacher() {
   if (!cadre) return;
+  const { parent } = cadre;
   const jeux = cadre.jeux.map((x) => adresse(x.h));
   cadre = null;
-  await demander("detacher", { jeux });
+  await demander("detacher", { parent, jeux });
 }
 
 const oublier = () => {
@@ -138,6 +152,7 @@ module.exports = {
   montrer,
   cacher,
   viser,
+  couvrirEcran,
   detacher,
   oublier,
   visible: () => !!cadre?.visible,

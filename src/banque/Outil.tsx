@@ -1,6 +1,6 @@
 import { Icone } from "../icones";
 
-/** Un bouton penché avec son dessin. « y » et « start » : ce que dit la barre des touches. */
+/** Un bouton avec son dessin. « y » et « start » : ce que dit la barre des touches. */
 export const Outil = ({
   icone,
   nom,

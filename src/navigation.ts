@@ -79,7 +79,7 @@ export function bouger(sens: Sens) {
     mieux.focus({ preventScroll: true });
     mieux.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     son("bouge");
-  }
+  } else actif.dispatchEvent(new CustomEvent("bord", { bubbles: true, detail: sens }));
 }
 
 /** Le premier bouton visible de l'écran affiché qui porte cette marque. */

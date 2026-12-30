@@ -4,7 +4,7 @@ import { t } from "../electron/lib/langue.cjs";
 import { Modele } from "./Pokemon";
 import { Choix } from "./Choix";
 import { premier } from "./navigation";
-import { agir, auPc, type Ami, type Lie, type Lien, type Question } from "./pont";
+import { agir, auPc, type AmiLie, type Lie, type Lien, type Question } from "./pont";
 import { Compagnon, Iv, nomAmi, nomMoi } from "./tracker/Compagnon";
 
 function Entrer({ fermer }: { fermer: () => void }) {
@@ -139,7 +139,7 @@ export function SoulLink({
       oui: t("Quitter le salon"),
       faire: () => agir("quitterSalon"),
     });
-  const retirer = (a: Ami) =>
+  const retirer = (a: AmiLie) =>
     demander({
       titre: t`Retirer ${nomAmi(a)} ?`,
       texte: t("Ses Pokémon ne seront plus liés aux tiens. S'il joue encore, il reviendra tout seul."),

@@ -1,18 +1,15 @@
 // Envoie des Pokémon de la banque dans la sauvegarde d'un jeu fermé. Ils restent aussi dans la banque.
 const fs = require("fs");
-const path = require("path");
 const banque = require("../lib/banque.cjs");
-const chemins = require("../lib/chemins.cjs");
+const copies = require("../lib/copies.cjs");
 const { t } = require("../lib/langue.cjs");
 const rom = require("../lib/rom.cjs");
 const relance = require("../lib/relance.cjs");
 const runs = require("../lib/runs.cjs");
 const hack = require("../lib/sauvegarde-hack.cjs");
 const session = require("../lib/session.cjs");
-const { Souci, horodatage } = require("../lib/util.cjs");
+const { Souci } = require("../lib/util.cjs");
 const page = require("./banque.cjs");
-
-const COPIES_GARDEES = 10;
 
 const REFUS = {
   illisible: "Ce Pokémon est illisible.",
@@ -24,14 +21,8 @@ const REFUS = {
   plein: "Les boîtes de ce jeu sont pleines.",
 };
 
-/** Une copie de la sauvegarde à chaque envoi, dans copies/banque/<run>. */
-function copierSauvegarde(run, chemin) {
-  const dossier = path.join(chemins.copies, "banque", run.id);
-  fs.mkdirSync(dossier, { recursive: true });
-  fs.copyFileSync(chemin, path.join(dossier, `${horodatage()}_${path.basename(chemin)}`));
-  for (const ancienne of fs.readdirSync(dossier).sort().slice(0, -COPIES_GARDEES))
-    fs.rmSync(path.join(dossier, ancienne));
-}
+/** Le dernier envoi, pour l'annuler tant que la sauvegarde n'a pas changé. */
+let dernier = null;
 
 /** Le même travail que l'outil de la banque, pour la sauvegarde d'un hack. */
 function poserDansUnHack({ source, sortie, pokemon }, cle) {
@@ -54,7 +45,9 @@ async function ecrire(run, chemin, voyageurs) {
       ? poserDansUnHack(demande, run.jeu)
       : (await banque.interroger({ langue: "en", sauvegardes: [], pokemon: [], envoi: demande })).envoi;
     if (envoi.reussi) {
-      copierSauvegarde(run, chemin);
+      const { reprise = false } = run;
+      const copie = copies.copier(chemin, "banque", run.id);
+      dernier = { run: run.id, chemin, copie, reprise, ecrite: fs.readFileSync(sortie) };
       fs.renameSync(sortie, chemin);
       // L'état de reprise contient l'ancienne sauvegarde : « Continuer » repart de celle du jeu.
       runs.modifier(run.id, { reprise: false });
@@ -107,7 +100,27 @@ async function envoyer(id, boite, place) {
     ...(admis.length ? await ecrire(run, relance.fichierSauvegarde(run), admis) : []),
     ...refuses,
   ];
-  return { texte: bilan(poses, partie), vue: await page.ouvrir() };
+  const texte = bilan(poses, partie);
+  const la = { run: run.id, date: Date.now() };
+  const partis = new Set(poses.filter((pose) => !pose.refus).map((pose) => pose.id));
+  const envois = voyageurs.filter((voyageur) => partis.has(voyageur.id)).map(({ octets }) => [octets, la]);
+  dernier.envois = banque.noterEnvois(new Map(envois));
+  return { texte, vue: await page.ouvrir() };
 }
 
-module.exports = { envoyer };
+/** Remet la sauvegarde comme avant le dernier envoi. */
+async function annuler() {
+  if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
+  if (!dernier || !fs.existsSync(dernier.chemin) || !fs.readFileSync(dernier.chemin).equals(dernier.ecrite))
+    throw new Souci("Cette sauvegarde a changé : l'envoi ne peut plus être annulé.");
+  const { run, chemin, copie, reprise, envois } = dernier;
+  const sortie = `${chemin}.banque`;
+  fs.copyFileSync(copie, sortie);
+  fs.renameSync(sortie, chemin);
+  runs.modifier(run, { reprise });
+  banque.noterEnvois(envois);
+  dernier = null;
+  return page.ouvrir();
+}
+
+module.exports = { envoyer, annuler };

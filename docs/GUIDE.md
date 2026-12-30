@@ -110,9 +110,12 @@ In Options, "Background" is set for each game: the legendary in 3D, the game's 2
 
 On the home screen, “Bank” shows the Pokémon from your games, team and boxes. A game appears once you have saved in-game: quick saves do not count.
 
-- **Copy** keeps a Pokémon in the bank. It also stays in its game.
-- **In the bank**, confirm on a Pokémon to pick it up, then on another slot to place it. With the mouse, you can also drag it. You can name the boxes.
-- **Send** puts it in the first free slot of a game, on its own or with its whole box. It keeps its level and also stays in the bank.
+- Your games are at the bottom, as cartridges. Confirm on a game to open it: all its saves are on one line, and the open one can be renamed right there.
+- **In the bank**, or dragging a Pokémon onto “Your bank”, keeps a copy. It also stays in its game.
+- Confirm on a Pokémon to pick it up, then on another slot to place it. With the mouse, you can also drag it. You can name the boxes.
+- **Backdrop** changes the background of a box, or of all of them: the ones from your games, read from your ROMs, and eight drawings by Cartouche.
+- To send a Pokémon, drag it onto a game: it goes to the last save you played, or to the one you choose on the line. **Send** does the same, for it or its whole box. It keeps its level and its place in the bank.
+- A shadow and the game's name show where it is right now.
 - **Search** finds a Pokémon in the bank and in all your games: name, type, move, ability, “shiny”.
 - **Import** and **Export** read and write `.pk3` to `.pk7` files, the same ones as PKHeX and PKForge.
 - **Release** removes it from the bank forever.
@@ -127,6 +130,30 @@ The bank stays even if you delete the run. The cry comes from your game. The Pok
 - An HM move may be forgotten when moving to a newer generation, as in the real games.
 - “Continue” then starts from your in-game save. A quick save made before the transfer does not contain the Pokémon.
 - Before each transfer, the save is copied to `copies/banque`, in Cartouche's data folder.
+
+## Gifts
+
+Some updates give you a Pokémon, as a tribute to a distribution from back in the day. “Claim”, in “What's new”, puts it in your bank.
+
+- Each gift can be claimed once. Not right away? A gift icon shakes at the top of the screen.
+- You can trade it or send it to a game, like any other.
+- It has its own seal and holographic look. Cartouche recognizes its identity: catching one and renaming it won't do.
+- Its trainer is Cartouche. GBA and DS games only allow seven letters, so they show CRTOUCH.
+
+## Online
+
+On the home screen, “Online” lets you trade Pokémon from your bank with another player.
+
+1. Pick a nickname.
+2. One player creates a room and shares the code, the other types it and joins. Next time, you are in each other's friends list: no code needed as long as you both have Cartouche open.
+3. Each player offers a Pokémon and looks at the other's. The trade starts once both have confirmed. Esc skips the animation.
+
+- The Pokémon you receive is checked, and the bank is copied to `copies/banque/echanges` before each trade.
+- If the connection drops at the last moment, you keep both Pokémon rather than losing one.
+- Only the Pokémon and your nickname are sent. A Pokémon carries its trainer's name and ID, as in the game. No ROM or save is ever sent.
+- Public relays help you find each other, then your two PCs talk directly: the other player can see your IP address. Play with people you trust.
+- “Visible to your friends” set to No: your friends no longer see you online.
+- Some connections block the direct link. Try another network then, such as a phone hotspot.
 
 ## The two screens
 

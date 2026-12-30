@@ -47,11 +47,11 @@ async function randomiser(unJeu, id, choisies, seed) {
   });
 }
 
-/**
+/** « nom » : facultatif, sinon la partie prend un numéro.
  * « remplace » : les runs IronMon que celle-ci efface, avec l'accord du joueur. Seule une run IronMon en
  * remplace une autre.
  */
-async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace = [] }) {
+async function nouvelleRun({ cle, options: choix, prereglage, normale, nom, remplace = [] }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
   const unJeu = jeu(cle);
   const famille = rom.famille(cle);
@@ -99,7 +99,7 @@ async function nouvelleRun({ cle, options: choix, prereglage, normale, remplace 
         id,
         jeu: cle,
         titre: unJeu.titre,
-        nom: normale ? `Vanilla ${numero}` : `Run ${numero}`,
+        nom: runs.nomPropre(nom) || (normale ? `Vanilla ${numero}` : `Run ${numero}`),
         numero,
         nomPrereglage,
         options: opts,
@@ -164,6 +164,7 @@ async function relancer() {
       cle: run.jeu,
       options: optionsDe(run),
       prereglage: run.nomPrereglage,
+      nom: run.nom === `Run ${run.numero}` ? null : run.nom,
       remplace: [run.id],
     });
   } finally {

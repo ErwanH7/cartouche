@@ -4,6 +4,7 @@
 // L'installateur fait le remplacement une fois l'appli fermée, puis la relance. Les parties ne bougent pas.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
+const { once } = require("events");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -32,6 +33,20 @@ function notesPour(texte, code) {
   const parties = String(texte ?? "").split(/^## (English|Français)\s*$/m);
   const i = parties.indexOf(code === "en" ? "English" : "Français");
   return (i < 0 ? parties[0] : parties[i + 1]).replace(/^- /gm, "").trim();
+}
+
+/** Selon la raison du refus, Windows fait échouer « spawn » tout de suite ou par un événement. */
+async function demarrer(fichier, parametres) {
+  try {
+    const processus = spawn(fichier, parametres, { detached: true, stdio: "ignore", cwd: os.tmpdir() });
+    await once(processus, "spawn");
+    processus.unref();
+  } catch (erreur) {
+    console.error(erreur);
+    throw new Souci(
+      "Windows ou ton antivirus a bloqué l'installateur. Télécharge la mise à jour sur la page GitHub de Cartouche.",
+    );
+  }
 }
 
 function creer({ version, installee, quitter, change }) {
@@ -117,22 +132,11 @@ function creer({ version, installee, quitter, change }) {
       fs.mkdirSync(TRAVAIL, { recursive: true });
       const fichier = source.fichier ?? (await telecharger(source.enLigne));
       poser({ phase: "installation", part: 1 });
-      const processus = spawn(
-        fichier,
-        [
-          "/maj",
-          `/pid=${process.pid}`,
-          ...(process.env.CARTOUCHE_MAJ_CIBLE ? [`/dossier=${process.env.CARTOUCHE_MAJ_CIBLE}`] : []),
-        ],
-        { detached: true, stdio: "ignore", cwd: os.tmpdir() },
-      );
-      await new Promise((ok, non) => {
-        processus.once("spawn", ok);
-        processus.once("error", () =>
-          non(new Souci("L'installation n'a pas pu démarrer. Ton antivirus l'a peut-être bloquée.")),
-        );
-      });
-      processus.unref();
+      await demarrer(fichier, [
+        "/maj",
+        `/pid=${process.pid}`,
+        ...(process.env.CARTOUCHE_MAJ_CIBLE ? [`/dossier=${process.env.CARTOUCHE_MAJ_CIBLE}`] : []),
+      ]);
       quitter();
     } catch (erreur) {
       poser({ phase: "repos" });
@@ -148,4 +152,4 @@ const nettoyer = () => {
   } catch {}
 };
 
-module.exports = { creer, notesPour, nettoyer, plusRecent, DEPOT };
+module.exports = { creer, demarrer, notesPour, nettoyer, plusRecent, DEPOT };

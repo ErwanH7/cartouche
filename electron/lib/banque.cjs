@@ -96,15 +96,20 @@ function decrire(pokemon, propre, { famille, chromatiques, talents }) {
 
 /* ---- Les boîtes ---- */
 
-const boiteVide = () => ({ nom: "", places: Array(PLACES).fill(null) });
+/** « fond » : « dessin/3 » pour un décor de Cartouche, « platine/17 » pour celui d'un jeu. */
+const boiteVide = (fond) => ({ nom: "", fond, places: Array(PLACES).fill(null) });
 const pleine = (boite) => boite.places.every(Boolean);
 
 const inutilisee = (boite) => !boite.nom && !boite.places.some(Boolean);
 
+/** Le même décor partout : une boîte de plus le prend aussi. */
+const fondCommun = (boites) =>
+  boites.every(({ fond }) => fond === boites[0].fond) ? boites[0]?.fond : undefined;
+
 /** Il y a toujours une boîte vide à la fin, et une seule, pour ranger la suite. */
 function completer(boites) {
   while (boites.length > 1 && boites.slice(-2).every(inutilisee)) boites.pop();
-  if (!boites.length || boites.at(-1).places.some(Boolean)) boites.push(boiteVide());
+  if (!boites.length || boites.at(-1).places.some(Boolean)) boites.push(boiteVide(fondCommun(boites)));
   return boites;
 }
 
@@ -139,6 +144,38 @@ function deplacer(de, vers) {
   garder(liste);
 }
 
+/** Passer de la DS à la 3DS peut retourner ce bit du nombre qui décide s'il est shiny. */
+const BIT_DU_PASSAGE = 0x8000;
+
+/** Ce qui reste pareil quand un Pokémon évolue, change de surnom ou passe dans un jeu plus récent. */
+const identite = ({ numeroDresseur, eclat, individuelles }) =>
+  [numeroDresseur, eclat & ~BIT_DU_PASSAGE, ...individuelles].join(" ");
+
+/**
+ * Note dans quelle partie sont ces Pokémon. « envois » associe leurs octets à une partie, ou à null.
+ * Rend ce qui était noté avant.
+ */
+function noterEnvois(envois) {
+  const liste = boites();
+  const avant = new Map();
+  for (const range of liste.flatMap((boite) => boite.places)) {
+    if (!envois.has(range?.octets)) continue;
+    avant.set(range.octets, range.envoye ?? null);
+    range.envoye = envois.get(range.octets);
+  }
+  garder(liste);
+  return avant;
+}
+
+/** Le Pokémon reçu prend la place de celui qui est donné. */
+function echanger(octets, recu) {
+  const liste = boites();
+  const boite = liste.find((b) => b.places.some((p) => p?.octets === octets));
+  if (!boite) return ranger([recu]);
+  boite.places[boite.places.findIndex((p) => p?.octets === octets)] = recu;
+  garder(liste);
+}
+
 function relacher(ou) {
   const liste = boites();
   placeDe(liste, ou)[ou.place] = null;
@@ -154,7 +191,17 @@ function nommer(numero, nom) {
   garder(liste);
 }
 
+/** « numero » null : toutes les boîtes. */
+function decorer(numero, fond) {
+  const liste = boites();
+  const choisies = numero === null ? liste : [liste[numero]];
+  if (!choisies[0] || !/^[a-z0-9-]+\/\d{1,2}$/.test(fond)) throw new Souci("Ce décor n'existe pas.");
+  for (const boite of choisies) boite.fond = fond;
+  garder(liste);
+}
+
 module.exports = {
+  fichier,
   interroger,
   changements,
   experienceDansLeJeu,
@@ -162,6 +209,10 @@ module.exports = {
   boites,
   ranger,
   deplacer,
+  identite,
+  noterEnvois,
+  echanger,
   relacher,
   nommer,
+  decorer,
 };

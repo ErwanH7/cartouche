@@ -28,6 +28,7 @@ export function Accueil({
     ["nouvelle", t("Nouvelle partie"), true, () => aller("nouvelle")],
     ["sauvegardes", t("Sauvegardes"), !!jouables.length, () => aller("sauvegardes")],
     ["banque", t("Banque"), true, () => aller("banque")],
+    ["enligne", t("En ligne"), true, () => aller("enligne")],
     ...(etat.reglages.succes === "non"
       ? []
       : [["succes", t("Succès"), true, () => aller("succes")] as [string, string, boolean, () => void]]),

@@ -1,9 +1,11 @@
 // Dessine un modèle animé avec la carte graphique.
-import type { Bloc, Matiere } from "./bloc";
+import type { Bloc, Geste, Matiere, Suite } from "./bloc";
 import { points, SOMMETS, transparente } from "./matiere";
 
 const IMAGES_PAR_SECONDE = 30;
 const NOMBRES_PAR_OS = 12;
+/** Images de fondu quand un mouvement en remplace un autre. */
+const FONDU = 6;
 /** Le même angle que l'image fixe (electron/lib/rendu.cjs). */
 const TOUR = 0.6;
 const HAUTEUR = 0.16;
@@ -12,6 +14,8 @@ const ESSAI = 160;
 const MOMENTS = 6;
 
 type Gl = WebGL2RenderingContext;
+/** Deux images de l'animation, et la part de la seconde. */
+type Moment = { avant: number; apres: number; part: number };
 /** Le milieu de la toile, et combien de demi-toiles fait une unité du modèle. */
 type Cadre = { x: number; y: number; zoomX: number; zoomY: number };
 /** La place du modèle : son milieu, sa demi-largeur et sa demi-hauteur. */
@@ -145,6 +149,40 @@ function rayonDe({ peau }: Bloc, parties: Bloc["parties"]) {
   return 2 * rayon + ecart;
 }
 
+/** Un instant d'un mouvement. Au bout, il reprend du début. */
+function momentDe({ debut, nombre }: Suite, image: number): Moment {
+  const avant = Math.floor(image) % nombre;
+  return { avant: debut + avant, apres: debut + ((avant + 1) % nombre), part: image - Math.floor(image) };
+}
+
+/** Joue l'attente en boucle, et chaque geste une fois par-dessus. */
+function creerLecteur(suites: Bloc["suites"]) {
+  let suite = suites.attente;
+  let debut = 0;
+  let quittee: number | null = null;
+  let vue = suite.debut;
+  const passerA = (suivante: Suite, secondes: number) => {
+    [suite, debut, quittee] = [suivante, secondes, vue];
+  };
+  return {
+    jouer: (geste: Geste, secondes: number) => {
+      const suivante = suites[geste];
+      if (suivante) passerA(suivante, secondes);
+      return suivante ? suivante.nombre / IMAGES_PAR_SECONDE : 0;
+    },
+    moment: (secondes: number): Moment => {
+      if (suite !== suites.attente && (secondes - debut) * IMAGES_PAR_SECONDE >= suite.nombre - 1)
+        passerA(suites.attente, secondes);
+      const image = (secondes - debut) * IMAGES_PAR_SECONDE;
+      const moment = momentDe(suite, image);
+      if (quittee !== null && image < FONDU)
+        return { avant: quittee, apres: moment.avant, part: image / FONDU };
+      vue = moment.avant;
+      return moment;
+    },
+  };
+}
+
 export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
   const gl = toile.getContext("webgl2", { stencil: true, antialias: true, powerPreference: "low-power" });
   if (!gl) throw new Error("WebGL 2 absent");
@@ -178,11 +216,8 @@ export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
   gl.polygonOffset(-1, -4);
 
   /** Les os d'un morceau, entre deux images de l'animation. */
-  const os = (liste: number[], rigide: boolean, image: number) => {
+  const os = (liste: number[], rigide: boolean, { avant, apres, part }: Moment) => {
     const source = rigide && bloc.monde ? bloc.monde : bloc.peau;
-    const avant = Math.floor(image) % bloc.images;
-    const apres = (avant + 1) % bloc.images;
-    const part = image - Math.floor(image);
     const valeurs = new Float32Array(liste.length * NOMBRES_PAR_OS);
     liste.forEach((unOs, i) => {
       const a = (avant * bloc.nombreOs + unOs) * NOMBRES_PAR_OS;
@@ -193,7 +228,7 @@ export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
     return valeurs;
   };
 
-  const peindre = (image: number, tour: number, cadre: Cadre) => {
+  const peindre = (moment: Moment, tour: number, cadre: Cadre) => {
     gl.viewport(0, 0, toile.width, toile.height);
     gl.colorMask(true, true, true, true);
     gl.depthMask(true);
@@ -207,7 +242,7 @@ export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
       regler(gl, partie.mat);
       brancherImages(gl, partie.mat, textures);
       for (const sub of partie.subs) {
-        gl.uniformMatrix4x3fv(partie.squelette, false, os(sub.os, sub.rigide, image));
+        gl.uniformMatrix4x3fv(partie.squelette, false, os(sub.os, sub.rigide, moment));
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sub.triangles);
         gl.drawElements(gl.TRIANGLES, sub.tri.length, gl.UNSIGNED_SHORT, 0);
       }
@@ -220,8 +255,9 @@ export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
     const depart = { x: milieuX, y: milieuY, zoomX: 1 / demi, zoomY: 1 / demi };
     const bornes = { gauche: ESSAI, droite: -1, bas: ESSAI, haut: -1 };
     const lus = new Uint8Array(ESSAI * ESSAI * 4);
-    for (let moment = 0; moment < MOMENTS; moment++) {
-      peindre((moment * bloc.images) / MOMENTS, TOUR, depart);
+    const { attente } = bloc.suites;
+    for (let essai = 0; essai < MOMENTS; essai++) {
+      peindre(momentDe(attente, (essai * attente.nombre) / MOMENTS), TOUR, depart);
       gl.readPixels(0, 0, ESSAI, ESSAI, gl.RGBA, gl.UNSIGNED_BYTE, lus);
       for (let y = 0; y < ESSAI; y++)
         for (let x = 0; x < ESSAI; x++) {
@@ -246,7 +282,10 @@ export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
   let place: Place = { x: 0, y: 0, large: 1 / profondeur, haut: 1 / profondeur };
   for (let essai = 0; essai < 3; essai++) place = mesurer(place);
 
+  const lecteur = creerLecteur(bloc.suites);
   return {
+    /** Rend la durée du geste en secondes, ou 0 si le jeu ne le donne pas. */
+    jouer: lecteur.jouer,
     /** Le modèle remplit la toile, posé en bas. « marge » : la part laissée libre de chaque côté. */
     dessiner: (secondes: number, tour: number, marge: number) => {
       const utile = 1 - 2 * marge;
@@ -254,7 +293,7 @@ export async function preparer(toile: HTMLCanvasElement, bloc: Bloc) {
       const zoomX = echelle / toile.width;
       const zoomY = echelle / toile.height;
       const y = place.y - place.haut + utile / zoomY;
-      peindre((secondes * IMAGES_PAR_SECONDE) % bloc.images, TOUR + tour, { x: place.x, y, zoomX, zoomY });
+      peindre(lecteur.moment(secondes), TOUR + tour, { x: place.x, y, zoomX, zoomY });
     },
     fermer: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
   };

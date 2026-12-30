@@ -269,7 +269,7 @@ function Menu({
         </div>
       )}
       {salon && (
-        <div className="boite salon">
+        <div className="boite salon-soul">
           <SoulLink
             lien={etat.lien}
             jeu={jeu?.cle ?? ""}

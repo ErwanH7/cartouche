@@ -45,7 +45,8 @@ internal sealed record Reponse(
 /// <summary>« Etat » : lue, vide (le joueur n'a jamais sauvegardé dans le jeu) ou illisible.</summary>
 internal sealed record Sauvegarde(string Id, string Etat, string Dresseur, List<Pokemon> Equipe, List<Boite> Boites);
 
-internal sealed record Boite(string Nom, List<Pokemon?> Places);
+/// <summary>« Fond » : le décor choisi dans le jeu, ou null si on ne sait pas le lire.</summary>
+internal sealed record Boite(string Nom, int? Fond, List<Pokemon?> Places);
 
 internal sealed record Attaque(int Id, string Nom, string Type, int Pp, int PpMax, int Plus);
 

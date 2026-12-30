@@ -1,8 +1,16 @@
 // Toutes les boîtes d'un coup.
 import { t } from "../../electron/lib/langue.cjs";
 import { Fenetre } from "./Fenetre";
-import { Mini } from "./Minis";
-import { compte, nomBoite, type Boite } from "./modele";
+import { compte, nomBoite, typeDe, type Boite } from "./modele";
+
+/** Une boîte en tout petit : une case de couleur par Pokémon. */
+const Mini = ({ boite }: { boite: Boite }) => (
+  <span className="mini">
+    {boite.places.map((pokemon, place) => (
+      <i key={place} className={pokemon ? `${typeDe(pokemon)} pris` : undefined} />
+    ))}
+  </span>
+);
 
 export const ToutesLesBoites = ({
   boites,

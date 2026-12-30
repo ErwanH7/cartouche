@@ -47,7 +47,7 @@ export function NouvellePartie({
   etat: Etat;
   jeu: Jeu;
   /** Sans réglages : le jeu d'origine. */
-  lancer: (prereglage: string, options: Options | null) => void;
+  lancer: (prereglage: string, options: Options | null, nom: string) => void;
   fermer: () => void;
   demander: (q: Question) => void;
 }) {
@@ -56,6 +56,7 @@ export function NouvellePartie({
   );
   const [vanilla, setVanilla] = useState(() => etat.runs.find((r) => r.jeu === jeu.cle)?.options === null);
   const [base, setBase] = useState("");
+  const [nom, setNom] = useState("");
   const [cat, setCat] = useState("starters");
   const [nommer, setNommer] = useState<{ id?: string; nom: string } | null>(null);
   const cats = useMemo(() => pourJeu(jeu.famille), [jeu.famille]);
@@ -284,11 +285,21 @@ export function NouvellePartie({
         </div>
       )}
       <div className="barre fixe">
+        <input
+          type="text"
+          className="champ"
+          aria-label={t("Nom de la partie")}
+          placeholder={t("Nom de la partie")}
+          value={nom}
+          maxLength={40}
+          spellCheck={false}
+          onChange={(evenement) => setNom(evenement.target.value)}
+        />
         <button
           className="fort"
           data-start={t("Jouer")}
           disabled={!!soucis.length}
-          onClick={() => lancer(choisi?.nom ?? "Personnalisé", vanilla ? null : options)}
+          onClick={() => lancer(choisi?.nom ?? "Personnalisé", vanilla ? null : options, nom)}
         >
           {vanilla ? t("Commencer") : t("Créer la run et jouer")}
         </button>

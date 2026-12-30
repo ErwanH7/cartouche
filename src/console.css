@@ -212,6 +212,9 @@
   .a-banque {
     --c: #1f7fd0;
   }
+  .a-enligne {
+    --c: #7a5bd0;
+  }
   .a-options {
     --c: #66707e;
   }
@@ -303,6 +306,9 @@
   }
   .fixe {
     border-top: 2px solid var(--trait);
+  }
+  .fixe .champ {
+    background: var(--plan);
   }
   .sous {
     border-left: 5px solid var(--trait);

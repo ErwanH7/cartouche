@@ -98,7 +98,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
       moi,
       moi.pret
         ? t`${pilote.nom} s'est fermé tout seul. Tes sauvegardes sont toujours là.`
-        : t`${pilote.nom} s'est fermé avant le début du jeu. Réessaie ; si cela continue, vérifie la ROM.`,
+        : t`${pilote.nom} s'est fermé avant le début du jeu. Réessaie sans lissage ; si cela continue, vérifie la ROM.`,
     );
   });
   ev.emit("maj");

@@ -19,11 +19,12 @@ const { suivreNom } = require("./melon.cjs");
 const { png } = require("./rendu.cjs");
 const { attendre } = require("./util.cjs");
 
-/** Raccourcis de mGBA sur F13 à F16, absentes des claviers. */
+/** Raccourcis de mGBA sur F13 à F17, absentes des claviers. */
 const PAUSE = 0x7c;
 const RAPIDE = 0x7d;
 const PLUS = 0x7e;
 const MOINS = 0x7f;
+const BARRE = 0x80;
 
 /** Les raccourcis d'origine de mGBA gêneraient les touches du jeu et ceux de Cartouche. */
 const SANS_TOUCHE = [
@@ -39,7 +40,6 @@ const SANS_TOUCHE = [
   "holdRewind",
   "rewind",
   "frameRewind",
-  "hideMenu",
   "exitFullScreen",
   "fullscreen",
   "screenshot",
@@ -138,6 +138,7 @@ const raccourcis = (script) => ({
     fastForward: "F14",
     fastForwardUp: "F15",
     fastForwardDown: "F16",
+    hideMenu: "F17",
   },
 });
 
@@ -218,6 +219,17 @@ async function appuyer(moi, vk) {
   return auPremierPlan(moi);
 }
 
+const barreAffichee = (moi) => fenetre.hauteurAuDessus(moi.fenetres[0]) > 0;
+
+/**
+ * mGBA montre sa barre de menus à chaque pause, puis ne la recache que dans une fenêtre grande comme
+ * l'écran. Elle arrive un peu après la touche.
+ */
+async function cacherBarre(moi) {
+  for (let i = 0; i < 5 && !barreAffichee(moi); i++) await attendre(40);
+  if (barreAffichee(moi)) await appuyer(moi, BARRE);
+}
+
 /** mGBA a un bouton « accéléré », et une touche pour chaque cran de vitesse en plus ou en moins. */
 const accorder = (moi) =>
   enFile(moi, async () => {
@@ -296,7 +308,10 @@ module.exports = {
   async mesures(moi) {
     if (!moi.tuyau.script) return null;
     const marche = (await moi.tuyau.demander("image", 160)) !== null;
-    if (marche && moi.pret && !juste(moi) && auPremierPlan(moi)) accorder(moi);
+    if (marche && moi.pret && auPremierPlan(moi)) {
+      if (!juste(moi)) accorder(moi);
+      if (barreAffichee(moi)) enFile(moi, () => cacherBarre(moi));
+    }
     return { marche };
   },
   pause: (moi) =>
@@ -306,6 +321,7 @@ module.exports = {
         await attendre(80);
       }
       await appuyer(moi, PAUSE);
+      await cacherBarre(moi);
     }),
   /**
    * L'image telle qu'elle est à l'écran. Cachée, la fenêtre ne se photographie pas : le script donne

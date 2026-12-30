@@ -137,7 +137,7 @@ export type Statut = {
   equipe: { nom: string; image: string; niveau: number; pv: number; pvMax: number }[];
 };
 
-export type Ami = { joueur: string; nom: string; vu: number; autreJeu: boolean; statut: Statut | null };
+export type AmiLie = { joueur: string; nom: string; vu: number; autreJeu: boolean; statut: Statut | null };
 
 /** « autres » : dans l'ordre de « amis ». « jouee » : ma rencontre est passée, sans capture dans l'équipe. */
 export type Paire = { zone: string; moi: Lie | null; autres: (Lie | null)[]; jouee: boolean };
@@ -150,7 +150,7 @@ export type Lien = {
   bloques: (Lie & { zone: string; raison: "zone" | "mort" | "lien" })[];
   /** Mon nom, vide tant qu'on ne le connaît pas. */
   nom: string;
-  amis: Ami[];
+  amis: AmiLie[];
   /** Joueurs au plus dans un salon. */
   places: number;
   /** null : la partie n'est dans aucun salon. */
@@ -167,12 +167,20 @@ export const perdus = (lien: Lien | null) => (lien?.paires ?? []).filter(auPc).m
 
 export type Nouveaute = { version: string; points: string[] };
 
+/** « cle » : le secret partagé avec cet ami. « vu » : la dernière fois qu'il était connecté. */
+export type Ami = { id: string; pseudo: string; cle: string; depuis: number; vu: number };
+
+export type EnLigne = { pseudo: string; visible: boolean; amis: Ami[] };
+
 export type Etat = {
+  enligne: EnLigne;
   reglages: Reglages;
   langue: "fr" | "en";
   version: string;
   maj: Maj;
   nouveautes: Nouveaute[];
+  /** Un cadeau attend d'être récupéré. */
+  cadeau: boolean;
   carte: { rendu: string; nom: string | null } | null;
   prets: boolean;
   tache: { texte: string; part: number | null; brasse?: boolean } | null;
@@ -342,7 +350,16 @@ export const quand = (t: number) =>
   new Date(t).toLocaleString(region(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 export type Vue =
-  "accueil" | "nouvelle" | "sauvegardes" | "options" | "touches" | "statistiques" | "succes" | "banque";
+  | "accueil"
+  | "nouvelle"
+  | "sauvegardes"
+  | "options"
+  | "touches"
+  | "statistiques"
+  | "succes"
+  | "banque"
+  | "enligne"
+  | "echange";
 
 export const phraseEffacer = (noms: string[]) =>
   noms.length > 1

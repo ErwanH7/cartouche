@@ -44,8 +44,12 @@ type Partie<T> = {
   subs: { rigide: boolean; os: number[]; tri: T }[];
 };
 
+/** La place d'un mouvement parmi toutes les images. */
+export type Suite = { debut: number; nombre: number };
+export type Geste = "sortie" | "cri";
+
 type Entete = {
-  images: number;
+  suites: { attente: Suite } & Partial<Record<Geste, Suite>>;
   nombreOs: number;
   peau: Tableau;
   monde: Tableau | null;
@@ -61,7 +65,7 @@ export function lireBloc(bloc: ArrayBuffer) {
   const courts = ({ debut, nombre }: Tableau) => new Uint16Array(bloc, base + debut, nombre);
   const octets = ({ debut, nombre }: Tableau) => new Uint8Array(bloc, base + debut, nombre);
   return {
-    images: entete.images,
+    suites: entete.suites,
     nombreOs: entete.nombreOs,
     peau: reels(entete.peau),
     monde: entete.monde && reels(entete.monde),

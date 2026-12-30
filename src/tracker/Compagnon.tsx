@@ -1,16 +1,16 @@
 // Ce que le Soul Link montre de l'ami et des Pokémon liés, dans le panneau du jeu comme dans le menu.
 import { Modele } from "../Pokemon";
 import { t } from "../../electron/lib/langue.cjs";
-import { quand, type Ami, type Lie, type Lien } from "../pont";
+import { quand, type AmiLie, type Lie, type Lien } from "../pont";
 
 /** Sans nouvelles depuis plus longtemps, on dit de quand date ce qui est affiché. */
 const RECENT = 5 * 60000;
 
 export const nomMoi = (lien: Lien) => lien.nom || t("Moi");
-export const nomAmi = (ami: Ami) => ami.nom || t("Mon ami");
+export const nomAmi = (ami: AmiLie) => ami.nom || t("Mon ami");
 
 /** Où est l'ami, contre qui il se bat, et son équipe avec ses PV. « serre » : plusieurs amis à montrer. */
-export function Compagnon({ ami, jeu, serre }: { ami: Ami; jeu: string; serre?: boolean }) {
+export function Compagnon({ ami, jeu, serre }: { ami: AmiLie; jeu: string; serre?: boolean }) {
   const { statut } = ami;
   const combat = statut?.combat;
   return (

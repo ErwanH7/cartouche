@@ -10,16 +10,11 @@ const REGLES = require("../../lib/regles.json");
 const session = require("../../lib/session.cjs");
 const touches = require("../../lib/touches.cjs");
 const { Souci } = require("../../lib/util.cjs");
+const cadeaux = require("../cadeaux.cjs");
 const { basculerPleinEcran, regler } = require("../changements.cjs");
 const commun = require("../commun.cjs");
 const { especes } = require("../defi.cjs");
-const {
-  dossierCaptures,
-  enregistrer,
-  langueVoulue,
-  marquerNouveautesLues,
-  reglages,
-} = require("../reglages.cjs");
+const { dossierCaptures, enregistrer, langueVoulue, reglages } = require("../reglages.cjs");
 const { puisPousser } = require("./envoi.cjs");
 
 function installerMaj() {
@@ -58,6 +53,7 @@ module.exports = {
   installerMaj,
   ouvrirCaptures,
   regler,
+  cadeaux: cadeaux.lister,
   especes: listerEspeces,
   fermer: () => commun.fen.close(),
   nouveautes: () => nouveautes.toutes(langueVoulue()),
@@ -69,7 +65,8 @@ module.exports = {
   verifierMaj: () => commun.maj.verifier(),
   ...puisPousser({
     reglerRaccourcis,
-    nouveautesLues: marquerNouveautesLues,
+    recupererCadeau: cadeaux.recuperer,
+    nouveautesLues: cadeaux.marquerNouveautesLues,
     reglerFavoris: async (choisis) => enregistrer({ favoris: favoris.valider(choisis, (await especes()).l) }),
     reglerTouches: (choisies) => enregistrer({ touches: touches.completer(choisies) }),
   }),
