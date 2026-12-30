@@ -14,7 +14,6 @@
     "test": "vitest run",
     "start": "vite build && electron .",
     "release": "node scripts/publier.cjs",
-    "exe": "vite build && node scripts/exe.cjs",
     "dist": "npm run typecheck && npm run lint && npm test && npm run build:banque && vite build && electron-builder --win dir --config electron-builder.config.cjs && node scripts/installateur.cjs"
   },
   "devDependencies": {
