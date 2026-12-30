@@ -6,7 +6,7 @@
 
 <p align="center">Tes jeux Pokémon 3DS, DS et GBA dans un menu de console, sur Windows.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
 
-<p align="center"><a href="https://discord.gg/yMKKBxzg2J"><b>Rejoindre le Discord</b></a></p>
+<p align="center"><a href="https://discord.gg/yXTdvHwZBx"><b>Rejoindre le Discord</b></a></p>
 
 > [!IMPORTANT]
 > **Cartouche ne contient aucun jeu ni aucune ROM, et n'en fournira jamais.** Il te faut la copie d'un jeu que tu possèdes. Merci de ne pas demander de ROM ni de lien ici.

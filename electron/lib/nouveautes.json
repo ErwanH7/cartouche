@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.15.1",
+    "fr": [
+      "Corrigé : le lien du Discord."
+    ],
+    "en": [
+      "Fixed: the Discord link."
+    ]
+  },
+  {
     "version": "1.15.0",
     "fr": [
       "Banque de Pokémon : garde tes Pokémon hors de tes sauvegardes et envoie-les dans un autre jeu, de la même génération ou plus récent.",
