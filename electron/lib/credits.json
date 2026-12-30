@@ -50,6 +50,11 @@
     "lien": "https://github.com/dmotz/trystero"
   },
   {
+    "nom": "7-Zip, d'Igor Pavlov",
+    "role": "L'ouverture de l'archive de mGBA sur Windows 10",
+    "lien": "https://github.com/ip7z/7zip"
+  },
+  {
     "nom": "Simple Icons",
     "role": "Le logo Discord",
     "lien": "https://github.com/simple-icons/simple-icons"

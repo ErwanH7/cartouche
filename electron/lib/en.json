@@ -235,6 +235,8 @@
   "Téléchargement de {0}": "Downloading {0}",
   "Installation de {0}": "Installing {0}",
   "Impossible d'extraire {0}. Vérifie qu'il reste de la place sur le disque.": "Could not extract {0}. Check that there is space left on the disk.",
+  "Impossible d'extraire {0}. Ton antivirus l'a peut-être bloqué.": "Could not extract {0}. Your antivirus may have blocked it.",
+  "L'ouverture de l'archive de mGBA sur Windows 10": "Opening the mGBA archive on Windows 10",
   "Tu as déjà un préréglage « {0} ». Choisis un autre nom.": "You already have a preset called “{0}”. Choose another name.",
   "Donne un nom au préréglage.": "Give the preset a name.",
   "Ce préréglage n'existe plus.": "This preset no longer exists.",

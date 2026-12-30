@@ -94,6 +94,7 @@ Téléchargés au premier lancement depuis leurs dépôts officiels, et vérifi�
 - [Azahar](https://github.com/azahar-emu/azahar), émulateur 3DS, GPL-3.0
 - [melonDS](https://github.com/melonDS-emu/melonDS), émulateur DS, GPL-3.0
 - [mGBA](https://github.com/mgba-emu/mgba), émulateur GBA, MPL-2.0
+- [7-Zip](https://github.com/ip7z/7zip) d'Igor Pavlov, LGPL-2.1, ouvre l'archive de mGBA sur Windows 10
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
 
 Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à Cartouche.
