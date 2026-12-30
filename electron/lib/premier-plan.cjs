@@ -1,4 +1,8 @@
 // Accès aux fenêtres Windows.
+if (process.platform === "linux") {
+  module.exports = require("./linux/premier-plan.cjs");
+  return;
+}
 const koffi = require("koffi");
 const user32 = koffi.load("user32.dll");
 const GetForegroundWindow = user32.func("void* __stdcall GetForegroundWindow()");
@@ -179,6 +183,9 @@ const fermer = (cible) => {
 };
 
 const fermerFenetre = (h) => PostMessageW(h, 0x10, 0, 0);
+/** F13 à F24, absentes des claviers : seul Cartouche peut les envoyer. Code Windows, code Qt, puis nom. */
+const reservee = (n) => [0x7c + n - 13, 16777276 + n - 13, `F${n}`];
+const F8 = 0x77;
 const F4 = 0x73;
 const F17 = 0x80;
 const F18 = 0x81;
@@ -200,9 +207,11 @@ module.exports = {
   avecMaj,
   codeDe,
   versWindows,
+  reservee,
   tenir,
   fermerFenetre,
   F7,
+  F8,
   pid,
   principale,
   touche,

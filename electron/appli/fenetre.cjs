@@ -10,6 +10,7 @@ const { enregistrer, reglages } = require("./reglages.cjs");
 const { basculerPleinEcran } = require("./changements.cjs");
 const { basEnfonce } = require("../lib/premier-plan.cjs");
 const { attendre } = require("../lib/util.cjs");
+const { LINUX } = require("../lib/plateforme.cjs");
 
 const ICONE = path.join(__dirname, "..", "icone.ico");
 /**
@@ -47,8 +48,9 @@ function ouvrirFenetre() {
     backgroundColor: "#101418",
     autoHideMenuBar: true,
     title: "Cartouche",
-    icon: ICONE,
-    fullscreen: pleinEcran,
+    // Linux ne lit pas ce format, et prend l'icône du raccourci.
+    ...(!LINUX && { icon: ICONE }),
+    fullscreen: pleinEcran && !LINUX,
     webPreferences: {
       preload: path.join(__dirname, "..", "preload.cjs"),
       contextIsolation: true,
@@ -57,7 +59,11 @@ function ouvrirFenetre() {
       backgroundThrottling: false,
     },
   });
-  if (app.isPackaged)
+  if (LINUX) {
+    fen.setMenuBarVisibility(false);
+    // Demandé dès la création, le plein écran se perd : le bureau ne connaît pas encore la fenêtre.
+    if (pleinEcran) fen.once("ready-to-show", () => fen.setFullScreen(true));
+  } else if (app.isPackaged)
     fen.setAppDetails({
       appId: ID,
       appIconPath: process.execPath,

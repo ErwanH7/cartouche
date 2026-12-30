@@ -16,16 +16,11 @@ const memoire = require("./memoire-ds.cjs");
 const { png } = require("./rendu.cjs");
 const { attendre } = require("./util.cjs");
 
-/**
- * Raccourcis de melonDS sur F13 à F24, absentes des claviers : seul Cartouche peut les envoyer. [code
- * Windows, code Qt]
- */
-const F = (n) => [0x7c + n - 13, 16777276 + n - 13];
-const PAUSE = F(13);
-const RAPIDE = F(19);
-const MAX = F(20);
-const PLEIN = F(24);
-const F8 = 0x77;
+/** Raccourcis de melonDS sur des touches que seul Cartouche peut envoyer. */
+const PAUSE = fenetre.reservee(13);
+const RAPIDE = fenetre.reservee(19);
+const MAX = fenetre.reservee(20);
+const PLEIN = fenetre.reservee(24);
 const PLACE = 8;
 
 const LANGUES = { fr: 2, en: 1 };
@@ -189,9 +184,9 @@ function nomSimple(rom, dossier) {
 module.exports = {
   nom: "melonDS",
   vitesses: [1, 3, 5],
-  exe: "melonDS.exe",
+  exe: outils.melonds.temoin,
   dossier: () => outils.melonds.dossier(),
-  lien: "portable",
+  lien: path.join(path.dirname(outils.melonds.temoin), "portable"),
   reglages,
   nomSimple,
   suivreNom,
@@ -218,7 +213,7 @@ module.exports = {
   },
   // Lancé depuis le dossier de la ROM, melonDS n'a besoin que de son nom : un accent dans le chemin ne
   // gêne plus.
-  args: (rom) => [`.\\${path.basename(rom)}`],
+  args: (rom) => [`.${path.sep}${path.basename(rom)}`],
   depuis: (rom) => path.dirname(rom),
   /** Le son se règle dans le mélangeur de Windows, dès que melonDS y apparaît. */
   async demarrer(moi, vivant) {
@@ -271,7 +266,7 @@ module.exports = {
     for (let i = 0; i < 10 && !parti; i++) {
       await cadre.viser();
       await attendre(80);
-      parti = fenetre.avecMaj(moi.proc.pid, F8);
+      parti = fenetre.avecMaj(moi.proc.pid, fenetre.F8);
     }
     if (!parti || !(await module.exports.attendreFichier(source))) return false;
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
@@ -294,7 +289,7 @@ module.exports = {
     fs.copyFileSync(runs.fichierEtat(moi.run, n), transit(moi));
     await cadre.viser();
     await attendre(60);
-    await enFile(moi, () => appuyer(moi, [F8]));
+    await enFile(moi, () => appuyer(moi, [fenetre.F8]));
     return true;
   },
   son: (moi, actif) => {

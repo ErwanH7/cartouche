@@ -2,6 +2,7 @@
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const { EXE } = require("../electron/lib/plateforme.cjs");
 const { outils } = require("../electron/lib/outils.cjs");
 const racine = path.join(__dirname, "..");
 const jar = process.argv[2] || path.join(outils.fvx.dossier(), "UPR-FVX.jar");
@@ -17,7 +18,7 @@ const sortie = path.join(racine, "electron", "outil-cartouche.jar");
 fs.rmSync(tmp, { recursive: true, force: true });
 
 execFileSync(
-  path.join(bin, "javac.exe"),
+  path.join(bin, `javac${EXE}`),
   [
     "--release",
     "25",
@@ -35,6 +36,8 @@ execFileSync(
   { stdio: "inherit" },
 );
 
-execFileSync(path.join(bin, "jar.exe"), ["--create", "--file", sortie, "-C", tmp, "."], { stdio: "inherit" });
+execFileSync(path.join(bin, `jar${EXE}`), ["--create", "--file", sortie, "-C", tmp, "."], {
+  stdio: "inherit",
+});
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("Outil Java prêt :", sortie);

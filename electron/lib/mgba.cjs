@@ -19,12 +19,12 @@ const { suivreNom } = require("./melon.cjs");
 const { png } = require("./rendu.cjs");
 const { attendre } = require("./util.cjs");
 
-/** Raccourcis de mGBA sur F13 à F17, absentes des claviers. */
-const PAUSE = 0x7c;
-const RAPIDE = 0x7d;
-const PLUS = 0x7e;
-const MOINS = 0x7f;
-const BARRE = 0x80;
+/** Raccourcis de mGBA sur des touches que seul Cartouche peut envoyer. */
+const [PAUSE, , NOM_PAUSE] = fenetre.reservee(13);
+const [RAPIDE, , NOM_RAPIDE] = fenetre.reservee(14);
+const [PLUS, , NOM_PLUS] = fenetre.reservee(15);
+const [MOINS, , NOM_MOINS] = fenetre.reservee(16);
+const [BARRE, , NOM_BARRE] = fenetre.reservee(17);
 
 /** Les raccourcis d'origine de mGBA gêneraient les touches du jeu et ceux de Cartouche. */
 const SANS_TOUCHE = [
@@ -114,7 +114,7 @@ function reglages({ touches: choix, filtre = "aucun" }, dossier) {
       ...(EFFETS[filtre]
         ? {
             shader: path
-              .join(outils.mgba.dossier(), "shaders", `${EFFETS[filtre]}.shader`)
+              .join(outils.mgba.dossier(), outils.mgba.effets, `${EFFETS[filtre]}.shader`)
               .replaceAll("\\", "/"),
           }
         : {}),
@@ -134,11 +134,11 @@ const raccourcis = (script) => ({
   autorunSettings: { 0: scriptAuto(script) },
   shortcutKey: {
     ...Object.fromEntries(SANS_TOUCHE.map((k) => [k, ""])),
-    pause: "F13",
-    fastForward: "F14",
-    fastForwardUp: "F15",
-    fastForwardDown: "F16",
-    hideMenu: "F17",
+    pause: NOM_PAUSE,
+    fastForward: NOM_RAPIDE,
+    fastForwardUp: NOM_PLUS,
+    fastForwardDown: NOM_MOINS,
+    hideMenu: NOM_BARRE,
   },
 });
 
@@ -251,7 +251,7 @@ module.exports = {
   nom: "mGBA",
   console: "gba",
   vitesses: [1, 2, 3, 4, 5],
-  exe: "mGBA.exe",
+  exe: outils.mgba.temoin,
   dossier: () => outils.mgba.dossier(),
   lien: "portable",
   reglages,

@@ -11,10 +11,13 @@ const path = require("path");
 const chemins = require("./chemins.cjs");
 const { Souci } = require("./util.cjs");
 const { langue } = require("./langue.cjs");
+const { LINUX } = require("./plateforme.cjs");
 const DEPOT = "Ismalav/cartouche";
 const DOSSIER = process.env.CARTOUCHE_MAJ_DIR || path.join(os.homedir(), "cartouche", "release");
 const TRAVAIL = path.join(chemins.base, "maj");
 const API = process.env.CARTOUCHE_MAJ_API || `https://api.github.com/repos/${DEPOT}/releases/latest`;
+
+const INSTALLATEUR = LINUX ? /^Cartouche-.*\.AppImage$/i : /^Installer-Cartouche-.*\.exe$/i;
 
 function plusRecent(installateur, b) {
   const nombres = (v) =>
@@ -73,9 +76,7 @@ function creer({ version, installee, quitter, change }) {
       });
       if (!reponse.ok) return null;
       const publication = await reponse.json();
-      const installateur = (publication.assets ?? []).find((x) =>
-        /^Installer-Cartouche-.*\.exe$/i.test(x.name),
-      );
+      const installateur = (publication.assets ?? []).find((x) => INSTALLATEUR.test(x.name));
       return installateur
         ? {
             version: String(publication.tag_name).replace(/^v/, ""),

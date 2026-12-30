@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const touches = require("./touches.cjs");
+const { reservee } = require("./premier-plan.cjs");
 /** Un appareil imbriqué dans un autre s'écrit avec $0 pour « : » et $1 pour « , » (param_package.cpp). */
 const imbriquer = (s) => s.replaceAll(":", "$0").replaceAll(",", "$1");
 
@@ -126,14 +127,14 @@ const GARDES = {
   "Continue/Pause Emulation": "F4",
   "Swap Screens": "F7",
   // Touches absentes des claviers : Cartouche les envoie directement à la fenêtre d'Azahar.
-  "Audio Mute/Unmute": "F17",
-  "Audio Volume Up": "F18",
-  "Audio Volume Down": "F24",
-  "Enable Turbo": "F19",
-  "Disable Turbo": "F20",
-  "Increase Speed Limit": "F21",
-  "Decrease Speed Limit": "F22",
-  "Toggle Screen Layout": "F23",
+  "Audio Mute/Unmute": reservee(17)[2],
+  "Audio Volume Up": reservee(18)[2],
+  "Audio Volume Down": reservee(24)[2],
+  "Enable Turbo": reservee(19)[2],
+  "Disable Turbo": reservee(20)[2],
+  "Increase Speed Limit": reservee(21)[2],
+  "Decrease Speed Limit": reservee(22)[2],
+  "Toggle Screen Layout": reservee(23)[2],
 };
 
 const echappe = (s) =>

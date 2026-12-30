@@ -3,13 +3,14 @@
 const path = require("path");
 const { execFile } = require("child_process");
 const chemins = require("./chemins.cjs");
+const { EXE } = require("./plateforme.cjs");
 const { nature, seuilShiny } = require("./suivi.cjs");
 const { Souci, lire, ecrire } = require("./util.cjs");
 
 const PLACES = 30;
 const fichier = path.join(chemins.base, "banque.json");
 const outil = path
-  .join(__dirname, "..", "outil-banque.exe")
+  .join(__dirname, "..", `outil-banque${EXE}`)
   .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 const REPONSE_MAX = 200 * 2 ** 20;
 
@@ -202,6 +203,7 @@ function decorer(numero, fond) {
 
 module.exports = {
   fichier,
+  outil,
   interroger,
   changements,
   experienceDansLeJeu,

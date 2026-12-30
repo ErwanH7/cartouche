@@ -6,6 +6,7 @@ const cadre = require("../lib/cadre.cjs");
 const touches = require("../lib/touches.cjs");
 const combinaisons = require("../lib/combinaisons.cjs");
 const premierPlan = require("../lib/premier-plan.cjs");
+const { LINUX } = require("../lib/plateforme.cjs");
 const { t } = require("../lib/langue.cjs");
 const commun = require("./commun.cjs");
 const { charger, relancerEnJeu } = require("./parties.cjs");
@@ -66,13 +67,34 @@ const executer = async (nom) => {
 
 let raccourcisActifs = false;
 
+/**
+ * Sous Linux, le bureau donne le clavier à la fenêtre de Cartouche, sans prévenir Electron quand le jeu
+ * l'avait. Le jeu le reprend, sauf si le joueur écrit dans la fiche ou tient la souris.
+ */
+function rendreClavier(c) {
+  if (!c?.pret || c.menu || c.fin || commun.saisie || !cadre.visible()) return;
+  if (premierPlan.pid() === process.pid && !premierPlan.basEnfonce()) cadre.viser();
+}
+
+/**
+ * Sous Linux, le jeu est dans la fenêtre de Cartouche : la page croit garder le clavier, et prendrait la
+ * manette pour elle.
+ */
+function prevenirPage(jeuDevant) {
+  if (!commun.fen || commun.fen.isDestroyed()) return;
+  if (jeuDevant) commun.fen.blurWebView();
+  else commun.fen.focusOnWebView();
+}
+
 function surveiller() {
   cadre.poser();
   const c = session.courante();
   cadre.couvrirEcran(commun.fen, c?.pid);
+  if (LINUX) rendreClavier(c);
   const voulu = !!c && premierPlan.pid() === c.pid;
   if (voulu === raccourcisActifs) return;
   raccourcisActifs = voulu;
+  if (LINUX) prevenirPage(voulu);
   if (!voulu) return globalShortcut.unregisterAll();
   const prises = Object.entries(lesRaccourcis())
     .filter(([k, nom]) => !globalShortcut.register(k, () => nom && executer(nom)) && nom)

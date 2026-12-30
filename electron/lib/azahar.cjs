@@ -54,7 +54,7 @@ module.exports = {
   nom: "Azahar",
   console: "3ds",
   vitesses: [1, 2, 3, 4, 5],
-  exe: "azahar.exe",
+  exe: outils.azahar.temoin,
   dossier: () => outils.azahar.dossier(),
   lien: "user",
   attendreFichier,

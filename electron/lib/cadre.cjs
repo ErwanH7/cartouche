@@ -8,6 +8,7 @@ const { Worker } = require("worker_threads");
 const koffi = require("koffi");
 const { screen } = require("electron");
 const { placer } = require("./plan.cjs");
+const { LINUX } = require("./plateforme.cjs");
 
 let fil = null;
 let dernierN = 0;
@@ -16,7 +17,7 @@ const attentes = new Map();
 /** Les demandes sont faites dans l'ordre. La promesse se tient quand celle-ci est finie. */
 function demander(quoi, x) {
   if (!fil) {
-    fil = new Worker(path.join(__dirname, "cadre-fil.cjs"));
+    fil = new Worker(path.join(__dirname, LINUX ? "linux" : "", "cadre-fil.cjs"));
     fil.unref();
     fil.on("message", (numero) => {
       attentes.get(numero)?.();
@@ -35,7 +36,20 @@ function demander(quoi, x) {
   });
 }
 
-const poignee = (fen) => Number(fen.getNativeWindowHandle().readBigInt64LE());
+function poignee(fen) {
+  const octets = fen.getNativeWindowHandle();
+  return LINUX ? octets.readUInt32LE() : Number(octets.readBigInt64LE());
+}
+
+/**
+ * Où est la page, en pixels de l'écran. Sous Linux, les fenêtres du jeu sont dans celle de Cartouche, et
+ * se placent par rapport à elle.
+ */
+function enPixelsReels(fen, contenu) {
+  if (!LINUX) return screen.dipToScreenRect(fen, contenu);
+  return { x: 0, y: 0, width: contenu.width * screen.getDisplayMatching(contenu).scaleFactor };
+}
+
 const adresse = (h) => Number(typeof h === "object" ? koffi.address(h) : h);
 
 let cadre = null; // { fen, voir, visible, parent, jeux: [{ h, z }] }
@@ -48,7 +62,7 @@ const actif = () => !!cadre;
 function poser(forcer) {
   if (!cadre || cadre.fen.isDestroyed() || cadre.fen.isMinimized()) return;
   const contenu = cadre.fen.getContentBounds();
-  const physique = screen.dipToScreenRect(cadre.fen, contenu);
+  const physique = enPixelsReels(cadre.fen, contenu);
   const k = physique.width / contenu.width;
   const enPixels = (v) => Math.round(v * k);
   const plan = placer(contenu.width, contenu.height, cadre.voir());
@@ -81,7 +95,9 @@ function poser(forcer) {
   });
 }
 
-const voiler = (h) => demander("voiler", { h: adresse(h) });
+let accueil = null; // la fenêtre où entrera le prochain jeu
+const accueillir = (fen) => (accueil = poignee(fen));
+const voiler = (h) => demander("voiler", { h: adresse(h), parent: accueil });
 
 /**
  * « fenetresDuJeu » : la principale d'abord. « voir » rend la disposition et si la fiche est affichée.
@@ -95,6 +111,7 @@ function attacher(fenetresDuJeu, fen, voir) {
     jeux: fenetresDuJeu.map((h) => ({ h })),
     parent: poignee(fen),
   };
+  accueillir(fen);
   fenetresDuJeu.forEach(voiler);
   poser(true);
 }
@@ -146,6 +163,7 @@ const oublier = () => {
 module.exports = {
   zone,
   actif,
+  accueillir,
   attacher,
   voiler,
   poser,

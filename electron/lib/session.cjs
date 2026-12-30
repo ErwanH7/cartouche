@@ -11,8 +11,10 @@ const cadre = require("./cadre.cjs");
 const azahar = require("./azahar.cjs");
 const melon = require("./melon.cjs");
 const mgba = require("./mgba.cjs");
+const processus = require("./processus.cjs");
 const { Souci, attendre, horodatage } = require("./util.cjs");
 const { t } = require("./langue.cjs");
+const { LINUX } = require("./plateforme.cjs");
 
 const ev = new EventEmitter();
 let partie = null; // { run, pilote, proc, pret, occupe, finVoulue, menu, image, dispo, inverse, attente }
@@ -41,8 +43,10 @@ function brancher(run, pilote = piloteDe(run)) {
     throw new Souci("Impossible d'isoler la run. Le jeu n'a pas été lancé, pour protéger tes sauvegardes.");
 }
 
-const dejaOuvert = (exe) =>
-  new Promise((resoudre) =>
+function dejaOuvert(programme) {
+  if (LINUX) return processus.enMarche(programme);
+  const exe = path.basename(programme);
+  return new Promise((resoudre) =>
     execFile(
       "tasklist",
       ["/FI", `IMAGENAME eq ${exe}`, "/NH", "/FO", "CSV"],
@@ -50,11 +54,13 @@ const dejaOuvert = (exe) =>
       (e, out) => resoudre(String(out).toLowerCase().includes(exe.toLowerCase())),
     ),
   );
+}
 
 async function lancer(run, origine, { etat = null, ...choix } = {}) {
   if (partie) throw new Souci("Une partie est déjà en cours.");
   const pilote = piloteDe(run);
-  if (await dejaOuvert(pilote.exe))
+  const programme = path.join(pilote.dossier(), pilote.exe);
+  if (await dejaOuvert(programme))
     throw new Souci(t`${pilote.nom} est déjà ouvert. Ferme-le, puis relance la partie.`);
   if (runs.empreinteMod(run.id, run.titre) !== run.mod)
     throw new Souci(
@@ -68,7 +74,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus
   // vieille que la sauvegarde du jeu.
   run = runs.modifier(run.id, { jouee: Date.now(), reprise: false });
-  const proc = spawn(path.join(pilote.dossier(), pilote.exe), pilote.args(jeu, !!hote), {
+  const proc = spawn(programme, pilote.args(jeu, !!hote), {
     cwd: pilote.depuis?.(jeu) ?? pilote.dossier(),
     stdio: "ignore",
     env: { ...process.env, ...pilote.env },
@@ -114,6 +120,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
  * jusqu'au début du jeu.
  */
 async function integrer(moi) {
+  if (hote) cadre.accueillir(hote.fen);
   while (hote && partie === moi) {
     const fenetres = await moi.pilote.fenetres(moi, () => partie === moi);
     if (fenetres) {
