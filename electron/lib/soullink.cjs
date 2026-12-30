@@ -248,6 +248,10 @@ function paires(lien) {
 const condamnes = (lien) =>
   paires(lien).filter((x) => x.moi && !x.moi.mort && x.amis.some((a) => a.pokemon?.mort));
 
+/** Les règles Nuzlocke, tant que le joueur n'a rien choisi. « prereglage » : l'ancien nom du préréglage. */
+const nuzlockeDOffice = (run, enSalon) =>
+  enSalon || /nuzlocke/i.test(run.nomPrereglage ?? run.prereglage ?? "");
+
 /** Nuzlocke : les Pokémon à ne plus utiliser, et pourquoi (« zone », « mort » ou « lien »). */
 function interdits(lien) {
   if (!lien.nuzlocke) return new Map();
@@ -314,6 +318,7 @@ module.exports = {
   croiser,
   paires,
   condamnes,
+  nuzlockeDOffice,
   interdits,
   aPrevenir,
 };

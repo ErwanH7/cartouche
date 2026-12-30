@@ -14,6 +14,12 @@ const passer = (de: any, a: any, cle: Buffer, ancien = false) => {
 
 describe("Soul Link", () => {
   const { cle, sujet } = sl.salon("ABCD-EFGH-JKMN");
+  it("active les règles avec le préréglage Nuzlocke, même sans salon", () => {
+    expect(sl.nuzlockeDOffice({ nomPrereglage: "Nuzlocke" }, false)).toBe(true);
+    expect(sl.nuzlockeDOffice({ prereglage: "nuzlocke" }, false)).toBe(true);
+    expect(sl.nuzlockeDOffice({ nomPrereglage: "Chaos" }, false)).toBe(false);
+    expect(sl.nuzlockeDOffice({ nomPrereglage: "Chaos" }, true)).toBe(true);
+  });
   it("lit un code tapé à la main, et refuse les autres", () => {
     expect(sl.lireCode(" abcd efgh-jkmn ")).toBe("ABCD-EFGH-JKMN");
     const code = sl.nouveauCode();

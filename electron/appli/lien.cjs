@@ -149,7 +149,7 @@ function ouvrir(id) {
   const run = runs.obtenir(id);
   const lien = sl.moderniser(lire(fichier(id), null) ?? { code: null, moi: [], prevenus: [], zones: {} });
   const salon = !!lien.code && !lien.quitte;
-  lien.nuzlocke ??= salon || /nuzlocke/i.test(run.prereglage ?? "");
+  lien.nuzlocke ??= sl.nuzlockeDOffice(run, salon);
   const moi = {
     run: id,
     jeu: rom.famille(run.jeu),
