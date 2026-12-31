@@ -26,8 +26,9 @@ session.ev.on("maj", () => {
   pousser();
   if (!courante?.pret || annonce === courante.pid) return;
   annonce = courante.pid;
-  tourFiche(courante.pid);
   const joue = runs.obtenir(courante.run);
+  // La mémoire d'un jeu libre n'est pas rangée comme celle d'un jeu connu : la lire donnerait n'importe quoi.
+  if (!rom.estLibre(joue.jeu)) tourFiche(courante.pid);
   if (reglesDe(joue))
     setTimeout(() => {
       if (session.courante()?.pid === courante.pid)

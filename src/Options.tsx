@@ -202,7 +202,7 @@ export function OptionsPage({
             nom={t("Arrière-plan")}
             valeur={jeu.choixFond === "image" && !jeu.illustration ? "auto" : jeu.choixFond}
             choix={[
-              ["auto", t("Légendaire en 3D")],
+              ["auto", jeu.libre ? t("Automatique") : t("Légendaire en 3D")],
               ...(jeu.illustration ? [["image", t("Illustration 2D")] as [string, string]] : []),
               ["partie", t("Dernière partie")],
               ["perso", t("Mon image")],

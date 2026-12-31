@@ -79,6 +79,7 @@ function etat() {
         nom: t(unJeu.nom),
         console: rom.consoleDe(unJeu.cle),
         famille: rom.famille(unJeu.cle),
+        libre: rom.estLibre(unJeu.cle),
         intacte: unJeu.intacte,
         depart: relance.aDepart(unJeu.cle),
         logo: visuels.versionLogo(unJeu.cle),

@@ -20,6 +20,19 @@ Cartouche searches the folder and all its subfolders. Your files are only read, 
 - Game Boy and Switch games are sorted in their own tab, but can't be launched yet. Switch games are recognized by file name.
 - A game in an archive (zip, 7z, rar) must be extracted first.
 
+## ROM hacks and fangames
+
+A GBA, DS or 3DS ROM hack or fangame is added like any other game. Cartouche doesn't know what is inside, so it becomes a "free game", played as is.
+
+- It is named after its file and has its own place: the original and your saves are not touched.
+- Your games, save states, speed, screenshots, controls and picture settings work as usual. The randomizer, tracker, bank, achievements and save import don't work with it.
+- A DS or 3DS hack close enough to the original can still be randomized. It then takes that game's place, as long as the original is not in your list.
+- In a folder, Cartouche picks up games with "Pokémon" in their file name or title, and the ROM hacks listed below. For any other, add its file by hand.
+- A new version of the hack is another game to Cartouche. Keep the old ROM to finish your game.
+- A patch (`.ips`, `.ups`, `.bps`, `.xdelta`) must be applied to your ROM first. A PC fangame (`.exe`) has no ROM: it runs without Cartouche.
+
+**Recognized by name:** Blaze Black, Blaze Black 2 Redux, Bloody Platinum Redux, Boundless Black 2, Boundless Black 2 Definitiva, Boundless Black 2 Definitive Edition, Clover, Contemporary Emerald, Dark Realm, Dark Worship, Delta Emerald, Elite Redux, Emerald Crest, Emerald EX, Emerald Imperium, Emerald Kaizo, Emerald Legacy, Emerald Rogue, Emerald Seaglass, Exceeded, FireRed Multiplayer, FireRed Rocket Edition, Gen 3 Evolved, Glazed, Heart & Soul, Inclement Emerald, Lazarus, Light Platinum, Light Platinum DS, Moemon Emerald, Monomyth, Omega Red, Origin HeartGold, Quetzal, Radical Red, Renegade Platinum, Rouge Rogue, Run & Bun, Sacred Gold, SoulGold, Storm Silver, Super Dark Worship, Super Emerald, Super Mariomon, Team Rocket Edition, The Last Fire Red, Unbound, Unbound Battle Frontier, Volt White, Volt White 2 Redux, Wishes of Tomorrow. Boundless Black 2 is tested. The others should work, but are not tested yet.
+
 ## Start a game
 
 1. Choose your game, then New game.

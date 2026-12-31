@@ -5,6 +5,7 @@ const zlib = require("zlib");
 const crypto = require("crypto");
 const familles = require("./familles.cjs");
 const { Souci } = require("./util.cjs");
+const ROMHACKS = require("./romhacks.json");
 const { t } = require("./langue.cjs");
 
 // « famille » : jeux jumeaux, qui partagent leurs fichiers et leurs options.
@@ -54,16 +55,76 @@ const CARTOUCHES_GBA = new Set(
 );
 
 const TOUS = [JEUX, JEUX_DS, JEUX_GBA].flatMap((x) => Object.values(x));
-const ordre = (cle) => TOUS.findIndex((j) => j.cle === cle);
+/** Les jeux libres se rangent après ceux que Cartouche connaît. */
+const ordre = (cle) => {
+  const rang = TOUS.findIndex((j) => j.cle === cle);
+  return rang < 0 ? TOUS.length : rang;
+};
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
-const consoleDe = (cle) => familles.consoleDe(famille(cle));
 const UNITE = 0x200;
+
+/* ---- Jeux libres : ROM hacks et fangames, lancés tels quels. ---- Leur contenu est inconnu : ni
+ * randomizer, ni fiche, ni banque, ni succès. Leur clé porte leur console. */
+const LIBRE = /^libre-(3ds|ds|gba)-/;
+const estLibre = (cle) => LIBRE.test(cle);
+const consoleDe = (cle) => LIBRE.exec(cle)?.[1] ?? familles.consoleDe(famille(cle));
+const POKEMON = /pok[eé]mon/i;
+
+/** « Run_&_Bun-v1.07 » et « run and bun » : mêmes lettres, sans ponctuation, espaces ni accents. */
+const lettres = (nom) =>
+  nom
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\band\b|[^a-z0-9]/g, "");
+const DEBUTS = Object.values(ROMHACKS).flat().map(lettres);
+
+/** Au nom du fichier : « Pokémon », ou un ROM hack connu, dont beaucoup n'ont pas ce mot dans leur nom. */
+function semblePokemon(fichier) {
+  const nom = path.basename(fichier).normalize("NFC");
+  return POKEMON.test(nom) || DEBUTS.some((debut) => lettres(nom).startsWith(debut));
+}
+
+/** « Pokemon_X (Europe) [b1].nds » devient « Pokémon X ». */
+const deFichier = (fichier) => {
+  const nom = path.basename(fichier, path.extname(fichier)).normalize("NFC").replace(/_/g, " ");
+  const court = nom
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (court || nom).replace(POKEMON, "Pokémon");
+};
+
+/** « interne » : le titre écrit dans la ROM. « pokemon » : faux pour un jeu qui n'en a pas l'air. */
+function enLibre({ famille: _famille, connue: _connue, ...jeu }, console_, interne = "") {
+  const marque = crypto.createHash("sha256").update(`${jeu.empreinte} ${jeu.taille}`).digest("hex");
+  return {
+    ...jeu,
+    cle: `libre-${console_}-${marque.slice(0, 12)}`,
+    nom: deFichier(jeu.chemin),
+    // Il sert à nommer des fichiers, et un fangame y écrit parfois n'importe quoi.
+    titre: /^[A-Z0-9]+$/i.test(jeu.titre) ? jeu.titre : "LIBRE",
+    libre: true,
+    pokemon: !!jeu.cle || semblePokemon(jeu.chemin) || POKEMON.test(interne),
+  };
+}
+
+const PATCHS = [".ips", ".ups", ".bps", ".xdelta", ".vcdiff"];
+const JEUX_PC = [".exe", ".rgssad", ".rgss2a", ".rgss3a", ".rxproj"];
 
 function analyser(fichier) {
   const ext = path.extname(fichier).toLowerCase();
   if (ext === ".cia")
     throw new Souci(
       "Les fichiers .cia ne sont pas pris en charge. Il faut l'image de ta cartouche, en .3ds ou .cci.",
+    );
+  if (PATCHS.includes(ext))
+    throw new Souci(
+      "Ce fichier est un patch, pas un jeu. Applique-le d'abord à ta ROM, puis ajoute la ROM obtenue.",
+    );
+  if (JEUX_PC.includes(ext))
+    throw new Souci(
+      "Ce fichier est un programme PC, pas une ROM. Un fangame PC se lance tout seul, sans Cartouche.",
     );
   if (![".3ds", ".cci", ".cxi", ".nds", ".gba"].includes(ext))
     throw new Souci(
@@ -110,18 +171,14 @@ function analyser(fichier) {
       );
     const titre = ncch.readBigUInt64LE(0x118).toString(16).toUpperCase().padStart(16, "0");
     const jeu = JEUX[titre];
-    if (!jeu)
+    if (!(ncch[0x18f] & 0x04))
       throw Object.assign(
         new Souci(
-          "Ce jeu n'est pas pris en charge. Cartouche accepte les huit jeux Pokémon de la 3DS : X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune.",
+          "La ROM est chiffrée : ni l'émulateur ni le randomizer ne peuvent la lire. Refais l'extraction de ta cartouche avec GodMode9 en choisissant la version déchiffrée (« decrypted »).",
         ),
-        { autreJeu: true },
+        { autreJeu: !jeu && !semblePokemon(fichier) },
       );
-    if (!(ncch[0x18f] & 0x04))
-      throw new Souci(
-        "La ROM est chiffrée : ni l'émulateur ni le randomizer ne peuvent la lire. Refais l'extraction de ta cartouche avec GodMode9 en choisissant la version déchiffrée (« decrypted »).",
-      );
-    return {
+    const trouve = {
       ...jeu,
       titre,
       chemin: fichier,
@@ -130,29 +187,24 @@ function analyser(fichier) {
       produit: ncch.toString("latin1", 0x150, 0x160).replace(/\0+$/, ""),
       empreinte: crypto.createHash("sha256").update(tete).update(ncch).digest("hex"),
     };
+    return jeu ? trouve : enLibre(trouve, "3ds");
   } finally {
     fs.closeSync(descripteur);
   }
 }
 
+/** Somme de contrôle du logo Nintendo, la même partout : les outils des fangames DS l'écrivent aussi. */
+const LOGO_DS = 0xcf56;
+
 function deDs(fichier, tete, infos) {
-  if (
-    tete.toString("latin1", 0, 12).replace(/[\0-\x1f]/g, "").length < 4 ||
-    tete.readUInt32LE(0x84) !== 0x4000
-  )
+  const interne = tete.toString("latin1", 0, 12).replace(/[\0-\x1f]/g, "");
+  if ((interne.length < 4 || tete.readUInt32LE(0x84) !== 0x4000) && tete.readUInt16LE(0x15c) !== LOGO_DS)
     throw new Souci("Ce fichier n'a pas la structure d'un jeu DS. L'extraction a peut-être échoué.");
   const code = tete.toString("latin1", 0x0c, 0x10);
   const jeu = JEUX_DS[code.slice(0, 3)];
-  if (!jeu)
-    throw Object.assign(
-      new Souci(
-        "Ce jeu DS n'est pas pris en charge. Cartouche accepte Diamant, Perle, Platine, HeartGold, SoulSilver, Noir, Blanc, Noir 2 et Blanc 2.",
-      ),
-      { autreJeu: true },
-    );
-  if (tete.readUInt32LE(0x80) > infos.size)
+  if (jeu && tete.readUInt32LE(0x80) > infos.size)
     throw new Souci("La ROM est incomplète : il manque la fin du fichier. Refais l'extraction ou la copie.");
-  return {
+  const trouve = {
     ...jeu,
     titre: code,
     chemin: fichier,
@@ -161,6 +213,7 @@ function deDs(fichier, tete, infos) {
     produit: `NTR-${code}`,
     empreinte: crypto.createHash("sha256").update(tete).digest("hex"),
   };
+  return jeu ? trouve : enLibre(trouve, "ds", interne);
 }
 
 /** 0x96 : l'octet que toute cartouche GBA porte à cette place. */
@@ -169,24 +222,19 @@ function deGba(fichier, tete, infos) {
     throw new Souci("Ce fichier n'a pas la structure d'un jeu GBA. L'extraction a peut-être échoué.");
   const code = tete.toString("latin1", 0xac, 0xb0);
   const jeu = JEUX_GBA[code.slice(0, 3)];
-  if (!jeu)
-    throw Object.assign(
-      new Souci(
-        "Ce jeu GBA n'est pas pris en charge. Cartouche accepte Rubis, Saphir, Émeraude, Rouge Feu et Vert Feuille.",
-      ),
-      { autreJeu: true },
-    );
   const tout = fs.readFileSync(fichier);
-  return {
+  const connue = CARTOUCHES_GBA.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0"));
+  const trouve = {
     ...jeu,
     titre: code,
     chemin: fichier,
     taille: infos.size,
     modifie: Math.trunc(infos.mtimeMs),
     produit: `AGB-${code}`,
-    connue: CARTOUCHES_GBA.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0")),
+    connue,
     empreinte: crypto.createHash("sha256").update(tout).digest("hex"),
   };
+  return jeu && connue ? trouve : enLibre(trouve, "gba", tete.toString("latin1", 0xa0, 0xac));
 }
 
 /** La ROM enregistrée est-elle toujours là, et est-ce toujours la même ? */
@@ -209,6 +257,10 @@ module.exports = {
   controler,
   famille,
   consoleDe,
+  estLibre,
+  enLibre,
+  deFichier,
+  semblePokemon,
   ordre,
   JEUX,
   JEUX_DS,

@@ -12,7 +12,7 @@ const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
 const { seuilShiny } = require("../lib/suivi.cjs");
 const { Souci, lireSansSouci } = require("../lib/util.cjs");
-const { jeux } = require("./jeux.cjs");
+const { jeuxConnus } = require("./jeux.cjs");
 
 /** Lu à l'ouverture de la page : aucun jeu ne tourne pendant qu'elle est affichée. */
 let parties = new Map(); // run → { run, fiche, sauvegarde, presents }
@@ -25,7 +25,7 @@ let langueLue = "";
 const sauvegardees = () =>
   runs
     .lister()
-    .filter((run) => !run.allegee && jeux().some((jeu) => jeu.cle === run.jeu))
+    .filter((run) => !run.allegee && jeuxConnus().some((jeu) => jeu.cle === run.jeu))
     .map((run) => ({ run, chemin: relance.fichierSauvegarde(run) }))
     .filter(({ chemin }) => chemin)
     .sort((a, b) => (b.run.jouee ?? 0) - (a.run.jouee ?? 0));
@@ -57,7 +57,9 @@ const presents = ({ equipe, boites }) =>
 
 /** Les fonds de boîtes des jeux du joueur. La première lecture prend un instant par jeu. */
 async function lireFonds() {
-  const recents = [...jeux()].sort((a, b) => generation(rom.famille(b.cle)) - generation(rom.famille(a.cle)));
+  const recents = jeuxConnus().sort(
+    (a, b) => generation(rom.famille(b.cle)) - generation(rom.famille(a.cle)),
+  );
   await fondsBoites.preparer(recents);
   fonds = fondsBoites.lister(recents.map(({ cle }) => cle));
 }
@@ -87,7 +89,7 @@ async function ouvrir() {
 /** Les jeux du joueur qui connaissent ce Pokémon : le sien d'abord, puis les plus récents. */
 function jeuxDuPokemon(espece, cle) {
   const rang = (jeu) => (jeu.cle === cle ? Infinity : generation(jeu.famille));
-  return jeux()
+  return jeuxConnus()
     .map((jeu) => ({ cle: jeu.cle, chemin: jeu.chemin, famille: rom.famille(jeu.cle) }))
     .filter((jeu) => espece <= dernierPokemon(jeu.famille))
     .sort((a, b) => rang(b) - rang(a));
