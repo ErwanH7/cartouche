@@ -136,6 +136,7 @@ const NOM_DS = {
   nb: [0x19404, 0x3d404],
   nb2: [0x19404, 0x3f404],
   bb2: [0x19404, 0x3f404],
+  bz: [0x19404, 0x3f404],
 };
 
 function sauvegardeeDs(fichier, famille) {

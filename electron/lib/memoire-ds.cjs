@@ -333,6 +333,9 @@ const CINQ = {
   },
 };
 
+// Blaze Black 2 Redux range sa mémoire comme Noir 2.
+CINQ.bz = CINQ.nb2;
+
 const POKE5 = 220;
 const CASES = 48 + 64;
 

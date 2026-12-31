@@ -53,6 +53,25 @@ it("randomise Renegade Platinum sans toucher à ses types ni à ses attaques ré
   expect(decrire("rp", []).length).toBe(8);
 });
 
+it("randomise Blaze Black 2 Redux avec ses 18 types", () => {
+  const ids = pourJeu("bz").flatMap((c: any) => c.options.map((o: any) => o.id));
+  expect(ids).toContain("TypeEffectivenessMod");
+  // Redux donne déjà le Pokédex national au départ.
+  expect(ids).not.toContain("NATIONAL_DEX_AT_START");
+  const { fvx } = traduire(reglesIronmon("bz").find((x: any) => x.niveau === "kaizo").options, "bz");
+  expect(fvx.filter((x: string) => x.startsWith("Update"))).toEqual([]);
+  expect(fvx).toContain("tweak:FASTEST_TEXT=true");
+  expect(decrire("bz", []).length).toBe(8);
+  expect(seuilShiny("bz", "origine")).toBe(128);
+  expect(rom.aSaSauvegarde("blaze-black-2-redux")).toBe(false);
+});
+
+it("garde les saisons quand seuls les niveaux sauvages changent", () => {
+  const { fvx } = traduire({ ...DEFAUTS, WildLevelModifier: 10 }, "nb2");
+  expect(fvx).toContain("UseTimeBasedEncounters=true");
+  expect(traduire(DEFAUTS, "nb2").fvx).not.toContain("UseTimeBasedEncounters=true");
+});
+
 it("sépare les hacks qui ont leur propre sauvegarde", () => {
   expect(rom.estHack("renegade-platinum")).toBe(true);
   expect(rom.aSaSauvegarde("renegade-platinum")).toBe(false);

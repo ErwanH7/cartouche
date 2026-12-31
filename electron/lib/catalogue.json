@@ -303,6 +303,7 @@
       "nb",
       "nb2",
       "bb2",
+      "bz",
       "xy",
       "oras",
       "sm",
@@ -345,6 +346,7 @@
       "nb",
       "nb2",
       "bb2",
+      "bz",
       "xy",
       "oras",
       "sm",
@@ -367,6 +369,7 @@
       "nb",
       "nb2",
       "bb2",
+      "bz",
       "xy",
       "oras",
       "sm",
@@ -509,6 +512,7 @@
       "hgss",
       "nb2",
       "bb2",
+      "bz",
       "e",
       "frlg"
      ],
@@ -535,6 +539,7 @@
       "hgss",
       "nb2",
       "bb2",
+      "bz",
       "e",
       "frlg"
      ],
@@ -553,6 +558,7 @@
       "hgss",
       "nb2",
       "bb2",
+      "bz",
       "e",
       "frlg"
      ],
@@ -883,7 +889,8 @@
       "usum",
       "nb",
       "nb2",
-      "bb2"
+      "bb2",
+      "bz"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -1006,7 +1013,8 @@
       "hgss",
       "nb",
       "nb2",
-      "bb2"
+      "bb2",
+      "bz"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -1519,6 +1527,7 @@
       "nb",
       "nb2",
       "bb2",
+      "bz",
       "rs",
       "e",
       "frlg"

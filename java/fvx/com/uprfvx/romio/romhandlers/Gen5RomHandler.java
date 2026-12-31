@@ -92,6 +92,8 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
     // autrement. FVX garde ici les numéros du Pokédex national ; tout ce qui est lu ou écrit dans la ROM
     // passe par depuisRom, versRom et fichier. Sans hack, ces trois méthodes ne changent rien.
     private HackGen5 hack;
+    // Un hack de Noire 2 ou de Blanche 2 qui garde ses espèces et ajoute le type Fée : « TypeCount=18 » dans ses repères.
+    private boolean fee;
     private int pokemonCount = Gen5Constants.pokemonCount;
     private int moveCount = Gen5Constants.moveCount;
     private int[] fichiers;
@@ -156,19 +158,32 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
     /** Donne sa forme à une espèce ; une forme sans description dans la ROM est gardée telle quelle. */
     private void poserForme(SpeciesHolder porteur, int forme) {
         Species base = porteur.getSpecies();
-        if (hack != null && !base.isValidFormeNumber(forme)) {
+        if (fee && !base.isValidFormeNumber(forme)) {
             base.addCosmeticAltForme(forme);
             base.setIgnoreCosmeticAltForme(forme);
         }
         porteur.setFormeNumber(forme);
     }
 
+    /**
+     * Un hack peut ranger parmi les dresseurs des places vides et les acteurs de Pokéwood. Les « Pokémon » de
+     * ces derniers, des décors, ont un numéro que n'a aucune espèce. Tous restent tels quels.
+     */
+    private boolean horsJeu(byte[] dresseur, byte[] equipe) {
+        if (!fee || hack != null) return false;
+        int taille = 8 + ((dresseur[0] & 1) != 0 ? 8 : 0) + ((dresseur[0] & 2) != 0 ? 2 : 0);
+        for (int i = 0; i < (dresseur[3] & 0xFF); i++) {
+            if (readWord(equipe, i * taille + 4) > Gen5Constants.pokemonCount) return true;
+        }
+        return dresseur[3] == 0;
+    }
+
     private Type typeDepuisOctet(int octet) {
-        return hack != null && octet == HackGen5.FEE ? Type.FAIRY : Gen5Constants.typeTable[octet];
+        return fee && octet == HackGen5.FEE ? Type.FAIRY : Gen5Constants.typeTable[octet];
     }
 
     private byte typeEnOctet(Type type) {
-        return hack != null && type == Type.FAIRY ? HackGen5.FEE : Gen5Constants.typeToByte(type);
+        return fee && type == Type.FAIRY ? HackGen5.FEE : Gen5Constants.typeToByte(type);
     }
 
     /** Le code de la cartouche officielle dont ce jeu descend. */
@@ -193,6 +208,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
     protected void loadedROM(String romCode, byte version) {
         this.romEntry = entryFor(romCode, version);
         hack = HackGen5.pour(romCode);
+        fee = hack != null || romEntry.getIntValue("TypeCount") == 18;
         if (hack != null) {
             pokemonCount = hack.nombreEspeces();
             moveCount = hack.nombreAttaques();
@@ -1342,6 +1358,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 boolean readMovesets = (trainer[0] & 1) != 0;
                 boolean readItems = (trainer[0] & 2) != 0;
                 tr.setTrainerclass(trainerClasses.get(trainer[1] & 0xFF));
+                if (horsJeu(trainer, trpoke)) continue;
                 int numPokes = trainer[3] & 0xFF;
                 int pokeOffs = 0;
                 tr.setName(tnames.get(i - 1));
@@ -1413,9 +1430,9 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 if (!romEntry.getFile("DriftveilPokemon").isEmpty()) {
                     NARCArchive driftveil = this.readNARC(romEntry.getFile("DriftveilPokemon"));
                     int currentFile = 1;
-                    int normalClassLength = hack == null ? Gen5Constants.normalTrainerClassLength
+                    int normalClassLength = !fee ? Gen5Constants.normalTrainerClassLength
                             : getStrings(false, romEntry.getIntValue("TrainerClassesTextOffset")).size();
-                    int normalNameLength = hack == null ? Gen5Constants.normalTrainerNameLength
+                    int normalNameLength = !fee ? Gen5Constants.normalTrainerNameLength
                             : getStrings(false, romEntry.getIntValue("TrainerNamesTextOffset")).size() - 1;
                     for (int trno = 0; trno < 17; trno++) {
                         Trainer tr = new Trainer();
@@ -1527,6 +1544,10 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
             int trainernum = trs.files.size();
             for (int i = 1; i < trainernum; i++) {
                 byte[] trainer = trs.files.get(i);
+                if (horsJeu(trainer, anciennesEquipes.get(i))) {
+                    trpokes.files.add(anciennesEquipes.get(i));
+                    continue;
+                }
                 Trainer tr = allTrainers.next();
                 // preserve original poketype for held item & moves
                 trainer[0] = (byte) tr.getPoketype();
@@ -1659,9 +1680,13 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         tNames.addFirst(oldTNames.getFirst()); // restore 0-entry
 
         if (romEntry.getRomType() == Gen5Constants.Type_BW2) {
-            int normalTrainerCount = getStrings(false, romEntry.getIntValue("TrainerNamesTextOffset")).size();
-            setStrings(false, romEntry.getIntValue("TrainerNamesTextOffset"),
-                    tNames.subList(0, normalTrainerCount));
+            // Un hack peut avoir plus de noms que de dresseurs : ceux en trop restent, chacun à sa place.
+            int normalTrainerCount = tNames.size() - Gen5Constants.bw2DriftveilTrainerOffsets.size();
+            List<String> normalNames = new ArrayList<>(oldTNames);
+            for (Trainer dresseur : trainers.subList(0, normalTrainerCount - 1)) {
+                normalNames.set(dresseur.getIndex(), dresseur.getName());
+            }
+            setStrings(false, romEntry.getIntValue("TrainerNamesTextOffset"), normalNames);
 
             // Only a subset of the PWT trainer names get used for Trainer objects, and not simply the first ones.
             List<String> pwtNames = tNames.subList(normalTrainerCount, tNames.size());
@@ -2540,7 +2565,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
 
     private TypeTable readTypeTable() {
         try {
-            TypeTable typeTable = new TypeTable(Type.getAllTypes(hack == null ? 5 : 6));
+            TypeTable typeTable = new TypeTable(Type.getAllTypes(fee ? 6 : 5));
             byte[] battleOverlay = hack == null ? readOverlay(romEntry.getIntValue("BattleOvlNumber")) : arm9;
             int tableOffset = romEntry.getIntValue(
                     hack == null ? "TypeEffectivenessOffset" : "TypeEffectivenessArm9Offset");
@@ -4156,7 +4181,8 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 System.out.println(fileKey + "\texpected:\t" + Long.toHexString(expectedCRC32));
                 System.out.println(fileKey + "\tactual:  \t" + Long.toHexString(actualCRC32));
             }
-            if (expectedCRC32 != actualCRC32) {
+            // Zéro : ce fichier change d'une édition du hack à l'autre.
+            if (expectedCRC32 != 0 && expectedCRC32 != actualCRC32) {
                 return false;
             }
         }
@@ -4191,7 +4217,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 ids.add(ItemIDs.liechiBerry);
                 ids.add(Gen5Constants.consumableTypeBoostingItems.get(move.type));
                 if (!consumableOnly) {
-                    ids.addAll(Gen5Constants.typeBoostingItems.getOrDefault(move.type, HackGen5.OBJETS_FEE));
+                    ids.addAll(Gen5Constants.typeBoostingItems.getOrDefault(move.type, hack == null ? List.of() : HackGen5.OBJETS_FEE));
                     ids.add(ItemIDs.choiceBand);
                     ids.add(ItemIDs.muscleBand);
                 }
@@ -4200,7 +4226,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 ids.add(ItemIDs.petayaBerry);
                 ids.add(Gen5Constants.consumableTypeBoostingItems.get(move.type));
                 if (!consumableOnly) {
-                    ids.addAll(Gen5Constants.typeBoostingItems.getOrDefault(move.type, HackGen5.OBJETS_FEE));
+                    ids.addAll(Gen5Constants.typeBoostingItems.getOrDefault(move.type, hack == null ? List.of() : HackGen5.OBJETS_FEE));
                     ids.add(ItemIDs.wiseGlasses);
                     ids.add(ItemIDs.choiceSpecs);
                 }

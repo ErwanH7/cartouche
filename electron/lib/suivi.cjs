@@ -96,8 +96,8 @@ function nature(numero) {
 /** En dessous de ce nombre, un Pokémon est shiny. « chromatiques » : le taux choisi pour la run. */
 const seuilShiny = (famille, chromatiques) => {
   if (Number(chromatiques)) return 65536 / chromatiques;
-  // Renegade Platinum donne un shiny sur 512.
-  if (famille === "rp") return 128;
+  // Renegade Platinum et Blaze Black 2 Redux donnent un shiny sur 512.
+  if (famille === "rp" || famille === "bz") return 128;
   return generation(famille) < 6 ? 8 : 16;
 };
 

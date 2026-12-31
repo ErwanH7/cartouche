@@ -1,13 +1,16 @@
-// Les ROM hacks de Platine que FVX sait lire, à condition de lui dire où chercher : leurs scripts sont
-// réécrits, et les Pokémon fixes n'y sont plus à la place d'origine. Repères : hacks_gen4.ini.
+// Les ROM hacks qui gardent le code de leur jeu d'origine. FVX sait les lire, à condition de lui dire où
+// chercher : leurs scripts sont réécrits, et les Pokémon fixes n'y sont plus à la place d'origine.
+// Repères : hacks_gen4.ini pour Platine, hacks_noire2.ini pour Noire 2.
 import com.uprfvx.romio.constants.Gen4Constants;
 import com.uprfvx.romio.gamedata.Effectiveness;
 import com.uprfvx.romio.gamedata.Type;
 import com.uprfvx.romio.gamedata.TypeTable;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler;
 import com.uprfvx.romio.romhandlers.Gen4RomHandler;
+import com.uprfvx.romio.romhandlers.Gen5RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romhandlers.romentries.Gen4RomEntry;
+import com.uprfvx.romio.romhandlers.romentries.Gen5RomEntry;
 import com.uprfvx.romio.romhandlers.romentries.RomEntry;
 import java.io.File;
 import java.io.IOException;
@@ -24,18 +27,28 @@ import java.util.Map;
 
 final class Hacks {
 
-    /** Empreinte de l'en-tête (la même que dans rom.cjs) et nom dans hacks_gen4.ini. */
-    private static final Map<String, String> CONNUS = Map.of(
+    /** Empreinte de l'en-tête (la même que dans rom.cjs) et nom dans les repères. */
+    private static final Map<String, String> PLATINE = Map.of(
         "09dc86af4de8cc55486fdefad5dfadf54967b038c8a93f54749fe25a6fab83db",
         "Renegade Platinum"
     );
+    private static final Map<String, String> NOIRE2 = Map.of(
+        "36475f8a531d09529b5479d98ac6b2329740c464e066925129f4c3b5081fd34d",
+        "Blaze Black 2 Redux"
+    );
 
-    /** Des correctifs de FVX faits pour les scripts d'origine : ici, ils écriraient n'importe où. */
+    /**
+     * Des correctifs de FVX faits pour les scripts d'origine : ici, ils écriraient n'importe où. Redux donne
+     * déjà le Pokédex national avec le premier.
+     */
     private static final List<String> RETIRES = List.of(
         "NewRoamerSubroutineTweak",
         "NationalDexAtStartTweak",
         "FastDistortionWorldTweak"
     );
+
+    /** Le hack ouvert, s'il est connu. */
+    private static String ouvert;
 
     private static final int FEE = 9;
 
@@ -43,18 +56,18 @@ final class Hacks {
     private static final int OVERLAY_TYPES = 21,
         TABLE_TYPES = 0x19200;
 
-    /** À appeler avant d'ouvrir la ROM : FVX cherche le jeu par son code, que le hack partage avec Platine. */
+    /** À appeler avant d'ouvrir la ROM : FVX cherche le jeu par son code, que le hack partage avec l'original. */
     static void preparer(File rom) {
         try {
-            String nom = CONNUS.get(empreinte(rom));
-            if (nom == null) return;
-            Field champ = Gen4RomHandler.class.getDeclaredField("roms");
-            champ.setAccessible(true);
-            Gen4RomEntry hack = lire(nom);
-            List<Object> jeux = new ArrayList<>(List.of(hack));
-            jeux.addAll((List<?>) champ.get(null));
-            champ.set(null, jeux);
-            Gen4Constants.typeTable[FEE] = Type.FAIRY;
+            String tete = empreinte(rom);
+            if (PLATINE.containsKey(tete)) {
+                ouvert = PLATINE.get(tete);
+                ajouter(Gen4RomHandler.class, Gen4RomEntry.READER.readFromString(reperes("gen4_offsets.ini", "hacks_gen4.ini")));
+                Gen4Constants.typeTable[FEE] = Type.FAIRY;
+            } else if (NOIRE2.containsKey(tete)) {
+                ouvert = NOIRE2.get(tete);
+                ajouter(Gen5RomHandler.class, Gen5RomEntry.READER.readFromString(reperes("gen5_offsets.ini", "hacks_noire2.ini")));
+            }
         } catch (IOException | ReflectiveOperationException e) {
             throw new IllegalStateException("HACK", e);
         }
@@ -62,9 +75,11 @@ final class Hacks {
 
     /** À appeler après l'ouverture : sans cette table, tout réglage qui regarde les types échoue sur la Fée. */
     static void completer(RomHandler handler) {
-        if (Gen4Constants.typeTable[FEE] == null || !(handler instanceof Gen4RomHandler)) return;
-        // Même en-tête, mais autre contenu : les reperes ne valent plus rien.
+        if (ouvert == null) return;
+        // Même en-tête, mais autre contenu : les repères ne valent plus rien.
         if (!handler.isRomValid(null)) throw new IllegalStateException("HACK_MODIFIE");
+        // Gen5RomHandler lit lui-même les 18 types.
+        if (!(handler instanceof Gen4RomHandler)) return;
         try {
             Method overlay = AbstractDSRomHandler.class.getDeclaredMethod("readOverlay", int.class);
             overlay.setAccessible(true);
@@ -98,17 +113,26 @@ final class Hacks {
         };
     }
 
-    private static Gen4RomEntry lire(String nom) throws IOException, ReflectiveOperationException {
-        // « CopyFrom » ne voit que les jeux de la même lecture.
-        String reperes = texte("gen4_offsets.ini") + "\n" + texte("hacks_gen4.ini");
-        for (Gen4RomEntry jeu : Gen4RomEntry.READER.readFromString(reperes)) {
-            if (!jeu.getName().equals(nom)) continue;
-            Field champ = RomEntry.class.getDeclaredField("tweakFiles");
+    /** Met les repères du hack ouvert devant ceux des jeux officiels. */
+    private static void ajouter(Class<?> lecteur, Iterable<? extends RomEntry> lus) throws IOException, ReflectiveOperationException {
+        for (RomEntry jeu : lus) {
+            if (!jeu.getName().equals(ouvert)) continue;
+            Field correctifs = RomEntry.class.getDeclaredField("tweakFiles");
+            correctifs.setAccessible(true);
+            ((Map<?, ?>) correctifs.get(jeu)).keySet().removeAll(RETIRES);
+            Field champ = lecteur.getDeclaredField("roms");
             champ.setAccessible(true);
-            ((Map<?, ?>) champ.get(jeu)).keySet().removeAll(RETIRES);
-            return jeu;
+            List<Object> jeux = new ArrayList<>(List.of(jeu));
+            jeux.addAll((List<?>) champ.get(null));
+            champ.set(null, jeux);
+            return;
         }
-        throw new IOException(nom);
+        throw new IOException(ouvert);
+    }
+
+    /** « CopyFrom » ne voit que les jeux de la même lecture. */
+    private static String reperes(String officiels, String hacks) throws IOException {
+        return texte(officiels) + "\n" + texte(hacks);
     }
 
     private static String texte(String fichier) throws IOException {

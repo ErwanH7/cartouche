@@ -124,7 +124,7 @@ function dessinsDeLArchive(fichiers) {
     .map((carreaux, i) => dessinDs(carreaux, suite[nombre + i], fichiers[plans[0]]));
 }
 
-const ARCHIVES_DS = { nb: "a/1/1/6", nb2: "a/1/1/7", bb2: "a/1/1/7" };
+const ARCHIVES_DS = { nb: "a/1/1/6", nb2: "a/1/1/7", bb2: "a/1/1/7", bz: "a/1/1/7" };
 
 function deDs(chemin, famille) {
   return ouvrirDs(chemin, (noms, lire) => {

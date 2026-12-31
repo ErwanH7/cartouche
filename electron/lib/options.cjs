@@ -5,7 +5,7 @@ const catalogue = require("./catalogue.cjs");
 const ironmon = require("./ironmon.json");
 const { consoleDe, reglesDe } = require("./familles.cjs");
 
-const HACKS = ["bb2", "rp"];
+const HACKS = ["bb2", "bz", "rp"];
 const { TOUTES, active, conflits, completer, permis, remplie, startersChoisis } = catalogue;
 
 function valider(choisies) {
@@ -48,6 +48,10 @@ function traduire(choisies, famille) {
   // et les jeux DS et GBA.
   const hasard = ["RandomizeWildPokemon", "StartersMod"].some((k) => remplie(k, choisies, famille));
   if ((famille === "xy" || machine !== "3ds") && hasard) reglagesFvx.push("RandomizeIntroMon=true");
+  // Des niveaux sauvages changés seuls : FVX recopierait la première saison sur les autres, puis échouerait
+  // dans Noir 2 et Blanc 2.
+  if (remplie("WildLevelModifier", choisies, famille) && !remplie("RandomizeWildPokemon", choisies, famille))
+    reglagesFvx.push("UseTimeBasedEncounters=true");
   // Des dizaines de boss de Boundless Black 2 ont un Méga : hors du mode « Au hasard », où c'est un
   // réglage, leur pierre suit toujours le nouveau Pokémon.
   if (
@@ -62,8 +66,10 @@ function traduire(choisies, famille) {
     reglagesFvx.push("tweak:RETAIN_ALT_FORMES=true");
   // Sur DS, cette aide n'existe que pour certaines cartouches : FVX l'ignore pour les autres, l'appli ne
   // la promet donc pas.
-  // Le programme d'un hack n'est pas celui du jeu d'origine : l'aide y est inconnue.
-  if (machine === "ds" && !HACKS.includes(famille)) reglagesFvx.push("tweak:FASTEST_TEXT=true");
+  // Le programme d'un hack n'est pas celui du jeu d'origine : l'aide y est inconnue. Blaze Black 2 Redux a
+  // gardé cette partie telle quelle.
+  if (machine === "ds" && (famille === "bz" || !HACKS.includes(famille)))
+    reglagesFvx.push("tweak:FASTEST_TEXT=true");
   // Réglages officiels d'IronMon qui n'ont pas d'équivalent dans le catalogue.
   if (choisies.ironmon !== "non") {
     const m = ironmon.moteur[reglesDe(famille)];

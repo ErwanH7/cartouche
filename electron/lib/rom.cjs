@@ -47,6 +47,13 @@ const HACKS_DS = {
     hack: true,
     memeSauvegarde: true,
   },
+  "36475f8a531d09529b5479d98ac6b2329740c464e066925129f4c3b5081fd34d": {
+    cle: "blaze-black-2-redux",
+    nom: "Pokémon Blaze Black 2 Redux",
+    famille: "bz",
+    hack: true,
+    memeSauvegarde: true,
+  },
 };
 
 /**

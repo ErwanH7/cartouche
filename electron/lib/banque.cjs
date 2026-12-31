@@ -3,6 +3,7 @@
 const path = require("path");
 const { execFile } = require("child_process");
 const chemins = require("./chemins.cjs");
+const { niveauDe, points } = require("./sauvegarde-hack.cjs");
 const { nature, seuilShiny } = require("./suivi.cjs");
 const { Souci, lire, ecrire } = require("./util.cjs");
 
@@ -29,29 +30,28 @@ const interroger = (demande) =>
 
 const courbeCommune = (options) => !!options?.StandardizeEXPCurves || options?.EvolutionsMod === "RANDOM";
 
-/** Avec une courbe commune : n³ points au niveau n, et un quart de plus pour les légendaires. */
-const pointsCommuns = (niveau, legendaire) => (legendaire ? Math.floor((5 * niveau ** 3) / 4) : niveau ** 3);
-
-function niveauCommun(experience, legendaire) {
-  let niveau = 1;
-  while (niveau < 100 && pointsCommuns(niveau + 1, legendaire) <= experience) niveau++;
-  return niveau;
-}
+/**
+ * La courbe d'une espèce dans ce jeu, null si c'est celle d'origine. La fiche la dit : un hack peut l'avoir
+ * changée. Les anciennes fiches ne l'ont pas : une courbe commune donne n³ points au niveau n, et un quart
+ * de plus aux légendaires.
+ */
+const courbeDe = (espece, options) => espece.c ?? (courbeCommune(options) ? (espece.l ? 5 : 0) : null);
 
 const especeDe = (fiche, { espece, forme }) => fiche?.especes[`${espece}-${forme}`] ?? fiche?.especes[espece];
 
 /** Les points qui gardent son niveau à un Pokémon envoyé, ou null si le jeu a ses courbes d'origine. */
 function experienceDansLeJeu({ niveau, experience, ...pokemon }, fiche, options) {
   const espece = especeDe(fiche, pokemon);
-  if (!espece || !courbeCommune(options)) return null;
-  if (niveauCommun(experience, !!espece.l) === niveau) return experience;
-  return pointsCommuns(niveau, !!espece.l);
+  const courbe = espece ? courbeDe(espece, options) : null;
+  if (courbe === null) return null;
+  return niveauDe(courbe, experience) === niveau ? experience : points(courbe, niveau);
 }
 
 /** « fiche » : les données de la version randomisée. Null si le jeu est celui d'origine. */
 function changements(pokemon, fiche, options) {
   const espece = especeDe(fiche, pokemon);
   if (!espece) return null;
+  const courbe = courbeDe(espece, options);
   const attaques = pokemon.attaques.map(({ id }) => fiche.attaques[id]);
   return {
     types: espece.t,
@@ -59,7 +59,7 @@ function changements(pokemon, fiche, options) {
     // Ailleurs que sur GBA, le Pokémon porte déjà le numéro de son vrai talent.
     talent: espece.k ? espece.k[pokemon.secondTalent ? 1 : 0] || espece.k[0] : null,
     attaques: attaques.map((a) => (a ? { type: a[2], pp: a[6] } : null)),
-    niveau: courbeCommune(options) ? niveauCommun(pokemon.experience, !!espece.l) : null,
+    niveau: courbe === null ? null : niveauDe(courbe, pokemon.experience),
   };
 }
 

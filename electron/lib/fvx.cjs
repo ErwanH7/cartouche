@@ -183,7 +183,9 @@ async function visuels(jeu, dossier) {
 /** Fiche des Pokémon du jeu d'origine : pour les parties normales, une seule par jeu. */
 async function ficheOrigine(rom, famille, sortie) {
   // Une fiche d'avant les succès n'a pas l'équipe des derniers boss.
-  if (!fs.existsSync(sortie) || !fs.readFileSync(sortie, "utf8").includes('"finales":')) {
+  // Un hack a plusieurs éditions : une ROM remplacée depuis demande une nouvelle fiche.
+  const aJour = fs.existsSync(sortie) && fs.statSync(sortie).mtimeMs >= fs.statSync(rom).ctimeMs;
+  if (!aJour || !fs.readFileSync(sortie, "utf8").includes('"finales":')) {
     fs.mkdirSync(path.dirname(sortie), { recursive: true });
     await outil("fiche", rom, famille, sortie, boss.demandeFinales(famille));
   }

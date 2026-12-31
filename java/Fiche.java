@@ -227,7 +227,9 @@ final class Fiche {
                         "," +
                         stats.getSpeed() +
                         "],\"l\":" +
-                        (espece.isLegendary() ? 1 : 0)
+                        (espece.isLegendary() ? 1 : 0) +
+                        ",\"c\":" +
+                        espece.getGrowthCurve().toByte()
                 );
                 // Sur GBA, le jeu ne garde en mémoire ni le talent ni le sexe, seulement de quoi les
                 // retrouver.
