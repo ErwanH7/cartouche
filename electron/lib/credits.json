@@ -1,5 +1,10 @@
 [
   {
+    "nom": "ErwanH7",
+    "role": "Son aide sur le projet et auprès des joueurs",
+    "lien": "https://github.com/ErwanH7"
+  },
+  {
     "nom": "Ironmon-Tracker, de Besteon et ses contributeurs",
     "role": "L'affichage du tracker et la lecture des jeux GBA",
     "lien": "https://github.com/besteon/Ironmon-Tracker"

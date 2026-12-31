@@ -178,7 +178,7 @@ export type Etat = {
     console: "3ds" | "ds" | "gba";
   } | null;
   tirage: Tirage | null;
-  enchaine: boolean;
+  enchaine: { run: string; suivante: boolean } | null;
   mesPrereglages: Prereglage[];
   adresseObs: string;
   supprimees: { dossier: string; nom: string; jeu: string; date: number }[];

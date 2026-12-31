@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.17.1",
+    "fr": [
+      "Corrigé : un double clic sur « Continuer » lançait le jeu deux fois, et bloquait le changement de touches en jeu.",
+      "Corrigé : l'installation des outils échouait si l'antivirus bloquait un fichier (erreur EPERM).",
+      "Importer une sauvegarde : la fenêtre précise qu'il faut avoir sauvegardé dans le jeu."
+    ],
+    "en": [
+      "Fixed: double-clicking \"Continue\" started the game twice, and broke changing controls during a game.",
+      "Fixed: installing the tools failed if the antivirus was holding a file (EPERM error).",
+      "Import a save: the window now says you need to save from the game's own menu."
+    ]
+  },
+  {
     "version": "1.17.0",
     "fr": [
       "Importe tes sauvegardes d'autres émulateurs, dans Sauvegardes.",

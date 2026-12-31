@@ -175,7 +175,7 @@ async function relancer() {
   if (!courante?.pret || courante.fin) throw new Souci("Le jeu n'est pas encore prêt.");
   const run = runs.obtenir(courante.run);
   if (!run.options) throw new Souci("La relance rapide sert aux runs randomisées.");
-  commun.enchaine = true;
+  commun.enchaine = { run: run.id, suivante: true };
   try {
     await session.quitter({ reprise: !run.finie });
     await nouvelleRun({
@@ -186,7 +186,7 @@ async function relancer() {
       remplace: [run.id],
     });
   } finally {
-    commun.enchaine = false;
+    commun.enchaine = null;
   }
 }
 
@@ -260,7 +260,17 @@ async function batimentsOrigine(id) {
   });
 }
 
-async function jouer(id, emplacement) {
+let ouverture = null;
+
+/** Un double clic ne lance le jeu qu'une fois : le second attend le premier. */
+function jouer(id, emplacement) {
+  ouverture ??= ouvrir(id, emplacement).finally(() => {
+    ouverture = null;
+  });
+  return ouverture;
+}
+
+async function ouvrir(id, emplacement) {
   let run = runs.obtenir(id);
   const unJeu = jeu(run.jeu);
   if (run.allegee) throw new Souci("Cette run est terminée. Il n'en reste que les statistiques.");
@@ -287,12 +297,12 @@ function partiePrete() {
 
 /** Ferme et rouvre l'émulateur : au même endroit avec la reprise, sinon à la sauvegarde du jeu. */
 async function rouvrir(id, { reprise }) {
-  commun.enchaine = true;
+  commun.enchaine = { run: id, suivante: false };
   try {
     await session.quitter({ reprise });
     await jouer(id);
   } finally {
-    commun.enchaine = false;
+    commun.enchaine = null;
   }
 }
 

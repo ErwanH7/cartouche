@@ -35,7 +35,7 @@ Next time, your last settings are already selected: just start, with new randomn
 
 ## Continue a save from another emulator
 
-Saves, then "Import a save". Cartouche shows the ones from Azahar, Citra, Lime3DS and RetroArch, and those next to your games. "Choose a file" takes another one: `.sav`, `.srm`, `.dsv`, or `main` on 3DS. You can also drop it on the window. Click the game: a new save appears in Saves. Your file is never changed.
+First save from the game's own menu: emulator save states cannot be imported. Then Saves, "Import a save". Cartouche shows the ones from Azahar, Citra, Lime3DS and RetroArch, and those next to your games. "Choose a file" takes another one: `.sav`, `.srm`, `.dsv`, or `main` on 3DS. You can also drop it on the window. Click the game: a new save appears in Saves. Your file is never changed.
 
 It must be a save made in the game, not a savestate, and from the original game: a game randomized elsewhere can't be continued.
 

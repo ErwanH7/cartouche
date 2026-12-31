@@ -35,7 +35,7 @@ La fois suivante, tes derniers réglages sont déjà choisis : il ne reste qu'à
 
 ## Reprendre une partie d'un autre émulateur
 
-Sauvegardes, puis « Importer une sauvegarde ». Cartouche montre celles d'Azahar, Citra, Lime3DS et RetroArch, et celles rangées à côté de tes jeux. « Choisir un fichier » en prend une autre : `.sav`, `.srm`, `.dsv`, ou `main` sur 3DS. Tu peux aussi la glisser dans la fenêtre. Clique sur le jeu : une nouvelle partie apparaît dans Sauvegardes. Ton fichier n'est jamais modifié.
+Sauvegarde d'abord dans le jeu, avec son menu : les sauvegardes rapides de l'émulateur ne se reprennent pas. Ensuite, Sauvegardes, puis « Importer une sauvegarde ». Cartouche montre celles d'Azahar, Citra, Lime3DS et RetroArch, et celles rangées à côté de tes jeux. « Choisir un fichier » en prend une autre : `.sav`, `.srm`, `.dsv`, ou `main` sur 3DS. Tu peux aussi la glisser dans la fenêtre. Clique sur le jeu : une nouvelle partie apparaît dans Sauvegardes. Ton fichier n'est jamais modifié.
 
 Il faut une sauvegarde faite dans le jeu, pas une sauvegarde instantanée, et une partie du jeu d'origine : un jeu randomisé ailleurs ne peut pas être repris.
 
