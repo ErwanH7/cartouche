@@ -20,6 +20,7 @@ const DEFAUTS = {
   fiche: true,
   images: "3d",
   favoris: [],
+  prereglagesCaches: [],
   ordre: [],
   prevenir: true,
   succes: "son",

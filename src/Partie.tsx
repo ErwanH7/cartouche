@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { placer } from "../electron/lib/plan.cjs";
 import { t } from "../electron/lib/langue.cjs";
+import { LeverStrict } from "./ModeStrict";
 import { nomEtat } from "./Sauvegardes";
 import { phraseEffacer, type Question } from "./pont";
 import { agir, chrono, type Etat, type Fiche, type Reglages } from "./pont";
@@ -253,6 +254,13 @@ function Menu({
       nePlus: run?.ephemere ? () => regler("prevenir", false) : undefined,
     });
   };
+  const redemarrer = () =>
+    demander({
+      titre: t("Redémarrer le jeu ?"),
+      texte: t("Tu repars de ta dernière sauvegarde faite dans le jeu."),
+      oui: t("Redémarrer"),
+      faire: () => agir("redemarrer"),
+    });
   return (
     <div className="pause">
       <img alt="" src={image} onLoad={() => setVu(true)} style={{ opacity: apercu ? undefined : 0 }} />
@@ -313,6 +321,7 @@ function Menu({
                 </button>
               )}
               {!run?.finie && run?.options && <button onClick={relancer}>{t("Nouvelle tentative")}</button>}
+              {!run?.strict && <button onClick={redemarrer}>{t("Redémarrer le jeu")}</button>}
               <button data-y={t("Paramètres")} onClick={() => setParametres(true)}>
                 {t("Paramètres")}
               </button>
@@ -429,7 +438,14 @@ function Menu({
                 {t("Charger")}
               </button>
             </div>
-            {run?.strict && <p>{t("Mode strict")}</p>}
+            {run?.strict && (
+              <div className="depart">
+                <p>{t("Mode strict : chargement bloqué.")}</p>
+                <div className="commandes">
+                  <LeverStrict run={run.id} demander={demander} />
+                </div>
+              </div>
+            )}
             {run?.options && (
               <div className="depart">
                 <p>

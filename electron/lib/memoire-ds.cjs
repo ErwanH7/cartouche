@@ -241,6 +241,7 @@ function quatre(adresses, lire, ecrire) {
     const combattant = {
       pid: octets.readUInt32LE(0x68),
       espece: u16(0),
+      forme: octets[0x26] & 31,
       pv: u16(0x4c),
       pvMax: u16(0x50),
       objet: u16(0x78),
@@ -388,7 +389,7 @@ function cinq(adresses, lire, ecrire, national = null) {
   const vers = (a) => ici - adresses.equipe + a;
   function lireCombattant(adresse, donnees) {
     if (!ram(adresse)) return null;
-    const octets = lire(adresse, 0x140);
+    const octets = lire(adresse, 0x144);
     const u16 = (i) => octets.readUInt16LE(i);
     const pk = octets.readUInt32LE(0);
     const bloc = ram(pk) && decoder(lire(pk, POKE5));
@@ -399,6 +400,8 @@ function cinq(adresses, lire, ecrire, national = null) {
       pv: u16(0x10),
       pvMax: u16(0x0e),
       niveau: octets[0x18],
+      talent: u16(0x13c),
+      forme: octets[0x141],
       boosts: [...octets.subarray(0xfc, 0x103)].map((x) => x - 6),
       attaques: [0, 1, 2, 3]
         .map((i) => ({ id: u16(0x104 + i * 14), pp: octets[0x106 + i * 14], ppMax: octets[0x107 + i * 14] }))

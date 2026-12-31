@@ -53,6 +53,14 @@ const outils = {
   },
 };
 
+/** mGBA n'existe qu'en .7z, que l'outil de Windows 10 ne sait pas ouvrir. */
+const SEPT_ZIP = {
+  nom: "7-Zip",
+  url: "https://github.com/ip7z/7zip/releases/download/26.07/7zr.exe",
+  sha256: "62eaefc9b69b9e9946438f552ba465521988c10611ed5e703e6bbb15747f2beb",
+};
+const PLACE_VOULUE = 500 * 1024 * 1024;
+
 for (const [id, outil] of Object.entries(outils)) {
   outil.dossier = () => path.join(chemins.outils, `${id}-${outil.version}`);
   outil.pret = () => fs.existsSync(path.join(outil.dossier(), outil.temoin));
@@ -91,6 +99,46 @@ async function telecharger(outil, zip, avance) {
     );
 }
 
+const executer = (programme, args) =>
+  new Promise((resoudre, non) =>
+    execFile(programme, args, { windowsHide: true }, (erreur) => (erreur ? non(erreur) : resoudre())),
+  );
+
+const avecWindows = (archive, vers) =>
+  executer(path.join(process.env.SystemRoot, "System32", "tar.exe"), ["-xf", archive, "-C", vers]);
+
+async function avecSeptZip(archive, vers) {
+  const programme = path.join(chemins.outils, "7zr.exe");
+  try {
+    await telecharger(SEPT_ZIP, programme, () => {});
+    await executer(programme, ["x", archive, `-o${vers}`, "-y"]);
+  } finally {
+    fs.rmSync(programme, { force: true });
+  }
+}
+
+const manqueDePlace = (dossier) => {
+  const disque = fs.statfsSync(dossier);
+  return disque.bavail * disque.bsize < PLACE_VOULUE;
+};
+
+async function extraire(outil, archive, vers) {
+  try {
+    await avecWindows(archive, vers).catch((erreur) => {
+      if (!outil.url.endsWith(".7z")) throw erreur;
+      return avecSeptZip(archive, vers);
+    });
+  } catch (erreur) {
+    if (erreur instanceof Souci) throw erreur;
+    console.error("Extraction :", erreur.message);
+    throw new Souci(
+      manqueDePlace(vers)
+        ? t`Impossible d'extraire ${outil.nom}. Vérifie qu'il reste de la place sur le disque.`
+        : t`Impossible d'extraire ${outil.nom}. Ton antivirus l'a peut-être bloqué.`,
+    );
+  }
+}
+
 /** « console » : 3ds, ds ou gba. Un émulateur n'est téléchargé que si un jeu en a besoin. */
 const utile = (o, console_) => !o.pour || o.pour === console_;
 
@@ -105,21 +153,7 @@ async function installer(avance, console_) {
       avance({ texte: t`Installation de ${outil.nom}`, part: null });
       fs.rmSync(tmp, { recursive: true, force: true });
       fs.mkdirSync(tmp);
-      await new Promise((resoudre, non) =>
-        execFile(
-          path.join(process.env.SystemRoot, "System32", "tar.exe"),
-          ["-xf", zip, "-C", tmp],
-          { windowsHide: true },
-          (e) =>
-            e
-              ? non(
-                  new Souci(
-                    t`Impossible d'extraire ${outil.nom}. Vérifie qu'il reste de la place sur le disque.`,
-                  ),
-                )
-              : resoudre(),
-        ),
-      );
+      await extraire(outil, zip, tmp);
       fs.rmSync(outil.dossier(), { recursive: true, force: true });
       fs.renameSync(path.join(tmp, outil.racine), outil.dossier());
     } finally {
@@ -131,6 +165,7 @@ async function installer(avance, console_) {
 
 module.exports = {
   outils,
+  extraire,
   installer,
   prets: (console_) => Object.values(outils).every((o) => !utile(o, console_) || o.pret()),
 };

@@ -176,7 +176,9 @@ function imposes({
     // Les effets se préparent en arrière-plan : sinon le jeu se fige jusqu'à 0,8 s à chaque nouvel
     // effet, surtout au début d'un combat.
     ["Renderer", "async_shader_compilation", "true"],
-    ["Renderer", "frame_limit", "100"],
+    // Un rien au-dessus de 100 : Azahar choisit alors, dès le départ, un affichage qui n'attend pas l'écran.
+    // Sinon la vitesse resterait bloquée à la fréquence de l'écran, x1 sur un écran de 60 Hz.
+    ["Renderer", "frame_limit", "100.01"],
     ["Renderer", "turbo_limit", "200"],
     ["Layout", "layout_option", String(DISPOSITIONS[disposition] ?? 2)],
     ["Layout", "large_screen_proportion", "2.25"],

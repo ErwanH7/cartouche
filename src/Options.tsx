@@ -290,6 +290,13 @@ export function OptionsPage({
         </div>
         <button onClick={async () => setHistorique(await agir("nouveautes"))}>{t("Voir")}</button>
       </div>
+      <div className="ligne">
+        <div>
+          <strong>{t("Un bug ?")}</strong>
+          <p>{t("Un fichier texte sur ton Bureau, à envoyer sur le Discord. Sans ton nom.")}</p>
+        </div>
+        <button onClick={() => agir("creerRapport")}>{t("Créer un rapport")}</button>
+      </div>
       {historique && <QuoiDeNeuf versions={historique} fermer={() => setHistorique(null)} />}
       <h2>{t("Logiciels utilisés")}</h2>
       {etat.outils.map((outil, i) => (

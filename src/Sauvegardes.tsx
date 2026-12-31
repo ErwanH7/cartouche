@@ -11,6 +11,7 @@ import {
   type Question,
 } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
+import { LeverStrict } from "./ModeStrict";
 import { Nom } from "./Nom";
 
 /** « Y » tout seul ne se lit pas comme un titre. */
@@ -83,7 +84,7 @@ export function Sauvegardes({
           <p>
             {t`${nomPrereglage(run)}, créée le ${quand(run.creee)}. Temps de jeu : ${duree(run.temps)}. ${pluriel(run.morts, "mort")}.`}
             {run.strict
-              ? " " + t("Mode strict.")
+              ? " " + t("Mode strict : chargement bloqué.")
               : run.strictLeve
                 ? " " + t("Mode strict levé en cours de route.")
                 : ""}
@@ -112,20 +113,7 @@ export function Sauvegardes({
                 {seed ? t`Seed : ${seed}` : t("Voir la seed")}
               </button>
             )}
-            {run.strict && (
-              <button
-                onClick={() =>
-                  demander({
-                    titre: t("Lever le mode strict ?"),
-                    texte: t("Définitif, et noté sur la run."),
-                    oui: t("Lever"),
-                    faire: () => agir("leverStrict", run.id),
-                  })
-                }
-              >
-                {t("Lever le mode strict")}
-              </button>
-            )}
+            {run.strict && <LeverStrict run={run.id} demander={demander} />}
             {run.options && run.options.portes !== "origine" && (
               <button
                 onClick={() =>
