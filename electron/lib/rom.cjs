@@ -112,6 +112,18 @@ function enLibre({ famille: _famille, connue: _connue, ...jeu }, console_, inter
 const PATCHS = [".ips", ".ups", ".bps", ".xdelta", ".vcdiff"];
 const JEUX_PC = [".exe", ".rgssad", ".rgss2a", ".rgss3a", ".rxproj"];
 
+/**
+ * Java reçoit ses arguments dans l'encodage Windows d'Europe de l'Ouest. Un « é » écrit par un Mac, en deux
+ * caractères, n'y entre pas.
+ */
+const lisibleParJava = (fichier) => !/[^\u0000-\u00ff]/.test(fichier);
+
+function refuserChemin() {
+  throw new Souci(
+    "Le chemin de la ROM contient des caractères spéciaux que le randomizer ne sait pas lire. Renomme la ROM, ou déplace-la dans un dossier au nom simple.",
+  );
+}
+
 function analyser(fichier) {
   const ext = path.extname(fichier).toLowerCase();
   if (ext === ".cia")
@@ -129,11 +141,6 @@ function analyser(fichier) {
   if (![".3ds", ".cci", ".cxi", ".nds", ".gba"].includes(ext))
     throw new Souci(
       "Ce fichier n'est pas une ROM 3DS, DS ou GBA. Formats acceptés : .3ds, .cci, .cxi, .nds ou .gba.",
-    );
-  // Java reçoit ses arguments dans l'encodage Windows d'Europe de l'Ouest.
-  if (/[^\u0000-\u00ff]/.test(fichier))
-    throw new Souci(
-      "Le chemin de la ROM contient des caractères spéciaux que le randomizer ne sait pas lire. Déplace la ROM dans un dossier au nom simple.",
     );
 
   let descripteur;
@@ -243,6 +250,7 @@ function controler(jeu) {
     throw new Souci(
       t`La ROM de ${t(jeu.nom)} est introuvable. Elle a été déplacée ou renommée : ajoute-la de nouveau.`,
     );
+  if (!estLibre(jeu.cle) && !lisibleParJava(jeu.chemin)) refuserChemin();
   const r = analyser(jeu.chemin);
   if (r.empreinte !== jeu.empreinte || r.taille !== jeu.taille)
     throw new Souci(
@@ -261,6 +269,8 @@ module.exports = {
   enLibre,
   deFichier,
   semblePokemon,
+  lisibleParJava,
+  refuserChemin,
   ordre,
   JEUX,
   JEUX_DS,

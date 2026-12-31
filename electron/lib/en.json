@@ -243,7 +243,7 @@
   "La ROM de {0} est introuvable. Elle a été déplacée ou renommée : ajoute-la de nouveau.": "The ROM of {0} cannot be found. It was moved or renamed: add it again.",
   "La ROM de {0} a changé depuis son ajout. Remets la ROM d'origine pour continuer tes runs.": "The ROM of {0} has changed since you added it. Put the original ROM back to continue your runs.",
   "Les fichiers .cia ne sont pas pris en charge. Il faut l'image de ta cartouche, en .3ds ou .cci.": ".cia files are not supported. You need the image of your cartridge, as .3ds or .cci.",
-  "Le chemin de la ROM contient des caractères spéciaux que le randomizer ne sait pas lire. Déplace la ROM dans un dossier au nom simple.": "The ROM path contains special characters the randomizer cannot read. Move the ROM to a folder with a simple name.",
+  "Le chemin de la ROM contient des caractères spéciaux que le randomizer ne sait pas lire. Renomme la ROM, ou déplace-la dans un dossier au nom simple.": "The ROM path contains special characters the randomizer cannot read. Rename the ROM, or move it to a folder with a simple name.",
   "Impossible d'ouvrir la ROM. Vérifie qu'elle existe et qu'aucun autre programme ne la bloque.": "Could not open the ROM. Check that it exists and that no other program is locking it.",
   "Ce fichier n'a pas la structure d'un jeu 3DS. L'extraction a peut-être échoué.": "This file does not have the structure of a 3DS game. The dump may have failed.",
   "La ROM est abîmée : le programme du jeu est introuvable. Refais l'extraction.": "The ROM is damaged: the game program is missing. Dump it again.",

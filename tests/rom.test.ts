@@ -78,6 +78,11 @@ describe("Jeux libres", () => {
     });
     expect(() => rom.analyser(fausse("Fan.3ds", { titre: 1n, dechiffree: false }))).toThrow(/chiffrée/);
   });
+  it("accepte un nom écrit par un Mac, où « é » prend deux caractères", () => {
+    const nom = "Poke\u0301mon Radical Red.gba";
+    expect(rom.analyser(gba(nom, "BPRE"))).toMatchObject({ pokemon: true, nom: "Pokémon Radical Red" });
+    expect([rom.lisibleParJava(nom), rom.lisibleParJava("Pokémon.gba")]).toEqual([false, true]);
+  });
   it("accepte un fangame DS fait sans les outils de Nintendo", () => {
     const b = Buffer.alloc(0x400);
     b.writeUInt16LE(0xcf56, 0x15c);
