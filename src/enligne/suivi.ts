@@ -10,14 +10,17 @@ export function useEnLigne(
   changerVue: (vue: Vue) => void,
   dire: (message: Message) => void,
 ) {
-  const { partenaire, recues } = useReseau();
+  const { partenaire, recues, denouement } = useReseau();
   const occupe = !!etat?.session || !!etat?.tache || !!etat?.enchaine;
   const annoncees = useRef<string[]>([]);
 
   useEffect(() => {
-    agir("reprendreEchange").then((repris) => {
-      if (repris === true)
-        dire({ genre: "info", texte: t("Un échange avait été coupé. Tu gardes les deux Pokémon.") });
+    agir("suspendreEchange").then((suspendu) => {
+      if (suspendu === true)
+        dire({
+          genre: "info",
+          texte: t("Un échange a été coupé. Il se terminera quand vous serez connectés tous les deux."),
+        });
     });
   }, []);
   useEffect(() => {
@@ -37,4 +40,14 @@ export function useEnLigne(
     if (ami && vue !== "enligne" && !occupe)
       dire({ genre: "info", texte: t`${ami.pseudo} te propose un échange.` });
   }, [recues]);
+  useEffect(() => {
+    if (!denouement) return;
+    const { pseudo, conclu } = denouement;
+    dire({
+      genre: "info",
+      texte: conclu
+        ? t`Ton échange avec ${pseudo} est terminé.`
+        : t`Ton échange avec ${pseudo} n'a pas eu lieu. Tu gardes ton Pokémon.`,
+    });
+  }, [denouement]);
 }

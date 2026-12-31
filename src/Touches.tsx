@@ -62,7 +62,7 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
           {t("Remettre d'origine")}
         </button>
       </div>
-      <p className="consigne">{t("Au prochain lancement du jeu.")}</p>
+      {!etat.session && <p className="consigne">{t("Au prochain lancement du jeu.")}</p>}
       {mode === "manette" && (
         <div className="ligne">
           <div>
@@ -126,6 +126,15 @@ export function PageTouches({ etat, fermer }: { etat: Etat; fermer: () => void }
         <button data-retour onClick={fermer}>
           {t("Retour")}
         </button>
+        {etat.touchesAReprendre && (
+          <button
+            className="fort"
+            data-start={t("Appliquer les touches")}
+            onClick={() => agir("appliquerReglages")}
+          >
+            {t("Appliquer les touches")}
+          </button>
+        )}
       </div>
       {attente && (
         <Attente

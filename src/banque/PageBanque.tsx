@@ -7,7 +7,7 @@ import { ToutesLesBoites } from "./Boites";
 import { ChoixDecor } from "./ChoixDecor";
 import { Chercher, type Lieu } from "./Chercher";
 import { couleurDe } from "./couleurs";
-import { avertissements, refusDe } from "./envoi";
+import { avertissements, avertissementsDepot, refusDe } from "./envoi";
 import { Envoyer } from "./Envoyer";
 import { Etagere } from "./Etagere";
 import { Fiche } from "./Fiche";
@@ -18,12 +18,12 @@ import { Outil } from "./Outil";
 import { parJeu } from "./parJeu";
 import { Rangement } from "./Rangement";
 import {
-  annulerEnvoi,
+  annulerTransfert,
   appeler,
   compte,
-  copier,
   decorer,
   deplacer,
+  deposer,
   envoyer,
   exporter,
   fondDe,
@@ -75,8 +75,8 @@ export function PageBanque({
   const [regardee, setRegardee] = useState<string | null>(null);
   /** Le jeu dont la planche montre les parties. */
   const [deploye, setDeploye] = useState<string | null>(null);
-  /** Ce qui vient de se passer. « run » : la partie qui a reçu un Pokémon, tant qu'on peut annuler. */
-  const [nouvelle, setNouvelle] = useState<{ texte: string; run?: string } | null>(null);
+  /** Ce qui vient de se passer. « run » : la partie qui a reçu un Pokémon. */
+  const [nouvelle, setNouvelle] = useState<{ texte: string; run?: string; annulable?: boolean } | null>(null);
   const [fenetre, setFenetre] = useState<"boites" | "chercher" | "decor" | "envoyer" | null>(null);
   useEffect(() => {
     ouvrir().then((ouverte) => {
@@ -119,17 +119,27 @@ export function PageBanque({
     setNouvelle({
       texte: copies ? t`${copies} Pokémon dans la banque.` : t("Déjà dans la banque."),
     });
-  const garder = async (page: number, place: number | null) => {
-    const resultat = await copier(partie!.run, numeroDansLeJeu(boites, page), place);
-    if (!resultat) return;
-    setBanque(resultat.vue);
-    direCopies(resultat.copies);
+  const garder = (page: number, place: number | null) => {
+    const sortir = async () => {
+      const resultat = await deposer(partie!.run, numeroDansLeJeu(boites, page), place);
+      if (!resultat) return;
+      setBanque(resultat.vue);
+      setNouvelle({ texte: resultat.texte, annulable: true });
+    };
+    const alertes = avertissementsDepot(partie!);
+    if (!alertes.length) return void sortir();
+    demander({
+      titre: t("Déposer dans ta banque ?"),
+      texte: alertes.join(" "),
+      oui: t("Déposer"),
+      faire: sortir,
+    });
   };
   const envoyerVers = async (run: string, page: number, place: number | null) => {
     const resultat = await envoyer(run, page, place);
     if (!resultat) return;
     setBanque(resultat.vue);
-    setNouvelle({ texte: resultat.texte, run });
+    setNouvelle({ texte: resultat.texte, run, annulable: true });
   };
   /** Demande d'abord si l'envoi a une conséquence que le joueur ne voit pas. */
   const proposerEnvoi = (run: string, depuis: Place) => {
@@ -147,7 +157,7 @@ export function PageBanque({
   };
   const annuler = async () => {
     setNouvelle(null);
-    recevoir(await annulerEnvoi());
+    recevoir(await annulerTransfert());
   };
 
   /** Sur un jeu, c'est la dernière partie jouée qui peut le recevoir. */
@@ -251,14 +261,14 @@ export function PageBanque({
             {partie ? (
               <>
                 <Outil
-                  icone="copier"
-                  nom={pokemon?.garde ? t("Dans la banque") : t("Copier")}
-                  bloque={!pokemon || pokemon.garde}
+                  icone="importer"
+                  nom={t("Déposer")}
+                  bloque={!pokemon}
                   faire={() => garder(rang, choisie)}
                 />
                 <Outil
-                  icone="copier"
-                  nom={boite.equipe ? t("Copier l'équipe") : t("Copier la boîte")}
+                  icone="importer"
+                  nom={boite.equipe ? t("Déposer l'équipe") : t("Déposer la boîte")}
                   y
                   bloque={!compte(boite.places)}
                   faire={() => garder(rang, null)}
@@ -360,7 +370,7 @@ export function PageBanque({
                 tenu={pris}
                 nouvelle={nouvelle?.texte ?? null}
                 nomDe={nomDe}
-                annuler={nouvelle?.run ? annuler : undefined}
+                annuler={nouvelle?.annulable ? annuler : undefined}
               />
             )}
             {rayon && (

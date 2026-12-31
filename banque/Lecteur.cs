@@ -119,6 +119,7 @@ internal sealed class Lecteur(string langue)
             Effort: [pk.EV_HP, pk.EV_ATK, pk.EV_DEF, pk.EV_SPA, pk.EV_SPD, pk.EV_SPE],
             Dresseur: pk.OriginalTrainerName,
             NumeroDresseur: pk.DisplayTID,
+            Numero: pk.EncryptionConstant,
             Origine: Texte(_textes.gamelist, (int)pk.Version),
             Lieu: _textes.GetLocationName(false, pk.MetLocation, pk.Format, pk.Generation, pk.Version),
             NiveauRencontre: pk.MetLevel,

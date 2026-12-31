@@ -13,6 +13,10 @@ var reponse = new Reponse(
     demande.Pokemon.ToDictionary(p => p.Id, lecteur.Decrire),
     lecteur.Talents,
     demande.Imports?.Select(lecteur.Importer).ToList() ?? [],
-    demande.Envoi is null ? null : Ecrivain.Envoyer(demande.Envoi)
+    demande.Envoi is not null ? Ecrivain.Envoyer(demande.Envoi)
+        : demande.Retrait is not null ? Retireur.Retirer(demande.Retrait)
+        : null,
+    demande.Reconnaitre?.Select(Reconnaisseur.Reconnaitre).ToList() ?? [],
+    demande.Reprendre is not null && Reconnaisseur.Reprendre(demande.Reprendre)
 );
 JsonSerializer.Serialize(sortie, reponse, Format.Default.Reponse);

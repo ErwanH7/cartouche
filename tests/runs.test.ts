@@ -46,6 +46,14 @@ describe("Isolation des runs", () => {
     });
     expect(() => runs.verifierEtat(b, 1)).toThrow(/autre version/);
   });
+  it("oublie la reprise quand son fichier disparaît ou quand le joueur la supprime", () => {
+    const run = runs.modifier("run-a", { reprise: true });
+    expect(runs.reprisePresente(run)).toBe(false);
+    poser(run, runs.REPRISE);
+    expect(runs.reprisePresente(run)).toBe(true);
+    runs.supprimerEtat(run, runs.REPRISE);
+    expect(runs.obtenir("run-a").reprise).toBe(false);
+  });
   it("renomme une sauvegarde sans la rendre illisible", () => {
     runs.renommerEtat(a, 1, "  Avant l'arène  ");
     expect(runs.emplacements(a)[0].nom).toBe("Avant l'arène");

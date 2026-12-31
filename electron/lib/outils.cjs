@@ -201,6 +201,7 @@ async function installer(avance, console_) {
 }
 
 module.exports = {
+  ouvrirArchive: LINUX ? require("./linux/archives.cjs").ouvrir : avecWindows,
   outils,
   extraire,
   installer,

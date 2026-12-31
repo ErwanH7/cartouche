@@ -1229,15 +1229,15 @@ dialog.envoyer-b {
 
 [data-theme="nuit"] .vue-banque {
   --titre-b: var(--accent);
-  --papier: #0e0a1c;
-  --creux: #21183f;
-  --planche: #1a1138;
-  --coque-banque: #4a33a0;
-  --sur-accent: #0b0618;
-  --vise: #a488ff;
+  --papier: var(--papier-p, #0e0a1c);
+  --creux: var(--creux-p, #21183f);
+  --planche: var(--plan, #1a1138);
+  --coque-banque: var(--coque-p, #4a33a0);
+  --sur-accent: var(--encre);
+  --vise: var(--accent);
   --monte: #7ee0a4;
   --baisse: #ff8f8f;
-  background: #05030b;
+  background: var(--fond-p, #05030b);
 }
 [data-theme="nuit"] .vue-banque .decor {
   display: none;
@@ -1247,12 +1247,12 @@ dialog.envoyer-b {
   font-stretch: 112%;
 }
 [data-theme="console"] .vue-banque {
-  --papier: #fff;
-  --creux: #e6ebf1;
-  --planche: #fff;
-  --coque-banque: #0b7e9c;
+  --papier: var(--papier-p, #fff);
+  --creux: var(--creux-p, #e6ebf1);
+  --planche: var(--papier-p, #fff);
+  --coque-banque: var(--coque-p, #0b7e9c);
   --sur-accent: #fff;
-  --vise: #19b3d6;
+  --vise: var(--anneau);
   --monte: #16794a;
   --baisse: #c2371f;
 }
@@ -1280,12 +1280,12 @@ dialog.envoyer-b {
 }
 [data-theme="pixel"] .vue-banque {
   --titre-b: var(--accent);
-  --papier: #21091f;
-  --creux: #45193f;
-  --planche: #45193f;
-  --coque-banque: #8d3f79;
-  --sur-accent: #21091f;
-  --vise: #ff9fd2;
+  --papier: var(--papier-p, #21091f);
+  --creux: var(--plan);
+  --planche: var(--plan);
+  --coque-banque: var(--coque-p, #8d3f79);
+  --sur-accent: var(--encre);
+  --vise: var(--accent);
   --monte: #9df2b4;
   --baisse: #ff9a8f;
 }

@@ -1,4 +1,5 @@
 const amis = require("../../lib/amis.cjs");
+const echanges = require("../../lib/echanges.cjs");
 const echange = require("../echange.cjs");
 const page = require("../banque.cjs");
 const { puisPousser } = require("./envoi.cjs");
@@ -9,7 +10,10 @@ module.exports = {
     seMontrer: amis.montrer,
     noterAmi: amis.noter,
     saluerAmi: amis.saluer,
-    oublierAmi: amis.oublier,
+    oublierAmi: (id) => {
+      echanges.oublierAmi(id);
+      amis.oublier(id);
+    },
   }),
   ouvrirBoites: page.relire,
   emballerPokemon: echange.emballer,
@@ -17,5 +21,8 @@ module.exports = {
   preparerEchange: echange.preparer,
   conclureEchange: echange.conclure,
   abandonnerEchange: echange.abandonner,
-  reprendreEchange: echange.reprendre,
+  suspendreEchange: echange.suspendre,
+  echangesEnAttente: echanges.attendus,
+  repondreEchange: echange.repondre,
+  trancherEchange: echange.trancher,
 };

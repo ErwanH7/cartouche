@@ -26,7 +26,7 @@ export function Accueil({
   const actions: [string, string, boolean, () => void][] = [
     ["continuer", t("Continuer"), !!derniere, () => agir("jouer", derniere.id)],
     ["nouvelle", t("Nouvelle partie"), true, () => aller("nouvelle")],
-    ["sauvegardes", t("Sauvegardes"), !!jouables.length, () => aller("sauvegardes")],
+    ["sauvegardes", t("Sauvegardes"), true, () => aller("sauvegardes")],
     ["banque", t("Banque"), true, () => aller("banque")],
     ["enligne", t("En ligne"), true, () => aller("enligne")],
     ...(etat.reglages.succes === "non"

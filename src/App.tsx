@@ -22,10 +22,12 @@ import { commencerRun } from "./nouvelleRun";
 import { Entete } from "./Entete";
 import { Accueil, Machine } from "./Accueil";
 import { NouvellePartie } from "./NouvellePartie";
+import { ImporterSauvegarde, estSauvegarde } from "./ImporterSauvegarde";
 import { Sauvegardes } from "./Sauvegardes";
 import { Statistiques } from "./Statistiques";
 import { PageSucces } from "./Succes";
 import { OptionsPage } from "./Options";
+import { PageCouleurs, peindre } from "./Couleurs";
 import { PageTouches } from "./Touches";
 import { Partie } from "./Partie";
 import { PageBanque } from "./banque/PageBanque";
@@ -40,6 +42,9 @@ export function App() {
   const [message, setMessage] = useState<Message | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [survol, setSurvol] = useState(false);
+  /** « fichier » : une sauvegarde déposée sur la fenêtre. */
+  const [importation, setImportation] = useState<{ fichier?: string } | null>(null);
+  const [arrivee, setArrivee] = useState<string | null>(null);
   const [consoleChoisie, setConsoleChoisie] = useState<string>(localStorage.console ?? "3ds");
   const [autre, setAutre] = useState("");
   const [ajout, setAjout] = useState(false);
@@ -69,8 +74,10 @@ export function App() {
   const regler = <K extends keyof Reglages>(k: K, v: Reglages[K]) => agir("regler", k, v);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    reglerSons(etat?.reglages.son ?? false, theme, etat?.reglages.volume ?? "moyen");
+    reglerSons(etat?.reglages.son ?? false, theme, etat?.reglages.volume ?? 45);
   }, [theme, etat?.reglages.son, etat?.reglages.volume]);
+  const couleurs = JSON.stringify(etat?.reglages.couleurs ?? {});
+  useEffect(() => peindre(theme, JSON.parse(couleurs)), [theme, couleurs]);
   useEffect(() => {
     document.documentElement.dataset.entree = entree;
   }, [entree]);
@@ -105,6 +112,10 @@ export function App() {
 
   definir(etat?.langue ?? "fr");
   document.documentElement.lang = etat?.langue ?? "fr";
+  const relancerAvecOpengl = async (run: string) => {
+    setMessage(null);
+    if (await agir("regler", "rendu", "opengl")) agir("jouer", run);
+  };
   if (!etat) return <main className="attente">{message?.texte}</main>;
   const aller = (nouvelle: Vue) =>
     couper(() => {
@@ -130,7 +141,10 @@ export function App() {
     evenement.preventDefault();
     setSurvol(false);
     const f = evenement.dataTransfer.files[0];
-    if (f) recu(await agir("ajouterRom", window.cartouche.cheminDe(f)));
+    if (!f) return;
+    const chemin = window.cartouche.cheminDe(f);
+    if (estSauvegarde(f.name)) setImportation({ fichier: chemin });
+    else recu(await agir("ajouterRom", chemin));
   };
   const occupe = !!etat.tache || !!etat.session || etat.enchaine;
 
@@ -229,6 +243,8 @@ export function App() {
               fermer={accueil}
               demander={setQuestion}
               statistiques={() => aller("statistiques")}
+              importer={() => setImportation({})}
+              arrivee={arrivee}
             />
           )}
           {vue === "statistiques" && jeu && (
@@ -246,10 +262,12 @@ export function App() {
               demander={setQuestion}
               regler={regler}
               touches={() => aller("touches")}
+              couleurs={() => aller("couleurs")}
               dossier={dossier}
               relire={async () => recu(await agir("relireDossier"))}
             />
           )}
+          {vue === "couleurs" && <PageCouleurs etat={etat} fermer={() => aller("options")} />}
           {vue === "touches" && <PageTouches etat={etat} fermer={() => aller("options")} />}
         </div>
         {(!etat.session?.pret || etat.session.menu || !etat.session.integre) && (
@@ -272,9 +290,26 @@ export function App() {
           <QuoiDeNeuf versions={etat.nouveautes} fermer={() => agir("nouveautesLues")} />
         )}
         {question && <Confirmer question={question} fermer={() => setQuestion(null)} />}
+        {importation && (
+          <ImporterSauvegarde
+            etat={etat}
+            fichier={importation.fichier}
+            fermer={() => setImportation(null)}
+            arrivee={({ run, jeu: cleDuJeu }) => {
+              setImportation(null);
+              setConsoleChoisie(etat.jeux.find((j) => j.cle === cleDuJeu)?.console ?? laConsole);
+              setCle(cleDuJeu);
+              setArrivee(run);
+              aller("sauvegardes");
+            }}
+          />
+        )}
         {message && (
           <div className={`message ${message.genre}`} role="alert">
             <span>{message.texte}</span>
+            {message.opengl && (
+              <button onClick={() => relancerAvecOpengl(message.opengl!)}>{t("Relancer avec OpenGL")}</button>
+            )}
             {message.genre === "erreur" && <button onClick={() => setMessage(null)}>{t("Fermer")}</button>}
           </div>
         )}

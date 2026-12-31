@@ -29,8 +29,13 @@ export function Sauvegardes({
   fermer,
   demander,
   statistiques,
+  importer,
+  arrivee,
 }: {
   statistiques: () => void;
+  importer: () => void;
+  /** La partie qui vient d'être importée. */
+  arrivee: string | null;
   etat: Etat;
   jeu: Jeu;
   fermer: () => void;
@@ -41,6 +46,9 @@ export function Sauvegardes({
   const run = runs.find((x) => x.id === id) ?? runs[0];
   const [seed, setSeed] = useState<string | null>(null);
   useEffect(() => setSeed(null), [run?.id]);
+  useEffect(() => {
+    if (arrivee) setId(arrivee);
+  }, [arrivee]);
   if (!run)
     return (
       <section className="page">
@@ -50,6 +58,7 @@ export function Sauvegardes({
           <button data-retour onClick={fermer}>
             {t("Retour")}
           </button>
+          <button onClick={importer}>{t("Importer une sauvegarde")}</button>
         </div>
       </section>
     );
@@ -83,6 +92,7 @@ export function Sauvegardes({
           />
           <p>
             {t`${nomPrereglage(run)}, créée le ${quand(run.creee)}. Temps de jeu : ${duree(run.temps)}. ${pluriel(run.morts, "mort")}.`}
+            {!!run.mods?.length && ` Mods : ${run.mods.join(", ")}.`}
             {run.strict
               ? " " + t("Mode strict : chargement bloqué.")
               : run.strictLeve
@@ -160,10 +170,12 @@ export function Sauvegardes({
                   garder={(v) => agir("renommerEtat", run.id, emplacement.n, v)}
                 />
                 <span>{quand(emplacement.date)}</span>
-                <span>{t`${duree(emplacement.temps)} de jeu`}</span>
+                <span>
+                  {emplacement.depassee ? t("D'avant la banque") : t`${duree(emplacement.temps)} de jeu`}
+                </span>
                 <div className="barre">
                   <button
-                    disabled={run.strict && !(emplacement.n === 10 && run.reprise)}
+                    disabled={emplacement.depassee || (run.strict && !(emplacement.n === 10 && run.reprise))}
                     onClick={() => agir("jouer", run.id, emplacement.n)}
                   >
                     {t("Charger")}
@@ -194,6 +206,7 @@ export function Sauvegardes({
         <button data-y={t("Statistiques")} onClick={statistiques}>
           {t("Statistiques")}
         </button>
+        <button onClick={importer}>{t("Importer une sauvegarde")}</button>
       </div>
     </section>
   );

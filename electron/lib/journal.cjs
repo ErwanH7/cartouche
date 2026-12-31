@@ -79,4 +79,8 @@ const erreursDe = (fichier, combien = 40) =>
       .join("\n"),
   );
 
-module.exports = { OUVERT, FERME, arretBrutal, noter, relire, erreursDe, sansNoms };
+/** Les dernières lignes d'un journal : un émulateur qui plante y laisse souvent la raison. */
+const finDe = (fichier, combien = 25) =>
+  sansNoms(lireFichier(fichier).trimEnd().split(/\r?\n/).slice(-combien).join("\n"));
+
+module.exports = { OUVERT, FERME, arretBrutal, noter, relire, erreursDe, finDe, sansNoms };

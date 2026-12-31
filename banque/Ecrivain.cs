@@ -42,6 +42,9 @@ internal static class Ecrivain
             arrive.EXP = experience;
         else if (arrive.CurrentLevel != voyageur.Niveau)
             arrive.CurrentLevel = voyageur.Niveau;
+        // D'une génération à l'autre, la conversion remet un talent de l'espèce.
+        if (voyageur.Talent is { } talent && arrive.Format > 3)
+            arrive.Ability = talent;
         sauvegarde.SetBoxSlotAtIndex(arrive, place);
         return new Pose(voyageur.Id, null, place / sauvegarde.BoxSlotCount, place % sauvegarde.BoxSlotCount);
     }
@@ -56,7 +59,7 @@ internal static class Ecrivain
         return null;
     }
 
-    private static List<string> Photographier(SaveFile sauvegarde) =>
+    internal static List<string> Photographier(SaveFile sauvegarde) =>
         Enumerable
             .Range(0, sauvegarde.SlotCount)
             .Select(i => sauvegarde.GetBoxSlotAtIndex(i))

@@ -7,7 +7,6 @@ const transfert = require("../transfert.cjs");
 module.exports = {
   ouvrirBanque: banque.ouvrir,
   fermerBanque: cris.oublier,
-  copierBanque: banque.copier,
   deplacerBanque: banque.deplacer,
   relacherBanque: banque.relacher,
   nommerBoite: banque.nommer,
@@ -15,5 +14,9 @@ module.exports = {
   noticePokemon: banque.notice,
   importerPokemon: fichiers.choisirPuisImporter,
   exporterPokemon: fichiers.choisirPuisExporter,
-  ...puisPousser({ envoyerPokemon: transfert.envoyer, annulerEnvoi: transfert.annuler }),
+  ...puisPousser({
+    deposerPokemon: transfert.deposer,
+    envoyerPokemon: transfert.envoyer,
+    annulerTransfert: transfert.annuler,
+  }),
 };

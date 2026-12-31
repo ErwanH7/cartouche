@@ -28,8 +28,8 @@ export function Message({
   if (tenu) {
     const nom = appeler(tenu);
     if (ouverte) {
-      if (but) return t("Copie-le d'abord dans ta banque.");
-      return visee === "banque" ? t`Copier ${nom} dans ta banque` : t("Pose-le sur « Ta banque ».");
+      if (but) return t("Dépose-le d'abord dans ta banque.");
+      return visee === "banque" ? t`Déposer ${nom} dans ta banque` : t("Pose-le sur « Ta banque ».");
     }
     if (but) return refusDe(but, [tenu]) ?? t`Envoyer ${nom} dans ${nomDe(but.jeu)}, ${but.nom}`;
     return t("Pose-le sur un jeu ou dans une boîte.");

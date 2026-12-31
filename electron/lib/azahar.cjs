@@ -75,8 +75,9 @@ module.exports = {
   exe: outils.azahar.temoin,
   dossier: () => outils.azahar.dossier(),
   lien: "user",
+  journal: (run) => path.join(runs.dossierUser(run.id), "log", "azahar_log.txt"),
   attendreFichier,
-  preparer(run, rom, { son = true, volume = "moyen", ...choix }) {
+  preparer(run, rom, { son = true, volume = 45, ...choix }) {
     const cible = runs.dossierUser(run.id);
     // Les shaders compilés ne dépendent pas de la run : les partager évite des saccades à chaque
     // nouvelle run.
@@ -95,6 +96,7 @@ module.exports = {
     const { clavier } = touches.completer(choix.touches);
     return {
       turbo: 200,
+      rendu: choix.carte?.rendu,
       volumeNul: !son,
       relais,
       carte: touches.TOUTES_3DS.map((id) => fenetre.versWindows(clavier[id])),
@@ -129,7 +131,7 @@ module.exports = {
   /** Lancé muet, Azahar est à volume zéro : il faut alors remonter le volume. */
   son(moi, actif) {
     if (actif && moi.volumeNul) {
-      touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
+      touche(moi, fenetre.F18, qt.appuisPour(moi.volume));
       moi.volumeNul = false;
       return;
     }
@@ -137,7 +139,7 @@ module.exports = {
     if (actif && moi.volumeEnAttente) {
       moi.volumeEnAttente = false;
       touche(moi, fenetre.F24, 40);
-      touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
+      touche(moi, fenetre.F18, qt.appuisPour(moi.volume));
     }
   },
   /**
@@ -151,7 +153,7 @@ module.exports = {
       return;
     }
     touche(moi, fenetre.F24, 40);
-    touche(moi, fenetre.F18, qt.VOLUMES[moi.volume][1]);
+    touche(moi, fenetre.F18, qt.appuisPour(moi.volume));
   },
   vitesse(moi) {
     accorder(moi);

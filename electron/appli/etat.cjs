@@ -21,6 +21,14 @@ const { tirageDe, optionsDe, limiteDe, reglesDe, soinsDe } = require("./defi.cjs
 const { graphismesDe } = require("./graphismes.cjs");
 const commun = require("./commun.cjs");
 
+/** L'émulateur lit ses touches au démarrage. Seule la manette relayée par Cartouche change tout de suite. */
+function touchesAReprendre(lesTouches) {
+  const lancees = session.touches();
+  if (!lancees) return false;
+  const lues = (x) => JSON.stringify(session.courante().relais ? x.clavier : x);
+  return lues(touches.completer(lancees)) !== lues(lesTouches);
+}
+
 function etat() {
   // Un jeu sans sa ROM n'a pas de place dans le menu. Il revient avec ses runs dès que la ROM est là.
   const liste = runs.lister();
@@ -44,6 +52,7 @@ function etat() {
     prets: consolesUtiles().every((c) => outils.prets(c)),
     tache: commun.tache && { ...commun.tache, texte: t(commun.tache.texte) },
     session: session.courante(),
+    touchesAReprendre: touchesAReprendre(lesTouches),
     tirage: tirageDe(session.courante()),
     enchaine: commun.enchaine,
     mesPrereglages: prereglages.lister(),

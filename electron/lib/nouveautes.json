@@ -1,5 +1,34 @@
 [
   {
+    "version": "1.17.0",
+    "fr": [
+      "Importe tes sauvegardes d'autres émulateurs, dans Sauvegardes.",
+      "Thèmes : choisis tes couleurs et la luminosité, dans Options.",
+      "Change tes touches en pleine partie.",
+      "Mods 3DS, dans Nouvelle partie.",
+      "Dresseurs : tous leurs Pokémon au dernier stade, dès le niveau que tu choisis.",
+      "Volume réglable de 0 à 100.",
+      "Statut Discord : tes amis voient le jeu auquel tu joues. À couper dans Options.",
+      "Banque et échanges : un Pokémon envoyé change vraiment de place, plus de double. Pour échanger, il faut tous les deux la 1.17.0.",
+      "Un cadeau : Pikachu Surf shiny, avec un talent impossible.",
+      "Corrigé : « Continuer » pouvait rester bloqué sur un emplacement vide.",
+      "Si un jeu 3DS plante, un bouton le relance avec OpenGL."
+    ],
+    "en": [
+      "Import your saves from other emulators, in Saves.",
+      "Themes: choose your colors and brightness, in Options.",
+      "Change your controls during a game.",
+      "3DS mods, in New game.",
+      "Trainers: all their Pokémon fully evolved, from the level you choose.",
+      "Volume from 0 to 100.",
+      "Discord status: your friends see which game you are playing. Turn it off in Options.",
+      "Bank and trades: a Pokémon you send really moves, no more duplicates. To trade, you both need 1.17.0.",
+      "A gift: shiny Surfing Pikachu, with an impossible ability.",
+      "Fixed: \"Continue\" could get stuck on an empty slot.",
+      "If a 3DS game crashes, a button restarts it with OpenGL."
+    ]
+  },
+  {
     "version": "1.16.4",
     "fr": [
       "Corrigé : sur la fiche, l'image du Pokémon ne cache plus ses types."

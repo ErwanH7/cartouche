@@ -39,11 +39,13 @@ Accepted files: `.gba` for Game Boy Advance, `.nds` for DS, decrypted `.3ds`, `.
 - **The game inside the app.** Esc opens the menu over the game: saves, speed, sound, new attempt.
 - **Pick your picture.** The console's own, or sharper and smoothed. Each game has its own setting, which you can change mid-game.
 - **Tidy runs.** Each run has its own folder. Saves never mix.
+- **Your old saves.** Import them from another emulator and pick up where you left off.
+- **3DS mods.** Add your own when you create a game.
 - **A bank.** See the Pokémon from all your games, keep the ones you want in separate boxes, and send them to a game of the same generation or newer. The save is backed up before each transfer.
 - **Gifts.** Some updates give you a Pokémon, as a tribute to the distributions of old.
 - **Online.** Trade Pokémon from your bank with a friend, using a code. No account, no server: your two PCs talk directly.
 - **Made for videos.** Attempts, timer, deaths, strict mode, and an OBS overlay.
-- **Your way.** Three themes, English or French, custom controls. Useful buttons are always shown at the bottom of each menu.
+- **Your way.** Three themes with your own colors, Discord status, English or French, custom controls. Useful buttons are always shown at the bottom of each menu.
 
 | Console theme | Pixel theme |
 | --- | --- |

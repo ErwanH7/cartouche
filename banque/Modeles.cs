@@ -4,14 +4,17 @@ namespace Cartouche.Banque;
 
 /// <summary>
 /// Ce que l'appli envoie : des sauvegardes à lire, des Pokémon déjà rangés à décrire, des fichiers .pk à
-/// importer. « Envoi » : des Pokémon à poser dans une sauvegarde.
+/// importer. « Envoi » : des Pokémon à poser dans une sauvegarde. « Retrait » : des Pokémon à en enlever.
 /// </summary>
 internal sealed record Demande(
     string Langue,
     List<Fichier> Sauvegardes,
     List<Range> Pokemon,
     List<Fichier>? Imports,
-    DemandeEnvoi? Envoi
+    DemandeEnvoi? Envoi,
+    DemandeRetrait? Retrait,
+    List<Fichier>? Reconnaitre,
+    DemandeReprise? Reprendre
 );
 
 /// <summary>« Source » n'est jamais modifiée : le résultat est écrit dans « Sortie ».</summary>
@@ -19,13 +22,27 @@ internal sealed record DemandeEnvoi(string Source, string Sortie, List<Voyageur>
 
 /// <summary>
 /// Un Pokémon à poser. « Experience » : ses points dans un jeu dont la courbe est changée. Sinon, « Niveau »
-/// est celui qu'il doit garder.
+/// est celui qu'il doit garder. « Talent » : celui d'un cadeau, que son espèce n'a pas.
 /// </summary>
-internal sealed record Voyageur(string Id, int Generation, string Octets, byte Niveau, uint? Experience);
+internal sealed record Voyageur(string Id, int Generation, string Octets, byte Niveau, uint? Experience, int? Talent);
+
+internal sealed record DemandeRetrait(string Source, string Sortie, List<Partant> Pokemon);
+
+/// <summary>Un Pokémon à enlever. « Boite » vide : l'équipe. « Octets » : celui que le joueur a vu là.</summary>
+internal sealed record Partant(string Id, int? Boite, int Place, string Octets);
+
+/// <summary>Une sauvegarde d'un autre émulateur, à copier au format du jeu.</summary>
+internal sealed record DemandeReprise(string Source, string Sortie);
+
+/// <summary>« Jeux » : ceux dont elle peut venir, vide si ce n'est pas une sauvegarde Pokémon.</summary>
+internal sealed record Reconnue(string Id, string[] Jeux, string Dresseur, int Secondes, int Pokemon);
 
 internal sealed record Envoi(bool Reussi, List<Pose> Poses);
 
-/// <summary>« Refus » : illisible, ancien, oeuf, espece, attaque ou plein. Vide si le Pokémon est posé.</summary>
+/// <summary>
+/// « Refus » : illisible, ancien, oeuf, espece, attaque ou plein ; pour un retrait, change, bloque ou dernier.
+/// Vide si le Pokémon est posé ou enlevé.
+/// </summary>
 internal sealed record Pose(string Id, string? Refus, int Boite, int Place);
 
 internal sealed record Fichier(string Id, string Chemin);
@@ -39,7 +56,9 @@ internal sealed record Reponse(
     Dictionary<string, Pokemon?> Pokemon,
     IReadOnlyList<string> Talents,
     List<Pokemon?> Imports,
-    Envoi? Envoi
+    Envoi? Envoi,
+    List<Reconnue> Reconnues,
+    bool Repris
 );
 
 /// <summary>« Etat » : lue, vide (le joueur n'a jamais sauvegardé dans le jeu) ou illisible.</summary>
@@ -52,7 +71,7 @@ internal sealed record Attaque(int Id, string Nom, string Type, int Pp, int PpMa
 
 /// <summary>
 /// « Eclat » : le nombre qui décide si le Pokémon est shiny, selon le taux du jeu. « Plus » : PP Plus utilisés.
-/// Les listes de six nombres suivent l'ordre PV, attaque, défense, spéciales, vitesse.
+/// « Numero » : tiré à la naissance du Pokémon, il ne change jamais. Les listes de six nombres suivent l'ordre PV, attaque, défense, spéciales, vitesse.
 /// </summary>
 internal sealed record Pokemon(
     string Octets,
@@ -80,6 +99,7 @@ internal sealed record Pokemon(
     int[] Effort,
     string Dresseur,
     long NumeroDresseur,
+    uint Numero,
     string Origine,
     string Lieu,
     int NiveauRencontre,

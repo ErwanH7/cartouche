@@ -74,7 +74,7 @@ export function Envoyer({
           );
         })}
       </ul>
-      <p>{t("Il garde sa place dans ta banque. Ta sauvegarde est copiée avant.")}</p>
+      <p>{t("Il quitte ta banque. Ta sauvegarde est copiée avant.")}</p>
       {possible && avertissements(partie, envoyes).map((texte) => <p key={texte}>{texte}</p>)}
     </Fenetre>
   );

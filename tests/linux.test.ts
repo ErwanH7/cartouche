@@ -92,6 +92,43 @@ describe.runIf(process.platform === "linux")("touches envoyées à l'émulateur"
   });
 });
 
+it.skipIf(process.platform !== "linux")("place le jeu avec la largeur et la hauteur de la page", () => {
+  const chemin = req.resolve("electron");
+  const vrai = req.cache[chemin];
+  req.cache[chemin] = { exports: { screen: { getDisplayMatching: () => ({ scaleFactor: 1.5 }) } } } as any;
+  const { enPixelsReels } = req("../electron/lib/cadre.cjs");
+  if (vrai) req.cache[chemin] = vrai;
+  else delete req.cache[chemin];
+  expect(enPixelsReels(null, { x: 9, y: 9, width: 1000, height: 600 })).toEqual({
+    x: 0,
+    y: 0,
+    width: 1500,
+    height: 900,
+  });
+});
+
+describe.skipIf(process.platform !== "linux")("Autres émulateurs", () => {
+  it("trouve les sauvegardes d'Azahar et de RetroArch, la plus récente d'abord", () => {
+    const { chercher } = req("../electron/lib/autres-emulateurs.cjs");
+    const { TITRES_3DS } = req("../electron/lib/rom.cjs");
+    const azahar = path.join(base, "azahar-emu");
+    const zeros = "0".repeat(32);
+    const jeu = path.join(azahar, "sdmc", "Nintendo 3DS", zeros, zeros, "title", "00040000");
+    const main = path.join(jeu, TITRES_3DS[0].slice(8).toLowerCase(), "data", "00000001", "main");
+    const srm = path.join(base, "retroarch", "mGBA", "jeu.srm");
+    for (const [fichier, date] of [
+      [main, 1000],
+      [srm, 2000],
+    ] as const) {
+      fs.mkdirSync(path.dirname(fichier), { recursive: true });
+      fs.writeFileSync(fichier, "x");
+      fs.utimesSync(fichier, date, date);
+    }
+    const trouves = chercher([], { azahar: [azahar], retroarch: [path.join(base, "retroarch")] });
+    expect(trouves.map((x: { chemin: string }) => x.chemin)).toEqual([srm, main]);
+  });
+});
+
 describe.skipIf(process.platform !== "linux")("AppImage", () => {
   const { sansAppImage, remplacer, relance } = req("../electron/lib/linux/appimage.cjs");
   const dossier = path.join(base, "appimage");

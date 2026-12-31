@@ -152,20 +152,12 @@ const BIT_DU_PASSAGE = 0x8000;
 const identite = ({ numeroDresseur, eclat, individuelles }) =>
   [numeroDresseur, eclat & ~BIT_DU_PASSAGE, ...individuelles].join(" ");
 
-/**
- * Note dans quelle partie sont ces Pokémon. « envois » associe leurs octets à une partie, ou à null.
- * Rend ce qui était noté avant.
- */
-function noterEnvois(envois) {
+/** Enlève ces Pokémon, reconnus à leurs octets. */
+function retirer(octets) {
+  const partis = new Set(octets);
   const liste = boites();
-  const avant = new Map();
-  for (const range of liste.flatMap((boite) => boite.places)) {
-    if (!envois.has(range?.octets)) continue;
-    avant.set(range.octets, range.envoye ?? null);
-    range.envoye = envois.get(range.octets);
-  }
+  for (const boite of liste) boite.places = boite.places.map((p) => (partis.has(p?.octets) ? null : p));
   garder(liste);
-  return avant;
 }
 
 /** Le Pokémon reçu prend la place de celui qui est donné. */
@@ -212,7 +204,7 @@ module.exports = {
   ranger,
   deplacer,
   identite,
-  noterEnvois,
+  retirer,
   echanger,
   relacher,
   nommer,

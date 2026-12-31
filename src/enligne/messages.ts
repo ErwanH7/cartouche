@@ -1,7 +1,7 @@
 // Ce que deux Cartouche se disent. Un message inconnu ou mal formé est ignoré.
 
 /** À augmenter quand deux versions ne peuvent plus échanger ensemble. */
-export const PROTOCOLE = 1;
+export const PROTOCOLE = 2;
 
 /** Le Pokémon tel qu'il voyage. Son contenu est contrôlé par le programme (electron/lib/colis.cjs). */
 export type Colis = { octets: string; generation: number };
@@ -15,8 +15,16 @@ export type Message =
   | { genre: "quitter" }
   | { genre: "annuler" }
   | { genre: "poser"; numero: number; colis: Colis | null }
-  | ({ genre: "valider" } & Accord)
-  | ({ genre: "pret" } & Accord);
+  | ({ genre: "valider"; jeton: string } & Accord)
+  | ({ genre: "pret" } & Accord)
+  /** Après une coupure : « cet échange a-t-il eu lieu chez toi ? » */
+  | { genre: "question"; echange: string }
+  | { genre: "reponse"; echange: string; conclu: boolean };
+
+const JETON = /^[0-9a-f-]{36}$/;
+/** Le nom d'un échange : les jetons des deux joueurs. */
+const ECHANGE = /^[0-9a-f-]{36} [0-9a-f-]{36}$/;
+export const nomEchange = (jetons: string[]) => [...jetons].sort().join(" ");
 
 const estNumero = (valeur: unknown) => Number.isSafeInteger(valeur) && (valeur as number) >= 0;
 const estAccord = ({ moi, toi }: Record<string, unknown>) => estNumero(moi) && estNumero(toi);
@@ -30,8 +38,10 @@ const CONTROLES: Record<Message["genre"], (recu: Record<string, unknown>) => boo
   quitter: () => true,
   annuler: () => true,
   poser: ({ numero, colis }) => estNumero(numero) && estColis(colis),
-  valider: estAccord,
+  valider: (recu) => estAccord(recu) && JETON.test(String(recu.jeton)),
   pret: estAccord,
+  question: ({ echange }) => ECHANGE.test(String(echange)),
+  reponse: ({ echange, conclu }) => ECHANGE.test(String(echange)) && typeof conclu === "boolean",
 };
 
 export function lireMessage(recu: unknown): Message | null {

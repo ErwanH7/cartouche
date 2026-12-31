@@ -82,7 +82,7 @@
   .fort {
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 3px 0 #076c86;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 75%, #000);
   }
   /* Anneau de sélection : il claque en place, puis reste fixe. */
   button:focus,
@@ -318,7 +318,7 @@
   [role="switch"][aria-checked="true"] {
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 3px 0 #076c86;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 75%, #000);
   }
   .segments {
     border-radius: 26px;
@@ -342,7 +342,7 @@
   .runs [aria-current="true"] {
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 3px 0 #076c86;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 75%, #000);
   }
   .etat img,
   .sansimage {

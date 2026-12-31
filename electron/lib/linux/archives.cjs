@@ -64,4 +64,17 @@ async function extraire(archive, dossier) {
   fs.rmSync(path.join(dossier, image));
 }
 
-module.exports = { extraire, dezipper };
+/** Une archive choisie par le joueur. Pour un .7z ou un .rar, il faut le programme 7z du système. */
+async function ouvrir(archive, dossier) {
+  const debut = Buffer.alloc(2);
+  const descripteur = fs.openSync(archive, "r");
+  try {
+    fs.readSync(descripteur, debut, 0, 2, 0);
+  } finally {
+    fs.closeSync(descripteur);
+  }
+  if (debut.toString("latin1") === "PK") return dezipper(archive, dossier);
+  await executer("7z", ["x", archive, `-o${dossier}`, "-y"], { maxBuffer: 64 << 20 });
+}
+
+module.exports = { extraire, ouvrir, dezipper };

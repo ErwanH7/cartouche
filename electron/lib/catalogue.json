@@ -1029,6 +1029,34 @@
      "defaut": false
     },
     {
+     "id": "evoluesDes",
+     "nom": "Toujours au dernier stade",
+     "type": "choix",
+     "choix": [
+      [
+       "non",
+       "Non"
+      ],
+      [
+       "20",
+       "Dès le niveau 20"
+      ],
+      [
+       "30",
+       "Dès le niveau 30"
+      ],
+      [
+       "40",
+       "Dès le niveau 40"
+      ],
+      [
+       "50",
+       "Dès le niveau 50"
+      ]
+     ],
+     "moteur": "cartouche"
+    },
+    {
      "id": "AdditionalBossTrainerPokemon",
      "nom": "Pokémon en plus : boss",
      "type": "nombre",
