@@ -204,3 +204,20 @@ describe("shaders d'Azahar", () => {
     expect([...fs.readdirSync(p), ...fs.readdirSync(t)]).toEqual([`${rubis}-1.bin`, `${rubis}_fs.vkch`]);
   });
 });
+
+describe("Volume", () => {
+  const { appuisPour } = qt;
+  it("garde les trois anciens niveaux", () => {
+    expect([20, 45, 100].map(appuisPour)).toEqual([13, 21, 32]);
+    expect(appuisPour(0)).toBe(0);
+  });
+});
+
+it("lit ce que Windows note d'un arrêt, sans le nom du joueur", () => {
+  const { lireEvenements } = req("../electron/lib/plantage-windows.cjs");
+  const xml =
+    "<EventData><Data Name='AppName'>azahar.exe</Data><Data Name='ModuleName'>C:\\Users\\Camille\\nvoglv64.dll</Data><Data Name='ExceptionCode'>80000003</Data></EventData>";
+  expect(lireEvenements(xml)).toEqual([
+    { programme: "azahar.exe", module: "nvoglv64.dll", code: "80000003" },
+  ]);
+});

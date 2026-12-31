@@ -4,6 +4,7 @@ import { useState } from "react";
 import { agir, pluriel, quand, type Etat, type Jeu, type Nouveaute, type Question } from "./pont";
 import { t } from "../electron/lib/langue.cjs";
 import { Choix } from "./Choix";
+import { Curseur } from "./Curseur";
 import { ReglagesImage } from "./Graphismes";
 import { couper, phraseMaj, QuoiDeNeuf } from "./Habillage";
 import { LigneDossier } from "./Dossier";
@@ -16,6 +17,7 @@ export function OptionsPage({
   demander,
   regler,
   touches,
+  couleurs,
   dossier,
   relire,
 }: {
@@ -25,6 +27,7 @@ export function OptionsPage({
   demander: (q: Question) => void;
   regler: (k: any, v: any) => void;
   touches: () => void;
+  couleurs: () => void;
   dossier: () => void;
   relire: () => void;
 }) {
@@ -46,6 +49,12 @@ export function OptionsPage({
         ]}
         changer={(v) => v !== reglages.theme && couper(() => regler("theme", v))}
       />
+      <div className="ligne">
+        <div>
+          <strong>{t("Couleurs")}</strong>
+        </div>
+        <button onClick={couleurs}>{t("Changer les couleurs")}</button>
+      </div>
       <Choix
         nom={t("Affichage")}
         valeur={reglages.fenetre}
@@ -75,16 +84,7 @@ export function OptionsPage({
         ]}
         changer={(v) => regler("son", v)}
       />
-      <Choix
-        nom={t("Volume")}
-        valeur={reglages.volume}
-        choix={[
-          ["faible", t("Faible")],
-          ["moyen", t("Moyen")],
-          ["fort", t("Fort")],
-        ]}
-        changer={(v) => regler("volume", v)}
-      />
+      <Curseur nom={t("Volume")} valeur={reglages.volume} changer={(v) => regler("volume", v)} />
       <Choix
         nom={t("Succès")}
         valeur={reglages.succes}
@@ -172,6 +172,16 @@ export function OptionsPage({
           [false, t("Coupé")],
         ]}
         changer={(v) => regler("obs", v)}
+      />
+      <Choix
+        nom={t("Statut Discord")}
+        aide={t("Tes amis voient le jeu auquel tu joues.")}
+        valeur={reglages.discord}
+        choix={[
+          [true, t("Activé")],
+          [false, t("Coupé")],
+        ]}
+        changer={(v) => regler("discord", v)}
       />
       <Choix
         nom={t("Carte graphique")}

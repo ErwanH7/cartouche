@@ -1,10 +1,13 @@
-// Envoie des Pokémon de la banque dans la sauvegarde d'un jeu fermé. Ils restent aussi dans la banque.
+// Fait passer des Pokémon entre la banque et la sauvegarde d'un jeu fermé. Chacun n'est qu'à un endroit à
+// la fois. On écrit toujours l'arrivée avant le départ : une coupure ne peut pas en perdre un.
 const fs = require("fs");
 const banque = require("../lib/banque.cjs");
+const cadeaux = require("../lib/cadeaux.cjs");
 const copies = require("../lib/copies.cjs");
+const echanges = require("../lib/echanges.cjs");
 const { t } = require("../lib/langue.cjs");
-const rom = require("../lib/rom.cjs");
 const relance = require("../lib/relance.cjs");
+const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
 const hack = require("../lib/sauvegarde-hack.cjs");
 const session = require("../lib/session.cjs");
@@ -19,44 +22,82 @@ const REFUS = {
   attaque: "Une de ses attaques n'existe pas dans ce jeu.",
   monde: "Un Pokémon d'un jeu modifié ne va que dans ce même jeu, qui ne reçoit que les siens.",
   plein: "Les boîtes de ce jeu sont pleines.",
+  change: "Ce Pokémon a changé de place.",
+  bloque: "Il est bloqué dans une équipe de combat.",
+  dernier: "Garde au moins un Pokémon en forme dans ton équipe.",
 };
 
-/** Le dernier envoi, pour l'annuler tant que la sauvegarde n'a pas changé. */
+/** Le dernier passage, pour l'annuler tant que la sauvegarde et la banque n'ont pas changé. */
 let dernier = null;
 
+const lireBanque = () => (fs.existsSync(banque.fichier) ? fs.readFileSync(banque.fichier, "utf8") : null);
+
+function remettreBanque(contenu) {
+  if (contenu === null) return fs.rmSync(banque.fichier, { force: true });
+  fs.writeFileSync(`${banque.fichier}.tmp`, contenu, { flush: true });
+  fs.renameSync(`${banque.fichier}.tmp`, banque.fichier);
+}
+
 /** Le même travail que l'outil de la banque, pour la sauvegarde d'un hack. */
-function poserDansUnHack({ source, sortie, pokemon }, cle) {
+function passerParUnHack(cle, genre, { source, sortie, pokemon }) {
   const avant = fs.readFileSync(source);
-  const { octets, poses } = hack.poser(avant, cle, pokemon);
+  const { octets, poses } =
+    genre === "envoi" ? hack.poser(avant, cle, pokemon) : hack.retirer(avant, pokemon);
   if (!octets) {
     if (!poses.length) throw new Souci("Impossible de lire tes sauvegardes.");
     return { reussi: false, poses };
   }
   fs.writeFileSync(sortie, octets, { flush: true });
-  return { reussi: hack.estIntacte(avant, fs.readFileSync(sortie), poses), poses };
+  const verifier = genre === "envoi" ? hack.estIntacte : hack.estBienRetire;
+  return { reussi: verifier(avant, fs.readFileSync(sortie), poses), poses };
 }
 
-/** Écrit à côté, contrôle, puis remplace d'un coup : la sauvegarde n'est jamais à moitié écrite. */
-async function ecrire(run, chemin, voyageurs) {
+/**
+ * Écrit à côté, contrôle, puis remplace d'un coup : la sauvegarde n'est jamais à moitié écrite.
+ * « genre » : « envoi » vers le jeu, ou « retrait » vers la banque. « ranger » met la banque à jour.
+ */
+async function ecrire(run, genre, pokemon, ranger) {
+  const chemin = relance.fichierSauvegarde(run);
   const sortie = `${chemin}.banque`;
   try {
-    const demande = { source: chemin, sortie, pokemon: voyageurs };
+    const demande = { source: chemin, sortie, pokemon };
     const envoi = rom.estHack(run.jeu)
-      ? poserDansUnHack(demande, run.jeu)
-      : (await banque.interroger({ langue: "en", sauvegardes: [], pokemon: [], envoi: demande })).envoi;
-    if (envoi.reussi) {
-      const { reprise = false } = run;
-      const copie = copies.copier(chemin, "banque", run.id);
-      dernier = { run: run.id, chemin, copie, reprise, ecrite: fs.readFileSync(sortie) };
-      fs.renameSync(sortie, chemin);
-      // L'état de reprise contient l'ancienne sauvegarde : « Continuer » repart de celle du jeu.
-      runs.modifier(run.id, { reprise: false });
-    } else if (envoi.poses.some((pose) => !pose.refus))
-      throw new Souci("La sauvegarde n'a pas passé le contrôle. Rien n'a été modifié.");
+      ? passerParUnHack(run.jeu, genre, demande)
+      : (await banque.interroger({ langue: "en", sauvegardes: [], pokemon: [], [genre]: demande })).envoi;
+    const passes = envoi.poses.filter((pose) => !pose.refus);
+    if (envoi.reussi)
+      remplacer({ run, genre, chemin, sortie }, () => ranger(new Set(passes.map(({ id }) => id))));
+    else if (passes.length) throw new Souci("La sauvegarde n'a pas passé le contrôle. Rien n'a été modifié.");
     return envoi.poses;
   } finally {
     fs.rmSync(sortie, { force: true });
   }
+}
+
+function remplacer({ run, genre, chemin, sortie }, ranger) {
+  const banqueAvant = lireBanque();
+  const copie = copies.copier(chemin, "banque", run.id);
+  const ecrite = fs.readFileSync(sortie);
+  if (genre === "retrait") ranger();
+  try {
+    fs.renameSync(sortie, chemin);
+  } catch (erreur) {
+    remettreBanque(banqueAvant);
+    throw erreur;
+  }
+  if (genre === "envoi") ranger();
+  dernier = {
+    run: run.id,
+    genre,
+    chemin,
+    copie,
+    avant: { reprise: !!run.reprise, passage: run.passage },
+    ecrite,
+    banqueAvant,
+    banqueApres: lireBanque(),
+  };
+  // L'état de reprise contient l'ancienne sauvegarde : « Continuer » repart de celle du jeu.
+  runs.modifier(run.id, { reprise: false, passage: Date.now() });
 }
 
 /** Les Pokémon choisis, avec le niveau qu'ils ont dans la banque. */
@@ -64,16 +105,24 @@ function preparer(boite, place, { fiche, run }) {
   const places = banque.boites()[boite]?.places ?? [];
   const vus = page.vue().boites[boite]?.places ?? [];
   return places.flatMap((range, i) => {
-    if (!vus[i] || (place !== null && place !== i)) return [];
+    if (!vus[i] || (place !== null && place !== i) || echanges.retenu(range.octets)) return [];
     const experience = banque.experienceDansLeJeu(vus[i], fiche, run.options);
     const { octets, generation } = range;
-    return [{ id: String(i), octets, generation, niveau: vus[i].niveau, experience, monde: vus[i].monde }];
+    const talent = cadeaux.reconnaitre({ octets, generation })?.talent;
+    return [
+      { id: String(i), octets, generation, niveau: vus[i].niveau, experience, talent, monde: vus[i].monde },
+    ];
   });
+}
+
+function raisonsDe(poses) {
+  const refus = new Set(poses.map((pose) => pose.refus).filter(Boolean));
+  return [...refus].map((raison) => t(REFUS[raison]));
 }
 
 function bilan(poses, partie) {
   const recus = poses.filter((pose) => !pose.refus);
-  const raisons = [...new Set(poses.map((pose) => pose.refus).filter(Boolean))].map((r) => t(REFUS[r]));
+  const raisons = raisonsDe(poses);
   if (!recus.length) throw new Souci(raisons.join(" "));
   const nom = partie.sauvegarde.boites[recus[0].boite]?.nom || t`Boîte ${recus[0].boite + 1}`;
   const arrive =
@@ -90,37 +139,62 @@ async function envoyer(id, boite, place) {
   const run = runs.obtenir(id);
   const refus = page.refusDeRecevoir(run);
   if (refus) throw new Souci(refus);
+  if (place !== null) page.refuserRetenu({ boite, place });
   const voyageurs = preparer(boite, place, partie);
   if (!voyageurs.length) throw new Souci("Cette place est vide.");
   // Un hack et les jeux officiels ne donnent pas les mêmes numéros aux Pokémon.
   const monde = rom.estHack(run.jeu) ? run.jeu : null;
   const admis = voyageurs.filter((v) => v.monde === monde);
   const refuses = voyageurs.filter((v) => v.monde !== monde).map((v) => ({ id: v.id, refus: "monde" }));
-  const poses = [
-    ...(admis.length ? await ecrire(run, relance.fichierSauvegarde(run), admis) : []),
-    ...refuses,
-  ];
-  const texte = bilan(poses, partie);
-  const la = { run: run.id, date: Date.now() };
-  const partis = new Set(poses.filter((pose) => !pose.refus).map((pose) => pose.id));
-  const envois = voyageurs.filter((voyageur) => partis.has(voyageur.id)).map(({ octets }) => [octets, la]);
-  dernier.envois = banque.noterEnvois(new Map(envois));
-  return { texte, vue: await page.ouvrir() };
+  const poses = admis.length
+    ? await ecrire(run, "envoi", admis, (partis) =>
+        banque.retirer(admis.filter((voyageur) => partis.has(voyageur.id)).map(({ octets }) => octets)),
+      )
+    : [];
+  return { texte: bilan([...poses, ...refuses], partie), vue: await page.ouvrir() };
 }
 
-/** Remet la sauvegarde comme avant le dernier envoi. */
+/** « boite » null : l'équipe. « place » null : tous ceux de la boîte. */
+async function deposer(run, boite, place) {
+  if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
+  const partie = page.partie(run);
+  const { equipe, boites } = partie.sauvegarde;
+  const partants = (boite === null ? equipe : (boites[boite]?.places ?? [])).flatMap((pokemon, i) =>
+    pokemon && (place === null || place === i) ? [{ id: String(i), place: i, pokemon }] : [],
+  );
+  if (!partants.length) throw new Souci("Cette place est vide.");
+  const demandes = partants.map(({ pokemon, ...ou }) => ({ ...ou, boite, octets: pokemon.octets }));
+  const poses = await ecrire(runs.obtenir(run), "retrait", demandes, (partis) =>
+    banque.ranger(
+      partants.filter((p) => partis.has(p.id)).map(({ pokemon }) => page.pourLaBanque(partie, pokemon)),
+    ),
+  );
+  const deposes = poses.filter((pose) => !pose.refus).length;
+  const raisons = raisonsDe(poses);
+  if (!deposes) throw new Souci(raisons.join(" "));
+  return {
+    texte: [t`${deposes} Pokémon dans la banque.`, ...raisons].join(" "),
+    vue: await page.ouvrir(),
+  };
+}
+
+const inchange = ({ chemin, ecrite, banqueApres }) =>
+  fs.existsSync(chemin) && fs.readFileSync(chemin).equals(ecrite) && lireBanque() === banqueApres;
+
+/** Remet la sauvegarde et la banque comme avant le dernier passage. */
 async function annuler() {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
-  if (!dernier || !fs.existsSync(dernier.chemin) || !fs.readFileSync(dernier.chemin).equals(dernier.ecrite))
-    throw new Souci("Cette sauvegarde a changé : l'envoi ne peut plus être annulé.");
-  const { run, chemin, copie, reprise, envois } = dernier;
+  if (!dernier || !inchange(dernier))
+    throw new Souci("La sauvegarde ou la banque a changé : on ne peut plus annuler.");
+  const { run, genre, chemin, copie, avant, banqueAvant } = dernier;
   const sortie = `${chemin}.banque`;
+  if (genre === "envoi") remettreBanque(banqueAvant);
   fs.copyFileSync(copie, sortie);
   fs.renameSync(sortie, chemin);
-  runs.modifier(run, { reprise });
-  banque.noterEnvois(envois);
+  if (genre === "retrait") remettreBanque(banqueAvant);
+  runs.modifier(run, avant);
   dernier = null;
   return page.ouvrir();
 }
 
-module.exports = { envoyer, annuler };
+module.exports = { deposer, envoyer, annuler };

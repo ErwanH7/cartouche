@@ -40,7 +40,7 @@ export type Pokemon = {
   garde?: boolean;
   /** Dans la banque : la partie d'où il vient. */
   venu?: { jeu: string | null; run: string | null; ami: string | null; date: number };
-  /** Dans la banque : la partie où il a été envoyé, s'il y est encore. */
+  /** Dans la banque : la partie qui a encore le même, envoyé avant la 1.17.0. */
   dans?: { run: string; jeu: string } | null;
   /** Offert avec une mise à jour de Cartouche. */
   cadeau?: { version: string; histoire: string };
@@ -71,6 +71,8 @@ export type Partie = {
   /** Pourquoi elle ne peut pas recevoir de Pokémon, ou null. */
   refus: string | null;
   reprise: boolean;
+  /** Des sauvegardes instantanées peuvent encore être chargées. */
+  instantanees: boolean;
   equipe: Pokemon[];
   boites: Boite[];
 };
@@ -98,11 +100,11 @@ export const ouvrir = (): Promise<Banque | undefined> => agir("ouvrirBanque");
 export const ouvrirBoites = (): Promise<Banque | undefined> => agir("ouvrirBoites");
 
 /** « boite » null : l'équipe. « place » null : toute la boîte. */
-export const copier = (
+export const deposer = (
   run: string,
   boite: number | null,
   place: number | null,
-): Promise<{ copies: number; vue: Banque } | undefined> => agir("copierBanque", run, boite, place);
+): Promise<{ texte: string; vue: Banque } | undefined> => agir("deposerPokemon", run, boite, place);
 
 /** « place » null : toute la boîte. */
 export const envoyer = (
@@ -111,7 +113,7 @@ export const envoyer = (
   place: number | null,
 ): Promise<{ texte: string; vue: Banque } | undefined> => agir("envoyerPokemon", run, boite, place);
 
-export const annulerEnvoi = (): Promise<Banque | undefined> => agir("annulerEnvoi");
+export const annulerTransfert = (): Promise<Banque | undefined> => agir("annulerTransfert");
 
 /** « true » si le joueur ferme la fenêtre sans choisir. */
 export const importer = (): Promise<{ copies: number; vue: Banque } | true | undefined> =>

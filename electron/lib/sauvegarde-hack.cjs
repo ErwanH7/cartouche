@@ -68,9 +68,9 @@ const ORDRES =
     .split(" ")
     .map((ordre) => [...ordre].map(Number));
 
-function chiffrer(octets, cle) {
+function chiffrer(octets, cle, debut = DEBUT, fin = POKEMON) {
   let x = cle;
-  for (let i = DEBUT; i < POKEMON; i += 2) {
+  for (let i = debut; i < fin; i += 2) {
     x = (Math.imul(x, 0x41c64e6d) + 0x6073) >>> 0;
     octets.writeUInt16LE(octets.readUInt16LE(i) ^ (x >>> 16), i);
   }
@@ -316,6 +316,7 @@ function decrire(clair, { cle, fiche, zones, langue }) {
     base: donnees.s,
     individuelles: iv,
     effort: [0x18, 0x19, 0x1a, 0x1c, 0x1d, 0x1b].map((i) => clair[i]),
+    numero: clair.readUInt32LE(0),
     dresseur: texte(clair, 0x68, 0x10),
     numeroDresseur: u16(0x0c),
     origine: hack.nom,
@@ -351,17 +352,24 @@ function experiencePour(hack, clair, niveau) {
 }
 
 /**
- * Pose chaque Pokémon à la première place libre et rend une nouvelle sauvegarde, avec le même bilan que
- * l'outil de la banque. « octets » : null si rien n'est posé ou si la sauvegarde n'est pas sûre.
+ * La place du Pokédex étendu si on peut écrire dans cette sauvegarde. Les deux copies doivent être bonnes
+ * et égales : sinon le jeu a été coupé pendant qu'il sauvegardait.
  */
-function poser(source, cle, voyageurs) {
-  // Les deux copies doivent être bonnes et égales : sinon le jeu a été coupé pendant qu'il sauvegardait.
+function pokedexSiSure(source) {
   const fin = TABLE.somme + 2;
   const saine =
     source.length === TAILLE &&
     copieValable(source, 0) &&
     source.subarray(0, fin).equals(source.subarray(COPIE, COPIE + fin));
-  const pokedex = saine ? pokedexLie(source) : undefined;
+  return saine ? pokedexLie(source) : undefined;
+}
+
+/**
+ * Pose chaque Pokémon à la première place libre et rend une nouvelle sauvegarde, avec le même bilan que
+ * l'outil de la banque. « octets » : null si rien n'est posé ou si la sauvegarde n'est pas sûre.
+ */
+function poser(source, cle, voyageurs) {
+  const pokedex = pokedexSiSure(source);
   if (pokedex === undefined) return { octets: null, poses: [] };
   const octets = Buffer.from(source);
   const poses = voyageurs.map(({ id, octets: range, niveau, experience }) => {
@@ -401,4 +409,114 @@ function estIntacte(avant, apres, poses) {
   return remise.equals(avant);
 }
 
-module.exports = { empreinte, sceau, lire, decrire, poser, estIntacte, ouvrir, fermer, points, niveauDe };
+/* ---- Enlever des Pokémon ---- */
+
+/** Une place vide telle que le jeu l'écrit : des zéros, chiffrés. */
+const PLACE_VIDE = Buffer.alloc(POKEMON_EQUIPE);
+chiffrer(PLACE_VIDE, 0);
+chiffrer(PLACE_VIDE, 0, POKEMON, POKEMON_EQUIPE);
+
+const BLOC_EQUIPE = BLOCS.find(({ debut }) => debut === EQUIPE.debut);
+const PV = 0x8e;
+const placeEquipe = (copie, i) => copie + EQUIPE.debut + 8 + i * POKEMON_EQUIPE;
+const nombreEquipe = (octets) => Math.min(6, octets.readUInt32LE(EQUIPE.debut + 4));
+
+/** Les PV sont chiffrés à part, par le pid. */
+function peutSeBattre(octets, i) {
+  const brut = Buffer.from(octets.subarray(placeEquipe(0, i), placeEquipe(0, i + 1)));
+  const clair = ouvrir(brut);
+  if (!clair || (clair.readUInt32LE(0x38) >>> 30) & 1) return false;
+  chiffrer(brut, brut.readUInt32LE(0), POKEMON, POKEMON_EQUIPE);
+  return brut.readUInt16LE(PV) > 0;
+}
+
+const estLa = (octets, ici, voulu) =>
+  ouvrir(octets.subarray(ici, ici + POKEMON))?.toString("base64") === voulu;
+
+function retirerDeLaBoite(octets, { boite, place, octets: voulu }) {
+  const existe = boite >= 0 && boite < BOITES && place >= 0 && place < PLACES;
+  if (!existe || !estLa(octets, placeDans(0, boite, place), voulu)) return "change";
+  for (const copie of [0, COPIE]) {
+    PLACE_VIDE.copy(octets, placeDans(copie, boite, place), 0, POKEMON);
+    resommer(octets, copie, boiteDe(boite));
+  }
+  return null;
+}
+
+/** Ceux qui le suivent avancent d'une place. */
+function retirerDeLEquipe(octets, { place, octets: voulu }) {
+  const nombre = nombreEquipe(octets);
+  if (!(place >= 0 && place < nombre) || !estLa(octets, placeEquipe(0, place), voulu)) return "change";
+  // Comme au PC du jeu : il faut garder un Pokémon capable de se battre.
+  const autres = Array.from({ length: nombre }, (_, i) => i).filter((i) => i !== place);
+  if (!autres.some((i) => peutSeBattre(octets, i))) return "dernier";
+  for (const copie of [0, COPIE]) {
+    octets.copyWithin(placeEquipe(copie, place), placeEquipe(copie, place + 1), placeEquipe(copie, nombre));
+    PLACE_VIDE.copy(octets, placeEquipe(copie, nombre - 1));
+    octets.writeUInt32LE(nombre - 1, copie + EQUIPE.debut + 4);
+    resommer(octets, copie, BLOC_EQUIPE);
+  }
+  return null;
+}
+
+/**
+ * Enlève ces Pokémon et rend une nouvelle sauvegarde, avec le même bilan que l'outil de la banque.
+ * « boite » null : l'équipe. « octets » : null si rien n'est enlevé ou si la sauvegarde n'est pas sûre.
+ */
+function retirer(source, partants) {
+  const pokedex = pokedexSiSure(source);
+  if (pokedex === undefined) return { octets: null, poses: [] };
+  const octets = Buffer.from(source);
+  // De la fin vers le début : retirer un Pokémon de l'équipe avance ceux qui le suivent.
+  const poses = [...partants]
+    .sort((a, b) => b.place - a.place)
+    .map((partant) => {
+      const { id, boite, place } = partant;
+      const refus = boite === null ? retirerDeLEquipe(octets, partant) : retirerDeLaBoite(octets, partant);
+      return { id, refus, boite, place };
+    });
+  relier(octets, pokedex);
+  return { octets: poses.some((pose) => !pose.refus) ? octets : null, poses };
+}
+
+/** Relit une sauvegarde écrite : il ne manque que ceux qui sont partis, et rien d'autre n'a changé. */
+function estBienRetire(avant, apres, poses) {
+  if (apres.length !== avant.length || ![0, COPIE].every((copie) => copieValable(apres, copie))) return false;
+  const pokedex = pokedexLie(apres);
+  if (pokedex === undefined) return false;
+  const partis = poses.filter(({ refus }) => !refus);
+  const attendue = lire(avant);
+  for (const { boite, place } of partis) if (boite !== null) attendue.boites[boite].places[place] = null;
+  const deLEquipe = new Set(partis.filter(({ boite }) => boite === null).map(({ place }) => place));
+  const relue = lire(apres);
+  const enTexte = (pokemons) => pokemons.map((clair) => clair?.toString("base64") ?? null).join();
+  if (nombreEquipe(apres) !== nombreEquipe(avant) - deLEquipe.size) return false;
+  if (enTexte(relue.equipe) !== enTexte(attendue.equipe.filter((_, i) => !deLEquipe.has(i)))) return false;
+  if (relue.boites.some(({ places }, n) => enTexte(places) !== enTexte(attendue.boites[n].places)))
+    return false;
+  const remise = Buffer.from(apres);
+  const touches = new Set(partis.map(({ boite }) => (boite === null ? BLOC_EQUIPE : boiteDe(boite))));
+  for (const bloc of touches)
+    for (const copie of [0, COPIE]) {
+      const ici = copie + bloc.debut;
+      avant.copy(remise, ici, ici, ici + bloc.taille);
+      resommer(remise, copie, bloc);
+    }
+  relier(remise, pokedex);
+  return remise.equals(avant);
+}
+
+module.exports = {
+  empreinte,
+  sceau,
+  lire,
+  decrire,
+  poser,
+  estIntacte,
+  retirer,
+  estBienRetire,
+  ouvrir,
+  fermer,
+  points,
+  niveauDe,
+};

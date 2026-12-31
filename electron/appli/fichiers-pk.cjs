@@ -2,12 +2,24 @@
 const fs = require("fs");
 const path = require("path");
 const banque = require("../lib/banque.cjs");
+const echanges = require("../lib/echanges.cjs");
 const { langue, t } = require("../lib/langue.cjs");
 const { Souci } = require("../lib/util.cjs");
 const page = require("./banque.cjs");
 const { demanderChemin, demanderChemins } = require("./dialogues.cjs");
 
 const GENERATIONS = [3, 4, 5, 6, 7];
+
+/** Un fichier exporté reste une copie : on ne la reprend que si l'original n'existe plus ici. */
+function sansDoubles(lus) {
+  const presentes = page.clesPresentes();
+  return lus.filter((pokemon) => {
+    const cle = page.cleDe(pokemon);
+    if (!cle) return true;
+    if (presentes.has(cle) || echanges.estDonne(cle)) return false;
+    return presentes.add(cle);
+  });
+}
 
 async function importer(fichiers) {
   const { imports } = await banque.interroger({
@@ -18,8 +30,10 @@ async function importer(fichiers) {
   });
   const lus = imports.filter(Boolean);
   if (!lus.length) throw new Souci("Aucun Pokémon lisible dans ces fichiers.");
+  const nouveaux = sansDoubles(lus);
+  if (!nouveaux.length) throw new Souci("Tu as déjà ce Pokémon, ou tu l'as donné en échange.");
   const copies = banque.ranger(
-    lus.map(({ octets, generation }) => ({ octets, generation, date: Date.now(), propre: null })),
+    nouveaux.map(({ octets, generation }) => ({ octets, generation, date: Date.now(), propre: null })),
   );
   return { copies, vue: await page.relire() };
 }

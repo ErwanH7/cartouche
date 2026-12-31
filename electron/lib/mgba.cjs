@@ -8,7 +8,6 @@ const path = require("path");
 const crypto = require("crypto");
 const { outils } = require("./outils.cjs");
 const runs = require("./runs.cjs");
-const qt = require("./qtconfig.cjs");
 const fenetre = require("./premier-plan.cjs");
 const cadre = require("./cadre.cjs");
 const processus = require("./processus.cjs");
@@ -297,7 +296,7 @@ module.exports = {
   args: (rom) => [rom],
   /** Le son se règle dans le mélangeur de Windows, dès que mGBA y apparaît. */
   async demarrer(moi, vivant) {
-    while (vivant() && !volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet)) await attendre(30);
+    while (vivant() && !volume.regler(moi.proc.pid, moi.volume / 100, moi.muet)) await attendre(30);
   },
   async fenetres(moi) {
     const fenetres = fenetre.toutes(moi.proc.pid);
@@ -356,10 +355,10 @@ module.exports = {
     (await moi.tuyau.demander(`charger ${runs.fichierEtat(moi.run, n)}`, 4000)) === "true",
   redemarrer: async (moi) => (await moi.tuyau.demander("redemarrer", 4000)) === "true",
   son: (moi, actif) => {
-    volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], !actif);
+    volume.regler(moi.proc.pid, moi.volume / 100, !actif);
   },
   volume: (moi) => {
-    volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet);
+    volume.regler(moi.proc.pid, moi.volume / 100, moi.muet);
   },
   vitesse: (moi) => {
     accorder(moi);

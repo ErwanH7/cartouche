@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.17.0",
+    "generation": 4,
+    "talent": 11,
+    "histoire": {
+      "fr": "Dans la version Jaune, un Pikachu qui connaissait Surf ouvrait un mini-jeu caché. Celui-ci est shiny et absorbe même l'eau. Pour les jeux DS et 3DS.",
+      "en": "In Pokémon Yellow, a Pikachu that knew Surf unlocked a hidden minigame. This one is shiny and even absorbs water. For DS and 3DS games."
+    },
+    "octets": {
+      "fr": "mrurcQAAr6kZAPMAkgSjzugDAABGCwADAAAAAAAAAAAAAAAAAAAAADkAVABiAFYADx4eFAAAAAA555wzAAAAIAEAAAAAAAMMOgEzATUBKwEtATIBPwH//wAAAAAAAAAMAAAAAAAAAAAtATwBPgE5AT8BLQEyAf//AAAAGwEBAAADDAAECgAAAA==",
+      "en": "mrurcQAAr6gZAPMAkgSjzugDAABGCwACAAAAAAAAAAAAAAAAAAAAADkAVABiAFYADx4eFAAAAAA555wzAAAAIAEAAAAAAAMMOgEzATUBKwEtATIBPwH//wAAAAAAAAAMAAAAAAAAAAAtATwBPgE5AT8BLQEyAf//AAAAGwEBAAADDAAECgAAAA=="
+    }
+  },
+  {
     "version": "1.16.0",
     "generation": 3,
     "histoire": {

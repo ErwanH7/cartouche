@@ -164,6 +164,7 @@ async function installer(avance, console_) {
 }
 
 module.exports = {
+  ouvrirArchive: avecWindows,
   outils,
   extraire,
   installer,

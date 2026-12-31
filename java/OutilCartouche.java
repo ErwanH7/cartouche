@@ -92,13 +92,12 @@ public class OutilCartouche {
         resume += Chromatiques.changer(handler, monde.getOrDefault("chromatiques", "origine"));
         ResourceBundle textes = textes();
         try (PrintStream log = new PrintStream(new FileOutputStream(sortie + ".log"), false, "UTF-8")) {
-            GameRandomizer.Results res = new GameRandomizer(
-                reglagesFvx,
-                null,
-                handler,
-                textes,
-                !ds
-            ).randomize(sortie, log, seed);
+            GameRandomizer jeu = new GameRandomizer(reglagesFvx, null, handler, textes, !ds);
+            String evoluesDes = monde.getOrDefault("evoluesDes", "non");
+            if (!evoluesDes.equals("non")) {
+                Dresseurs.brancher(jeu, handler, reglagesFvx, Integer.parseInt(evoluesDes), seed);
+            }
+            GameRandomizer.Results res = jeu.randomize(sortie, log, seed);
             // FVX garde ses erreurs dans le résultat au lieu de les lever.
             if (!res.wasSaveSuccessful()) throw res.getException();
             if (!res.wasLogSuccessful()) throw res.getLogException();

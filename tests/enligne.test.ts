@@ -97,9 +97,10 @@ describe("Le Pokémon reçu", () => {
 describe.skipIf(!fs.existsSync(outil))("Échange dans la banque", () => {
   const recu = { octets: DRACO, generation: 3, jeu: "emeraude", propre: null };
   const rangees = () => banque.boites()[0].places.map((p: any) => p?.octets ?? null);
-  const demande = { boite: 0, place: 1, octets: "MOI", recu, pseudo: "Léa" };
+  const ID = `${"a".repeat(36)} ${"b".repeat(36)}`;
+  const demande = { id: ID, ami: "lea", boite: 0, place: 1, octets: "MOI", recu, pseudo: "Léa" };
   beforeEach(() => {
-    vider("banque.json", "echange.json");
+    vider("banque.json", "echange.json", "echanges.json");
     banque.ranger([
       { octets: "AVANT", generation: 3 },
       { octets: "MOI", generation: 3 },
@@ -113,16 +114,32 @@ describe.skipIf(!fs.existsSync(outil))("Échange dans la banque", () => {
     banque.echanger("MOI", { ...recu, ami: "Léa" });
     expect(rangees().slice(0, 3)).toEqual(["AVANT", DRACO, null]);
   });
-  it("garde les deux après une coupure, une seule fois", async () => {
+  it("attend l'autre après une coupure, sans rien doubler", async () => {
     await echange.preparer(demande);
-    expect(echange.reprendre()).toBe(true);
-    expect(echange.reprendre()).toBe(false);
-    expect(rangees().slice(0, 4)).toEqual(["AVANT", "MOI", DRACO, null]);
+    expect([echange.suspendre(), echange.suspendre()]).toEqual([true, false]);
+    expect(rangees().slice(0, 3)).toEqual(["AVANT", "MOI", null]);
+    expect(() => echange.emballer(0, 1)).toThrow(/Léa/);
+    expect(echange.trancher("un autre", ID, true)).toBe(false);
+    expect([echange.trancher("lea", ID, true), echange.trancher("lea", ID, true)]).toEqual([true, false]);
+    expect(rangees().slice(0, 3)).toEqual(["AVANT", DRACO, null]);
+    expect(echange.repondre("lea", ID)).toBe("conclu");
+  });
+  it("rend le Pokémon si l'autre n'a rien échangé", async () => {
+    await echange.preparer(demande);
+    echange.suspendre();
+    echange.trancher("lea", ID, false);
+    expect(rangees().slice(0, 3)).toEqual(["AVANT", "MOI", null]);
+    expect(() => echange.emballer(0, 1)).not.toThrow();
+  });
+  it("ne revient pas sur un échange refusé", async () => {
+    expect(echange.repondre("lea", ID)).toBe("refuse");
+    await expect(echange.preparer(demande)).rejects.toThrow(/existe plus/);
   });
   it("ne double rien si l'appli se ferme juste après l'échange", async () => {
     await echange.preparer(demande);
     banque.echanger("MOI", recu);
-    echange.reprendre();
+    echange.suspendre();
+    echange.repondre("lea", ID);
     expect(rangees().filter(Boolean)).toEqual(["AVANT", DRACO]);
   });
   it("refuse un Pokémon dont la somme de contrôle est fausse", async () => {
@@ -147,6 +164,8 @@ describe("Messages", () => {
       { genre: "toString" },
       { genre: "pret", moi: 1 },
       { genre: "poser", numero: -1 },
+      { genre: "valider", moi: 1, toi: 1 },
+      { genre: "question", echange: "x" },
     ])
       expect(lireMessage(recu)).toBe(null);
   });
@@ -157,39 +176,54 @@ function joueur(sien: string) {
   const vie = {
     banque: [sien],
     abri: null as string | null,
+    id: "",
+    attente: "",
+    conclus: [] as string[],
     echoue: "",
     etat: null as unknown as EtatEchange,
     envoyer: (_message: Message) => {},
   };
+  const conclure = (id: string) => {
+    vie.banque = [vie.abri!];
+    vie.abri = null;
+    vie.attente = "";
+    vie.conclus.push(id);
+  };
   const reponses: Record<string, (...parametres: any[]) => unknown> = {
     emballerPokemon: () => ({ octets: sien, generation: 3 }),
     regarderPokemon: (recu) => ({ nom: recu.octets }),
-    preparerEchange: ({ recu }) => (vie.abri = recu.octets) && true,
+    preparerEchange: ({ recu, id }) => (vie.id = id) && (vie.abri = recu.octets) && true,
     abandonnerEchange: () => ((vie.abri = null), true),
     conclureEchange: () => {
-      vie.banque = [vie.abri!];
-      vie.abri = null;
+      conclure(vie.id);
       return { boites: [], parties: [] };
     },
-    reprendreEchange: () => {
-      if (vie.abri) vie.banque.push(vie.abri);
-      vie.abri = null;
-      return true;
-    },
+    suspendreEchange: () => (vie.attente = vie.id) && true,
   };
   const table = creerEchange({
+    ami: "ami",
+    attend: () => {},
     pseudo: "Autre",
     envoyer: (message) => vie.envoyer(message),
     agir: async (nom, ...parametres) => (vie.echoue === nom ? undefined : reponses[nom](...parametres)),
     change: (etat) => (vie.etat = etat),
   });
   const poser = () => table.poser({ boite: 0, place: 0 }, { nom: sien } as any);
-  return Object.assign(vie, { table, poser });
+  return Object.assign(vie, { table, poser, conclure });
 }
 
 const laisserFaire = async () => {
   for (let i = 0; i < 60; i++) await Promise.resolve();
 };
+
+/** Les deux joueurs se retrouvent : celui qui attend demande à l'autre. */
+function retrouver(demandeur: ReturnType<typeof joueur>, autre: ReturnType<typeof joueur>) {
+  const id = demandeur.attente;
+  if (!id) return;
+  if (autre.attente === id) autre.conclure(id);
+  if (autre.conclus.includes(id)) demandeur.conclure(id);
+  demandeur.attente = "";
+}
 
 /** « couperApres » : le lien tombe après ce nombre de messages. */
 async function deuxJoueurs(couperApres = Infinity) {
@@ -249,7 +283,7 @@ describe("Déroulement d'un échange", () => {
     expect([a.etat.etape, b.etat.etape]).toEqual(["choix", "choix"]);
     expect([a.banque, b.banque, a.abri]).toEqual([["A"], ["B"], null]);
   });
-  it("ne perd aucun Pokémon, quel que soit le moment de la coupure", async () => {
+  it("ne perd ni ne double aucun Pokémon, quel que soit le moment de la coupure", async () => {
     const complet = await deuxJoueurs();
     complet.a.table.valider();
     complet.b.table.valider();
@@ -262,10 +296,10 @@ describe("Déroulement d'un échange", () => {
       a.table.couper();
       b.table.couper();
       await laisserFaire();
-      const partout = [...a.banque, ...b.banque];
-      expect(partout, `coupure ${coupure}`).toContain("A");
-      expect(partout, `coupure ${coupure}`).toContain("B");
-      expect(Math.min(a.banque.length, b.banque.length)).toBeGreaterThan(0);
+      retrouver(a, b);
+      retrouver(b, a);
+      const partout = [...a.banque, ...b.banque].sort();
+      expect(partout, `coupure ${coupure}`).toEqual(["A", "B"]);
     }
   });
   it("n'attend pas l'autre pour toujours", async () => {

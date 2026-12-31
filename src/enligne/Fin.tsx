@@ -22,11 +22,11 @@ export function Fin({ echange, pseudo }: { echange: EtatEchange; pseudo: string 
   const { etape, recu, donne } = echange;
   if (etape === "fini" && recu && donne)
     return <Scene donne={donne} recu={recu} pseudo={pseudo} fermer={() => echangeEnCours()?.continuer()} />;
-  if (etape === "coupe" && recu)
+  if (etape === "attente" && recu)
     return (
       <Fenetre titre={t("La liaison a coupé")} genre="fin-e" fermer={quitterEchange}>
         <Arrivee pokemon={recu} />
-        <p>{t("Pour ne rien perdre, tu gardes les deux Pokémon.")}</p>
+        <p>{t("L'échange se terminera tout seul quand vous serez connectés tous les deux.")}</p>
       </Fenetre>
     );
   if (etape === "parti")

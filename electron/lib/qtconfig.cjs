@@ -144,18 +144,27 @@ const echappe = (s) =>
     )
     .join("\\");
 
-/**
- * Volume du jeu (0 à 1) et nombre d'appuis sur la touche de volume d'Azahar pour y arriver depuis zéro :
- * elle avance de 1 sous 6, de 2 sous 30, puis de 5.
- */
-const VOLUMES = { faible: [0.2, 13], moyen: [0.45, 21], fort: [1, 32] };
+/** Ce que gagne un appui sur la touche de volume d'Azahar. */
+const palier = (volume) => (volume < 6 ? 1 : volume < 30 ? 2 : 5);
+
+/** Le nombre d'appuis pour aller de zéro au plus près du volume voulu, de 0 à 100. */
+function appuisPour(voulu) {
+  let volume = 0;
+  let appuis = 0;
+  while (volume + palier(volume) / 2 <= voulu && volume < 100) {
+    volume += palier(volume);
+    appuis++;
+  }
+  return appuis;
+}
+
 // Numéros d'Azahar : enum TextureFilter et AntiAliasing (src/common/settings.h).
 const FILTRES = { aucun: 0, bicubique: 2, scaleforce: 3, xbrz: 4, mmpx: 5 };
 const CONTOURS = { 0: 0, 2: 1, 4: 2, 8: 3 };
 
 function imposes({
   son = true,
-  volume = "moyen",
+  volume = 45,
   disposition = "large",
   fond = [0.05, 0.03, 0.1],
   carte = { rendu: "vulkan", numero: 0 },
@@ -166,7 +175,7 @@ function imposes({
 } = {}) {
   const valeurs = [
     // Volume à zéro au départ si le son est coupé : pas un bruit, même pendant le chargement.
-    ["Audio", "volume", son && !process.env.CARTOUCHE_MUET ? String(VOLUMES[volume][0]) : "0"],
+    ["Audio", "volume", son && !process.env.CARTOUCHE_MUET ? String(volume / 100) : "0"],
     // Vulkan : en plein écran, le rendu OpenGL d'Azahar décale l'image de 39 px sur carte AMD.
     ["Renderer", "graphics_api", carte.rendu === "opengl" ? "1" : "2"],
     ["Renderer", "physical_device", String(carte.numero)],
@@ -253,7 +262,7 @@ function preparer(fichier, modele, choix = {}) {
 }
 
 module.exports = {
-  VOLUMES,
+  appuisPour,
   FILTRES,
   CONTOURS,
   preparer,

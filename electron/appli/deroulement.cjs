@@ -12,6 +12,7 @@ const { jeu } = require("./jeux.cjs");
 const lien = require("./lien.cjs");
 const { avecRapport } = require("./rapport.cjs");
 const { reglages } = require("./reglages.cjs");
+const { montrerStatut } = require("./statut-discord.cjs");
 const { dire, direEnJeu, fermerPastille } = require("./messages.cjs");
 const { compterRuns } = require("./succes.cjs");
 const { arreterVeille, commencerVeille } = require("./raccourcis.cjs");
@@ -22,6 +23,7 @@ let annonce = 0;
 session.ev.on("maj", () => {
   const courante = session.courante();
   if (courante) commencerVeille();
+  montrerStatut();
   pousser();
   if (!courante?.pret || annonce === courante.pid) return;
   annonce = courante.pid;
@@ -66,15 +68,18 @@ function effacerPerdue(id) {
   }
 }
 
-session.ev.on("fin", (erreur, id) => {
+session.ev.on("fin", (erreur, id, rendu) => {
   arreterVeille();
   lien.fermer();
+  montrerStatut();
   // « enchaine » : le jeu va rouvrir tout de suite, ou la run suivante s'en charge.
   if (!erreur && !commun.enchaine) effacerPerdue(id);
   pousser();
   fermerPastille();
   envoyerFiche(null);
-  if (erreur) dire(avecRapport(erreur), "erreur");
+  // Vulkan plante sur quelques cartes graphiques. Un choix fait dans Options n'est pas remis en cause.
+  const proposer = rendu === "vulkan" && reglages().rendu === "auto";
+  if (erreur) dire(avecRapport(erreur), "erreur", proposer ? { opengl: id } : {});
   if (!commun.enchaine) compterRuns();
   if (commun.fen && !commun.fen.isDestroyed()) {
     commun.fen.show();

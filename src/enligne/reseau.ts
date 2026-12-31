@@ -25,6 +25,8 @@ export type EtatReseau = {
   salon: Salon | null;
   partenaire: Partenaire | null;
   echange: EtatEchange | null;
+  /** Le dernier échange coupé dont on connaît enfin la fin. */
+  denouement: { pseudo: string; conclu: boolean } | null;
 };
 
 let etat: EtatReseau = {
@@ -34,6 +36,7 @@ let etat: EtatReseau = {
   salon: null,
   partenaire: null,
   echange: null,
+  denouement: null,
 };
 const abonnes = new Set<() => void>();
 const changer = (changes: Partial<EtatReseau>) => {
@@ -68,9 +71,11 @@ let ouvert: { echange: Echange; liaison: Liaison; finir: () => void } | null = n
 
 function ouvrirEchange(partenaire: Partenaire, liaison: Liaison, finir = () => {}) {
   const echange = creerEchange({
+    ami: partenaire.id,
     pseudo: partenaire.pseudo,
     envoyer: liaison.envoyer,
     agir,
+    attend: () => demanderLaFin(partenaire.id),
     change: (vu) => ouvert?.echange === echange && changer({ echange: vu }),
   });
   ouvert = { echange, liaison, finir };
@@ -98,6 +103,30 @@ const liens = new Map<string, { cle: string; liaison: Liaison }>();
 const oublierProposition = (id: string) =>
   changer({ recues: sans(etat.recues, id), envoyees: sans(etat.envoyees, id) });
 
+/* ---- Les échanges coupés ---- */
+
+async function demanderLaFin(id: string) {
+  const attendus = await agir("echangesEnAttente", id);
+  if (!Array.isArray(attendus)) return;
+  for (const echange of attendus) liens.get(id)?.liaison.envoyer({ genre: "question", echange });
+}
+
+const annoncerLaFin = (id: string, conclu: boolean) =>
+  changer({ denouement: { pseudo: moi.amis.find((ami) => ami.id === id)?.pseudo ?? "?", conclu } });
+
+async function repondre(id: string, echange: string) {
+  const attendait = await agir("echangesEnAttente", id);
+  const reponse = await agir("repondreEchange", id, echange);
+  if (reponse !== "conclu" && reponse !== "refuse") return;
+  const conclu = reponse === "conclu";
+  liens.get(id)?.liaison.envoyer({ genre: "reponse", echange, conclu });
+  if (conclu && Array.isArray(attendait) && attendait.includes(echange)) annoncerLaFin(id, true);
+}
+
+async function apprendreLaFin(id: string, echange: string, conclu: boolean) {
+  if ((await agir("trancherEchange", id, echange, conclu)) === true) annoncerLaFin(id, conclu);
+}
+
 /** L'échange s'ouvre quand les deux l'ont proposé : accepter, c'est proposer à son tour. */
 function commencer(ami: Ami, liaison: Liaison) {
   if (ouvert || !etat.recues.includes(ami.id) || !etat.envoyees.includes(ami.id)) return;
@@ -105,11 +134,22 @@ function commencer(ami: Ami, liaison: Liaison) {
   ouvrirEchange({ id: ami.id, pseudo }, liaison);
 }
 
+/** Avec une autre version, l'échange ne pourrait pas se finir : cet ami n'est pas montré connecté. */
+function accueillirAmi(id: string, { protocole, pseudo }: Extract<Message, { genre: "bonjour" }>) {
+  if (protocole !== PROTOCOLE) return;
+  changer({ connectes: avec(etat.connectes, id) });
+  void agir("saluerAmi", id, pseudo);
+  void demanderLaFin(id);
+}
+
 function relierAmi(ami: Ami) {
   const { id, cle } = ami;
   const lire = (message: Message) => {
-    if (message.genre === "bonjour") return void agir("saluerAmi", id, message.pseudo);
+    if (message.genre === "bonjour") return accueillirAmi(id, message);
+    if (message.genre === "question") return void repondre(id, message.echange);
+    if (message.genre === "reponse") return void apprendreLaFin(id, message.echange, message.conclu);
     if (message.genre === "inviter") {
+      if (!etat.connectes.includes(id)) return;
       changer({ recues: avec(etat.recues, id) });
       return commencer(ami, liaison);
     }
@@ -121,7 +161,6 @@ function relierAmi(ami: Ami) {
     { salle: salleDeLaCle(cle), cle, attendu: id },
     {
       arrivee: () => {
-        changer({ connectes: avec(etat.connectes, id) });
         liaison.envoyer(bonjour(graine()));
       },
       depart: () => {

@@ -8,6 +8,7 @@ const nouveautes = require("../../lib/nouveautes.cjs");
 const { outils } = require("../../lib/outils.cjs");
 const REGLES = require("../../lib/regles.json");
 const session = require("../../lib/session.cjs");
+const couleurs = require("../../lib/couleurs.cjs");
 const touches = require("../../lib/touches.cjs");
 const { Souci } = require("../../lib/util.cjs");
 const cadeaux = require("../cadeaux.cjs");
@@ -45,6 +46,14 @@ function reglerRaccourcis(choisis) {
   enregistrer({ raccourcis: combinaisons.completer(choisis, clavier) });
 }
 
+/** « changes » null : les couleurs d'origine du thème. */
+function reglerCouleurs(theme, changes) {
+  if (!couleurs.THEMES[theme]) return;
+  enregistrer({
+    couleurs: couleurs.changer(reglages().couleurs, theme, changes ?? couleurs.THEMES[theme]),
+  });
+}
+
 async function ouvrirCaptures() {
   fs.mkdirSync(dossierCaptures(), { recursive: true });
   await shell.openPath(dossierCaptures());
@@ -66,6 +75,7 @@ module.exports = {
   pleinEcran: basculerPleinEcran,
   verifierMaj: () => commun.maj.verifier(),
   ...puisPousser({
+    reglerCouleurs,
     reglerRaccourcis,
     recupererCadeau: cadeaux.recuperer,
     nouveautesLues: cadeaux.marquerNouveautesLues,
