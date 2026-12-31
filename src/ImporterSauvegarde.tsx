@@ -56,7 +56,11 @@ export function ImporterSauvegarde({
         </button>
       }
     >
-      <p>{t("Pour une partie faite avec le jeu d'origine. L'original n'est pas touché.")}</p>
+      <p>
+        {t(
+          "Pour une partie du jeu d'origine, sauvegardée dans le jeu. Les sauvegardes rapides de l'émulateur ne se reprennent pas.",
+        )}
+      </p>
       {!trouvees && <p>{t("Recherche en cours")}</p>}
       {trouvees && !trouvees.length && <p>{t("Aucune sauvegarde trouvée sur ce PC.")}</p>}
       <ul className="sauvegardes-t">

@@ -173,7 +173,9 @@ function Tuiles({ etat, jeu, setCle }: { etat: Etat; jeu: Jeu; setCle: (c: strin
  */
 export function Machine({ etat, jeu, theme }: { etat: Etat; jeu?: Jeu; theme: string }) {
   const session = etat.session;
-  const sien = etat.jeux.find((j) => j.cle === etat.runs.find((x) => x.id === session?.run)?.jeu) ?? jeu;
+  const run = session?.run ?? etat.enchaine?.run;
+  const sien = etat.jeux.find((j) => j.cle === etat.runs.find((x) => x.id === run)?.jeu) ?? jeu;
+  const attente = etat.enchaine?.suivante ? t("Nouvelle tentative") : t("Reprise de la partie");
   useEffect(() => {
     if (session && !session.fin) son("insere");
   }, [!!session]);
@@ -194,7 +196,7 @@ export function Machine({ etat, jeu, theme }: { etat: Etat; jeu?: Jeu; theme: st
             ? t("Sauvegarde et fermeture du jeu")
             : session
               ? t("Le jeu démarre")
-              : (etat.tache?.texte ?? t("Nouvelle tentative"))}
+              : (etat.tache?.texte ?? attente)}
         </h2>
         <progress max={1} value={session?.pret === false ? 1 : (etat.tache?.part ?? undefined)} />
       </div>

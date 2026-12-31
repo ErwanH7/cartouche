@@ -68,8 +68,20 @@ const messagePlantage = ({ pret, pilote }, lisse) => {
     : t`${pilote.nom} s'est fermé avant le début du jeu. Si cela continue, vérifie la ROM.`;
 };
 
-async function lancer(run, origine, { etat = null, ...choix } = {}) {
-  if (partie) throw new Souci("Une partie est déjà en cours.");
+let lancement = false;
+
+/** Un second clic pendant le démarrage ouvrirait deux émulateurs sur la même sauvegarde. */
+async function lancer(run, origine, choix) {
+  if (partie || lancement) throw new Souci("Une partie est déjà en cours.");
+  lancement = true;
+  try {
+    await demarrer(run, origine, choix);
+  } finally {
+    lancement = false;
+  }
+}
+
+async function demarrer(run, origine, { etat = null, ...choix } = {}) {
   const pilote = piloteDe(run);
   if (await dejaOuvert(pilote.exe))
     throw new Souci(t`${pilote.nom} est déjà ouvert. Ferme-le, puis relance la partie.`);
