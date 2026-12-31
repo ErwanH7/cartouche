@@ -78,7 +78,7 @@ IronMon est un défi très dur : presque tout est au hasard, les adversaires son
 
 **Succès.** Le bouton « Succès » de l'accueil montre ceux du jeu choisi et ceux qui comptent tous les jeux. Ils se débloquent en jouant, en partie normale comme en randomisé, et restent même si tu supprimes la run. À la première ouverture, ton temps de jeu et tes runs déjà jouées comptent. Un badge gagné avant se débloque quand tu relances la partie ; une Ligue déjà terminée, non. Dans Options, « Succès » enlève le son ou les désactive. « Repartir de zéro », en bas de la page, efface ceux du jeu ou de tous les jeux : ensuite, seules tes nouvelles parties comptent.
 
-**Choisir tes starters.** Dans Nouvelle partie, « Régler en détail », « Starters et cadeaux », mets Starters sur « Je choisis ». Prends jusqu'à trois Pokémon parmi ceux qui existent dans le jeu, légendaires compris. Une place laissée « Au hasard » reçoit un Pokémon surprise, jamais légendaire. Les starters offerts plus tard dans X, Y, Rubis Oméga et Saphir Alpha sont aussi tirés au hasard.
+**Choisir tes starters.** Dans Nouvelle partie, « Régler en détail », « Starters et cadeaux », mets Starters sur « Je choisis ». Prends jusqu'à trois Pokémon parmi ceux qui existent dans le jeu, légendaires compris. Une place laissée « Au hasard » reçoit un Pokémon surprise, jamais légendaire ; « D'origine » garde le starter du jeu. Les starters offerts plus tard dans X, Y, Rubis Oméga et Saphir Alpha sont aussi tirés au hasard.
 
 **Sauter l'introduction.** Sauvegarde dans le jeu juste avant de choisir ton starter, puis Échap et « Sauter l'intro ». Toutes tes nouvelles tentatives sur ce jeu commenceront là, avec un nouveau hasard.
 

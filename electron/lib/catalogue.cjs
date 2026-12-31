@@ -100,7 +100,7 @@ const conflits = (o, famille) => [
     : []),
 ];
 
-/** Les numéros des starters choisis par le joueur, 0 pour une place au hasard. */
+/** Les numéros des starters choisis par le joueur : 0 pour une place au hasard, -1 pour celui d'origine. */
 const startersChoisis = (choisies, famille) =>
   TOUTES.filter((o) => o.moteur === "starter" && active(o, choisies, famille)).map((o) => choisies[o.id]);
 

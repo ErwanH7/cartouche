@@ -576,7 +576,7 @@
      "type": "espece",
      "moteur": "starter",
      "defaut": 0,
-     "min": 0,
+     "min": -1,
      "max": 807,
      "si": "StartersMod=CUSTOM"
     },
@@ -586,7 +586,7 @@
      "type": "espece",
      "moteur": "starter",
      "defaut": 0,
-     "min": 0,
+     "min": -1,
      "max": 807,
      "si": "StartersMod=CUSTOM"
     },
@@ -596,7 +596,7 @@
      "type": "espece",
      "moteur": "starter",
      "defaut": 0,
-     "min": 0,
+     "min": -1,
      "max": 807,
      "si": "StartersMod=CUSTOM"
     },
