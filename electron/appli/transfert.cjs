@@ -61,7 +61,7 @@ async function ecrire(run, genre, pokemon, ranger) {
   const sortie = `${chemin}.banque`;
   try {
     const demande = { source: chemin, sortie, pokemon };
-    const envoi = rom.estHack(run.jeu)
+    const envoi = rom.aSaSauvegarde(run.jeu)
       ? passerParUnHack(run.jeu, genre, demande)
       : (await banque.interroger({ langue: "en", sauvegardes: [], pokemon: [], [genre]: demande })).envoi;
     const passes = envoi.poses.filter((pose) => !pose.refus);

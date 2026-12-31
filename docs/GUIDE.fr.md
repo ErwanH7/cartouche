@@ -20,6 +20,19 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 - Les jeux Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
 - Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
 
+## ROM hacks et fangames
+
+Un ROM hack ou un fangame GBA, DS ou 3DS s'ajoute comme les autres jeux. Cartouche ne connaît pas son contenu : il devient un « jeu libre », joué tel quel. Seuls Boundless Black 2 et Renegade Platinum ont tout le reste aussi : randomizer, fiche et banque. Leurs Pokémon ne vont que dans les parties du même hack.
+
+- Il porte le nom de son fichier et a sa propre place : l'original et tes parties ne bougent pas.
+- Tes parties, les sauvegardes instantanées, la vitesse, les captures, les touches et les réglages d'image marchent comme d'habitude. Le randomizer, la fiche, la banque, les succès et l'import de sauvegarde ne marchent pas avec lui.
+- Un hack DS ou 3DS assez proche de l'original peut encore être randomisé. Il prend alors la place de ce jeu, tant que l'original n'est pas dans ta liste.
+- Dans un dossier, Cartouche prend les jeux qui ont « Pokémon » dans leur nom de fichier ou dans leur titre, et les ROM hacks de la liste ci-dessous. Pour un autre, ajoute son fichier à la main.
+- Une nouvelle version du hack est un autre jeu pour Cartouche. Garde l'ancienne ROM pour finir ta partie.
+- Un patch (`.ips`, `.ups`, `.bps`, `.xdelta`) doit d'abord être appliqué à ta ROM. Un fangame PC (`.exe`) n'a pas de ROM : il se lance sans Cartouche.
+
+**Reconnus par leur nom :** Blaze Black, Blaze Black 2 Redux, Bloody Platinum Redux, Boundless Black 2, Boundless Black 2 Definitiva, Boundless Black 2 Definitive Edition, Clover, Contemporary Emerald, Dark Realm, Dark Worship, Delta Emerald, Elite Redux, Emerald Crest, Emerald EX, Emerald Imperium, Emerald Kaizo, Emerald Legacy, Emerald Rogue, Emerald Seaglass, Exceeded, FireRed Multiplayer, FireRed Rocket Edition, Gen 3 Evolved, Glazed, Heart & Soul, Inclement Emerald, Lazarus, Light Platinum, Light Platinum DS, Moemon Emerald, Monomyth, Omega Red, Origin HeartGold, Quetzal, Radical Red, Renegade Platinum, Rouge Rogue, Run & Bun, Sacred Gold, SoulGold, Storm Silver, Super Dark Worship, Super Emerald, Super Mariomon, Team Rocket Edition, The Last Fire Red, Unbound, Unbound Battle Frontier, Volt White, Volt White 2 Redux, Wishes of Tomorrow. Boundless Black 2 et Renegade Platinum sont essayés. Les autres devraient marcher, mais pas encore essayés.
+
 ## Commencer une partie
 
 1. Choisis ton jeu, puis Nouvelle partie.

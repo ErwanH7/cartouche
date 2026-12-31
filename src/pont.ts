@@ -51,6 +51,8 @@ export type Jeu = {
   nom: string;
   console: string;
   famille: string;
+  /** Un ROM hack ou un fangame : il se joue tel quel, et n'a pas de famille. */
+  libre: boolean;
   intacte: boolean;
   depart: boolean;
   logo: string | null;

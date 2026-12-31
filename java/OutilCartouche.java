@@ -25,6 +25,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Method;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,6 +36,11 @@ import javax.imageio.ImageIO;
 public class OutilCartouche {
 
     public static void main(String[] args) throws Exception {
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].startsWith("utf8:")) {
+                args[i] = URLDecoder.decode(args[i].substring(5), StandardCharsets.UTF_8);
+            }
+        }
         if (args.length >= 2 && args[0].equals("verifier")) verifier(args[1]);
         else if (args.length >= 2 && args[0].equals("reglages")) reglages(args);
         else if (args.length >= 5 && args[0].equals("randomiser")) randomiser(args);
@@ -53,7 +60,10 @@ public class OutilCartouche {
         RomOpener ouvreur = new RomOpener();
         // Cartouche lance toujours Java avec -Xmx4608M, comme le lanceur officiel de FVX.
         ouvreur.setExtraMemoryAvailable(true);
-        return ouvreur.openRomFile(new File(chemin));
+        Hacks.preparer(new File(chemin));
+        RomOpener.Results ouverture = ouvreur.openRomFile(new File(chemin));
+        if (ouverture.wasOpeningSuccessful()) Hacks.completer(ouverture.getRomHandler());
+        return ouverture;
     }
 
     /** Même déroulement que CliRandomizer dans FVX. */

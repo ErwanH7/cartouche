@@ -10,7 +10,7 @@ import java.util.HexFormat;
 
 final class Chromatiques {
 
-    private static final String DS = "0a041940034000041b0c000c090c5840120c48405040082801d2";
+    private static final String DS = "0a041940034000041b0c000c090c5840120c48405040";
     private static final String TROIS_DS =
         "7030ffe6200823e07120ffe6210820e0020020e0100050e30100a0330000a0231eff2fe1";
 
@@ -34,6 +34,10 @@ final class Chromatiques {
         boolean ds = handler.generationOfPokemon() < 6;
         byte[] code = code(handler, ds ? "arm9" : "code");
         int place = chercher(code, HexFormat.of().parseHex(ds ? DS : TROIS_DS));
+        // La suite est « cmp r0, #limite » puis « bcs ». Un hack a pu changer la limite.
+        if (ds && (code[place + 23] != 0x28 || lire(code, place + 24) != 0xD201)) {
+            throw new IllegalStateException("CHROMATIQUES_INTROUVABLE");
+        }
         if (ds) thumb(code, place, bits);
         else arm(code, place + 20, bits);
         return resume(taux);

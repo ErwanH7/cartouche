@@ -155,6 +155,7 @@ const BOSS = {
 
 // Boundless Black 2 garde les numéros de Noir 2 pour ses champions, son Conseil 4 et Iris.
 BOSS.bb2 = BOSS.nb2;
+BOSS.rp = BOSS.pt;
 
 /**
  * Les combats sans badge : le Maître d'abord, puis le boss caché s'il y en a un. Plusieurs numéros : le
@@ -175,6 +176,7 @@ const FINALES = {
   usum: [[494, 495, 496]],
 };
 FINALES.bb2 = FINALES.nb2;
+FINALES.rp = FINALES.pt;
 const demandeFinales = (famille) => FINALES[famille].map((l) => l.join("+")).join(";");
 
 const demande = (famille) => BOSS[famille].map((b) => b.qui.join("+")).join(";");

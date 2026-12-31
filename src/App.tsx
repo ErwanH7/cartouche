@@ -22,6 +22,7 @@ import { commencerRun } from "./nouvelleRun";
 import { Entete } from "./Entete";
 import { Accueil, Machine } from "./Accueil";
 import { NouvellePartie } from "./NouvellePartie";
+import { JeuLibre } from "./JeuLibre";
 import { ImporterSauvegarde, estSauvegarde } from "./ImporterSauvegarde";
 import { Sauvegardes } from "./Sauvegardes";
 import { Statistiques } from "./Statistiques";
@@ -130,9 +131,11 @@ export function App() {
     else if (resultat?.nom)
       setMessage({
         genre: "info",
-        texte: resultat.intacte
-          ? t`${resultat.nom} est prêt.`
-          : t`${resultat.nom} est ajouté, mais cette ROM a été modifiée.`,
+        texte: resultat.libre
+          ? t`${resultat.nom} est ajouté en jeu libre : il se joue tel quel, sans randomizer.`
+          : resultat.intacte
+            ? t`${resultat.nom} est prêt.`
+            : t`${resultat.nom} est ajouté, mais cette ROM a été modifiée.`,
       });
   };
   const choisir = async () => recu(await agir("choisirRom"));
@@ -212,7 +215,18 @@ export function App() {
                 </div>
               </section>
             ))}
-          {vue === "nouvelle" && jeu && (
+          {vue === "nouvelle" && jeu?.libre && (
+            <JeuLibre
+              key={jeu.cle}
+              jeu={jeu}
+              fermer={accueil}
+              lancer={(nom) => {
+                accueil();
+                agir("nouvelleRun", { cle: jeu.cle, normale: true, nom });
+              }}
+            />
+          )}
+          {vue === "nouvelle" && jeu && !jeu.libre && (
             <NouvellePartie
               key={jeu.cle}
               etat={etat}

@@ -33,6 +33,12 @@ function java(args, calme) {
   });
 }
 
+/**
+ * Java reçoit ses arguments dans l'encodage Windows d'Europe de l'Ouest. Un « é » écrit par un Mac, en deux
+ * caractères, n'y entre pas : ces arguments-là voyagent codés, et OutilCartouche les décode.
+ */
+const pourJava = (arg) => (/[^\u0000-\u00ff]/.test(arg) ? `utf8:${encodeURIComponent(arg)}` : arg);
+
 const lancer = (calme, ...args) =>
   java(
     [
@@ -40,7 +46,7 @@ const lancer = (calme, ...args) =>
       "-cp",
       `${jarOutil()};${path.join(outils.fvx.dossier(), "UPR-FVX.jar")}`,
       "OutilCartouche",
-      ...args,
+      ...args.map(pourJava),
     ],
     calme,
   );
@@ -58,10 +64,18 @@ const REFUS = {
 
 async function verifier(rom) {
   const resultat = await outil("verifier", rom);
+  const refus = champ(resultat.out, "ERREUR");
   if (!champ(resultat.out, "NOM"))
-    throw new Souci(
-      REFUS[champ(resultat.out, "ERREUR")] ||
-        "Le randomizer n'arrive pas à lire la ROM. L'extraction est peut-être incomplète.",
+    throw Object.assign(
+      new Souci(
+        REFUS[refus] || "Le randomizer n'arrive pas à lire la ROM. L'extraction est peut-être incomplète.",
+      ),
+      // Un hack trop différent fait aussi planter FVX. Un manque de mémoire ne dit rien de la ROM.
+      {
+        inconnu:
+          refus === "UNSUPPORTED_ROM" ||
+          (!refus && /^Exception in thread/m.test(resultat.err) && !/OutOfMemory/.test(resultat.err)),
+      },
     );
   return { nomFvx: champ(resultat.out, "NOM"), intacte: champ(resultat.out, "INTACTE") === "true" };
 }
@@ -188,4 +202,4 @@ async function lieux(rom, famille, sortie) {
   return lire(sortie, []);
 }
 
-module.exports = { ficheOrigine, lieux, visuels, verifier, randomiser, nouvelleSeed };
+module.exports = { pourJava, ficheOrigine, lieux, visuels, verifier, randomiser, nouvelleSeed };

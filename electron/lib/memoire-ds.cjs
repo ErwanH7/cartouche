@@ -198,6 +198,8 @@ const QUATRE = {
     sacCombat: 0x46ad8,
   },
 };
+// Renegade Platinum range sa mémoire comme Platine.
+QUATRE.rp = QUATRE.pt;
 
 const POKE4 = 236;
 const STRUCT = 0xc0;

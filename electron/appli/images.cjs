@@ -9,7 +9,7 @@ const session = require("../lib/session.cjs");
 const visuels = require("../lib/visuels.cjs");
 const { jeuxDuPokemon } = require("./banque.cjs");
 const { animationDe, imageDe } = require("./dossier.cjs");
-const { jeux, leDossier } = require("./jeux.cjs");
+const { jeux, jeuxConnus, leDossier } = require("./jeux.cjs");
 const { reglages } = require("./reglages.cjs");
 
 /** À appeler avant que l'appli soit prête. */
@@ -31,7 +31,7 @@ function reponseDuCri(cle, espece) {
 }
 
 async function reponseDuModele(cle, nom) {
-  const unJeu = jeux().find((x) => x.cle === cle);
+  const unJeu = jeuxConnus().find((x) => x.cle === cle);
   const bloc = unJeu && (await animationDe(unJeu, nom));
   return new Response(bloc || null, {
     status: bloc ? 200 : 404,
@@ -65,7 +65,7 @@ function servir() {
       if (adresse.host === "image") fichier = runs.imageEtat(cle, Number(nom));
       else if (adresse.host === "boite") fichier = fondsBoites.imageDe(cle, Number(nom));
       else if (adresse.host === "modele") {
-        const j = jeux().find((x) => x.cle === cle);
+        const j = jeuxConnus().find((x) => x.cle === cle);
         if (j) fichier = await imageDe(j, nom);
       } else {
         const unJeu = [...jeux(), ...leDossier().autres].find((x) => x.cle === cle);

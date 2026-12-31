@@ -4,6 +4,8 @@ const { t: dire } = require("./langue.cjs");
 const catalogue = require("./catalogue.cjs");
 const ironmon = require("./ironmon.json");
 const { consoleDe, reglesDe } = require("./familles.cjs");
+
+const HACKS = ["bb2", "rp"];
 const { TOUTES, active, conflits, completer, permis, remplie, startersChoisis } = catalogue;
 
 function valider(choisies) {
@@ -60,15 +62,15 @@ function traduire(choisies, famille) {
     reglagesFvx.push("tweak:RETAIN_ALT_FORMES=true");
   // Sur DS, cette aide n'existe que pour certaines cartouches : FVX l'ignore pour les autres, l'appli ne
   // la promet donc pas.
-  // Le programme de Boundless Black 2 n'est pas celui de Noir 2 : l'aide y est inconnue.
-  if (machine === "ds" && famille !== "bb2") reglagesFvx.push("tweak:FASTEST_TEXT=true");
+  // Le programme d'un hack n'est pas celui du jeu d'origine : l'aide y est inconnue.
+  if (machine === "ds" && !HACKS.includes(famille)) reglagesFvx.push("tweak:FASTEST_TEXT=true");
   // Réglages officiels d'IronMon qui n'ont pas d'équivalent dans le catalogue.
   if (choisies.ironmon !== "non") {
     const m = ironmon.moteur[reglesDe(famille)];
     for (const [k, v] of Object.entries({ ...m.tous, ...m[choisies.ironmon] })) {
-      // Boundless Black 2 a déjà les attaques et les statistiques récentes : les remettre à la génération 6
+      // Un hack a déjà les attaques, les types et les statistiques récents : les remettre à la génération 6
       // les abîmerait.
-      if (famille === "bb2" && k.startsWith("Update")) continue;
+      if (HACKS.includes(famille) && k.startsWith("Update")) continue;
       reglagesFvx.push(`${k}=${v}`);
     }
   }

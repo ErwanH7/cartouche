@@ -298,6 +298,7 @@
      "pour": [
       "dp",
       "pt",
+      "rp",
       "hgss",
       "nb",
       "nb2",
@@ -333,6 +334,21 @@
        "INVERSE",
        "Inversée"
       ]
+     ],
+     "pour": [
+      "rs",
+      "e",
+      "frlg",
+      "dp",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2",
+      "bb2",
+      "xy",
+      "oras",
+      "sm",
+      "usum"
      ]
     },
     {
@@ -340,7 +356,22 @@
      "nom": "Garder des immunités, au hasard",
      "type": "oui",
      "defaut": false,
-     "si": "TypeEffectivenessMod=INVERSE"
+     "si": "TypeEffectivenessMod=INVERSE",
+     "pour": [
+      "rs",
+      "e",
+      "frlg",
+      "dp",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2",
+      "bb2",
+      "xy",
+      "oras",
+      "sm",
+      "usum"
+     ]
     }
    ]
   },
@@ -474,6 +505,7 @@
       "oras",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb2",
       "bb2",
@@ -499,6 +531,7 @@
       "oras",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb2",
       "bb2",
@@ -516,6 +549,7 @@
       "oras",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb2",
       "bb2",
@@ -652,6 +686,7 @@
       "usum",
       "dp",
       "pt",
+      "rp",
       "rs",
       "e",
       "frlg"
@@ -967,6 +1002,7 @@
       "sm",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb",
       "nb2",
@@ -1478,6 +1514,7 @@
       "usum",
       "dp",
       "pt",
+      "rp",
       "hgss",
       "nb",
       "nb2",

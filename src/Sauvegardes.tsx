@@ -58,7 +58,7 @@ export function Sauvegardes({
           <button data-retour onClick={fermer}>
             {t("Retour")}
           </button>
-          <button onClick={importer}>{t("Importer une sauvegarde")}</button>
+          {!jeu.libre && <button onClick={importer}>{t("Importer une sauvegarde")}</button>}
         </div>
       </section>
     );
@@ -203,10 +203,14 @@ export function Sauvegardes({
         <button data-retour onClick={fermer}>
           {t("Retour")}
         </button>
-        <button data-y={t("Statistiques")} onClick={statistiques}>
-          {t("Statistiques")}
-        </button>
-        <button onClick={importer}>{t("Importer une sauvegarde")}</button>
+        {!jeu.libre && (
+          <>
+            <button data-y={t("Statistiques")} onClick={statistiques}>
+              {t("Statistiques")}
+            </button>
+            <button onClick={importer}>{t("Importer une sauvegarde")}</button>
+          </>
+        )}
       </div>
     </section>
   );

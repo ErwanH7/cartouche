@@ -80,6 +80,8 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2 | Devraient marcher, pas encore essayés                |
 | **GBA** : Émeraude, Rouge Feu                                  | Essayés                                              |
 | **GBA** : Rubis, Saphir, Vert Feuille                          | Devraient marcher, pas encore essayés                |
+| **ROM hacks** : Boundless Black 2, Renegade Platinum           | Essayés, avec randomizer, fiche et banque            |
+| **Autres ROM hacks et fangames** GBA, DS et 3DS                | Joués tels quels, sans randomizer (« jeu libre »)    |
 | Game Boy, Switch                                               | Reconnus et rangés dans le menu, pas encore jouables |
 
 ## En savoir plus
