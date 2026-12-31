@@ -6,6 +6,7 @@ const cadeaux = require("../lib/cadeaux.cjs");
 const copies = require("../lib/copies.cjs");
 const echanges = require("../lib/echanges.cjs");
 const { t } = require("../lib/langue.cjs");
+const pokedexGba = require("../lib/pokedex-gba.cjs");
 const relance = require("../lib/relance.cjs");
 const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
@@ -65,6 +66,10 @@ async function ecrire(run, genre, pokemon, ranger) {
       ? passerParUnHack(run.jeu, genre, demande)
       : (await banque.interroger({ langue: "en", sauvegardes: [], pokemon: [], [genre]: demande })).envoi;
     const passes = envoi.poses.filter((pose) => !pose.refus);
+    if (envoi.reussi && rom.estDeplacee(run.jeu))
+      fs.writeFileSync(sortie, pokedexGba.replacer(fs.readFileSync(chemin), fs.readFileSync(sortie)), {
+        flush: true,
+      });
     if (envoi.reussi)
       remplacer({ run, genre, chemin, sortie }, () => ranger(new Set(passes.map(({ id }) => id))));
     else if (passes.length) throw new Souci("La sauvegarde n'a pas passé le contrôle. Rien n'a été modifié.");

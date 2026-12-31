@@ -1,14 +1,16 @@
 // Les ROM hacks qui gardent le code de leur jeu d'origine. FVX sait les lire, à condition de lui dire où
 // chercher : leurs scripts sont réécrits, et les Pokémon fixes n'y sont plus à la place d'origine.
-// Repères : hacks_gen4.ini pour Platine, hacks_noire2.ini pour Noire 2.
+// Repères : hacks_emeraude.ini pour Émeraude, hacks_gen4.ini pour Platine, hacks_noire2.ini pour Noire 2.
 import com.uprfvx.romio.constants.Gen4Constants;
 import com.uprfvx.romio.gamedata.Effectiveness;
 import com.uprfvx.romio.gamedata.Type;
 import com.uprfvx.romio.gamedata.TypeTable;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler;
+import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.Gen4RomHandler;
 import com.uprfvx.romio.romhandlers.Gen5RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
+import com.uprfvx.romio.romhandlers.romentries.Gen3RomEntry;
 import com.uprfvx.romio.romhandlers.romentries.Gen4RomEntry;
 import com.uprfvx.romio.romhandlers.romentries.Gen5RomEntry;
 import com.uprfvx.romio.romhandlers.romentries.RomEntry;
@@ -37,6 +39,12 @@ final class Hacks {
         "Blaze Black 2 Redux"
     );
 
+    /** Sur GBA, l'en-tête est souvent celui de l'original : l'empreinte est celle de tout le fichier. */
+    private static final Map<String, String> EMERAUDE = Map.of(
+        "9ca1c7be17fa26a52f4a8f24517e21438684b49a916d1f85ad8c8cd955520f68",
+        "Emerald Legacy"
+    );
+
     /**
      * Des correctifs de FVX faits pour les scripts d'origine : ici, ils écriraient n'importe où. Redux donne
      * déjà le Pokédex national avec le premier.
@@ -59,7 +67,7 @@ final class Hacks {
     /** À appeler avant d'ouvrir la ROM : FVX cherche le jeu par son code, que le hack partage avec l'original. */
     static void preparer(File rom) {
         try {
-            String tete = empreinte(rom);
+            String tete = empreinte(rom, 0x200);
             if (PLATINE.containsKey(tete)) {
                 ouvert = PLATINE.get(tete);
                 ajouter(Gen4RomHandler.class, Gen4RomEntry.READER.readFromString(reperes("gen4_offsets.ini", "hacks_gen4.ini")));
@@ -67,6 +75,9 @@ final class Hacks {
             } else if (NOIRE2.containsKey(tete)) {
                 ouvert = NOIRE2.get(tete);
                 ajouter(Gen5RomHandler.class, Gen5RomEntry.READER.readFromString(reperes("gen5_offsets.ini", "hacks_noire2.ini")));
+            } else if (rom.length() <= 0x2000000 && EMERAUDE.containsKey(tete = empreinte(rom, (int) rom.length()))) {
+                ouvert = EMERAUDE.get(tete);
+                ajouter(Gen3RomHandler.class, Gen3RomEntry.READER.readFromString(reperes("gen3_offsets.ini", "hacks_emeraude.ini")));
             }
         } catch (IOException | ReflectiveOperationException e) {
             throw new IllegalStateException("HACK", e);
@@ -142,8 +153,8 @@ final class Hacks {
         }
     }
 
-    private static String empreinte(File rom) throws IOException {
-        byte[] tete = new byte[0x200];
+    private static String empreinte(File rom, int longueur) throws IOException {
+        byte[] tete = new byte[longueur];
         try (RandomAccessFile f = new RandomAccessFile(rom, "r")) {
             if (f.length() < tete.length) return "";
             f.readFully(tete);

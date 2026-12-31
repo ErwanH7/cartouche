@@ -15,6 +15,7 @@ const plafond = (famille) => ({ 6: 600, 7: 655 })[generation(famille)] ?? 598;
 const ORIGINE = {
   rs: [252, 255, 258],
   e: [252, 255, 258],
+  el: [252, 255, 258],
   frlg: [1, 4, 7],
   dp: [387, 390, 393],
   pt: [387, 390, 393],

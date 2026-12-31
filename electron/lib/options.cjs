@@ -5,7 +5,7 @@ const catalogue = require("./catalogue.cjs");
 const ironmon = require("./ironmon.json");
 const { consoleDe, reglesDe } = require("./familles.cjs");
 
-const HACKS = ["bb2", "bz", "rp"];
+const HACKS = ["bb2", "bz", "el", "rp"];
 const { TOUTES, active, conflits, completer, permis, remplie, startersChoisis } = catalogue;
 
 function valider(choisies) {

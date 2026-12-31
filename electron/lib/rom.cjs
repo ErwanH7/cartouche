@@ -75,6 +75,18 @@ const JEUX_GBA = {
   BPG: { cle: "vert-feuille", nom: "Pokémon Vert Feuille", famille: "frlg" },
 };
 
+/** Un hack GBA garde souvent l'en-tête de l'original : son empreinte est celle de tout le fichier. */
+const HACKS_GBA = {
+  "9ca1c7be17fa26a52f4a8f24517e21438684b49a916d1f85ad8c8cd955520f68": {
+    cle: "emerald-legacy",
+    nom: "Pokémon Emerald Legacy",
+    famille: "el",
+    hack: true,
+    memeSauvegarde: true,
+    deplacee: true,
+  },
+};
+
 /**
  * Somme de contrôle (CRC32) de chaque cartouche GBA connue d'UPR FVX. Un jeu modifié garde souvent le
  * code de l'original : c'est ce qui les sépare.
@@ -87,7 +99,7 @@ const CARTOUCHES_GBA = new Set(
    2CA11D59 73A72167 16974506 CEE9471A FD1EEB78 4881F3F8 3B2056E9 BB640DF7 0A48556B`.split(/\s+/),
 );
 
-const TOUS = [JEUX, JEUX_DS, HACKS_DS, JEUX_GBA].flatMap((x) => Object.values(x));
+const TOUS = [JEUX, JEUX_DS, HACKS_DS, JEUX_GBA, HACKS_GBA].flatMap((x) => Object.values(x));
 /** Les jeux libres se rangent après ceux que Cartouche connaît. */
 const ordre = (cle) => {
   const rang = TOUS.findIndex((j) => j.cle === cle);
@@ -97,6 +109,8 @@ const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
 const estHack = (cle) => !!TOUS.find((j) => j.cle === cle)?.hack;
 /** Un hack dont l'outil de la banque ne sait pas lire la sauvegarde. */
 const aSaSauvegarde = (cle) => estHack(cle) && !TOUS.find((j) => j.cle === cle).memeSauvegarde;
+/** Un hack dont la sauvegarde a gardé ses boîtes, mais déplacé le Pokédex. */
+const estDeplacee = (cle) => !!TOUS.find((j) => j.cle === cle)?.deplacee;
 const UNITE = 0x200;
 
 /* ---- Jeux libres : ROM hacks et fangames, lancés tels quels. ---- Leur contenu est inconnu : ni
@@ -255,9 +269,11 @@ function deGba(fichier, tete, infos) {
   if (tete[0xb2] !== 0x96)
     throw new Souci("Ce fichier n'a pas la structure d'un jeu GBA. L'extraction a peut-être échoué.");
   const code = tete.toString("latin1", 0xac, 0xb0);
-  const jeu = JEUX_GBA[code.slice(0, 3)];
   const tout = fs.readFileSync(fichier);
-  const connue = CARTOUCHES_GBA.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0"));
+  const empreinte = crypto.createHash("sha256").update(tout).digest("hex");
+  const jeu = HACKS_GBA[empreinte] ?? JEUX_GBA[code.slice(0, 3)];
+  const connue =
+    !!jeu?.hack || CARTOUCHES_GBA.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0"));
   const trouve = {
     ...jeu,
     titre: code,
@@ -266,7 +282,7 @@ function deGba(fichier, tete, infos) {
     modifie: Math.trunc(infos.mtimeMs),
     produit: `AGB-${code}`,
     connue,
-    empreinte: crypto.createHash("sha256").update(tout).digest("hex"),
+    empreinte,
   };
   return jeu && connue ? trouve : enLibre(trouve, "gba", tete.toString("latin1", 0xa0, 0xac));
 }
@@ -292,6 +308,7 @@ module.exports = {
   famille,
   estHack,
   aSaSauvegarde,
+  estDeplacee,
   consoleDe,
   estLibre,
   enLibre,

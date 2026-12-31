@@ -339,6 +339,7 @@
      "pour": [
       "rs",
       "e",
+      "el",
       "frlg",
       "dp",
       "pt",
@@ -362,6 +363,7 @@
      "pour": [
       "rs",
       "e",
+      "el",
       "frlg",
       "dp",
       "pt",
@@ -514,6 +516,7 @@
       "bb2",
       "bz",
       "e",
+      "el",
       "frlg"
      ],
      "choix": [
@@ -541,6 +544,7 @@
       "bb2",
       "bz",
       "e",
+      "el",
       "frlg"
      ],
      "defaut": true,
@@ -560,6 +564,7 @@
       "bb2",
       "bz",
       "e",
+      "el",
       "frlg"
      ],
      "choix": [
@@ -695,6 +700,7 @@
       "rp",
       "rs",
       "e",
+      "el",
       "frlg"
      ],
      "defaut": false
@@ -1496,6 +1502,7 @@
       "usum",
       "rs",
       "e",
+      "el",
       "frlg"
      ],
      "defaut": true,
@@ -1530,6 +1537,7 @@
       "bz",
       "rs",
       "e",
+      "el",
       "frlg"
      ],
      "aide": "Moins de 256 pas.",

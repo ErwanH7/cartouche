@@ -36,8 +36,10 @@ execFileSync(
   { stdio: "inherit" },
 );
 
-const fiches = path.join("com", "uprfvx", "romio", "romentries");
-fs.cpSync(path.join(racine, "java", "fvx", fiches), path.join(tmp, fiches), { recursive: true });
+for (const dossier of ["romentries", "patches"]) {
+  const donnees = path.join("com", "uprfvx", "romio", dossier);
+  fs.cpSync(path.join(racine, "java", "fvx", donnees), path.join(tmp, donnees), { recursive: true });
+}
 
 execFileSync(path.join(bin, "jar" + exe), ["--create", "--file", sortie, "-C", tmp, "."], {
   stdio: "inherit",

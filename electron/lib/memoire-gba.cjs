@@ -60,6 +60,17 @@ const JEUX = {
   },
 };
 
+// Emerald Legacy a une poche de 120 objets : ce qui la suit est 0x168 octets plus loin, et ses badges
+// viennent après 96 dresseurs de plus. L'autre moitié a grandi aussi, avec le sac de la Pyramide.
+JEUX.el = {
+  ...JEUX.e,
+  pointeur: 0x3005f6c,
+  ecart: 0xfc0,
+  badges: 0x14f0,
+  soins: [0x560, 120],
+  baies: [0x8f8, 46],
+};
+
 /** Déchiffre un Pokémon de la génération 3. Rend null si l'emplacement est vide ou en cours d'écriture. */
 function dechiffrer(brut) {
   const pid = brut.readUInt32LE(0);

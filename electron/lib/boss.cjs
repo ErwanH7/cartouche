@@ -31,6 +31,19 @@ const BOSS = {
     ligue("Marc", 0x105, 0x106, 0x107, 0x108, 0x14f),
     { lieu: ["Site Météore"], nom: "Pierre Rochard", qui: [804] },
   ],
+  // Marc a repris l'arène de Juan, et Pierre Rochard la Ligue.
+  el: [
+    arene(1, "Roxanne", 0x109),
+    arene(2, "Bastien", 0x10a),
+    arene(3, "Voltère", 0x10b),
+    arene(4, "Adriane", 0x10c),
+    arene(5, "Norman", 0x10d),
+    arene(6, "Alizée", 0x10e),
+    arene(7, "Lévy et Tatia", 0x10f),
+    arene(8, "Marc", 0x14f),
+    ligue("Pierre Rochard", 0x105, 0x106, 0x107, 0x108, 804),
+    { lieu: ["Site Météore"], nom: "Pierre Rochard", qui: [862] },
+  ],
   frlg: [
     arene(1, "Pierre", 0x19e),
     arene(2, "Ondine", 0x19f),
@@ -165,6 +178,7 @@ BOSS.rp = BOSS.pt;
 const FINALES = {
   rs: [[0x14f]],
   e: [[0x14f], [804]],
+  el: [[804], [862]],
   frlg: [[0x1b6, 0x1b7, 0x1b8]],
   dp: [[0x10b]],
   pt: [[0x10b]],
