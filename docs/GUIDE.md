@@ -31,6 +31,18 @@ Next time, your last settings are already selected: just start, with new randomn
 
 **Shinies.** "Shiny rate" goes from the game's own rate to 1 in 2, and also applies to trainers' Pokémon. It is set when the run is created.
 
+**Stronger trainers.** "Always fully evolved", in Trainers, evolves all their Pokémon from level 20, 30, 40 or 50.
+
+## Continue a save from another emulator
+
+Saves, then "Import a save". Cartouche shows the ones from Azahar, Citra, Lime3DS and RetroArch, and those next to your games. "Choose a file" takes another one: `.sav`, `.srm`, `.dsv`, or `main` on 3DS. You can also drop it on the window. Click the game: a new save appears in Saves. Your file is never changed.
+
+It must be a save made in the game, not a savestate, and from the original game: a game randomized elsewhere can't be continued.
+
+## Add a 3DS mod
+
+In New game, "Mods" adds a folder or an archive to that game. The mod must contain a `romfs` or `exefs` folder. The ones turned on go into your next games; those already started stay the same. In a randomized game, a file changed by the randomizer keeps its version. Achievements stay on.
+
 ## Keep your settings
 
 In New game, "Create my own" saves the settings shown under the name you want. It appears next to the others, for all your games. Light, Nuzlocke, Hardcore and Chaos can be edited too: change what you want, then "Save to". "Restore the original" undoes everything. The cross on a preset deletes it, and "Restore defaults" brings back the built-in ones. The four IronMon presets keep their official settings, but you can make a copy.
@@ -111,13 +123,14 @@ In Options, "Background" is set for each game: the legendary in 3D, the game's 2
 On the home screen, “Bank” shows the Pokémon from your games, team and boxes. A game appears once you have saved in-game: quick saves do not count.
 
 - Your games are at the bottom, as cartridges. Confirm on a game to open it: all its saves are on one line, and the open one can be renamed right there.
-- **In the bank**, or dragging a Pokémon onto “Your bank”, keeps a copy. It also stays in its game.
+- **Deposit**, or dragging a Pokémon onto “Your bank”, puts it in the bank: it leaves its game. “Deposit box” takes them all. Your team always keeps one Pokémon able to battle.
 - Confirm on a Pokémon to pick it up, then on another slot to place it. With the mouse, you can also drag it. You can name the boxes.
 - **Backdrop** changes the background of a box, or of all of them: the ones from your games, read from your ROMs, and eight drawings by Cartouche.
-- To send a Pokémon, drag it onto a game: it goes to the last save you played, or to the one you choose on the line. **Send** does the same, for it or its whole box. It keeps its level and its place in the bank.
-- A shadow and the game's name show where it is right now.
+- To send a Pokémon, drag it onto a game: it goes to the last save you played, or to the one you choose on the line. **Send** does the same, for it or its whole box. It leaves the bank and keeps its level.
+- A Pokémon is only ever in one place. **Undo**, right after, puts it back where it was.
+- For a Pokémon sent before 1.17.0, a shadow and the game's name show where it is.
 - **Search** finds a Pokémon in the bank and in all your games: name, type, move, ability, “shiny”.
-- **Import** and **Export** read and write `.pk3` to `.pk7` files, the same ones as PKHeX and PKForge.
+- **Import** and **Export** read and write `.pk3` to `.pk7` files, the same ones as PKHeX and PKForge. A Pokémon you already have, or traded away, cannot be imported.
 - **Release** removes it from the bank forever.
 - **C**, or pressing the right stick, plays its cry.
 
@@ -128,8 +141,8 @@ The bank stays even if you delete the run. The cry comes from your game. The Pok
 - The game must be of the same generation or newer. IronMon runs and runs in strict mode receive nothing.
 - In a randomized game, the Pokémon takes that game's types, abilities and stats. It keeps its level.
 - An HM move may be forgotten when moving to a newer generation, as in the real games.
-- “Continue” then starts from your in-game save. A quick save made before the transfer does not contain the Pokémon.
-- Before each transfer, the save is copied to `copies/banque`, in Cartouche's data folder.
+- “Continue” then starts from your in-game save. Savestates made before sending or depositing can no longer be loaded: they would duplicate a Pokémon, or make one disappear.
+- Before sending or depositing, the save is copied to `copies/banque`, in Cartouche's data folder.
 
 ## Gifts
 
@@ -149,7 +162,8 @@ On the home screen, “Online” lets you trade Pokémon from your bank with ano
 3. Each player offers a Pokémon and looks at the other's. The trade starts once both have confirmed. Esc skips the animation.
 
 - The Pokémon you receive is checked, and the bank is copied to `copies/banque/echanges` before each trade.
-- If the connection drops at the last moment, you keep both Pokémon rather than losing one.
+- If the connection drops at the last moment, the trade stays pending. It finishes on its own once you are both online again.
+- You both need 1.17.0 or newer.
 - Only the Pokémon and your nickname are sent. A Pokémon carries its trainer's name and ID, as in the game. No ROM or save is ever sent.
 - Public relays help you find each other, then your two PCs talk directly: the other player can see your IP address. Play with people you trust.
 - “Visible to your friends” set to No: your friends no longer see you online.
@@ -196,9 +210,17 @@ The bottom bar always shows the buttons that work on the current screen, for the
 
 Options, "Theme": Purple Night, Console or Pixel. The round button at the top right switches between them.
 
+"Change colors" sets the main color, the background and its brightness. Each theme keeps its own. The IronMon tracker does not change.
+
+## Discord status
+
+When Discord is open, your friends see which game you are playing, the challenge and for how long. The names you type are never shown. Options, "Discord status" turns it off.
+
 ## Change the controls
 
 Options, then "Change keys". Choose an action, then press the key or button you want. On a controller, you also choose what to move with: left stick, right stick or D-pad.
+
+During a game: Esc, Settings, "Change keys", then "Apply controls". The game restarts where you were.
 
 ## Update
 

@@ -9,6 +9,7 @@ const { boss, morts, soinPlus, soins } = require("../compteurs.cjs");
 const { marquer, noter } = require("../fiche.cjs");
 const { jeu } = require("../jeux.cjs");
 const { batimentsOrigine, jouer, nouvelleRun } = require("../parties.cjs");
+const ailleurs = require("../reprise-ailleurs.cjs");
 const succes = require("../succes.cjs");
 const { puisPousser } = require("./envoi.cjs");
 
@@ -37,6 +38,10 @@ function listerSucces(cle) {
 module.exports = {
   batimentsOrigine,
   boss,
+  chercherSauvegardes: ailleurs.chercher,
+  choisirSauvegarde: ailleurs.choisir,
+  regarderSauvegarde: ailleurs.regarder,
+  importerSauvegarde: ailleurs.importer,
   jouer,
   marquer,
   morts,

@@ -51,9 +51,14 @@ function poser(forcer) {
   const physique = screen.dipToScreenRect(cadre.fen, contenu);
   const k = physique.width / contenu.width;
   const enPixels = (v) => Math.round(v * k);
-  const plan = placer(contenu.width, contenu.height, cadre.voir());
+  const vue = cadre.voir();
+  const plan = placer(contenu.width, contenu.height, vue);
   const zones = plan.ecrans ?? [plan.jeu];
   const fiche = plan.trou ? plan.fiche : null;
+  // Certains pilotes donnent tout l'écran à un jeu OpenGL qui le remplit : nos messages passent alors
+  // dessous. Un pixel de moins suffit à l'éviter.
+  const hauteurMax = physique.height - (vue.opengl && cadre.fen.isFullScreen() ? 1 : 0);
+  const hauteur = (z) => Math.min(enPixels(z.h), hauteurMax - enPixels(z.y));
   const jeux = cadre.jeux.map((x, i) => {
     const z = (x.z = zones[i]);
     return {
@@ -62,13 +67,13 @@ function poser(forcer) {
         x: physique.x + enPixels(z.x),
         y: physique.y + enPixels(z.y),
         l: enPixels(z.l),
-        h: enPixels(z.h),
+        h: hauteur(z),
       },
       decoupe:
         z && cadre.visible
           ? {
               l: enPixels(z.l),
-              h: enPixels(z.h),
+              h: hauteur(z),
               trou: fiche && [fiche.x, fiche.y, fiche.x + fiche.l, fiche.y + fiche.h].map(enPixels),
             }
           : null,

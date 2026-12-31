@@ -6,7 +6,6 @@ const fs = require("fs");
 const path = require("path");
 const { outils } = require("./outils.cjs");
 const runs = require("./runs.cjs");
-const qt = require("./qtconfig.cjs");
 const fenetre = require("./premier-plan.cjs");
 const cadre = require("./cadre.cjs");
 const processus = require("./processus.cjs");
@@ -224,7 +223,7 @@ module.exports = {
   depuis: (rom) => path.dirname(rom),
   /** Le son se règle dans le mélangeur de Windows, dès que melonDS y apparaît. */
   async demarrer(moi, vivant) {
-    while (vivant() && !volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet)) await attendre(30);
+    while (vivant() && !volume.regler(moi.proc.pid, moi.volume / 100, moi.muet)) await attendre(30);
   },
   /**
    * Deux fenêtres, une par écran. Leur barre de menus ne disparaît qu'en plein écran : on le demande
@@ -306,10 +305,10 @@ module.exports = {
     return true;
   },
   son: (moi, actif) => {
-    volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], !actif);
+    volume.regler(moi.proc.pid, moi.volume / 100, !actif);
   },
   volume: (moi) => {
-    volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], moi.muet);
+    volume.regler(moi.proc.pid, moi.volume / 100, moi.muet);
   },
   vitesse: (moi) => {
     accorder(moi);

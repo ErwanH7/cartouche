@@ -2,6 +2,7 @@
 const path = require("path");
 const banque = require("../lib/banque.cjs");
 const cadeaux = require("../lib/cadeaux.cjs");
+const echanges = require("../lib/echanges.cjs");
 const fondsBoites = require("../lib/fonds-boites.cjs");
 const { GENERATION, dernierPokemon, generation } = require("../lib/familles.cjs");
 const { langue, t } = require("../lib/langue.cjs");
@@ -162,6 +163,7 @@ function vueDePartie({ run, fiche, sauvegarde }, connus) {
     seuilShiny: seuilShiny(rom.famille(run.jeu), run.options?.chromatiques),
     refus: refusDeRecevoir(run) && t(refusDeRecevoir(run)),
     reprise: !!runs.obtenir(run.id).reprise,
+    instantanees: runs.emplacements(runs.obtenir(run.id)).some(({ depassee }) => !depassee),
     equipe: sauvegarde.equipe.map(place),
     boites: sauvegarde.boites.map((b) => ({
       nom: b.nom,
@@ -171,7 +173,7 @@ function vueDePartie({ run, fiche, sauvegarde }, connus) {
   };
 }
 
-/** La partie où il a été envoyé, tant qu'il y est encore. */
+/** Avant la 1.17.0, un Pokémon envoyé restait aussi dans la banque : la partie où il est encore. */
 function partieDe(pokemon, envoye) {
   const la = envoye && parties.get(envoye.run);
   return la?.presents.has(banque.identite(pokemon)) ? { run: la.run.id, jeu: la.run.jeu } : null;
@@ -222,25 +224,46 @@ async function relire() {
 
 const notice = (espece, jeu) => pokedex.notice(jeuxDuPokemon(espece, jeu), espece, langue());
 
-/** « boite » null : l'équipe. « place » null : tous ceux de la boîte. */
-async function copier(id, boite, place) {
-  const { run, fiche, sauvegarde } = partie(id);
-  const places = boite === null ? sauvegarde.equipe : (sauvegarde.boites[boite]?.places ?? []);
-  const choisis = (place === null ? places : [places[place]]).filter(Boolean);
-  const copies = banque.ranger(
-    choisis.map((pokemon) => ({
-      octets: pokemon.octets,
-      generation: pokemon.generation,
-      jeu: run.jeu,
-      run: run.id,
-      nomRun: run.nom,
-      date: Date.now(),
-      chromatiques: run.options?.chromatiques,
-      propre: banque.changements(pokemon, fiche, run.options),
-    })),
-  );
-  return { copies, vue: await relire() };
+/** Un Pokémon d'une partie, avec ce qu'il faut pour le décrire quand elle n'existera plus. */
+const pourLaBanque = ({ run, fiche }, pokemon) => ({
+  octets: pokemon.octets,
+  generation: pokemon.generation,
+  jeu: run.jeu,
+  run: run.id,
+  nomRun: run.nom,
+  date: Date.now(),
+  chromatiques: run.options?.chromatiques,
+  propre: banque.changements(pokemon, fiche, run.options),
+});
+
+/** Un Pokémon dont l'échange a été coupé est peut-être déjà chez l'autre joueur. */
+function refuserRetenu({ boite, place }) {
+  const range = banque.boites()[boite]?.places[place];
+  const echange = range && echanges.retenu(range.octets);
+  if (echange) throw new Souci(t`Il attend la fin de ton échange avec ${echange.recu.ami}.`);
 }
+
+function relacher(ou) {
+  refuserRetenu(ou);
+  banque.relacher(ou);
+}
+
+/** Reste pareil toute sa vie, d'un jeu à l'autre. Null pour un Pokémon fabriqué sans numéro. */
+const cleDe = ({ numero, numeroDresseur }) => (numero ? `${numero}-${numeroDresseur}` : null);
+
+/** Les Pokémon de la banque et des parties. */
+const clesPresentes = () =>
+  new Set(
+    [
+      ...dansLaBanque().map(({ octets }) => ranges.get(octets)),
+      ...[...parties.values()].flatMap(({ sauvegarde }) => [
+        ...sauvegarde.equipe,
+        ...sauvegarde.boites.flatMap(({ places }) => places),
+      ]),
+    ]
+      .filter(Boolean)
+      .map(cleDe),
+  );
 
 const puisVoir =
   (faire) =>
@@ -256,11 +279,15 @@ module.exports = {
   apercu,
   partie,
   refusDeRecevoir,
+  refuserRetenu,
+  cleDe,
+  clesPresentes,
+  cleDansLaBanque: (octets) => (ranges.has(octets) ? cleDe(ranges.get(octets)) : null),
   jeuxDuPokemon,
   notice,
-  copier,
+  pourLaBanque,
   deplacer: puisVoir(banque.deplacer),
-  relacher: puisVoir(banque.relacher),
+  relacher: puisVoir(relacher),
   nommer: puisVoir(banque.nommer),
   decorer: puisVoir(banque.decorer),
 };

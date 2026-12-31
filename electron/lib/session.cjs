@@ -55,6 +55,19 @@ const dejaOuvert = (exe) =>
 /** Les choix d'image et de commandes, sans les touches : ce qu'il faut pour comprendre un plantage. */
 const prudent = ({ touches: _touches, fond: _fond, ...choix }) => choix;
 
+/** Au lancement suivant, l'émulateur recommence son journal : la fin de celui-ci est gardée tout de suite. */
+function noterPlantage({ run, pilote }) {
+  if (pilote.journal)
+    journal.noter(pilote.nom, `fin de son journal :\n${journal.finDe(pilote.journal(run))}`);
+}
+
+const messagePlantage = ({ pret, pilote }, lisse) => {
+  if (pret) return t`${pilote.nom} s'est fermé tout seul. Tes sauvegardes sont toujours là.`;
+  return lisse
+    ? t`${pilote.nom} s'est fermé avant le début du jeu. Réessaie sans lissage ; si cela continue, vérifie la ROM.`
+    : t`${pilote.nom} s'est fermé avant le début du jeu. Si cela continue, vérifie la ROM.`;
+};
+
 async function lancer(run, origine, { etat = null, ...choix } = {}) {
   if (partie) throw new Souci("Une partie est déjà en cours.");
   const pilote = piloteDe(run);
@@ -66,7 +79,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
     );
   if (etat !== null) runs.verifierEtat(run, etat);
   const jeu = pilote.rom(run, origine);
-  const { son = true, volume = "moyen" } = choix;
+  const { son = true, volume = 45 } = choix;
   brancher(run, pilote);
   const prepare = await pilote.preparer(run, jeu, { ...choix, etat });
   // La reprise automatique n'est valable qu'après un retour au menu : sinon elle pourrait être plus
@@ -87,6 +100,7 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
     volume,
     muet: !son,
     menu: false,
+    touches: choix.touches,
     attente: [],
     dispo: choix.disposition ?? "large",
     inverse: false,
@@ -100,12 +114,8 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
   proc.once("exit", (code) => {
     journal.noter(pilote.nom, `fermé, code ${code}`);
     if (moi.finVoulue) return finir(moi, null);
-    finir(
-      moi,
-      moi.pret
-        ? t`${pilote.nom} s'est fermé tout seul. Tes sauvegardes sont toujours là.`
-        : t`${pilote.nom} s'est fermé avant le début du jeu. Réessaie sans lissage ; si cela continue, vérifie la ROM.`,
-    );
+    noterPlantage(moi);
+    finir(moi, messagePlantage(moi, !!choix.filtre && choix.filtre !== "aucun"));
   });
   ev.emit("maj");
   Promise.resolve(pilote.demarrer(moi, () => partie === moi)).catch((e) =>
@@ -129,6 +139,7 @@ async function integrer(moi) {
           fiche: hote.fiche(moi.run),
           console: moi.pilote.console,
           inverse: moi.inverse,
+          opengl: moi.rendu === "opengl",
         }));
       return;
     }
@@ -141,7 +152,7 @@ function finir(moi, erreur) {
   partie = null;
   cadre.oublier();
   moi.pilote.fini(moi.run, moi);
-  ev.emit("fin", erreur, moi.run.id);
+  ev.emit("fin", erreur, moi.run.id, moi.rendu);
 }
 
 async function suivre(moi, etat) {
@@ -192,8 +203,18 @@ const enPause = async () => {
   return !!m && !m.marche;
 };
 
+/** Le compteur de l'émulateur ne change qu'une fois par seconde. */
+const COMPTEUR = 1100;
+
+/** Le compteur tombe parfois à zéro un instant, sans pause : une seconde lecture le confirme. */
+async function enPauseSure() {
+  if (!(await enPause())) return false;
+  await attendre(COMPTEUR);
+  return enPause();
+}
+
 const refuserPause = async () => {
-  if (await enPause()) throw new Souci("Le jeu est en pause. Reprends-le, puis recommence.");
+  if (await enPauseSure()) throw new Souci("Le jeu est en pause. Reprends-le, puis recommence.");
 };
 
 /** Fait tourner le jeu sans le montrer, le temps d'une action demandée dans le menu. */
@@ -432,7 +453,7 @@ async function quitter({ reprise = true } = {}) {
   const r = runs.obtenir(moi.run.id);
   if (moi.pret && reprise && !(r.finie && runs.estEphemere(r))) {
     // En pause, on relance le jeu le temps de créer la reprise.
-    if (moi.menu || (await enPause())) await reveiller();
+    if (moi.menu || (await enPauseSure())) await reveiller();
     else if (moi.pilote.console !== "3ds") moi.image = await moi.pilote.capture(moi).catch(() => null);
     cadre.cacher();
     try {
@@ -473,6 +494,9 @@ const courante = () =>
     relais: partie.pilote.console !== "3ds" || !!partie.relais,
   };
 
+/** Les touches avec lesquelles la partie en cours a été lancée. */
+const touches = () => partie && (partie.touches ?? {});
+
 const image = () => partie?.image ?? null;
 
 module.exports = {
@@ -491,6 +515,7 @@ module.exports = {
   capturer,
   quitter,
   courante,
+  touches,
   inverser,
   boutons,
   memoire,

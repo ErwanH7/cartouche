@@ -17,6 +17,7 @@ import { t } from "../electron/lib/langue.cjs";
 
 import { Icone } from "./icones";
 import { Favoris } from "./Favoris";
+import { Mods } from "./Mods";
 import { Starters } from "./Starters";
 import { combien } from "../electron/lib/favoris.cjs";
 import { EntrerCode, MontrerCode, type Partage } from "./Codes";
@@ -90,6 +91,7 @@ export function NouvellePartie({
   const [partage, setPartage] = useState<Partage | null>(null);
   const [entrer, setEntrer] = useState(false);
   const [favoris, setFavoris] = useState(false);
+  const [mods, setMods] = useState(false);
   const [detail, setDetail] = useState(false);
   const niveau = vanilla ? undefined : ironmon.find((p) => p.niveau === options.ironmon);
   const prendre = (prereglage: { id: string; options: Options }) => {
@@ -321,6 +323,7 @@ export function NouvellePartie({
         >
           {vanilla ? t("Commencer") : t("Créer la run et jouer")}
         </button>
+        {jeu.console === "3ds" && <button onClick={() => setMods(true)}>Mods</button>}
         <button data-retour onClick={fermer}>
           {t("Retour")}
         </button>
@@ -334,6 +337,7 @@ export function NouvellePartie({
               )} sur ${jeu.nom}. Préréglage : ${t(choisi?.nom ?? "Personnalisé")}.`)}
         </p>
       </div>
+      {mods && <Mods jeu={jeu} fermer={() => setMods(false)} />}
       {favoris && (
         <Favoris
           choisis={etat.reglages.favoris}

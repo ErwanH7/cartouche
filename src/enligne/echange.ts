@@ -1,16 +1,16 @@
 // Le déroulement d'un échange, du même côté pour les deux joueurs. Chacun pose un Pokémon, voit celui de
 // l'autre, puis valide. Ensuite chaque Cartouche met le Pokémon reçu à l'abri, le dit à l'autre, et ne
-// rend le sien qu'après avoir reçu la même réponse.
+// rend le sien qu'après avoir reçu la même réponse. Si elle se perd, l'échange attend leurs retrouvailles.
 import type { Banque, Place, Pokemon } from "../banque/modele";
-import type { Colis, Message } from "./messages";
+import { nomEchange, type Colis, type Message } from "./messages";
 
 const ATTENTE_MAX = 30_000;
 
 type Offre = { numero: number; colis: Colis | null; pokemon: Pokemon | null };
 
 export type EtatEchange = {
-  /** « coupe » : la liaison est tombée au dernier moment, le joueur garde les deux Pokémon. */
-  etape: "choix" | "envoi" | "fini" | "coupe" | "parti";
+  /** « attente » : la liaison est tombée au dernier moment, la fin se décide aux retrouvailles. */
+  etape: "choix" | "envoi" | "fini" | "attente" | "parti";
   mien: Pokemon | null;
   ou: Place | null;
   sien: Pokemon | null;
@@ -25,21 +25,29 @@ export type EtatEchange = {
 export type Echange = ReturnType<typeof creerEchange>;
 
 export function creerEchange({
+  ami,
   pseudo,
   envoyer,
   agir,
   change,
+  attend,
 }: {
+  ami: string;
   pseudo: string;
   envoyer: (message: Message) => void;
   agir: (nom: string, ...parametres: unknown[]) => Promise<any>;
   change: (etat: EtatEchange) => void;
+  /** L'échange vient d'être mis en attente. */
+  attend: () => void;
 }) {
   const mien: Offre & { ou: Place | null } = { numero: 0, colis: null, pokemon: null, ou: null };
   const sien: Offre = { numero: 0, colis: null, pokemon: null };
   let etape: EtatEchange["etape"] = "choix";
   let jeValide = false;
   let ilValide = false;
+  /** Tirés à chaque accord : ensemble, ils nomment l'échange. */
+  let monJeton = "";
+  let sonJeton = "";
   let jeSuisPret = false;
   /** L'autre est parti : après l'échange réussi, il n'y en aura pas de second. */
   let seul = false;
@@ -90,7 +98,14 @@ export function creerEchange({
     etape = "envoi";
     montrer();
     const { ou, colis } = mien;
-    const pret = await agir("preparerEchange", { ...ou, octets: colis!.octets, recu: sien.colis, pseudo });
+    const pret = await agir("preparerEchange", {
+      ...ou,
+      id: nomEchange([monJeton, sonJeton]),
+      ami,
+      octets: colis!.octets,
+      recu: sien.colis,
+      pseudo,
+    });
     if (!pret) {
       envoyer({ genre: "annuler" });
       return revenirAuChoix();
@@ -122,10 +137,11 @@ export function creerEchange({
   async function perdreLaLiaison() {
     seul = true;
     if (etape !== "choix" && etape !== "envoi") return;
-    const garde = jeSuisPret && (await agir("reprendreEchange"));
+    const suspendu = jeSuisPret && (await agir("suspendreEchange"));
     oublierAccord();
-    recu = garde ? sien.pokemon : null;
-    etape = garde ? "coupe" : "parti";
+    recu = suspendu ? sien.pokemon : null;
+    etape = suspendu ? "attente" : "parti";
+    if (suspendu) attend();
   }
 
   async function changerMonOffre(ou: Place | null, pokemon: Pokemon | null) {
@@ -150,7 +166,8 @@ export function creerEchange({
   function validerMonCote() {
     if (etape !== "choix" || !mien.pokemon || !sien.pokemon) return;
     jeValide = true;
-    envoyer({ genre: "valider", ...accord() });
+    monJeton = crypto.randomUUID();
+    envoyer({ genre: "valider", jeton: monJeton, ...accord() });
     return avancer();
   }
 
@@ -161,6 +178,7 @@ export function creerEchange({
       case "valider":
         if (etape !== "choix" || !memeAccord(message) || !sien.pokemon) return;
         ilValide = true;
+        sonJeton = message.jeton;
         return avancer();
       case "pret":
         if (!jeValide || !memeAccord(message)) return;

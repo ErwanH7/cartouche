@@ -10,8 +10,9 @@ const { demanderChemin } = require("../dialogues.cjs");
 const { ajouterRom, lireDossier, rattraperVisuels } = require("../dossier.cjs");
 const { reglerGraphismes } = require("../graphismes.cjs");
 const { consolesUtiles, fDossier, jeu, jeux, leDossier } = require("../jeux.cjs");
+const mods = require("../mods.cjs");
 const { travail } = require("../messages.cjs");
-const { appliquerGraphismes } = require("../parties.cjs");
+const { appliquerReglages } = require("../parties.cjs");
 const { FONDS, dossierCaptures, enregistrer, enregistres } = require("../reglages.cjs");
 const { puisPousser } = require("./envoi.cjs");
 
@@ -74,9 +75,14 @@ async function choisirFond(cle, fond) {
 
 module.exports = {
   ajouterRom,
-  appliquerGraphismes,
+  appliquerReglages,
   choisirDossier,
   choisirRom,
+  mods: mods.lister,
+  activerMod: mods.activer,
+  ajouterArchiveMod: mods.ajouterArchive,
+  ajouterDossierMod: mods.ajouterDossier,
+  supprimerMod: mods.supprimer,
   rattraperVisuels,
   relireDossier,
   installer: () =>

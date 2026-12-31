@@ -1,9 +1,17 @@
 import { compter, region, t } from "../electron/lib/langue.cjs";
 import type { Options } from "../electron/lib/catalogue.cjs";
+import type { CouleursDuTheme } from "../electron/lib/couleurs.cjs";
 import type { Touches } from "../electron/lib/touches.cjs";
 import type { Combinaisons } from "../electron/lib/combinaisons.cjs";
 export type { Options };
-export type Emplacement = { n: number; date: number; temps: number; image: boolean; nom?: string };
+export type Emplacement = {
+  n: number;
+  date: number;
+  temps: number;
+  image: boolean;
+  nom?: string;
+  depassee: boolean;
+};
 export type Limite = { rang: number; total: number; niveau: number; nom: string | null; lieu: string };
 
 export type Run = {
@@ -13,6 +21,7 @@ export type Run = {
   numero?: number;
   prereglage?: string;
   nomPrereglage?: string;
+  mods?: string[];
   options: Options | null;
   strict?: boolean;
   strictLeve?: boolean;
@@ -67,11 +76,13 @@ export type Reglages = {
   son: boolean;
   /** Dans une fenêtre, au lieu du plein écran. */
   fenetre: boolean;
-  volume: "faible" | "moyen" | "fort";
+  volume: number;
   theme: "nuit" | "console" | "pixel";
+  couleurs: Partial<Record<"nuit" | "console" | "pixel", CouleursDuTheme>>;
   disposition: string;
   commandes: string;
   obs: boolean;
+  discord: boolean;
   rendu: string;
   fiche: boolean;
   images: "3d" | "2d";
@@ -147,6 +158,8 @@ export type Etat = {
   carte: { rendu: string; nom: string | null } | null;
   prets: boolean;
   tache: { texte: string; part: number | null; brasse?: boolean } | null;
+  /** Des touches changées en pleine partie, pas encore lues par l'émulateur. */
+  touchesAReprendre: boolean;
   session: {
     run: string;
     pret: boolean;
@@ -246,7 +259,12 @@ export type Fiche = {
   } | null;
 };
 
-export type Message = { texte: string; genre: "info" | "erreur" };
+export type Message = {
+  texte: string;
+  genre: "info" | "erreur";
+  /** Une partie arrêtée avec Vulkan : on propose de la relancer avec OpenGL. */
+  opengl?: string;
+};
 
 declare global {
   interface Window {
@@ -317,6 +335,7 @@ export type Vue =
   | "sauvegardes"
   | "options"
   | "touches"
+  | "couleurs"
   | "statistiques"
   | "succes"
   | "banque"

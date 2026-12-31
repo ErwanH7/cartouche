@@ -170,6 +170,18 @@ function fichierSauvegarde(run) {
   return fichiers.map((nom) => path.join(dossier, nom)).sort((a, b) => date(b) - date(a))[0] ?? null;
 }
 
+/** Azahar note ici la taille prévue par le jeu : sans ce fichier, le jeu effacerait la sauvegarde. */
+const FORMAT_3DS = Buffer.from("00000400010000000100000001000000", "hex");
+
+/** Où écrire la sauvegarde d'une partie qui n'a encore jamais été lancée. */
+function placeSauvegarde(run) {
+  const dossier = sauvegarde(run);
+  fs.mkdirSync(dossier, { recursive: true });
+  if (unFichier(run.jeu)) return path.join(dossier, "jeu.sav");
+  fs.writeFileSync(path.join(dossier, "00000001.metadata"), FORMAT_3DS);
+  return path.join(dossier, "00000001", "main");
+}
+
 function garderDepart(run, famille) {
   const fichier = fichierSauvegarde(run);
   const contient = { "3ds": sauvegardee, ds: sauvegardeeDs, gba: sauvegardeeGba }[consoleDe(run.jeu)];
@@ -194,6 +206,7 @@ module.exports = {
   attendre,
   creer,
   fichierSauvegarde,
+  placeSauvegarde,
   preparer,
   prendre,
   estPrete,

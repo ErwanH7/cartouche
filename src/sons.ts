@@ -1,8 +1,9 @@
 // Sons fabriqués à la volée, propres à chaque thème. Nuit violette reprend les sons de Cap (lame, métal,
 // koto).
 export type Son = "bouge" | "valide" | "retour" | "page" | "insere" | "erreur";
-const NIVEAUX = { faible: 0.08, moyen: 0.15, fort: 0.3 };
-let niveau = NIVEAUX.moyen;
+/** Les sons des menus restent plus bas que le jeu. */
+const niveauDe = (volume: number) => volume / 300;
+let niveau = niveauDe(45);
 let ctx: AudioContext | null = null;
 let sortie: GainNode;
 let souffleur: AudioBuffer;
@@ -10,10 +11,10 @@ let repos = 0;
 let actif = true;
 let theme = "nuit";
 
-export const reglerSons = (a: boolean, t: string, volume: keyof typeof NIVEAUX) => {
+export const reglerSons = (a: boolean, t: string, volume: number) => {
   actif = a;
   theme = t;
-  niveau = NIVEAUX[volume];
+  niveau = niveauDe(volume);
   if (ctx) sortie.gain.value = niveau;
 };
 

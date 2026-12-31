@@ -3,6 +3,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { app, screen, shell } = require("electron");
+const azahar = require("../lib/azahar.cjs");
 const chemins = require("../lib/chemins.cjs");
 const journal = require("../lib/journal.cjs");
 const rom = require("../lib/rom.cjs");
@@ -10,7 +11,8 @@ const runs = require("../lib/runs.cjs");
 const session = require("../lib/session.cjs");
 const { outils } = require("../lib/outils.cjs");
 const { t } = require("../lib/langue.cjs");
-const { horodatage } = require("../lib/util.cjs");
+const plantageWindows = require("../lib/plantage-windows.cjs");
+const { attendre, horodatage } = require("../lib/util.cjs");
 const commun = require("./commun.cjs");
 const { graphismesDe } = require("./graphismes.cjs");
 const { jeux } = require("./jeux.cjs");
@@ -41,7 +43,7 @@ function ordinateur() {
 
 function reglagesChoisis() {
   const choisis = reglages();
-  return Object.keys(PERMIS).map((cle) => `${cle} : ${choisis[cle]}`);
+  return [...Object.keys(PERMIS), "volume"].map((cle) => `${cle} : ${choisis[cle]}`);
 }
 
 /** Les runs n'y sont pas nommées : leur nom est au joueur. */
@@ -59,7 +61,8 @@ const partieEnCours = () => {
   const courante = session.courante();
   if (!courante) return ["aucune"];
   const { run: _run, pid: _pid, ...visible } = courante;
-  return [`${runs.obtenir(courante.run).jeu} ${JSON.stringify(visible)}`];
+  const run = runs.obtenir(courante.run);
+  return [`${run.jeu} ${JSON.stringify({ ...visible, mods: run.mods })}`];
 };
 
 function erreursAzahar() {
@@ -67,9 +70,7 @@ function erreursAzahar() {
     .lister()
     .filter((run) => rom.consoleDe(run.jeu) === "3ds" && run.jouee)
     .sort((a, b) => b.jouee - a.jouee)[0];
-  return derniere
-    ? [journal.erreursDe(path.join(runs.dossierUser(derniere.id), "log", "azahar_log.txt"))]
-    : ["aucune partie 3DS"];
+  return derniere ? [journal.erreursDe(azahar.journal(derniere))] : ["aucune partie 3DS"];
 }
 
 /** Une partie illisible est justement une raison d'envoyer un rapport : les autres sont écrites quand même. */
@@ -104,6 +105,22 @@ function ecrire() {
 
 const creer = () => shell.showItemInFolder(ecrire());
 
+const PROGRAMMES = ["azahar.exe", "melonDS.exe", "mGBA.exe", "Cartouche.exe"];
+/** Windows met quelques secondes à noter un arrêt. */
+const DELAI_WINDOWS = 6000;
+
+/** Ajoute au rapport le fichier que Windows accuse, s'il en accuse un. */
+async function completer(fichier) {
+  await attendre(DELAI_WINDOWS);
+  const arrets = await plantageWindows.recents(PROGRAMMES);
+  if (!arrets.length || !fs.existsSync(fichier)) return;
+  const lignes = arrets.map(
+    ({ programme, module, version, code }) => `${programme} : ${module} ${version}, code ${code}`,
+  );
+  journal.noter("Vu par Windows :", lignes.join(" ; "));
+  fs.appendFileSync(fichier, `\r\n\r\n== Vu par Windows ==\r\n${lignes.join("\r\n")}`);
+}
+
 const ECART_MIN = 60_000;
 let dernier = 0;
 
@@ -111,7 +128,7 @@ let dernier = 0;
 function creerSeul() {
   if (Date.now() - dernier < ECART_MIN) return true;
   try {
-    ecrire();
+    completer(ecrire()).catch((erreur) => journal.noter("Rapport incomplet :", erreur));
     dernier = Date.now();
     return true;
   } catch (erreur) {

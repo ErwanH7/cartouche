@@ -34,14 +34,15 @@ it("n'offre que des Pokémon bien formés, racontés dans les deux langues", () 
 });
 
 it("reconnaît un cadeau, mais pas un sosie capturé", () => {
-  const octets = Buffer.from(LISTE[0].octets.en, "base64");
+  const gba = LISTE.find(({ generation }: { generation: number }) => generation === 3);
+  const octets = Buffer.from(gba.octets.en, "base64");
   const lu = (generation: number, contenu: Buffer) =>
     cadeaux.reconnaitre({ octets: contenu.toString("base64"), generation })?.version;
-  expect(lu(3, octets)).toBe(LISTE[0].version);
+  expect(lu(3, octets)).toBe(gba.version);
   const plusTard = Buffer.alloc(136);
   octets.copy(plusTard, 0, 0, 4);
   octets.copy(plusTard, 12, 4, 8);
-  expect(lu(4, plusTard)).toBe(LISTE[0].version);
+  expect(lu(4, plusTard)).toBe(gba.version);
   const sosie = Buffer.from(octets);
   sosie[0] ^= 1;
   expect(lu(3, sosie)).toBe(undefined);

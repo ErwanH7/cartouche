@@ -6,7 +6,7 @@ import { base, req } from "./aide";
 const banque = req("../electron/lib/banque.cjs");
 const page = req("../electron/appli/banque.cjs");
 const fichiers = req("../electron/appli/fichiers-pk.cjs");
-const { envoyer, annuler } = req("../electron/appli/transfert.cjs");
+const { deposer, envoyer, annuler } = req("../electron/appli/transfert.cjs");
 const { emballer } = req("../electron/lib/colis.cjs");
 const { notice } = req("../electron/lib/pokedex.cjs");
 const { wav, pcm8, differencesGba } = req("../electron/lib/cris/onde.cjs");
@@ -52,6 +52,7 @@ describe("Banque : envoyer vers un jeu", () => {
   });
   it("refuse une run inconnue", async () => {
     await expect(envoyer("absente", 0, 0)).rejects.toThrow(/n'existe plus/);
+    await expect(deposer("absente", 0, 0)).rejects.toThrow(/n'existe plus/);
   });
 });
 
@@ -64,17 +65,19 @@ describe("Banque : dans quel jeu est un Pokémon", () => {
     expect(banque.identite({ ...lu, eclat: lu.eclat | 0x8000 })).toBe(banque.identite(lu));
     expect(banque.identite({ ...lu, individuelles: [30, 0, 12, 5, 9, 30] })).not.toBe(banque.identite(lu));
   });
-  it("note la partie, rend ce qui était noté avant, et suit le Pokémon déplacé", () => {
+  it("enlève de la banque ceux qui partent, et seulement eux", () => {
     fs.rmSync(path.join(base, "banque.json"), { force: true });
-    banque.ranger([{ octets: "AAAA", generation: 3 }]);
-    expect(banque.noterEnvois(new Map([["AAAA", { run: "a" }]]))).toEqual(new Map([["AAAA", null]]));
-    banque.deplacer({ boite: 0, place: 0 }, { boite: 0, place: 7 });
-    expect(banque.boites()[0].places[7].envoye).toEqual({ run: "a" });
-    expect(banque.noterEnvois(new Map([["AAAA", null]]))).toEqual(new Map([["AAAA", { run: "a" }]]));
-    expect(banque.boites()[0].places[7].envoye).toBe(null);
+    banque.ranger(["AAAA", "BBBB", "CCCC"].map((octets) => ({ octets, generation: 3 })));
+    banque.retirer(["AAAA", "CCCC"]);
+    expect(
+      banque
+        .boites()[0]
+        .places.map((p: any) => p?.octets ?? null)
+        .slice(0, 4),
+    ).toEqual([null, "BBBB", null, null]);
   });
   it("n'annule rien s'il n'y a pas eu d'envoi", async () => {
-    await expect(annuler()).rejects.toThrow(/ne peut plus être annulé/);
+    await expect(annuler()).rejects.toThrow(/ne peut plus annuler/);
   });
   it("ne dit pas à un ami dans quelle partie il est", () => {
     expect(emballer({ octets: "AAAA", generation: 3, envoye: { run: "a" } })).not.toHaveProperty("envoye");

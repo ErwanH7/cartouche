@@ -20,6 +20,7 @@ const { pousser } = require("./appli/etat.cjs");
 const { ID, ouvrirFenetre } = require("./appli/fenetre.cjs");
 const rapport = require("./appli/rapport.cjs");
 const { fermerPastille } = require("./appli/messages.cjs");
+const { suivreDiscord } = require("./appli/statut-discord.cjs");
 const { langueVoulue } = require("./appli/reglages.cjs");
 require("./appli/deroulement.cjs");
 
@@ -87,6 +88,7 @@ function demarrer() {
   lireManette();
   surveillerMaj();
   choisirCarte();
+  suivreDiscord();
 }
 
 /** Sans ça, l'appli resterait ouverte sans fenêtre, et bloquerait les lancements suivants. */

@@ -31,6 +31,18 @@ La fois suivante, tes derniers réglages sont déjà choisis : il ne reste qu'à
 
 **Les shiny.** « Taux de shiny » va de celui du jeu à 1 sur 2, et vaut aussi pour les Pokémon des dresseurs. Il est fixé à la création de la run.
 
+**Des dresseurs plus forts.** « Toujours au dernier stade », dans Dresseurs, fait évoluer tous leurs Pokémon à partir du niveau 20, 30, 40 ou 50.
+
+## Reprendre une partie d'un autre émulateur
+
+Sauvegardes, puis « Importer une sauvegarde ». Cartouche montre celles d'Azahar, Citra, Lime3DS et RetroArch, et celles rangées à côté de tes jeux. « Choisir un fichier » en prend une autre : `.sav`, `.srm`, `.dsv`, ou `main` sur 3DS. Tu peux aussi la glisser dans la fenêtre. Clique sur le jeu : une nouvelle partie apparaît dans Sauvegardes. Ton fichier n'est jamais modifié.
+
+Il faut une sauvegarde faite dans le jeu, pas une sauvegarde instantanée, et une partie du jeu d'origine : un jeu randomisé ailleurs ne peut pas être repris.
+
+## Ajouter un mod 3DS
+
+Dans Nouvelle partie, « Mods » ajoute un dossier ou une archive à ce jeu. Le mod doit contenir un dossier `romfs` ou `exefs`. Ceux qui sont activés vont dans tes prochaines parties ; celles déjà commencées ne changent pas. Dans une partie randomisée, un fichier changé par la randomisation garde sa version. Les succès restent actifs.
+
 ## Garder tes réglages
 
 Dans Nouvelle partie, « Créer le mien » enregistre les réglages affichés sous le nom que tu veux. Il apparaît à côté des autres, pour tous tes jeux. Léger, Nuzlocke, Hardcore et Chaos se modifient aussi : change ce que tu veux, puis « Enregistrer dans ». « Rendre l'original » annule tout. La croix d'un préréglage le supprime, et « Remettre ceux d'origine » fait revenir ceux de Cartouche. Les quatre IronMon gardent leurs réglages officiels, mais tu peux en faire une copie.
@@ -111,13 +123,14 @@ Dans Options, « Arrière-plan » se règle pour chaque jeu : le légendaire en 
 Sur l'accueil, « Banque » montre les Pokémon de tes parties, équipe et boîtes. Une partie apparaît quand tu as sauvegardé dans le jeu : les sauvegardes rapides ne comptent pas.
 
 - Tes jeux sont en bas, en cartouches. Valide un jeu pour l'ouvrir : toutes ses parties sont sur une ligne, et celle qui est ouverte se renomme sur place.
-- **Dans la banque**, ou glisser un Pokémon sur « Ta banque », en garde une copie. Il reste aussi dans son jeu.
+- **Déposer**, ou glisser un Pokémon sur « Ta banque », le range dans la banque : il quitte son jeu. « Déposer la boîte » les prend tous. Ton équipe garde toujours un Pokémon en forme.
 - Valide un Pokémon pour le prendre, puis une autre place pour le poser. À la souris, tu peux aussi le tirer. Tu peux nommer les boîtes.
 - **Décor** change le fond d'une boîte, ou de toutes : ceux de tes jeux, lus dans tes ROM, et huit dessins de Cartouche.
-- Pour envoyer un Pokémon, glisse-le sur un jeu : il va dans la dernière partie jouée, ou dans celle que tu choisis sur la ligne. **Envoyer** fait pareil, pour lui ou toute sa boîte. Il garde son niveau et sa place dans la banque.
-- Une ombre et le nom du jeu montrent où il se trouve en ce moment.
+- Pour envoyer un Pokémon, glisse-le sur un jeu : il va dans la dernière partie jouée, ou dans celle que tu choisis sur la ligne. **Envoyer** fait pareil, pour lui ou toute sa boîte. Il quitte la banque et garde son niveau.
+- Un Pokémon n'est qu'à un seul endroit. **Annuler**, juste après, le remet où il était.
+- Pour un Pokémon envoyé avant la 1.17.0, une ombre et le nom du jeu montrent où il se trouve.
 - **Chercher** trouve un Pokémon dans la banque et tous tes jeux : nom, type, attaque, talent, « shiny ».
-- **Importer** et **Exporter** lisent et écrivent les fichiers `.pk3` à `.pk7`, les mêmes que PKHeX et PKForge.
+- **Importer** et **Exporter** lisent et écrivent les fichiers `.pk3` à `.pk7`, les mêmes que PKHeX et PKForge. Un Pokémon que tu as déjà, ou que tu as donné en échange, ne s'importe pas.
 - **Relâcher** le retire de la banque pour toujours.
 - **C**, ou le stick droit enfoncé, joue son cri.
 
@@ -128,8 +141,8 @@ La banque reste même si tu supprimes la run. Le cri vient de ton jeu. La descri
 - Le jeu doit être de la même génération ou plus récent. Les runs IronMon et en mode strict ne reçoivent rien.
 - Dans un jeu randomisé, le Pokémon prend les types, talents et statistiques de ce jeu. Il garde son niveau.
 - Une attaque de CS peut être oubliée en passant à une génération plus récente, comme dans les vrais jeux.
-- « Continuer » repart ensuite de ta sauvegarde faite dans le jeu. Une sauvegarde rapide d'avant l'envoi ne contient pas le Pokémon.
-- Avant chaque envoi, la sauvegarde est copiée dans `copies/banque`, dans le dossier de données de Cartouche.
+- « Continuer » repart ensuite de ta sauvegarde faite dans le jeu. Les sauvegardes instantanées d'avant un envoi ou un dépôt ne peuvent plus être chargées : elles mettraient un Pokémon en double, ou en feraient disparaître un.
+- Avant chaque envoi ou dépôt, la sauvegarde est copiée dans `copies/banque`, dans le dossier de données de Cartouche.
 
 ## Les cadeaux
 
@@ -149,7 +162,8 @@ Sur l'accueil, « En ligne » sert à échanger des Pokémon de ta banque avec u
 3. Chacun propose un Pokémon et regarde la fiche de l'autre. L'échange part quand les deux ont validé. Échap passe l'animation.
 
 - Le Pokémon reçu est contrôlé, et la banque est copiée dans `copies/banque/echanges` avant chaque échange.
-- Si la connexion coupe au dernier moment, tu gardes les deux Pokémon plutôt que d'en perdre un.
+- Si la connexion coupe au dernier moment, l'échange reste en attente. Il se termine tout seul quand vous êtes de nouveau connectés tous les deux.
+- Vous devez avoir tous les deux la 1.17.0 ou une version plus récente.
 - Seuls le Pokémon et ton pseudo sont envoyés. Un Pokémon porte le nom et le numéro de son dresseur, comme dans le jeu. Aucune ROM ni sauvegarde ne part.
 - Des relais publics servent à vous trouver, puis vos deux PC se parlent directement : l'autre joueur peut voir ton adresse IP. Joue avec des gens de confiance.
 - « Visible par tes amis » sur Non : tes amis ne te voient plus connecté.
@@ -196,9 +210,17 @@ La barre du bas montre toujours les touches qui servent sur l'écran affiché, a
 
 Options, « Thème » : Nuit violette, Console ou Pixel. Le bouton rond en haut à droite passe de l'un à l'autre.
 
+« Changer les couleurs » règle la couleur principale, le fond et sa luminosité. Chaque thème garde les siennes. La fiche IronMon ne change pas.
+
+## Statut Discord
+
+Quand Discord est ouvert, tes amis voient le jeu auquel tu joues, le défi et depuis quand. Les noms que tu écris ne sont jamais montrés. Options, « Statut Discord » le coupe.
+
 ## Changer les touches
 
 Options, puis « Changer les touches ». Choisis une action, appuie sur la touche ou le bouton voulu. À la manette, tu choisis aussi avec quoi te déplacer : stick gauche, stick droit ou croix.
+
+En pleine partie : Échap, Paramètres, « Changer les touches », puis « Appliquer les touches ». Le jeu redémarre au même endroit.
 
 ## Mettre à jour
 
