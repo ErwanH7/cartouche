@@ -6,6 +6,7 @@ const { spawn, execFile } = require("child_process");
 const { EventEmitter } = require("events");
 const rom = require("./rom.cjs");
 const runs = require("./runs.cjs");
+const journal = require("./journal.cjs");
 const qt = require("./qtconfig.cjs");
 const cadre = require("./cadre.cjs");
 const azahar = require("./azahar.cjs");
@@ -56,6 +57,9 @@ function dejaOuvert(programme) {
   );
 }
 
+/** Les choix d'image et de commandes, sans les touches : ce qu'il faut pour comprendre un plantage. */
+const prudent = ({ touches: _touches, fond: _fond, ...choix }) => choix;
+
 async function lancer(run, origine, { etat = null, ...choix } = {}) {
   if (partie) throw new Souci("Une partie est déjà en cours.");
   const pilote = piloteDe(run);
@@ -103,7 +107,9 @@ async function lancer(run, origine, { etat = null, ...choix } = {}) {
         : t`${pilote.nom} n'a pas pu démarrer. Ton antivirus l'a peut-être bloqué.`,
     ),
   );
-  proc.once("exit", () => {
+  journal.noter(pilote.nom, "lancé pour", run.jeu, prudent(choix));
+  proc.once("exit", (code) => {
+    journal.noter(pilote.nom, `fermé, code ${code}`);
     if (moi.finVoulue) return finir(moi, null);
     finir(
       moi,
@@ -299,11 +305,28 @@ const sauver = (n) => horsMenu(() => ecrireEtat(n), { rester: true });
 async function charger(emplacement) {
   if (partie) runs.verifierEtat(partie.run, emplacement);
   await horsMenu(() => lireEtat(emplacement), { rester: false });
-  if (partie?.menu) {
-    cadre.montrer();
-    partie.menu = false;
-    ev.emit("maj");
-  }
+  quitterMenu();
+}
+
+function quitterMenu() {
+  if (!partie?.menu) return;
+  cadre.montrer();
+  partie.menu = false;
+  ev.emit("maj");
+}
+
+/** Comme le bouton de la console : le jeu repart de sa propre sauvegarde. Faux si l'émulateur ne sait pas. */
+async function redemarrer() {
+  const fait = await horsMenu(
+    () =>
+      seul(async (moi) => {
+        await refuserPause();
+        return moi.pilote.redemarrer(moi);
+      }),
+    { rester: false },
+  );
+  if (fait) quitterMenu();
+  return fait;
 }
 
 async function ecrireEtat(emplacement) {
@@ -476,6 +499,7 @@ module.exports = {
   lancer,
   sauver,
   charger,
+  redemarrer,
   capturer,
   quitter,
   courante,

@@ -35,7 +35,7 @@ Next time, your last settings are already selected: just start, with new randomn
 
 ## Keep your settings
 
-In New game, "Create my own" saves the settings shown under the name you want. It appears next to the others, for all your games. Light, Nuzlocke, Hardcore and Chaos can be edited too: change what you want, then "Save to". "Restore the original" undoes everything. The four IronMon presets keep their official settings, but you can make a copy.
+In New game, "Create my own" saves the settings shown under the name you want. It appears next to the others, for all your games. Light, Nuzlocke, Hardcore and Chaos can be edited too: change what you want, then "Save to". "Restore the original" undoes everything. The cross on a preset deletes it, and "Restore defaults" brings back the built-in ones. The four IronMon presets keep their official settings, but you can make a copy.
 
 ## Share your settings
 
@@ -100,7 +100,7 @@ A fainted Pokémon is counted as a death automatically, once. You can correct th
 
 The tracker only shows during an IronMon run. To hide it: Esc, Settings. A run created before version 1.3.0 shows a reduced tracker.
 
-The Pokémon's picture comes from your game. In 3D, it is its real model, including gender, form and shiny colors. The opponent is always shown in its base form, because Cartouche can't read its actual one.
+The Pokémon's picture comes from your game. In 3D, it is its real model, including gender, form and shiny colors. A Mega Evolution or a form change during battle updates the picture, types, ability and stats right away, for you and for the opponent.
 
 ## Home screen background
 
@@ -224,6 +224,7 @@ Esc pauses and opens the Cartouche menu over the game: saves, speed, new attempt
 | Screenshot | F8 | X |
 | Quick load | F9 | LB |
 | Game menu | Esc | Start |
+| Restart the game (twice) | Shift + F9 | Press the right stick |
 | New attempt (twice) | Shift + F1 | D-pad right |
 | Back to home | F1 | |
 | Swap the screens | F7 | |
@@ -249,6 +250,7 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 
 ## If something goes wrong
 
+- **A bug or a crash?** After a crash, Cartouche puts a report, a text file, on your Desktop by itself. For any other bug, make one in Options, "Create a report". Send it on Discord. It contains your version, your hardware, your settings and the latest errors, but not your name, and nothing is sent automatically.
 - **I'm stuck because of a shuffled building.** Save in the game, quit, then in Saves choose "I'm stuck". Buildings go back to their place, and the rest of the run does not change.
 - **The ROM is refused.** The message says why: encrypted, incomplete or unknown game.
 - **The game picture is black or broken.** Update your graphics driver (Nvidia, AMD or Intel). If that doesn't help, set "Graphics card" to OpenGL in Options.

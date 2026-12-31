@@ -9,6 +9,7 @@ const { limiteDe, optionsDe, phraseLimite, reglesDe } = require("./defi.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { tourFiche } = require("./fiche.cjs");
 const { jeu } = require("./jeux.cjs");
+const { avecRapport } = require("./rapport.cjs");
 const { reglages } = require("./reglages.cjs");
 const { dire, direEnJeu, fermerPastille } = require("./messages.cjs");
 const { compterRuns } = require("./succes.cjs");
@@ -73,7 +74,7 @@ session.ev.on("fin", (erreur, id) => {
   pousser();
   fermerPastille();
   envoyerFiche(null);
-  if (erreur) dire(erreur, "erreur");
+  if (erreur) dire(avecRapport(erreur), "erreur");
   if (!commun.enchaine) compterRuns();
   if (commun.fen && !commun.fen.isDestroyed()) {
     commun.fen.show();

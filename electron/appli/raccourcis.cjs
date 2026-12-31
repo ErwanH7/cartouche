@@ -1,5 +1,6 @@
 // Les raccourcis en jeu, actifs seulement quand la fenêtre du jeu est au premier plan.
 const { globalShortcut } = require("electron");
+const journal = require("../lib/journal.cjs");
 const session = require("../lib/session.cjs");
 const runs = require("../lib/runs.cjs");
 const cadre = require("../lib/cadre.cjs");
@@ -9,7 +10,7 @@ const premierPlan = require("../lib/premier-plan.cjs");
 const { LINUX } = require("../lib/plateforme.cjs");
 const { t } = require("../lib/langue.cjs");
 const commun = require("./commun.cjs");
-const { charger, relancerEnJeu } = require("./parties.cjs");
+const { charger, redemarrerEnJeu, relancerEnJeu } = require("./parties.cjs");
 const { dossierCaptures, reglages } = require("./reglages.cjs");
 const { basculerPleinEcran, regler } = require("./changements.cjs");
 const { morts, boss } = require("./compteurs.cjs");
@@ -33,6 +34,7 @@ const EN_JEU = {
   pauseMenu: () => {
     session.ouvrirMenu().catch((e) => direEnJeu(e.message));
   },
+  redemarrer: () => redemarrerEnJeu(),
   relancer: () => relancerEnJeu(),
   disposition: () => {
     session.changerDisposition();
@@ -52,15 +54,21 @@ function lesRaccourcis() {
   const { clavier } = combinaisons.completer(r.raccourcis, touches.completer(r.touches).clavier);
   return {
     ...Object.fromEntries(combinaisons.FONCTIONS.map((k) => [k, null])),
-    ...Object.fromEntries(Object.entries(clavier).map(([nom, k]) => [k, nom])),
+    ...Object.fromEntries(
+      Object.entries(clavier)
+        .filter(([, k]) => k)
+        .map(([nom, k]) => [k, nom]),
+    ),
   };
 }
 
 const executer = async (nom) => {
+  journal.noter("Raccourci", nom);
   try {
     const x = await EN_JEU[nom]();
     if (x) direEnJeu(x);
   } catch (e) {
+    journal.noter(`Raccourci ${nom} :`, e);
     direEnJeu(e.message);
   }
 };

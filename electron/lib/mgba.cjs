@@ -354,6 +354,7 @@ module.exports = {
   },
   charger: async (moi, n) =>
     (await moi.tuyau.demander(`charger ${runs.fichierEtat(moi.run, n)}`, 4000)) === "true",
+  redemarrer: async (moi) => (await moi.tuyau.demander("redemarrer", 4000)) === "true",
   son: (moi, actif) => {
     volume.regler(moi.proc.pid, qt.VOLUMES[moi.volume][0], !actif);
   },

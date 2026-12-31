@@ -18,6 +18,7 @@ const { attendre } = require("./util.cjs");
 
 /** Raccourcis de melonDS sur des touches que seul Cartouche peut envoyer. */
 const PAUSE = fenetre.reservee(13);
+const REDEMARRER = fenetre.reservee(14);
 const RAPIDE = fenetre.reservee(19);
 const MAX = fenetre.reservee(20);
 const PLEIN = fenetre.reservee(24);
@@ -78,6 +79,7 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     "Instance0.Keyboard": {
       ...clavier,
       HK_Pause: PAUSE[1],
+      HK_Reset: REDEMARRER[1],
       HK_FastForwardToggle: RAPIDE[1],
       HK_SlowMoToggle: MAX[1],
       HK_FullscreenToggle: PLEIN[1],
@@ -290,6 +292,12 @@ module.exports = {
     await cadre.viser();
     await attendre(60);
     await enFile(moi, () => appuyer(moi, [fenetre.F8]));
+    return true;
+  },
+  async redemarrer(moi) {
+    await cadre.viser();
+    await attendre(60);
+    await enFile(moi, () => appuyer(moi, REDEMARRER));
     return true;
   },
   son: (moi, actif) => {

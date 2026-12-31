@@ -1,5 +1,44 @@
 [
   {
+    "version": "1.16.4",
+    "fr": [
+      "Corrigé : sur la fiche, l'image du Pokémon ne cache plus ses types."
+    ],
+    "en": [
+      "Fixed: on the tracker, the Pokémon picture no longer covers its types."
+    ]
+  },
+  {
+    "version": "1.16.3",
+    "fr": [
+      "Fiche : les méga-évolutions et les changements de forme en combat s'affichent aussitôt.",
+      "Redémarrer le jeu : repars de ta sauvegarde, dans le menu ou avec Maj + F9 deux fois.",
+      "Préréglages : supprime ceux que tu n'utilises pas, même ceux de Cartouche.",
+      "Rapport de bug : un fichier texte arrive sur ton Bureau après un plantage, ou depuis Options.",
+      "Corrigé : la vitesse du jeu ne changeait pas toujours sur 3DS.",
+      "Corrigé : les raccourcis à la manette ne partaient pas toujours.",
+      "Corrigé : une erreur pouvait s'afficher en quittant Cartouche."
+    ],
+    "en": [
+      "Tracker: Mega Evolutions and form changes in battle show up right away.",
+      "Restart the game: go back to your save, from the menu or with Shift + F9 twice.",
+      "Presets: delete the ones you don't use, even the built-in ones.",
+      "Bug report: a text file appears on your Desktop after a crash, or from Options.",
+      "Fixed: game speed did not always change on 3DS.",
+      "Fixed: controller shortcuts did not always work.",
+      "Fixed: an error could appear when closing Cartouche."
+    ]
+  },
+  {
+    "version": "1.16.2",
+    "fr": [
+      "Corrigé : mGBA ne s'installait pas sur Windows 10, les jeux GBA y marchent."
+    ],
+    "en": [
+      "Fixed: mGBA did not install on Windows 10, GBA games now work there."
+    ]
+  },
+  {
     "version": "1.16.1",
     "fr": [
       "Corrigé : Cartouche ne s'ouvrait pas à la première installation.",
