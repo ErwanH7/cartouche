@@ -8,7 +8,7 @@ const runs = require("./runs.cjs");
 const fvx = require("./fvx.cjs");
 const { outils } = require("./outils.cjs");
 const { consoleDe } = require("./rom.cjs");
-const { Souci, lire, lireSansSouci, ecrire } = require("./util.cjs");
+const { Souci, deplacer, lire, lireSansSouci, ecrire } = require("./util.cjs");
 const prete = path.join(chemins.base, "prete");
 const info = path.join(prete, "prete.json");
 const cleDe = (cle, options) => JSON.stringify([cle, options, outils.fvx.version]);
@@ -82,7 +82,7 @@ async function prendre(cle, options, dossier) {
   if (!estPrete(cle, options)) return null;
   const { seed, niveaux } = lire(info, {});
   fs.mkdirSync(path.dirname(dossier), { recursive: true });
-  fs.renameSync(prete, dossier);
+  await deplacer(prete, dossier);
   fs.rmSync(path.join(dossier, "prete.json"), { force: true });
   return { seed, niveaux };
 }

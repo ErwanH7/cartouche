@@ -1,12 +1,14 @@
+import { spawn } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { req } from "./aide";
 
-const { outils, extraire } = req("../electron/lib/outils.cjs");
+const { outils, extraire, mettreEnPlace } = req("../electron/lib/outils.cjs");
 const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "cartouche-outils-"));
 const windows = process.env.SystemRoot;
+const environnement = { ...process.env };
 
 /** Un Windows dont l'outil d'archive échoue toujours, comme celui de Windows 10 devant un .7z. */
 beforeAll(() => {
@@ -36,4 +38,71 @@ it.skipIf(process.platform === "linux")("Un .zip abîmé n'appelle pas 7-Zip", a
   vi.stubGlobal("fetch", appel);
   await expect(extraire(outils.melonds, "archive", dossier)).rejects.toThrow("extraire melonDS");
   expect(appel).not.toHaveBeenCalled();
+});
+
+/** Un programme qui lit un fichier du dossier, comme un antivirus : Windows refuse alors de le déplacer. */
+async function occuper(fichier: string, duree: number, partage = "Read") {
+  const commande = `$f=[IO.File]::Open('${fichier}','Open','Read','${partage}');'ouvert';Start-Sleep -Milliseconds ${duree};$f.Close()`;
+  const lecteur = spawn("powershell", ["-NoProfile", "-Command", commande], { env: environnement });
+  const fini = new Promise((resoudre) => lecteur.on("exit", resoudre));
+  await new Promise((resoudre) => lecteur.stdout.once("data", resoudre));
+  expect(() => fs.renameSync(path.dirname(fichier), `${path.dirname(fichier)}-ailleurs`)).toThrow();
+  return { fini };
+}
+
+const extrait = (nom: string) => {
+  const chemin = path.join(dossier, nom);
+  fs.mkdirSync(chemin);
+  fs.writeFileSync(path.join(chemin, "outil.jar"), "contenu");
+  const outil = {
+    nom: "Outil",
+    dossier: () => `${chemin}-pret`,
+    pret: () => fs.existsSync(path.join(`${chemin}-pret`, "outil.jar")),
+  };
+  return { chemin, outil };
+};
+
+it.skipIf(process.platform === "linux")(
+  "Attend que l'antivirus lâche un fichier, puis installe l'outil",
+  async () => {
+    const { chemin, outil } = extrait("court");
+    const { fini } = await occuper(path.join(chemin, "outil.jar"), 2000);
+    await mettreEnPlace(outil, chemin);
+    expect(outil.pret()).toBe(true);
+    expect(fs.existsSync(chemin)).toBe(false);
+    await fini;
+  },
+  30_000,
+);
+
+it.skipIf(process.platform === "linux")(
+  "Copie l'outil si le fichier reste lu trop longtemps",
+  async () => {
+    const { chemin, outil } = extrait("copie");
+    const { fini } = await occuper(path.join(chemin, "outil.jar"), 4000);
+    await mettreEnPlace(outil, chemin, 600);
+    expect(outil.pret()).toBe(true);
+    await fini;
+  },
+  30_000,
+);
+
+it.skipIf(process.platform === "linux")(
+  "Dit clairement que l'installation est bloquée si le fichier n'est jamais lâché",
+  async () => {
+    const { chemin, outil } = extrait("long");
+    const { fini } = await occuper(path.join(chemin, "outil.jar"), 4000, "None");
+    await expect(mettreEnPlace(outil, chemin, 600)).rejects.toThrow("Redémarre ton PC");
+    await fini;
+  },
+  30_000,
+);
+
+it.skipIf(process.platform !== "linux")("Remplace un outil incomplet sous Linux", async () => {
+  const { chemin, outil } = extrait("linux");
+  fs.mkdirSync(outil.dossier());
+  fs.writeFileSync(path.join(outil.dossier(), "reste"), "");
+  await mettreEnPlace(outil, chemin);
+  expect(fs.readdirSync(outil.dossier())).toEqual(["outil.jar"]);
+  await expect(mettreEnPlace({ ...outil, pret: () => false }, chemin, 0)).rejects.toThrow("sur le disque");
 });

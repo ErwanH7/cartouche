@@ -103,6 +103,10 @@ Downloaded on first launch from their official repositories, and verified:
 
 Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 
+## Contributors
+
+- [ErwanH7](https://github.com/ErwanH7): helps with the project and with players.
+
 ## Thanks
 
 - IronMon is a challenge created by [iateyourpie](https://www.twitch.tv/iateyourpie). Rules: [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Settings per game: [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).

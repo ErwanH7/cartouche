@@ -103,6 +103,10 @@ Téléchargés au premier lancement depuis leurs dépôts officiels, et vérifi�
 
 Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à Cartouche.
 
+## Contributeurs
+
+- [ErwanH7](https://github.com/ErwanH7) : aide sur le projet et auprès des joueurs.
+
 ## Remerciements
 
 - IronMon est un défi créé par [iateyourpie](https://www.twitch.tv/iateyourpie). Règles : [valiant-code](https://gist.github.com/valiant-code/adb18d248fa0fae7da6b639e2ee8f9c1). Réglages par jeu : [UTDZac](https://gist.github.com/UTDZac/a147c497424dfbd537d8c4b0c22b5621).

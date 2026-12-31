@@ -4,7 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { execFile } = require("child_process");
 const chemins = require("./chemins.cjs");
-const { Souci } = require("./util.cjs");
+const { Souci, deplacer, insister, nettoyer } = require("./util.cjs");
 const { t } = require("./langue.cjs");
 const { LINUX } = require("./plateforme.cjs");
 
@@ -148,7 +148,7 @@ async function avecSeptZip(archive, vers) {
     await telecharger(SEPT_ZIP, programme, () => {});
     await executer(programme, ["x", archive, `-o${vers}`, "-y"]);
   } finally {
-    fs.rmSync(programme, { force: true });
+    nettoyer(programme);
   }
 }
 
@@ -176,6 +176,38 @@ async function extraire(outil, archive, vers) {
   }
 }
 
+/** Un ancien essai a pu laisser des dossiers que Windows bloque encore : chaque essai a le sien. */
+function effacerLesRestes(id) {
+  for (const nom of fs.readdirSync(chemins.outils))
+    if (nom.startsWith(`${id}.tmp`)) nettoyer(path.join(chemins.outils, nom));
+}
+
+/** Un fichier lu par un autre programme ne se déplace pas, mais il se copie. */
+function copier(de, vers) {
+  try {
+    fs.cpSync(de, vers, { recursive: true });
+  } catch (erreur) {
+    nettoyer(vers);
+    throw erreur;
+  }
+}
+
+async function mettreEnPlace(outil, extrait, patience) {
+  const dossier = outil.dossier();
+  try {
+    await insister(() => fs.rmSync(dossier, { recursive: true, force: true }), patience);
+    await deplacer(extrait, dossier, patience).catch(() => copier(extrait, dossier));
+  } catch (erreur) {
+    console.error("Installation :", erreur.message);
+  }
+  if (!outil.pret())
+    throw new Souci(
+      LINUX
+        ? t`Impossible d'extraire ${outil.nom}. Vérifie qu'il reste de la place sur le disque.`
+        : t`Windows ou ton antivirus bloque l'installation de ${outil.nom}. Redémarre ton PC, puis réessaie.`,
+    );
+}
+
 /** « console » : 3ds, ds ou gba. Un émulateur n'est téléchargé que si un jeu en a besoin. */
 const utile = (o, console_) => !o.pour || o.pour === console_;
 
@@ -184,18 +216,17 @@ async function installer(avance, console_) {
     if (!utile(outil, console_) || outil.pret()) continue;
     fs.mkdirSync(chemins.outils, { recursive: true });
     const zip = path.join(chemins.outils, `${id}.zip`);
-    const tmp = path.join(chemins.outils, `${id}.tmp`);
+    const tmp = path.join(chemins.outils, `${id}.tmp-${Date.now()}`);
     try {
       await telecharger(outil, zip, (p) => avance({ texte: t`Téléchargement de ${outil.nom}`, part: p }));
       avance({ texte: t`Installation de ${outil.nom}`, part: null });
-      fs.rmSync(tmp, { recursive: true, force: true });
+      effacerLesRestes(id);
       fs.mkdirSync(tmp);
       await extraire(outil, zip, tmp);
-      fs.rmSync(outil.dossier(), { recursive: true, force: true });
-      fs.renameSync(path.join(tmp, outil.racine), outil.dossier());
+      await mettreEnPlace(outil, path.join(tmp, outil.racine));
     } finally {
-      fs.rmSync(zip, { force: true });
-      fs.rmSync(tmp, { recursive: true, force: true });
+      nettoyer(zip);
+      nettoyer(tmp);
     }
   }
 }
@@ -204,6 +235,7 @@ module.exports = {
   ouvrirArchive: LINUX ? require("./linux/archives.cjs").ouvrir : avecWindows,
   outils,
   extraire,
+  mettreEnPlace,
   installer,
   prets: (console_) => Object.values(outils).every((o) => !utile(o, console_) || o.pret()),
 };

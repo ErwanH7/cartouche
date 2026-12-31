@@ -146,7 +146,7 @@ export function App() {
     if (estSauvegarde(f.name)) setImportation({ fichier: chemin });
     else recu(await agir("ajouterRom", chemin));
   };
-  const occupe = !!etat.tache || !!etat.session || etat.enchaine;
+  const occupe = !!etat.tache || !!etat.session || !!etat.enchaine;
 
   return (
     <StyleDesImages value={etat.reglages.images}>
