@@ -175,7 +175,7 @@ function deBoss(famille) {
       but: 1,
     };
     const lieu = champion.lieu[0];
-    if (["Ligue", "Site Météore", "Mont Argenté"].includes(lieu)) {
+    if (["Ligue", "Site Météore", "Mont Argenté", "Dernier combat"].includes(lieu)) {
       const n = finale++;
       return { ...trophee, rang: n ? "platine" : "or", ou: (f) => (f.finales[n] ? 1 : 0) };
     }

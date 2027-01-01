@@ -2,7 +2,9 @@
 // Places relevées dans Ironmon-Tracker (besteon et ses contributeurs, licence MIT). Celles de la grande
 // mémoire ne changent pas entre
 // les cartouches occidentales ; dans la petite, tout bouge avec la langue : le jeu y est cherché.
+const { BOSS } = require("./boss.cjs");
 const compact = require("./compact.cjs");
+const serre = require("./serre.cjs");
 const { ORDRES } = require("./memoire.cjs");
 const { enReserve, plausible, monter } = require("./memoire-ds.cjs");
 const { bits } = require("./badges.cjs");
@@ -141,7 +143,7 @@ JEUX.sg = {
   recent: true,
   taille: 96,
   ouvrir: (brut) => (brut[80] > 0 && brut[80] <= 100 && compact.valable(brut) ? Buffer.from(brut) : null),
-  decrire: decrireCompact,
+  decrire: (bloc, donnees) => decrireSerre(compact.lire(bloc), bloc.subarray(76), donnees),
   terrain: {
     taille: 0x98,
     pid: 0x50,
@@ -155,8 +157,44 @@ JEUX.sg = {
   },
 };
 
+// Wishes of Tomorrow a les mêmes champs serrés, mais chiffrés comme dans Émeraude. Ses badges ne suivent pas
+// l'histoire : ce sont les dresseurs battus qui disent où en est la partie.
+JEUX.wt = {
+  nombre: 0x2031ee9,
+  equipe: 0x2032148,
+  eux: 0x2031ef0,
+  combattants: 0x2000424,
+  actifs: 0x20000ba,
+  genre: 0x20000b4,
+  issue: 0x2000134,
+  pointeur: 0x300523c,
+  // La sauvegarde, puis les boîtes ; le joueur est après elles.
+  ecart: 0x85e0,
+  cle: 0xc3dc + 0xac,
+  dresseurs: 0x1310,
+  soins: [0x560, 30],
+  baies: [0x790, 46],
+  especes: 1610,
+  masque: serre.ESPECE,
+  derniere: 1034,
+  objets: 956,
+  recent: true,
+  decrire: (bloc, donnees) => decrireSerre(serre.lire(bloc), bloc.subarray(80), donnees),
+  terrain: {
+    taille: 0x88,
+    pid: 0x4c,
+    pv: 0x2a,
+    pvMax: 0x2e,
+    objet: 0x30,
+    niveau: 0x2c,
+    types: 0x22,
+    pp: 0x25,
+    plus: 0x3f,
+  },
+};
+
 /** Déchiffre un Pokémon de la génération 3. Rend null si l'emplacement est vide ou en cours d'écriture. */
-function dechiffrer(brut, especes = 440) {
+function dechiffrer(brut, especes = 440, masque = 0xffff) {
   const pid = brut.readUInt32LE(0);
   const cle = (pid ^ brut.readUInt32LE(4)) >>> 0;
   if (!pid && !brut.readUInt16LE(0x1c)) return null;
@@ -168,7 +206,7 @@ function dechiffrer(brut, especes = 440) {
   const ordre = ORDRES[pid % 24];
   for (let i = 0; i < 4; i++)
     octets.copy(clair, DEBUT + i * BLOC, DEBUT + ordre[i] * BLOC, DEBUT + (Number(ordre[i]) + 1) * BLOC);
-  const espece = clair.readUInt16LE(DEBUT);
+  const espece = clair.readUInt16LE(DEBUT) & masque;
   const niveau = clair[0x54];
   return somme === clair.readUInt16LE(0x1c) && espece > 0 && espece < especes && niveau > 0 && niveau <= 100
     ? clair
@@ -223,9 +261,9 @@ function decrire(bloc, donnees, recent = false) {
   };
 }
 
-function decrireCompact(bloc, donnees) {
-  const u16 = (i) => bloc.readUInt16LE(i);
-  const lu = compact.lire(bloc);
+/** « lu » : ses champs serrés. « suite » : ce que le jeu ajoute à un Pokémon de l'équipe. */
+function decrireSerre(lu, suite, donnees) {
+  const u16 = (i) => suite.readUInt16LE(i);
   const { espece, forme } = especeDe(lu.espece, donnees);
   const fiche = donnees?.especes[forme ? `${espece}-${forme}` : espece];
   return {
@@ -238,15 +276,15 @@ function decrireCompact(bloc, donnees) {
     eclat: lu.eclat,
     objet: lu.objet,
     exp: lu.experience,
-    talent: fiche?.k?.[lu.talent] || fiche?.k?.[0] || 0,
+    talent: lu.talentDonne || fiche?.k?.[lu.talent] || fiche?.k?.[0] || 0,
     nature: lu.nature,
     zone: lu.zone,
     oeuf: lu.oeuf,
     attaques: lu.attaques.filter((a) => a.id),
-    etat: bloc.readUInt32LE(76),
-    niveau: bloc[80],
-    pv: u16(82),
-    stats: [84, 86, 88, 92, 94, 90].map(u16),
+    etat: suite.readUInt32LE(0),
+    niveau: suite[4],
+    pv: u16(6),
+    stats: [8, 10, 12, 16, 18, 14].map(u16),
   };
 }
 
@@ -324,7 +362,7 @@ function creer(famille, titre, lire) {
     const pokemons = [];
     for (let i = 0; i < nombre; i++) {
       const brut = octets.subarray(i * taille, (i + 1) * taille);
-      const clair = (adresses.ouvrir ?? dechiffrer)(brut, adresses.especes);
+      const clair = (adresses.ouvrir ?? dechiffrer)(brut, adresses.especes, adresses.masque);
       if (!clair) break;
       pokemons.push((adresses.decrire ?? decrire)(clair, donnees, adresses.recent));
     }
@@ -377,7 +415,7 @@ function creer(famille, titre, lire) {
           return { id, pp, ppMax: base ? base + Math.floor((base * plus) / 5) : pp };
         }),
     };
-    return plausible(combattant, adresses.recent ? 1026 : 650) ? combattant : null;
+    return plausible(combattant, adresses.recent ? (adresses.derniere ?? 1025) + 1 : 650) ? combattant : null;
   }
 
   return {
@@ -432,6 +470,11 @@ function creer(famille, titre, lire) {
     async badges() {
       const pointeurs = await partie();
       if (!pointeurs) return null;
+      if (adresses.dresseurs) {
+        const battus = bits(await lire(pointeurs + adresses.dresseurs, 112));
+        // Le dernier combat n'est pas un badge : il finit le jeu.
+        return BOSS[famille].slice(0, -1).map(({ qui }) => qui.some((n) => battus[n]));
+      }
       const huit = async (a, premier) => bits(await lire(pointeurs + a, 2)).slice(premier, premier + 8);
       const pris = await huit(adresses.badges, adresses.premierBadge ?? 7);
       return adresses.badgesDeKanto

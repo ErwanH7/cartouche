@@ -15,7 +15,7 @@ const { niveauDe, points } = sauvegardeDs;
 function sauvegardeDe(cle) {
   const famille = rom.famille(cle);
   if (consoleDe(famille) !== "gba") return sauvegardeDs;
-  return famille === "sg" ? sauvegardeGba.soulgold : sauvegardeGba.inclement;
+  return { sg: sauvegardeGba.soulgold, wt: sauvegardeGba.wishes }[famille] ?? sauvegardeGba.inclement;
 }
 
 const PLACES = 30;

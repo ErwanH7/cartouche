@@ -97,6 +97,12 @@ const HACKS_GBA = {
     famille: "sg",
     hack: true,
   },
+  "42402f53fe5842651f48477f1f8a5e72277658cb6f12d540da9d9f965961e309": {
+    cle: "wishes",
+    nom: "Pokémon Wishes of Tomorrow",
+    famille: "wt",
+    hack: true,
+  },
 };
 
 /**

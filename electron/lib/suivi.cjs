@@ -7,6 +7,7 @@ const { decrire: decrireBadges } = require("./badges.cjs");
 const { compter } = require("./objets.cjs");
 const { alerte } = require("./interdits.cjs");
 const compact = require("./compact.cjs");
+const serre = require("./serre.cjs");
 const { generation } = require("./familles.cjs");
 
 const TYPES = [
@@ -64,10 +65,10 @@ const efficacite = (attaque, defense) =>
 const total = (s) => s.reduce((a, b) => a + b, 0);
 /**
  * Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon
- * mettent la table à jour, et Inclement Emerald et SoulGold ont déjà celle des jeux récents.
+ * mettent la table à jour, et Inclement Emerald, SoulGold et Wishes of Tomorrow ont déjà celle des jeux récents.
  */
 const ancienne = (famille, ironmon) =>
-  generation(famille) < 6 && !["ie", "sg"].includes(famille) && (!ironmon || ironmon === "non");
+  generation(famille) < 6 && !["ie", "sg", "wt"].includes(famille) && (!ironmon || ironmon === "non");
 
 /** Les jeux d'avant Noir et Blanc ne rangent pas ces formes parmi leurs espèces. */
 const TYPES_DE_MORPHEO = { "351-1": ["FIRE"], "351-2": ["WATER"], "351-3": ["ICE"] };
@@ -103,6 +104,7 @@ const seuilShiny = (famille, chromatiques) => {
   // Inclement Emerald, un sur 1024.
   if (famille === "ie") return 64;
   if (famille === "sg") return compact.SEUIL_SHINY;
+  if (famille === "wt") return serre.SEUIL_SHINY;
   return generation(famille) < 6 ? 8 : 16;
 };
 

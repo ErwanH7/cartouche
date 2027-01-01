@@ -52,6 +52,7 @@ const HEROS = {
   "emerald-legacy": "384-0",
   "inclement-emerald": "384-0",
   soulgold: "250-0",
+  wishes: "998-0",
   "renegade-platinum": "487-1",
   "blaze-black-2-redux": "646-2",
   blanc2: "646-1",

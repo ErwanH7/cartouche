@@ -44,16 +44,30 @@ function criDe(rom, cris, place) {
 /** Inclement Emerald range ses cris dans l'ordre du Pokédex. */
 const DANS_L_ORDRE = ["ie"];
 
-/** SoulGold note le cri dans la fiche de chaque espèce : la table ne compte que celles du jeu. */
-const FICHES_SG = { debut: 0x7dd964, taille: 288, nombre: 1578, cri: 64, national: 66 };
+/**
+ * SoulGold et Wishes of Tomorrow notent le cri dans la fiche de chaque espèce : la table ne compte que celles
+ * du jeu. « auteur » : les espèces inventées, sans numéro national, dans l'ordre de leurs numéros ici.
+ */
+const FICHES = {
+  sg: { debut: 0x7dd964, taille: 288, nombre: 1578, cri: 64, national: 66 },
+  wt: {
+    debut: 0x7400d8,
+    taille: 260,
+    nombre: 1610,
+    cri: 57,
+    national: 60,
+    auteur: [1574, 1575, 1576, 1602, 1603, 1604, 1605, 1606, 1607],
+  },
+};
+const PREMIER_AUTEUR = 1026;
 
-function crisParEspece(rom) {
-  const { debut, taille, nombre, cri, national } = FICHES_SG;
+function crisParEspece(rom, { debut, taille, nombre, cri, national, auteur = [] }) {
   const places = new Map();
   for (let i = 1; i < nombre; i++) {
-    const numero = rom.readUInt16LE(debut + i * taille + national);
+    const rang = auteur.indexOf(i);
+    const numero = rang < 0 ? rom.readUInt16LE(debut + i * taille + national) : PREMIER_AUTEUR + rang;
     const sien = rom.readUInt16LE(debut + i * taille + cri);
-    if (sien && !places.has(numero)) places.set(numero, sien - 1);
+    if (numero && sien && !places.has(numero)) places.set(numero, sien - 1);
   }
   return places;
 }
@@ -61,8 +75,8 @@ function crisParEspece(rom) {
 function ouvrir(chemin, famille) {
   const rom = fs.readFileSync(chemin);
   const cris = tableDesCris(rom);
-  if (cris >= 0 && famille === "sg") {
-    const places = crisParEspece(rom);
+  if (cris >= 0 && FICHES[famille]) {
+    const places = crisParEspece(rom, FICHES[famille]);
     return (espece) => (places.has(espece) ? criDe(rom, cris, places.get(espece)) : null);
   }
   if (cris >= 0 && DANS_L_ORDRE.includes(famille))

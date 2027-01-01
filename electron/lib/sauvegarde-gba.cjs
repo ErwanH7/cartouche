@@ -1,7 +1,8 @@
 // Les Pokémon dans la sauvegarde d'un hack d'Émeraude que PKHeX ne sait pas lire : les secteurs sont ceux
 // d'Émeraude, mais les Pokémon, les objets et les attaques ont d'autres numéros. Relevé sur
-// Inclement Emerald 1.13 et sur SoulGold 1.2.1. Mêmes fonctions que sauvegarde-hack.cjs.
+// Inclement Emerald 1.13, SoulGold 1.2.1 et Wishes of Tomorrow 1.3.3. Mêmes fonctions que sauvegarde-hack.cjs.
 const compact = require("./compact.cjs");
+const serre = require("./serre.cjs");
 const { NATURES } = require("./objets.cjs");
 const { ORDRES, niveauDe } = require("./sauvegarde-hack.cjs");
 
@@ -133,6 +134,15 @@ const INCLEMENT = {
     clair.writeUInt32LE(experience, DEBUT + 4);
     return clair;
   },
+};
+
+/* ---- Wishes of Tomorrow : le même rangement, des champs plus serrés et quatre fusions après les boîtes ---- */
+
+const WISHES = {
+  ...INCLEMENT,
+  remplis: [0xf44, ...Array(3).fill(DONNEES), 0xefc, ...Array(8).fill(DONNEES), 0x960],
+  lireChamps: serre.lire,
+  avecExperience: serre.avecExperience,
 };
 
 /* ---- SoulGold : Pokémon en clair, et 21 boîtes qui débordent sur les derniers secteurs ---- */
@@ -314,7 +324,7 @@ function pour(format) {
     const donnees = fiche.especes[`${espece}-${forme}`] ?? fiche.especes[espece];
     if (!donnees) return null;
     const { pid, oeuf, nature, objet, experience } = lu;
-    const talent = donnees.k?.[lu.talent] || donnees.k?.[0] || 0;
+    const talent = lu.talentDonne || donnees.k?.[lu.talent] || donnees.k?.[0] || 0;
     const deLEspece = (fiche.especes[espece] ?? donnees).n;
     // Le jeu ne dit pas s'il a un surnom : c'en est un quand ce n'est pas le nom de son espèce.
     const surnom = texte(clair, format.surnom.debut, format.surnom.longueur);
@@ -493,4 +503,4 @@ function pour(format) {
   return { ouvrir, fermer, lire, decrire, poser, estIntacte, retirer, estBienRetire };
 }
 
-module.exports = { inclement: pour(INCLEMENT), soulgold: pour(SOULGOLD) };
+module.exports = { inclement: pour(INCLEMENT), soulgold: pour(SOULGOLD), wishes: pour(WISHES) };

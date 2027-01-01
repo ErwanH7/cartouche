@@ -176,8 +176,8 @@ const PV_IE = {
 
 const ETATS_IE = [29, 30, 31, 32, 33, 34, 38, 47, 53, 56, 57, 70, 71, 72, 73, 74, 78];
 
-/** SoulGold aussi, avec d'autres numéros encore. Relevé dans la ROM. */
-const PV_SG = {
+/** SoulGold et Wishes of Tomorrow aussi, avec d'autres numéros encore. Relevé dans les ROM. */
+const PV_RECENTS = {
   28: 20,
   29: 60,
   30: 120,
@@ -193,13 +193,12 @@ const PV_SG = {
   55: 20,
   520: 10,
   523: 253,
-  819: 20,
-  820: 60,
-  821: 120,
 };
+const PV_SG = { ...PV_RECENTS, 819: 20, 820: 60, 821: 120 };
+const PV_WT = { ...PV_RECENTS, 817: 20, 818: 60, 819: 120, 921: 20, 922: 60 };
 
-const ETATS_SG = [
-  32, 41, 43, 44, 45, 46, 47, 48, 57, 58, 59, 60, 61, 62, 63, 64, 109, 514, 515, 516, 517, 518, 522, 818,
+const ETATS_RECENTS = [
+  32, 41, 43, 44, 45, 46, 47, 48, 57, 58, 59, 60, 61, 62, 63, 64, 109, 514, 515, 516, 517, 518, 522,
 ];
 
 const table = (soin, etats) =>
@@ -211,7 +210,11 @@ const table = (soin, etats) =>
   );
 
 const SOINS = { 3: table(PV_GBA, ETATS_GBA), 4: table(PV_DS, ETATS_DS), 5: table(PV_DS, ETATS_DS) };
-const SOINS_HACKS = { ie: table(PV_IE, ETATS_IE), sg: table(PV_SG, ETATS_SG) };
+const SOINS_HACKS = {
+  ie: table(PV_IE, ETATS_IE),
+  sg: table(PV_SG, [...ETATS_RECENTS, 818]),
+  wt: table(PV_WT, [...ETATS_RECENTS, 816]),
+};
 const deListe = (noms, famille) => ({
   objets: noms.map((n) => [n, n]),
   natures: NATURES,

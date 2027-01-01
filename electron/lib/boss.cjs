@@ -5,6 +5,7 @@
 const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui });
 const epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui });
 const ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
+const etape = (lieu, nom, ...qui) => ({ lieu: [lieu], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
 
 const BOSS = {
@@ -105,6 +106,20 @@ const BOSS = {
     // Red n'y est pas : c'est l'autre héros qui attend, selon celui du joueur.
     { lieu: ["Mont Argenté"], nom: "Gold ou Crystal", qui: [881, 882] },
   ],
+  // Ce jeu n'a pas d'arènes : ses propres limites de niveau suivent ces combats. Draco a une équipe par starter.
+  wt: [
+    etape("Badge Braise", "Red Fatality", 265),
+    etape("Tunnel de Munen", "Capitaine McCormick", 889),
+    etape("Torii", "Draco", 865, 866, 867),
+    etape("Badge Lanterne", "Madame Tsuji", 878),
+    etape("Badge Distorsion", "Vesper", 892),
+    etape("Laboratoire de Munen", "Draco", 882, 883, 884),
+    etape("Village Sennen", "Général Edwards", 885),
+    etape("Rue de la Tour", "White Tiger", 235),
+    etape("Milieu de la Tour", "Suzaku", 575),
+    etape("Badge de la Tour", "Mutrid Alpha", 583),
+    etape("Dernier combat", "L'Oni", 660),
+  ],
   nb: [
     arene(1, "Rachid, Armando ou Noa", 0x0c, 0x0b, 0x0d),
     arene(2, "Aloé", 0x15),
@@ -200,6 +215,7 @@ const FINALES = {
   pt: [[0x10b]],
   hgss: [[0xf4], [0x104]],
   sg: [[249], [881, 882]],
+  wt: [[660]],
   nb: [[0xe8]],
   nb2: [[0x155, 0x308, 0x218, 0x30d]],
   xy: [[276]],

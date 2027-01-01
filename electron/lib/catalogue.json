@@ -182,7 +182,8 @@
      "moteur": "cartouche",
      "aide": "Vaut aussi pour les Pokémon des dresseurs.",
      "absente": [
-      "sg"
+      "sg",
+      "wt"
      ]
     }
    ]
@@ -312,7 +313,8 @@
       "sm",
       "usum",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ]
     },
     {
@@ -358,7 +360,8 @@
       "sm",
       "usum",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ]
     },
     {
@@ -384,7 +387,8 @@
       "sm",
       "usum",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ]
     }
    ]
@@ -913,7 +917,8 @@
       "bb2",
       "bz",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -1039,7 +1044,8 @@
       "bb2",
       "bz",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -1055,7 +1061,8 @@
       "sm",
       "usum",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ],
      "defaut": false,
      "si": "TrainersMod=RANDOM",
@@ -1502,7 +1509,8 @@
      "id": "limites",
      "absente": [
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ],
      "nom": "Limites de niveau",
      "type": "oui",
@@ -1565,7 +1573,8 @@
       "el",
       "frlg",
       "ie",
-      "sg"
+      "sg",
+      "wt"
      ],
      "aide": "Moins de 256 pas.",
      "defaut": false,
