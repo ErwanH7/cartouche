@@ -170,6 +170,7 @@ const BOSS = {
 BOSS.bb2 = BOSS.nb2;
 BOSS.bz = BOSS.nb2;
 BOSS.rp = BOSS.pt;
+BOSS.ie = BOSS.e;
 
 /**
  * Les combats sans badge : le Maître d'abord, puis le boss caché s'il y en a un. Plusieurs numéros : le
@@ -193,6 +194,7 @@ const FINALES = {
 FINALES.bb2 = FINALES.nb2;
 FINALES.bz = FINALES.nb2;
 FINALES.rp = FINALES.pt;
+FINALES.ie = FINALES.e;
 const demandeFinales = (famille) => FINALES[famille].map((l) => l.join("+")).join(";");
 
 const demande = (famille) => BOSS[famille].map((b) => b.qui.join("+")).join(";");

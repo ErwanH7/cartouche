@@ -5,7 +5,7 @@ const catalogue = require("./catalogue.cjs");
 const ironmon = require("./ironmon.json");
 const { consoleDe, reglesDe } = require("./familles.cjs");
 
-const HACKS = ["bb2", "bz", "el", "rp"];
+const HACKS = ["bb2", "bz", "el", "ie", "rp"];
 const { TOUTES, active, conflits, completer, permis, remplie, startersChoisis } = catalogue;
 
 function valider(choisies) {
@@ -52,10 +52,10 @@ function traduire(choisies, famille) {
   // dans Noir 2 et Blanc 2.
   if (remplie("WildLevelModifier", choisies, famille) && !remplie("RandomizeWildPokemon", choisies, famille))
     reglagesFvx.push("UseTimeBasedEncounters=true");
-  // Des dizaines de boss de Boundless Black 2 ont un Méga : hors du mode « Au hasard », où c'est un
+  // Des dizaines de boss de Boundless Black 2 et d'Inclement Emerald ont un Méga : hors du mode « Au hasard », où c'est un
   // réglage, leur pierre suit toujours le nouveau Pokémon.
   if (
-    famille === "bb2" &&
+    ["bb2", "ie"].includes(famille) &&
     !["UNCHANGED", "RANDOM"].includes(choisies.TrainersMod) &&
     !remplie("TrainersUseLocalPokemon", choisies, famille)
   )

@@ -85,6 +85,12 @@ const HACKS_GBA = {
     memeSauvegarde: true,
     deplacee: true,
   },
+  "9623d05908aa5ea086535c6830a69bb3fcfe9bfd1b017e0101352e520587571a": {
+    cle: "inclement-emerald",
+    nom: "Pokémon Inclement Emerald",
+    famille: "ie",
+    hack: true,
+  },
 };
 
 /**

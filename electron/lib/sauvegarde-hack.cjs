@@ -517,6 +517,7 @@ module.exports = {
   estBienRetire,
   ouvrir,
   fermer,
+  ORDRES,
   points,
   niveauDe,
 };

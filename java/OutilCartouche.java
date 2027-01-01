@@ -282,9 +282,12 @@ public class OutilCartouche {
         RomHandler handler = ouverture.getRomHandler();
         dossier.mkdirs();
         int n = 0;
-        for (Species espece : handler.getSpecies()) {
+        boolean gba = handler.generationOfPokemon() == 3;
+        for (Species espece : gba ? handler.getSpeciesInclFormes() : handler.getSpecies()) {
             if (espece == null) continue;
-            if (handler.generationOfPokemon() == 3) {
+            if (gba) {
+                // Un hack range ses formes à la suite des espèces.
+                String nom = espece.getBaseNumber() + "-" + espece.getFormeNumber();
                 for (int b = 0; b < 2; b++) {
                     BufferedImage image = rogner(
                         (BufferedImage) handler
@@ -294,9 +297,9 @@ public class OutilCartouche {
                             .get()
                     );
                     if (image == null) continue;
-                    ImageIO.write(image, "png", new File(dossier, espece.getNumber() + "-0-0-" + b + ".png"));
+                    ImageIO.write(image, "png", new File(dossier, nom + "-0-" + b + ".png"));
                     n++;
-                    if (b == 0 && heros.equals(espece.getNumber() + "-0")) {
+                    if (b == 0 && heros.equals(nom)) {
                         ImageIO.write(grandir(image, 8), "png", new File(dossier, heros + "-0-0-grand.png"));
                     }
                 }

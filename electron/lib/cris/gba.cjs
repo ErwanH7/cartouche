@@ -1,6 +1,7 @@
 // Cris des jeux GBA. Les tables n'ont pas la même place d'une version à l'autre : on les reconnaît à leur
 // contenu.
 const fs = require("fs");
+const { dernierPokemon } = require("../familles.cjs");
 const { wav, pcm8, differencesGba } = require("./onde.cjs");
 
 const ROM = 0x08000000;
@@ -29,9 +30,22 @@ function tableDesCris(rom) {
   return -1;
 }
 
-function ouvrir(chemin) {
+function criDe(rom, cris, place) {
+  const son = rom.readUInt32LE(cris + place * ENTREE + 4) - ROM;
+  const nombre = rom.readUInt32LE(son + 12) + 1;
+  const octets = rom.subarray(son + 16);
+  const echantillons = rom[son] === 1 ? differencesGba(octets, nombre) : pcm8(octets.subarray(0, nombre));
+  return wav(echantillons, Math.round(rom.readUInt32LE(son + 4) / 1024));
+}
+
+/** Inclement Emerald range ses cris dans l'ordre du Pokédex. */
+const DANS_L_ORDRE = ["ie"];
+
+function ouvrir(chemin, famille) {
   const rom = fs.readFileSync(chemin);
   const cris = tableDesCris(rom);
+  if (cris >= 0 && DANS_L_ORDRE.includes(famille))
+    return (espece) => (espece <= dernierPokemon(famille) ? criDe(rom, cris, espece - 1) : null);
   const nationaux = tableNationale(rom);
   const deHoenn = rom.indexOf(motif([273, 274, 275, 270, 271, 272, 276]));
   if (cris < 0 || nationaux < 0 || deHoenn < 0) return null;
@@ -42,12 +56,7 @@ function ouvrir(chemin) {
   }
   return (espece) => {
     const place = espece <= JOHTO ? espece - 1 : places.get(espece);
-    if (place === undefined) return null;
-    const son = rom.readUInt32LE(cris + place * ENTREE + 4) - ROM;
-    const nombre = rom.readUInt32LE(son + 12) + 1;
-    const octets = rom.subarray(son + 16);
-    const echantillons = rom[son] === 1 ? differencesGba(octets, nombre) : pcm8(octets.subarray(0, nombre));
-    return wav(echantillons, Math.round(rom.readUInt32LE(son + 4) / 1024));
+    return place === undefined ? null : criDe(rom, cris, place);
   };
 }
 

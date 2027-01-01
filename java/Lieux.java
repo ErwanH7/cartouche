@@ -79,6 +79,10 @@ final class Lieux {
         Field attribut = Gen3RomHandler.class.getDeclaredField("mapNames");
         attribut.setAccessible(true);
         String[][] noms = (String[][]) attribut.get(handler);
+        // Dans un hack, le numéro du nom suit, comme sur DS : PKHeX ne connaît pas ses lieux.
+        Field rangs = Gen3RomHandler.class.getDeclaredField("mapLabelNumbers");
+        rangs.setAccessible(true);
+        int[][] numeros = (int[][]) rangs.get(handler);
         try (PrintStream ecrit = new PrintStream(sortie, "UTF-8")) {
             ecrit.print("{");
             String v = "";
@@ -86,7 +90,7 @@ final class Lieux {
                 for (int j = 0; j < noms[i].length; j++) {
                     if (noms[i][j] == null) continue;
                     String n = Fiche.txt(Fiche.gba(handler, noms[i][j]));
-                    ecrit.print(v + "\"" + (i * 256 + j) + "\":[" + n + "," + n + "]");
+                    ecrit.print(v + "\"" + (i * 256 + j) + "\":[" + n + "," + n + (numeros == null ? "" : "," + numeros[i][j]) + "]");
                     v = ",\n";
                 }
             }

@@ -17,7 +17,7 @@ const { jeuxConnus } = require("./jeux.cjs");
 
 /** Prochain boss et niveau à ne pas dépasser, pour les runs qui jouent avec des limites. */
 function limiteDe(run) {
-  if (!run.options?.limites || !run.niveaux?.length) return null;
+  if (!options.avecLimites(run.options, rom.famille(run.jeu)) || !run.niveaux?.length) return null;
   const rang = run.boss ?? 0;
   const liste = BOSS[rom.famille(run.jeu)];
   const boss = liste[rang];

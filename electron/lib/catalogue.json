@@ -307,7 +307,8 @@
       "xy",
       "oras",
       "sm",
-      "usum"
+      "usum",
+      "ie"
      ]
     },
     {
@@ -351,7 +352,8 @@
       "xy",
       "oras",
       "sm",
-      "usum"
+      "usum",
+      "ie"
      ]
     },
     {
@@ -375,7 +377,8 @@
       "xy",
       "oras",
       "sm",
-      "usum"
+      "usum",
+      "ie"
      ]
     }
    ]
@@ -517,7 +520,8 @@
       "bz",
       "e",
       "el",
-      "frlg"
+      "frlg",
+      "ie"
      ],
      "choix": [
       [
@@ -545,7 +549,8 @@
       "bz",
       "e",
       "el",
-      "frlg"
+      "frlg",
+      "ie"
      ],
      "defaut": true,
      "si": "MoveTutorMovesMod"
@@ -565,7 +570,8 @@
       "bz",
       "e",
       "el",
-      "frlg"
+      "frlg",
+      "ie"
      ],
      "choix": [
       [
@@ -896,7 +902,8 @@
       "nb",
       "nb2",
       "bb2",
-      "bz"
+      "bz",
+      "ie"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -1020,7 +1027,8 @@
       "nb",
       "nb2",
       "bb2",
-      "bz"
+      "bz",
+      "ie"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -1034,7 +1042,8 @@
       "xy",
       "oras",
       "sm",
-      "usum"
+      "usum",
+      "ie"
      ],
      "defaut": false,
      "si": "TrainersMod=RANDOM",
@@ -1479,6 +1488,9 @@
     },
     {
      "id": "limites",
+     "absente": [
+      "ie"
+     ],
      "nom": "Limites de niveau",
      "type": "oui",
      "defaut": false,
@@ -1538,7 +1550,8 @@
       "rs",
       "e",
       "el",
-      "frlg"
+      "frlg",
+      "ie"
      ],
      "aide": "Moins de 256 pas.",
      "defaut": false,

@@ -3,9 +3,16 @@
 const path = require("path");
 const { execFile } = require("child_process");
 const chemins = require("./chemins.cjs");
-const { niveauDe, points } = require("./sauvegarde-hack.cjs");
+const { consoleDe } = require("./familles.cjs");
+const rom = require("./rom.cjs");
+const sauvegardeDs = require("./sauvegarde-hack.cjs");
+const sauvegardeGba = require("./sauvegarde-gba.cjs");
 const { nature, seuilShiny } = require("./suivi.cjs");
 const { Souci, lire, ecrire } = require("./util.cjs");
+
+const { niveauDe, points } = sauvegardeDs;
+/** De quoi lire et écrire la sauvegarde d'un hack que PKHeX ne connaît pas. */
+const sauvegardeDe = (cle) => (consoleDe(rom.famille(cle)) === "gba" ? sauvegardeGba : sauvegardeDs);
 
 const PLACES = 30;
 const fichier = path.join(chemins.base, "banque.json");
@@ -56,8 +63,11 @@ function changements(pokemon, fiche, options) {
   return {
     types: espece.t,
     base: espece.s,
-    // Ailleurs que sur GBA, le Pokémon porte déjà le numéro de son vrai talent.
-    talent: espece.k ? espece.k[pokemon.secondTalent ? 1 : 0] || espece.k[0] : null,
+    // Ailleurs que sur GBA, le Pokémon porte déjà le numéro de son vrai talent. Dans un hack aussi.
+    talent:
+      espece.k && pokemon.secondTalent !== null
+        ? espece.k[pokemon.secondTalent ? 1 : 0] || espece.k[0]
+        : null,
     attaques: attaques.map((a) => (a ? { type: a[2], pp: a[6] } : null)),
     niveau: courbe === null ? null : niveauDe(courbe, pokemon.experience),
   };
@@ -195,6 +205,7 @@ function decorer(numero, fond) {
 module.exports = {
   fichier,
   interroger,
+  sauvegardeDe,
   changements,
   experienceDansLeJeu,
   decrire,

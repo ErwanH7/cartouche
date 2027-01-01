@@ -7,7 +7,6 @@ const chemins = require("../lib/chemins.cjs");
 const echanges = require("../lib/echanges.cjs");
 const fondsBoites = require("../lib/fonds-boites.cjs");
 const fvx = require("../lib/fvx.cjs");
-const hack = require("../lib/sauvegarde-hack.cjs");
 const { GENERATION, dernierPokemon, generation } = require("../lib/familles.cjs");
 const { langue, t } = require("../lib/langue.cjs");
 const pokedex = require("../lib/pokedex.cjs");
@@ -44,6 +43,7 @@ const dansLaBanque = () =>
 async function lireHack({ run, chemin }) {
   const illisible = { etat: "illisible" };
   try {
+    const hack = banque.sauvegardeDe(run.jeu);
     const lue = hack.lire(fs.readFileSync(chemin));
     if (lue.etat !== "lue") return lue;
     const jeu = jeuxConnus().find(({ cle }) => cle === run.jeu);
@@ -54,7 +54,10 @@ async function lireHack({ run, chemin }) {
     const zones = await fvx
       .lieux(jeu.chemin, famille, path.join(chemins.commun, `zones-${run.jeu}.json`))
       .catch(() => []);
-    const decrire = (clair) => clair && hack.decrire(clair, { cle: run.jeu, fiche, zones, langue: langue() });
+    // Le joueur a pu renommer sa ROM.
+    const { nom } = rom.TOUS.find(({ cle }) => cle === run.jeu);
+    const decrire = (clair) =>
+      clair && hack.decrire(clair, { cle: run.jeu, nom, fiche, zones, langue: langue() });
     return {
       ...lue,
       equipe: lue.equipe.map(decrire).filter(Boolean),

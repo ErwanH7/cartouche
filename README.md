@@ -80,7 +80,7 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | **DS**: Diamond, Pearl, HeartGold, SoulSilver, White, White 2 | Should work, not tested yet |
 | **GBA**: Emerald, FireRed | Tested |
 | **GBA**: Ruby, Sapphire, LeafGreen | Should work, not tested yet |
-| **ROM hacks**: Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy | Tested, with randomizer, tracker and bank |
+| **ROM hacks**: Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald | Tested, with randomizer, tracker and bank |
 | Other GBA, DS and 3DS **ROM hacks and fangames** | Played as is, without the randomizer ("free game") |
 | Game Boy, Switch | Recognized and sorted in the menu, not playable yet |
 

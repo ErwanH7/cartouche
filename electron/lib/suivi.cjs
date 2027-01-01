@@ -63,9 +63,10 @@ const efficacite = (attaque, defense) =>
 const total = (s) => s.reduce((a, b) => a + b, 0);
 /**
  * Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon
- * mettent la table à jour.
+ * mettent la table à jour, et Inclement Emerald a déjà celle des jeux récents.
  */
-const ancienne = (famille, ironmon) => generation(famille) < 6 && (!ironmon || ironmon === "non");
+const ancienne = (famille, ironmon) =>
+  generation(famille) < 6 && famille !== "ie" && (!ironmon || ironmon === "non");
 
 /** Les jeux d'avant Noir et Blanc ne rangent pas ces formes parmi leurs espèces. */
 const TYPES_DE_MORPHEO = { "351-1": ["FIRE"], "351-2": ["WATER"], "351-3": ["ICE"] };
@@ -98,6 +99,8 @@ const seuilShiny = (famille, chromatiques) => {
   if (Number(chromatiques)) return 65536 / chromatiques;
   // Renegade Platinum et Blaze Black 2 Redux donnent un shiny sur 512.
   if (famille === "rp" || famille === "bz") return 128;
+  // Inclement Emerald, un sur 1024.
+  if (famille === "ie") return 64;
   return generation(famille) < 6 ? 8 : 16;
 };
 

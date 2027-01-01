@@ -1,4 +1,3 @@
-import com.uprfvx.romio.constants.Gen3Constants;
 // Ce que la fiche du Pokémon affiche en jeu : tout vient de la ROM du joueur, après la randomisation.
 import com.uprfvx.romio.gamedata.Evolution;
 import com.uprfvx.romio.gamedata.Item;
@@ -10,7 +9,6 @@ import com.uprfvx.romio.gamedata.basestats.BaseStats;
 import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import java.io.PrintStream;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -170,21 +168,7 @@ final class Fiche {
 
     /** Sur GBA, le jeu compte les objets dans son ordre à lui, et FVX dans celui des jeux suivants. */
     private static List<Item> objets(RomHandler handler) {
-        List<Item> l = handler.getItems();
-        if (handler.generationOfPokemon() != 3) return l;
-        List<Item> r = new ArrayList<>();
-        for (int i = 0; i < 377; i++) {
-            int n = i == 0 ? 0 : Gen3Constants.itemIDToStandard(i);
-            r.add(n < l.size() ? l.get(n) : null);
-        }
-        return r;
-    }
-
-    /** Le numéro du Pokédex de chaque espèce, dans l'ordre du jeu. */
-    private static int[] internes(RomHandler handler) throws Exception {
-        Field attribut = Gen3RomHandler.class.getDeclaredField("internalToPokedex");
-        attribut.setAccessible(true);
-        return (int[]) attribut.get(handler);
+        return handler instanceof Gen3RomHandler gba ? gba.objetsDuJeu() : handler.getItems();
     }
 
     static void ecrire(RomHandler handler, String famille, String sortie, String finales) throws Exception {
@@ -239,6 +223,7 @@ final class Fiche {
                             espece.getAbility1() +
                             "," +
                             espece.getAbility2() +
+                            (handler.abilitiesPerSpecies() == 3 ? "," + espece.getAbility3() : "") +
                             "],\"g\":" +
                             espece.getGenderRatio()
                     );
@@ -330,11 +315,12 @@ final class Fiche {
                     suite = true;
                 }
             }
-            if (handler.generationOfPokemon() == 3) {
+            if (handler instanceof Gen3RomHandler gba) {
+                // Une forme a son propre numéro dans un hack : « 479-2 ».
                 ecrit.print("],\"internes\":[");
                 suite = false;
-                for (int n : internes(handler)) {
-                    ecrit.print((suite ? "," : "") + n);
+                for (int[] n : gba.especesDuJeu()) {
+                    ecrit.print((suite ? "," : "") + (n[1] == 0 ? "" + n[0] : txt(n[0] + "-" + n[1])));
                     suite = true;
                 }
             }

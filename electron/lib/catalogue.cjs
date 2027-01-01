@@ -1,6 +1,7 @@
 // Règles du catalogue d'options, partagées par le moteur et par l'interface. Aucune dépendance à Node ici.
 // Un identifiant sans « moteur » est le nom exact du réglage dans la classe Settings d'UPR FVX.
-// « pour » : familles de jeux concernées (familles.cjs). Sans « pour », l'option existe partout.
+// « pour » : familles de jeux concernées (familles.cjs). Sans « pour », l'option existe partout, sauf dans
+// celles d'« absente ».
 const { categories, prereglages, conflits: CONFLITS } = require("./catalogue.json");
 const { prereglages: officiels } = require("./ironmon.json");
 const { dernierPokemon, generation, reglesDe } = require("./familles.cjs");
@@ -29,7 +30,10 @@ const reglesIronmon = (famille) => {
   }));
 };
 
-const existe = (o, famille) => !o.pour || o.pour.includes(famille);
+const existe = (o, famille) => (!o.pour || o.pour.includes(famille)) && !o.absente?.includes(famille);
+
+/** Un préréglage les active partout, même dans un jeu qui a déjà les siennes et ne les propose pas. */
+const avecLimites = (options, famille) => !!options?.limites && existe(parId.get("limites"), famille);
 
 /**
  * Catégories et options d'un jeu. Un choix peut porter un second nom pour les jeux d'avant Alola, qui
@@ -112,6 +116,7 @@ module.exports = {
   PREREGLAGES,
   defaut,
   pourJeu,
+  avecLimites,
   permis,
   completer,
   active,

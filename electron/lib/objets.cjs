@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const rpc = require("./rpc.cjs");
+const { generation } = require("./familles.cjs");
 
 /** Archives des textes français puis anglais, archive des objets. */
 const PLACES = {
@@ -154,6 +155,27 @@ const PV_GBA = {
 
 const ETATS_GBA = [14, 15, 16, 17, 18, 19, 23, 32, 38, 133, 134, 135, 136, 137, 141];
 
+/** Inclement Emerald range ses objets autrement, et soigne comme dans les jeux 3DS. */
+const PV_IE = {
+  28: 20,
+  34: 255,
+  35: 255,
+  36: 200,
+  37: 60,
+  41: 50,
+  42: 60,
+  43: 80,
+  44: 100,
+  45: 50,
+  46: 200,
+  54: 20,
+  55: 20,
+  76: 10,
+  79: 253,
+};
+
+const ETATS_IE = [29, 30, 31, 32, 33, 34, 38, 47, 53, 56, 57, 70, 71, 72, 73, 74, 78];
+
 const table = (soin, etats) =>
   Object.fromEntries(
     [...new Set([...Object.keys(soin).map(Number), ...etats])].map((i) => [
@@ -163,10 +185,11 @@ const table = (soin, etats) =>
   );
 
 const SOINS = { 3: table(PV_GBA, ETATS_GBA), 4: table(PV_DS, ETATS_DS), 5: table(PV_DS, ETATS_DS) };
-const deListe = (noms, generation) => ({
+const SOINS_HACKS = { ie: table(PV_IE, ETATS_IE) };
+const deListe = (noms, famille) => ({
   objets: noms.map((n) => [n, n]),
   natures: NATURES,
-  soins: SOINS[generation],
+  soins: SOINS_HACKS[famille] ?? SOINS[generation(famille)],
 });
 
 function donnees(rom, famille, fichier) {

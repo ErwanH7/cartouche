@@ -9,7 +9,18 @@ const { bits } = require("./badges.cjs");
 const TAILLE = 100;
 const DEBUT = 0x20;
 const BLOC = 12;
-const STRUCT = 0x58;
+/** Un combattant en mémoire : sa taille, puis où y trouver chaque chose. */
+const TERRAIN = {
+  taille: 0x58,
+  pid: 0x48,
+  pv: 0x28,
+  pvMax: 0x2c,
+  objet: 0x2e,
+  niveau: 0x2a,
+  types: 0x21,
+  pp: 0x24,
+  plus: 0x3b,
+};
 const PETITE = 0x03000000;
 const enGrande = (a) => a >= 0x02000000 && a < 0x02040000;
 
@@ -71,8 +82,41 @@ JEUX.el = {
   baies: [0x8f8, 46],
 };
 
+// Inclement Emerald suit la version « expansion » du code d'Émeraude : talents au-delà de 255, troisième
+// type, et huit poches, dont une pour les soins.
+JEUX.ie = {
+  nombre: 0x2025411,
+  equipe: 0x2025414,
+  eux: 0x202566c,
+  combattants: 0x2024ee0,
+  actifs: 0x2024ec0,
+  genre: 0x2024e48,
+  issue: 0x202520a,
+  pointeur: 0x3004b6c,
+  ecart: 0xfac,
+  cle: 0xac,
+  badges: 0x1a04,
+  soins: [0xa84, 44],
+  baies: [0x97c, 66],
+  // Le premier numéro après la dernière espèce et le dernier objet.
+  especes: 1214,
+  objets: 741,
+  recent: true,
+  terrain: {
+    taille: 0x60,
+    pid: 0x4c,
+    pv: 0x2a,
+    pvMax: 0x2e,
+    objet: 0x30,
+    niveau: 0x2c,
+    types: 0x22,
+    pp: 0x25,
+    plus: 0x3d,
+  },
+};
+
 /** Déchiffre un Pokémon de la génération 3. Rend null si l'emplacement est vide ou en cours d'écriture. */
-function dechiffrer(brut) {
+function dechiffrer(brut, especes = 440) {
   const pid = brut.readUInt32LE(0);
   const cle = (pid ^ brut.readUInt32LE(4)) >>> 0;
   if (!pid && !brut.readUInt16LE(0x1c)) return null;
@@ -86,34 +130,43 @@ function dechiffrer(brut) {
     octets.copy(clair, DEBUT + i * BLOC, DEBUT + ordre[i] * BLOC, DEBUT + (Number(ordre[i]) + 1) * BLOC);
   const espece = clair.readUInt16LE(DEBUT);
   const niveau = clair[0x54];
-  return somme === clair.readUInt16LE(0x1c) && espece > 0 && espece < 440 && niveau > 0 && niveau <= 100
+  return somme === clair.readUInt16LE(0x1c) && espece > 0 && espece < especes && niveau > 0 && niveau <= 100
     ? clair
     : null;
 }
 
+/** Une forme porte le nom « espèce-forme » dans la fiche. */
+function especeDe(numero, donnees) {
+  const [espece, forme = 0] = String(donnees?.internes?.[numero] ?? numero)
+    .split("-")
+    .map(Number);
+  return { espece, forme };
+}
+
 /**
  * Le jeu range les espèces dans son ordre à lui, et ne note du talent que « le premier » ou « le second
- * » : la fiche de la run fait le lien.
+ * » : la fiche de la run fait le lien. « recent » : ce jeu note trois talents, et la nature à part.
  */
-function decrire(bloc, donnees) {
+function decrire(bloc, donnees, recent = false) {
   const u16 = (i) => bloc.readUInt16LE(i);
   const pid = bloc.readUInt32LE(0);
-  const espece = donnees?.internes?.[u16(DEBUT)] ?? u16(DEBUT);
-  const fiche = donnees?.especes[espece];
+  const { espece, forme } = especeDe(u16(DEBUT), donnees);
+  const fiche = donnees?.especes[forme ? `${espece}-${forme}` : espece];
   const divers = bloc.readUInt32LE(DEBUT + 3 * BLOC + 4);
   const plus = bloc[DEBUT + 8];
+  const talent = recent ? (bloc[DEBUT + 3 * BLOC + 8] >> 5) & 3 : divers >>> 31;
   return {
     cle: pid,
     pid,
     espece,
-    forme: 0,
+    forme,
     femelle: (pid & 0xff) < (fiche?.g ?? 0) || fiche?.g === 254,
     sansSexe: fiche?.g === 255,
     eclat: u16(0) ^ u16(2) ^ u16(4) ^ u16(6),
     objet: u16(DEBUT + 2),
     exp: bloc.readUInt32LE(DEBUT + 4),
-    talent: fiche?.k?.[divers >>> 31] || fiche?.k?.[0] || 0,
-    nature: pid % 25,
+    talent: fiche?.k?.[talent] || fiche?.k?.[0] || 0,
+    nature: recent ? (u16(DEBUT + 3 * BLOC + 2) >> 10) & 31 : pid % 25,
     zone: bloc[DEBUT + 3 * BLOC + 1],
     oeuf: !!((divers >>> 30) & 1),
     attaques: [0, 1, 2, 3]
@@ -161,6 +214,7 @@ function creer(famille, titre, lire) {
   let nombreA = adresse(adresses.nombre);
   let pointeurA = adresses.pointeur;
   let prochain = 0;
+  const place = adresses.terrain ?? TERRAIN;
 
   /**
    * Cherche dans la petite mémoire, par morceaux pour ne jamais ralentir le jeu. Au plus toutes les cinq
@@ -201,9 +255,9 @@ function creer(famille, titre, lire) {
     const octets = await lire(a, TAILLE * nombre);
     const pokemons = [];
     for (let i = 0; i < nombre; i++) {
-      const clair = dechiffrer(octets.subarray(i * TAILLE, (i + 1) * TAILLE));
+      const clair = dechiffrer(octets.subarray(i * TAILLE, (i + 1) * TAILLE), adresses.especes);
       if (!clair) break;
-      pokemons.push(decrire(clair, donnees));
+      pokemons.push(decrire(clair, donnees, adresses.recent));
     }
     return pokemons;
   };
@@ -227,27 +281,34 @@ function creer(famille, titre, lire) {
   function terrain(octets, donnees) {
     const u16 = (i) => octets.readUInt16LE(i);
     const crans = [...octets.subarray(0x18, 0x20)].map((x) => x - 6);
-    const espece = donnees?.internes?.[u16(0)] ?? u16(0);
+    const { espece, forme } = especeDe(u16(0), donnees);
     const combattant = {
-      pid: octets.readUInt32LE(0x48),
+      pid: octets.readUInt32LE(place.pid),
       espece,
-      forme: formeAuCombat(espece, [octets[0x21], octets[0x22]], donnees?.especes[espece]),
-      pv: u16(0x28),
-      pvMax: u16(0x2c),
-      objet: u16(0x2e),
-      talent: octets[0x20],
-      niveau: octets[0x2a],
+      // Les jeux récents changent l'espèce elle-même, Morphéo compris.
+      forme: adresses.recent
+        ? forme
+        : formeAuCombat(espece, [...octets.subarray(place.types, place.types + 2)], donnees?.especes[espece]),
+      pv: u16(place.pv),
+      pvMax: u16(place.pvMax),
+      objet: u16(place.objet),
+      talent: adresses.recent ? u16(0x20) : octets[0x20],
+      niveau: octets[place.niveau],
       // Ordre du jeu : PV, attaque, défense, vitesse, att. spé., déf. spé., précision, esquive.
       boosts: [crans[1], crans[2], crans[4], crans[5], crans[3], crans[6], crans[7]],
       attaques: [0, 1, 2, 3]
-        .map((i) => ({ id: u16(0xc + i * 2), pp: octets[0x24 + i], plus: (octets[0x3b] >> (i * 2)) & 3 }))
+        .map((i) => ({
+          id: u16(0xc + i * 2),
+          pp: octets[place.pp + i],
+          plus: (octets[place.plus] >> (i * 2)) & 3,
+        }))
         .filter((a) => a.id)
         .map(({ id, pp, plus }) => {
           const base = donnees?.attaques[id]?.[6];
           return { id, pp, ppMax: base ? base + Math.floor((base * plus) / 5) : pp };
         }),
     };
-    return plausible(combattant) ? combattant : null;
+    return plausible(combattant, adresses.recent ? 1026 : 650) ? combattant : null;
   }
 
   return {
@@ -256,9 +317,9 @@ function creer(famille, titre, lire) {
       if (!monEquipe.length) return null;
       const nombre = (await lire(adresse(adresses.actifs), 1))[0];
       if ((nombre !== 2 && nombre !== 4) || (await lire(adresse(adresses.issue), 1))[0]) return null;
-      const octets = await lire(adresse(adresses.combattants), STRUCT * nombre);
+      const octets = await lire(adresse(adresses.combattants), place.taille * nombre);
       const combattants = Array.from({ length: nombre }, (_, i) =>
-        terrain(octets.subarray(i * STRUCT, (i + 1) * STRUCT), donnees),
+        terrain(octets.subarray(i * place.taille, (i + 1) * place.taille), donnees),
       );
       // Places paires : le joueur, puis son second. Impaires : en face. En duo, on suit celui qui tient
       // encore debout.
@@ -297,7 +358,7 @@ function creer(famille, titre, lire) {
         for (let i = 0; i < nombre; i++)
           objets.push({ id: b.readUInt16LE(i * 4), n: b.readUInt16LE(i * 4 + 2) ^ cle });
       }
-      return objets.filter((x) => x.id && x.id < 377 && x.n && x.n < 1000);
+      return objets.filter((x) => x.id && x.id < (adresses.objets ?? 377) && x.n && x.n < 1000);
     },
     async badges() {
       const pointeurs = await partie();
