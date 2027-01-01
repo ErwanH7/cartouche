@@ -32,7 +32,7 @@ import java.util.TreeSet;
 import java.util.stream.IntStream;
 
 /**
- * Les hacks d'Émeraude faits avec une version récente de pokeemerald-expansion (SoulGold). Presque tout y est rangé
+ * Les hacks d'Émeraude faits avec une version récente de pokeemerald-expansion (SoulGold, Wishes of Tomorrow). Presque tout y est rangé
  * par pointeurs, dans une seule fiche par espèce, par attaque et par dresseur : seules ces lectures changent, le reste
  * vient de Gen3RomHandler. Le numéro d'une espèce n'y est pas son numéro national : voir HackGen3.
  */
@@ -42,15 +42,37 @@ final class Gen3Recent extends Gen3RomHandler {
 
     // ---- Espèces
 
-    private static final int E_NOM = 51, E_TAILLE_NOM = 13, E_TERA = 9, E_ATTAQUES = 0xA8, E_ENSEIGNABLES = 0xAC,
-            E_OEUF = 0xB0, E_EVOLUTIONS = 0xB4, E_DESSIN_CARTE = 0xDC,
-            E_FACE = 0x5C, E_DOS = 0x60, E_COULEURS = 0x64, E_COULEURS_SHINY = 0x68;
+    private static final int E_TAILLE_NOM = 13, E_TERA = 9;
+    /** La place de ces champs dépend de ce que chaque hack ajoute au moteur. */
+    private int eNom, eAttaques, eEnseignables, eOeuf, eEvolutions, eDessinCarte, eFace, eDos, eCouleurs, eCouleursShiny;
 
     private final Map<Integer, String> nomsEspeces = new HashMap<>();
 
     @Override
     void addPointerBlocksToRomEntry() {
-        // Tout est déjà dans les repères.
+        // Les tables sont déjà dans les repères : restent les places dans chaque fiche.
+        eNom = romEntry.getIntValue("SpeciesNameOffset");
+        eFace = romEntry.getIntValue("SpeciesPicOffset");
+        eDos = eFace + 4;
+        eCouleurs = eFace + 8;
+        eCouleursShiny = eFace + 12;
+        eAttaques = romEntry.getIntValue("SpeciesMovesOffset");
+        eEnseignables = eAttaques + 4;
+        eOeuf = eAttaques + 8;
+        eEvolutions = eAttaques + 12;
+        eDessinCarte = romEntry.getIntValue("SpeciesOverworldOffset");
+        dTailleNom = romEntry.getIntValue("TrainerNameLength");
+        // Le nom finit sur un nombre pair d'octets, comme tout ce qui le suit.
+        dCombat = D_NOM + dTailleNom;
+        dNombre = dCombat + 1;
+        qTaille = romEntry.getIntValue("TrainerMonSize");
+        qTalent = romEntry.getIntValue("TrainerMonAbilityOffset");
+        qNiveau = qTalent + 2;
+        qTera = qNiveau + 4;
+    }
+
+    private boolean johto() {
+        return romEntry.getIntValue("Johto") == 1;
     }
 
     private int nombreInterne() {
@@ -82,7 +104,7 @@ final class Gen3Recent extends Gen3RomHandler {
         internalToPokedex[jeu] = numero;
         pokedexToInternal[numero] = jeu;
         int o = fiche(pk);
-        pk.setName(readFixedLengthString(o + E_NOM, E_TAILLE_NOM).trim());
+        pk.setName(readFixedLengthString(o + eNom, E_TAILLE_NOM).trim());
         nomsEspeces.put(numero, pk.getName());
         lireStats(pk, o);
         pk.setGeneration(HackGen3.generation(forme == null ? numero : forme.base()));
@@ -113,7 +135,7 @@ final class Gen3Recent extends Gen3RomHandler {
         for (Species pk : especes()) {
             int o = fiche(pk);
             if (!pk.getName().equals(nomsEspeces.get(pk.getNumber()))) {
-                writeFixedLengthString(pk.getName(), o + E_NOM, E_TAILLE_NOM);
+                writeFixedLengthString(pk.getName(), o + eNom, E_TAILLE_NOM);
             }
             byte avant = rom[o + 6], second = rom[o + 7];
             ecrireStats(pk, o);
@@ -130,9 +152,9 @@ final class Gen3Recent extends Gen3RomHandler {
         return new Gen3PokemonImageGetter(pk) {
             @Override
             public BufferedImage get() {
-                int image = readPointer(fiche(pk) + (back ? E_DOS : E_FACE));
+                int image = readPointer(fiche(pk) + (back ? eDos : eFace));
                 byte[] points = Smol.reconnait(rom, image) ? Smol.lire(rom, image) : DSDecmp.Decompress(rom, image);
-                int palette = readPointer(fiche(pk) + (shiny ? E_COULEURS_SHINY : E_COULEURS));
+                int palette = readPointer(fiche(pk) + (shiny ? eCouleursShiny : eCouleurs));
                 Palette couleurs = new Palette(Arrays.copyOfRange(rom, palette, palette + 32));
                 return new GBAImage.Builder(8, 8, couleurs, Arrays.copyOf(points, TAILLE_IMAGE)).transparent(transparentBackground).build();
             }
@@ -225,7 +247,7 @@ final class Gen3Recent extends Gen3RomHandler {
             a.pp = rom[o + A_PP] & 0xFF;
             a.priority = divers << 28 >> 28;
             a.makesContact = (divers >> 16 & 1) != 0;
-            a.isSoundMove = (divers >> 25 & 1) != 0;
+            a.isSoundMove = (divers >> romEntry.getIntValue("MoveSoundBit") & 1) != 0;
             a.hitCount = (divers >> 8 & 1) != 0 ? 3 : Math.max(1, divers >> 4 & 15);
             if (i == MoveIDs.swift) perfectAccuracy = (int) a.hitratio;
             moves[i] = a;
@@ -285,20 +307,20 @@ final class Gen3Recent extends Gen3RomHandler {
     @Override
     public Map<Integer, List<MoveLearnt>> getMovesLearnt() {
         Map<Integer, List<MoveLearnt>> toutes = new TreeMap<>();
-        for (Species pk : especes()) toutes.put(pk.getNumber(), readMovesLearnt(readPointer(fiche(pk) + E_ATTAQUES)));
+        for (Species pk : especes()) toutes.put(pk.getNumber(), readMovesLearnt(readPointer(fiche(pk) + eAttaques)));
         return toutes;
     }
 
     @Override
     public void setMovesLearnt(Map<Integer, List<MoveLearnt>> toutes) {
-        for (Species pk : especes()) ecrireListe(fiche(pk) + E_ATTAQUES, movesLearntToBytes(toutes.get(pk.getNumber())));
+        for (Species pk : especes()) ecrireListe(fiche(pk) + eAttaques, movesLearntToBytes(toutes.get(pk.getNumber())));
     }
 
     @Override
     public Map<Integer, List<Integer>> getEggMoves() {
         Map<Integer, List<Integer>> toutes = new TreeMap<>();
         for (Species pk : especes()) {
-            List<Integer> liste = lireListe(fiche(pk) + E_OEUF);
+            List<Integer> liste = lireListe(fiche(pk) + eOeuf);
             if (!liste.isEmpty()) toutes.put(pk.getNumber(), liste);
         }
         return toutes;
@@ -306,7 +328,7 @@ final class Gen3Recent extends Gen3RomHandler {
 
     @Override
     public void setEggMoves(Map<Integer, List<Integer>> toutes) {
-        toutes.forEach((numero, liste) -> ecrireListe(fiche(pokes[numero]) + E_OEUF, enOctets(liste)));
+        toutes.forEach((numero, liste) -> ecrireListe(fiche(pokes[numero]) + eOeuf, enOctets(liste)));
     }
 
     // ---- CT et tuteurs. Une espèce n'a qu'une liste, où tout est mêlé
@@ -377,7 +399,7 @@ final class Gen3Recent extends Gen3RomHandler {
         List<Integer> machines = machines(), tuteurs = getMoveTutorMoves();
         enseignables = new TreeMap<>();
         for (Species pk : especes()) {
-            Set<Integer> liste = new LinkedHashSet<>(lireListe(fiche(pk) + E_ENSEIGNABLES));
+            Set<Integer> liste = new LinkedHashSet<>(lireListe(fiche(pk) + eEnseignables));
             List<Integer> autres = liste.stream().filter(a -> !machines.contains(a) && !tuteurs.contains(a)).toList();
             enseignables.put(pk, new Enseignables(appartient(machines, liste), appartient(tuteurs, liste), autres));
         }
@@ -391,7 +413,7 @@ final class Gen3Recent extends Gen3RomHandler {
         for (int i = 0; i < machines.size(); i++) if (e.ct[i + 1]) liste.add(machines.get(i));
         for (int i = 0; i < tuteurs.size(); i++) if (e.tuteurs[i + 1]) liste.add(tuteurs.get(i));
         liste.addAll(e.autres);
-        int pointeur = fiche(pk) + E_ENSEIGNABLES;
+        int pointeur = fiche(pk) + eEnseignables;
         if (!liste.equals(new HashSet<>(lireListe(pointeur)))) ecrireListe(pointeur, enOctets(new ArrayList<>(liste)));
     }
 
@@ -410,6 +432,11 @@ final class Gen3Recent extends Gen3RomHandler {
     @Override
     public void setTMHMCompatibility(Map<Species, boolean[]> compat) {
         compat.forEach((pk, ct) -> retenir(pk, new Enseignables(ct.clone(), enseignables().get(pk).tuteurs, enseignables().get(pk).autres)));
+    }
+
+    @Override
+    public boolean hasMoveTutors() {
+        return romEntry.getIntValue("MoveTutorMoves") > 0;
     }
 
     @Override
@@ -506,7 +533,7 @@ final class Gen3Recent extends Gen3RomHandler {
 
     private List<Brute> lireBrutes(Species pk) {
         List<Brute> lues = new ArrayList<>();
-        int o = readPointer(fiche(pk) + E_EVOLUTIONS, true);
+        int o = readPointer(fiche(pk) + eEvolutions, true);
         if (o == -1) return lues;
         for (; readWord(o) != FIN; o += V_TAILLE) {
             lues.add(new Brute(readWord(o), readWord(o + 2), readWord(o + 4), readLong(o + 8)));
@@ -570,7 +597,7 @@ final class Gen3Recent extends Gen3RomHandler {
                 writeWord(octets, o + 10, b.conditions >>> 16);
             }
             writeWord(octets, neuves.size() * V_TAILLE, FIN);
-            ecrireListe(fiche(pk) + E_EVOLUTIONS, octets);
+            ecrireListe(fiche(pk) + eEvolutions, octets);
             evolutionsLues.put(pk, voulues.stream().map(Evolution::new).toList());
         }
     }
@@ -670,6 +697,7 @@ final class Gen3Recent extends Gen3RomHandler {
         int[] tailles = romEntry.getArrayValue("MapBankSizes");
         int script = romEntry.getIntValue("FindItemScript");
         itemOffs = new ArrayList<>();
+        int[] utiles = romEntry.getArrayValue("MapsUsed");
         mapNames = new String[tailles.length][];
         mapLabelNumbers = new int[tailles.length][];
         for (int groupe = 0; groupe < tailles.length; groupe++) {
@@ -684,7 +712,7 @@ final class Gen3Recent extends Gen3RomHandler {
                 int texte = readPointer(romEntry.getIntValue("MapLabels") + nom * 8 + 4, true);
                 mapNames[groupe][i] = texte == -1 ? "" : readVariableLengthString(texte);
                 int evenements = readPointer(carte + 4, true);
-                if (evenements == -1) continue;
+                if (evenements == -1 || utiles.length > 0 && Arrays.binarySearch(utiles, groupe << 8 | i) < 0) continue;
                 int personnages = rom[evenements] & 0xFF, panneaux = rom[evenements + 3] & 0xFF;
                 for (int p = 0; p < personnages; p++) {
                     int o = readPointer(evenements + 4) + p * C_TAILLE;
@@ -698,6 +726,7 @@ final class Gen3Recent extends Gen3RomHandler {
                 }
             }
         }
+        for (int o : romEntry.getArrayValue("FieldItemScripts")) itemOffs.add(o);
     }
 
     @Override
@@ -725,7 +754,10 @@ final class Gen3Recent extends Gen3RomHandler {
     private List<Zone> zones() {
         List<Zone> toutes = new ArrayList<>();
         Set<Integer> vues = new TreeSet<>();
-        for (int o = romEntry.getIntValue("WildPokemon"); readWord(o) != FIN; o += Z_TAILLE) {
+        int[] utiles = romEntry.getArrayValue("WildPokemonUsed");
+        for (int rang = 0, o = romEntry.getIntValue("WildPokemon"); readWord(o) != FIN; o += Z_TAILLE, rang++) {
+            // Des cartes d'Émeraude sont restées dans la ROM, sans que rien n'y mène.
+            if (utiles.length > 0 && Arrays.binarySearch(utiles, rang) < 0) continue;
             int groupe = rom[o] & 0xFF, carte = rom[o + 1] & 0xFF;
             // Des restes d'Émeraude n'ont plus de carte.
             if (groupe >= mapNames.length || carte >= mapNames[groupe].length) continue;
@@ -780,6 +812,7 @@ final class Gen3Recent extends Gen3RomHandler {
 
     @Override
     public List<EncounterArea> getSortedEncounters(boolean selonHeure) {
+        if (!johto()) return getEncounters(selonHeure);
         List<String> ordre = Gen4Constants.getLocationTagsTraverseOrder(Gen4Constants.Type_HGSS);
         return getEncounters(selonHeure).stream().sorted(Comparator.comparingInt(z -> {
             int rang = ordre.indexOf(z.getLocationTag());
@@ -805,7 +838,7 @@ final class Gen3Recent extends Gen3RomHandler {
         }
     }
 
-    // ---- Starters : neuf, par trios plante, feu, eau. Celui de Johto d'abord : le rival en a toujours un
+    // ---- Starters : par trios, dans l'ordre où le rival prend celui qui suit celui du joueur
 
     private int starter(int place) {
         return romEntry.getIntValue("StarterPokemon") + romEntry.getArrayValue("StarterSlots")[place] * romEntry.getIntValue("StarterSize");
@@ -825,7 +858,21 @@ final class Gen3Recent extends Gen3RomHandler {
 
     @Override
     public boolean setStarters(List<Species> voulus) {
-        for (int i = 0; i < starterCount(); i++) writeWord(starter(i), pokedexToInternal[voulus.get(i).getNumber()]);
+        int[] scripts = romEntry.getArrayValue("StarterScripts"), copies = romEntry.getArrayValue("StarterCopies");
+        for (int i = 0; i < starterCount(); i++) {
+            int voulu = pokedexToInternal[voulus.get(i).getNumber()];
+            if (readWord(starter(i)) == voulu) continue;
+            writeWord(starter(i), voulu);
+            if (scripts.length == 0) continue;
+            writeWord(copies[i], voulu);
+            // Le starter d'origine est donné avec des attaques à lui. Le jeu a déjà une autre remise, pour son propre
+            // tirage au sort : « goto_if 1, adresse » devient « goto adresse », suivi d'un « nop ».
+            if (rom[scripts[i]] != 6) continue;
+            int suite = readLong(scripts[i] + 2);
+            writeByte(scripts[i], (byte) 5);
+            writeLong(scripts[i] + 1, suite);
+            writeByte(scripts[i] + 5, (byte) 0);
+        }
         return true;
     }
 
@@ -861,7 +908,7 @@ final class Gen3Recent extends Gen3RomHandler {
             ici.get(i).setPokemon(this, pk);
             ici.get(i).ecrireNiveaux(rom, fixes.get(i).getLevel());
             // Quelques formes n'ont pas de dessin : l'ancien reste.
-            if (readPointer(fiche(pk) + E_DESSIN_CARTE, true) == -1) continue;
+            if (readPointer(fiche(pk) + eDessinCarte, true) == -1) continue;
             for (int o : hack.dessins.getOrDefault(i, List.of())) {
                 writeWord(o, readWord(o) & ~DESSIN_ESPECE | pokedexToInternal[pk.getNumber()]);
             }
@@ -876,13 +923,17 @@ final class Gen3Recent extends Gen3RomHandler {
 
     // ---- Échanges
 
-    private static final int T_TAILLE = 60, T_ESPECE = 14, T_IV = 16, T_DRESSEUR = 24, T_OBJET = 40, T_NOM = 45, T_VOULU = 58;
+    private static final int T_TAILLE = 60, T_ESPECE = 14, T_IV = 16, T_DRESSEUR = 24, T_OBJET = 40, T_VOULU = 58, T_FIN_NOM = 56;
 
     /** Où sont les trocs, sans ceux qui portent sur une espèce absente du jeu. */
     private int[] trocs() {
         int[] inutiles = romEntry.getArrayValue("TradesUnused");
         return IntStream.range(0, romEntry.getIntValue("TradeTableSize")).filter(i -> Arrays.stream(inutiles).noneMatch(x -> x == i))
                 .map(i -> romEntry.getIntValue("TradeTableOffset") + i * T_TAILLE).toArray();
+    }
+
+    private int tNom() {
+        return T_FIN_NOM - dTailleNom;
     }
 
     @Override
@@ -898,7 +949,7 @@ final class Gen3Recent extends Gen3RomHandler {
             t.setIVs(iv);
             t.setOtId(readWord(o + T_DRESSEUR));
             t.setHeldItem(items.get(objetFvx(readWord(o + T_OBJET))));
-            t.setOtName(readFixedLengthString(o + T_NOM, 11));
+            t.setOtName(readFixedLengthString(o + tNom(), dTailleNom));
             lus.add(t);
         }
         return lus;
@@ -915,7 +966,7 @@ final class Gen3Recent extends Gen3RomHandler {
             for (int k = 0; k < 6; k++) writeByte(o + T_IV + k, (byte) t.getIVs()[k]);
             writeWord(o + T_DRESSEUR, t.getOtId());
             writeWord(o + T_OBJET, t.getHeldItem() == null ? 0 : objetJeu(t.getHeldItem().getId()));
-            if (!t.getOtName().equals(readFixedLengthString(o + T_NOM, 11))) writeFixedLengthString(t.getOtName(), o + T_NOM, 11);
+            if (!t.getOtName().equals(readFixedLengthString(o + tNom(), dTailleNom))) writeFixedLengthString(t.getOtName(), o + tNom(), dTailleNom);
             if (pokesInternal[readWord(o + T_VOULU)].getBaseForme() != t.getRequestedSpecies()) {
                 writeWord(o + T_VOULU, pokedexToInternal[t.getRequestedSpecies().getNumber()]);
             }
@@ -924,9 +975,11 @@ final class Gen3Recent extends Gen3RomHandler {
 
     // ---- Dresseurs : une table en difficulté normale, suivie de la même en difficile
 
-    private static final int D_EQUIPE = 8, D_CLASSE = 28, D_NOM = 31, D_TAILLE_NOM = 11, D_COMBAT = 42, D_NOMBRE = 43;
-    private static final int Q_TAILLE = 40, Q_SURNOM = 0, Q_IV = 8, Q_ATTAQUES = 12, Q_ESPECE = 20, Q_OBJET = 22, Q_TALENT = 26,
-            Q_NIVEAU = 28, Q_TERA = 33;
+    private static final int D_EQUIPE = 8, D_CLASSE = 28, D_NOM = 31;
+    private static final int Q_SURNOM = 0, Q_IV = 8, Q_ATTAQUES = 12, Q_ESPECE = 20, Q_OBJET = 22;
+    private int dTailleNom, dCombat, dNombre, qTaille, qTalent, qNiveau, qTera;
+    /** Le type Téracristal tient sur cinq bits ; le dernier bit de l'octet change de sens d'un hack à l'autre. */
+    private static final int TERA = 31, BIT_DU_HACK = 0x80;
     private static final int TAILLE_NOM_DE_CLASSE = 13;
     private final Map<TrainerPokemon, byte[]> equipiers = new IdentityHashMap<>();
     private final Map<TrainerPokemon, Integer> placesDeTalent = new IdentityHashMap<>();
@@ -968,14 +1021,14 @@ final class Gen3Recent extends Gen3RomHandler {
             t.setOffset(o);
             t.setIndex(i);
             t.setTrainerclass(trainerClasses.get(rom[o + D_CLASSE] & 0xFF));
-            t.setName(readFixedLengthString(o + D_NOM, D_TAILLE_NOM));
+            t.setName(readFixedLengthString(o + D_NOM, dTailleNom));
             t.setTag(hack.etiquettes.get(i));
-            if ((rom[o + D_COMBAT] & 1) != 0) t.getCurrBattleStyle().setStyle(BattleStyle.Style.DOUBLE_BATTLE);
+            if ((rom[o + dCombat] & 1) != 0) t.getCurrBattleStyle().setStyle(BattleStyle.Style.DOUBLE_BATTLE);
             int equipe = readPointer(o + D_EQUIPE, true);
             // Un Ceriflor oublié, sans données, affronterait sinon FVX : cette équipe reste comme elle est.
             boolean complete = equipe != -1;
-            for (int k = 0; complete && k < rom[o + D_NOMBRE]; k++) complete = pokesInternal[readWord(equipe + k * Q_TAILLE + Q_ESPECE)] != null;
-            for (int k = 0; complete && k < rom[o + D_NOMBRE]; k++) t.getPokemon().add(lireEquipier(equipe + k * Q_TAILLE));
+            for (int k = 0; complete && k < rom[o + dNombre]; k++) complete = pokesInternal[readWord(equipe + k * qTaille + Q_ESPECE)] != null;
+            for (int k = 0; complete && k < rom[o + dNombre]; k++) t.getPokemon().add(lireEquipier(equipe + k * qTaille));
             if (t.getPokemon().isEmpty()) {
                 // FVX compte sur le rang de chaque dresseur et sur une équipe : elle ne sera pas écrite.
                 t.getPokemon().add(new TrainerPokemon(speciesList.get(1), 5));
@@ -987,14 +1040,14 @@ final class Gen3Recent extends Gen3RomHandler {
 
     private TrainerPokemon lireEquipier(int o) {
         Species pk = pokesInternal[readWord(o + Q_ESPECE)];
-        TrainerPokemon tp = new TrainerPokemon(pk.getBaseForme(), rom[o + Q_NIVEAU]);
+        TrainerPokemon tp = new TrainerPokemon(pk.getBaseForme(), rom[o + qNiveau]);
         poserForme(tp.getSpeciesHolder(), pk);
         tp.setIVs(readLong(o + Q_IV) & 31);
         Item objet = items.get(objetFvx(readWord(o + Q_OBJET)));
         tp.setHeldItem(objet);
         tp.setHasMegaStone(objet != null && hack.formes.values().stream()
                 .anyMatch(f -> f.pierre() > 0 && objetFvx(f.pierre()) == objet.getId()));
-        int talent = readWord(o + Q_TALENT);
+        int talent = readWord(o + qTalent);
         tp.setAbilitySlot(talent != 0 && talent == pk.getAbility2() ? 2 : talent != 0 && talent == pk.getAbility3() ? 3 : 1);
         boolean choisies = false;
         for (int i = 0; i < 4; i++) {
@@ -1003,31 +1056,33 @@ final class Gen3Recent extends Gen3RomHandler {
         }
         // Sans attaque choisie, le jeu donne celles du niveau.
         if (!choisies) tp.setResetMoves(true);
-        equipiers.put(tp, Arrays.copyOfRange(rom, o, o + Q_TAILLE));
+        equipiers.put(tp, Arrays.copyOfRange(rom, o, o + qTaille));
         placesDeTalent.put(tp, tp.getAbilitySlot());
         return tp;
     }
 
     private byte[] equipe(Trainer trainer) {
         List<TrainerPokemon> equipe = trainer.getPokemon();
-        byte[] tout = new byte[equipe.size() * Q_TAILLE];
-        byte[] modele = equipe.stream().map(equipiers::get).filter(Objects::nonNull).findFirst().orElse(new byte[Q_TAILLE]);
+        byte[] tout = new byte[equipe.size() * qTaille];
+        byte[] modele = equipe.stream().map(equipiers::get).filter(Objects::nonNull).findFirst().orElse(new byte[qTaille]);
         for (int i = 0; i < equipe.size(); i++) {
             TrainerPokemon tp = equipe.get(i);
+            byte[] lu = equipiers.get(tp);
+            if (obscur(lu)) rendre(tp, lu);
             Species pk = tp.getSpecies();
-            byte[] lu = equipiers.get(tp), un = (lu == null ? modele : lu).clone();
+            byte[] un = (lu == null ? modele : lu).clone();
             int interne = pokedexToInternal[pk.getNumber()];
             boolean autre = lu == null || readWord(un, Q_ESPECE) != interne;
             if (autre) {
                 // Le surnom, le sexe et le type Téracristal étaient ceux de l'ancien.
                 Arrays.fill(un, Q_SURNOM, Q_SURNOM + 4, (byte) 0);
                 writeWord(un, Q_ESPECE, interne);
-                un[Q_NIVEAU + 3] &= ~SEXE;
-                un[Q_TERA] = 0;
+                un[qNiveau + 3] &= ~SEXE;
+                un[qTera] &= ~TERA;
             }
             if (autre || !Objects.equals(placesDeTalent.get(tp), tp.getAbilitySlot())) {
                 int place = tp.getAbilitySlot(), talent = place == 2 ? pk.getAbility2() : place == 3 ? pk.getAbility3() : pk.getAbility1();
-                writeWord(un, Q_TALENT, talent == 0 ? pk.getAbility1() : talent);
+                writeWord(un, qTalent, talent == 0 ? pk.getAbility1() : talent);
             }
             if (lu == null || (readWord(lu, Q_IV) & 31) != tp.getIVs()) {
                 int iv = 0;
@@ -1035,12 +1090,39 @@ final class Gen3Recent extends Gen3RomHandler {
                 writeWord(un, Q_IV, iv & 0xFFFF);
                 writeWord(un, Q_IV + 2, iv >>> 16);
             }
-            un[Q_NIVEAU] = (byte) tp.getLevel();
+            un[qNiveau] = (byte) tp.getLevel();
             writeWord(un, Q_OBJET, objetPorte(trainer, tp));
             for (int m = 0; m < 4; m++) writeWord(un, Q_ATTAQUES + m * 2, tp.isResetMoves() || lu == null ? 0 : tp.getMoves()[m]);
-            System.arraycopy(un, 0, tout, i * Q_TAILLE, Q_TAILLE);
+            if (romEntry.getIntValue("ExplicitMovesBit") == 1) {
+                // Sans ce bit, le jeu choisit les attaques du niveau ; avec lui, il prend celles-ci, même vides.
+                boolean choisies = IntStream.range(0, 4).anyMatch(m -> readWord(un, Q_ATTAQUES + m * 2) != 0);
+                un[qTera] = (byte) (choisies ? un[qTera] | BIT_DU_HACK : un[qTera] & ~BIT_DU_HACK);
+            }
+            System.arraycopy(un, 0, tout, i * qTaille, qTaille);
         }
         return tout;
+    }
+
+    /**
+     * Un Pokémon Obscur, à voler à son dresseur : le journal du jeu, qui compte les vingt-cinq, et son dessin en combat
+     * tiennent à son espèce. Il reste donc ce qu'il est ; seul son niveau peut bouger.
+     */
+    private boolean obscur(byte[] lu) {
+        return lu != null && romEntry.getIntValue("ShadowBit") == 1 && (lu[qTera] & BIT_DU_HACK) != 0;
+    }
+
+    private void rendre(TrainerPokemon tp, byte[] lu) {
+        Species pk = pokesInternal[readWord(lu, Q_ESPECE)];
+        tp.getSpeciesHolder().setSpecies(pk.getBaseForme());
+        poserForme(tp.getSpeciesHolder(), pk);
+        tp.setHeldItem(items.get(objetFvx(readWord(lu, Q_OBJET))));
+        tp.setHasMegaStone(false);
+        tp.setAbilitySlot(placesDeTalent.get(tp));
+        tp.setResetMoves(true);
+        for (int m = 0; m < 4; m++) {
+            tp.getMoves()[m] = readWord(lu, Q_ATTAQUES + m * 2);
+            if (tp.getMoves()[m] != 0) tp.setResetMoves(false);
+        }
     }
 
     /** Nature sur cinq bits, puis le sexe sur deux et le shiny. */
@@ -1058,7 +1140,7 @@ final class Gen3Recent extends Gen3RomHandler {
 
     @Override
     public Map<String, Type> getGymAndEliteTypeThemes() {
-        return Gen4Constants.gymAndEliteThemesHGSS;
+        return johto() ? Gen4Constants.gymAndEliteThemesHGSS : Map.of();
     }
 
     @Override
@@ -1066,12 +1148,12 @@ final class Gen3Recent extends Gen3RomHandler {
         for (Trainer t : trainers) {
             if (sansEquipe.contains(t.getIndex())) continue;
             int o = dresseur(t.getIndex());
-            if (!t.getName().equals(readFixedLengthString(o + D_NOM, D_TAILLE_NOM))) writeFixedLengthString(t.getName(), o + D_NOM, D_TAILLE_NOM);
+            if (!t.getName().equals(readFixedLengthString(o + D_NOM, dTailleNom))) writeFixedLengthString(t.getName(), o + D_NOM, dTailleNom);
             if (t.isForcedDoubleBattle()) {
                 boolean deux = t.getCurrBattleStyle().getStyle() == BattleStyle.Style.DOUBLE_BATTLE;
-                writeByte(o + D_COMBAT, (byte) (rom[o + D_COMBAT] & ~3 | (deux ? 1 : 0)));
+                writeByte(o + dCombat, (byte) (rom[o + dCombat] & ~3 | (deux ? 1 : 0)));
             }
-            writeByte(o + D_NOMBRE, (byte) t.getPokemon().size());
+            writeByte(o + dNombre, (byte) t.getPokemon().size());
             ecrireListe(o + D_EQUIPE, equipe(t));
         }
     }
