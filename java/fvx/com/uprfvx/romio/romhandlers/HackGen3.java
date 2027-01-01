@@ -2,7 +2,6 @@ package com.uprfvx.romio.romhandlers;
 
 import com.uprfvx.romio.constants.AbilityIDs;
 import com.uprfvx.romio.constants.Gen3Constants;
-import com.uprfvx.romio.constants.ItemIDs;
 import com.uprfvx.romio.gamedata.basestats.BaseStats;
 import com.uprfvx.romio.gamedata.EvolutionType;
 import com.uprfvx.romio.gamedata.Species;
@@ -69,13 +68,25 @@ final class HackGen3 {
     private final Map<Integer, Integer> niveaux = new HashMap<>();
     private final Map<Integer, String> boutiques = new HashMap<>();
     private final int dernierObjet;
+    final int premiereCT;
+    /** Une forme porte ce nombre plus son numéro dans le jeu, quand le Pokédex national ne suit pas l'ordre du jeu. */
+    static final int FORMES = 1025;
+    /** Numéro dans le jeu, numéro national. */
+    final Map<Integer, Integer> nationaux = new HashMap<>();
+    final List<Integer> attaquesSansEffet = new ArrayList<>();
+    /** Dresseur, étiquette de FVX. */
+    final Map<Integer, String> etiquettes = new HashMap<>();
+    /** Rang du Pokémon fixe, adresses de ses dessins sur la carte. */
+    final Map<Integer, List<Integer>> dessins = new HashMap<>();
 
     /** Le hack de ces repères, ou null pour un jeu qui garde le moteur d'origine. */
     static HackGen3 pour(Gen3RomEntry jeu) {
-        return jeu.getIntValue("Modern") == 1 ? new HackGen3(jeu.getName()) : null;
+        return jeu.getIntValue("Modern") == 1 ? new HackGen3(jeu) : null;
     }
 
-    private HackGen3(String nom) {
+    private HackGen3(Gen3RomEntry repere) {
+        String nom = repere.getName();
+        premiereCT = repere.getIntValue("FirstTm");
         String fichier = "/com/uprfvx/romio/romentries/" + nom.toLowerCase(Locale.ROOT).replace(' ', '_') + ".txt";
         try (InputStream flux = HackGen3.class.getResourceAsStream(fichier);
              BufferedReader lignes = new BufferedReader(new InputStreamReader(flux, StandardCharsets.UTF_8))) {
@@ -92,6 +103,12 @@ final class HackGen3 {
                             Integer.parseInt(m[3]), m[4].equals("1"), m[5], Integer.parseInt(m[6])));
                     case "B" -> boutiques.put(Integer.parseInt(m[1]), ligne.split(" ", 3)[2]);
                     case "D" -> niveaux.put(Integer.parseInt(m[1]), Integer.parseInt(m[2]));
+                    case "E" -> {
+                        for (int i = 0; i <= Integer.parseInt(m[3]); i++) nationaux.put(Integer.parseInt(m[1]) + i, Integer.parseInt(m[2]) + i);
+                    }
+                    case "X" -> Arrays.stream(m).skip(1).map(Integer::parseInt).forEach(attaquesSansEffet::add);
+                    case "T" -> etiquettes.put(Integer.parseInt(m[1]), m[2]);
+                    case "G" -> dessins.computeIfAbsent(Integer.parseInt(m[1]), k -> new ArrayList<>()).add(Integer.decode(m[2]));
                     default -> { }
                 }
             }
@@ -148,7 +165,7 @@ final class HackGen3 {
     // ---- Espèces et talents
 
     static int generation(int national) {
-        int[] derniers = { 151, 251, 386, 493, 649, 721, 809 };
+        int[] derniers = { 151, 251, 386, 493, 649, 721, 809, 905 };
         int g = 1;
         for (int d : derniers) {
             if (national > d) g++;
@@ -167,9 +184,9 @@ final class HackGen3 {
     }
 
     /** Les talents qu'aucun Pokémon du hack ne porte et ceux qui ne marchent que sur une espèce. */
-    static List<Integer> talentsExclus(Set<Integer> portes) {
+    static List<Integer> talentsExclus(Set<Integer> portes, int dernier) {
         List<Integer> exclus = new ArrayList<>(TALENTS_LIES);
-        for (int t = 1; t <= DERNIER_TALENT; t++) {
+        for (int t = 1; t <= dernier; t++) {
             if (!portes.contains(t)) exclus.add(t);
         }
         return exclus;
@@ -203,9 +220,5 @@ final class HackGen3 {
     byte ecart(int dresseur, int niveau, int ecartLu, int niveauLu) {
         if (ecartLu > ECART_MAXIMAL || niveau == niveauLu) return (byte) ecartLu;
         return (byte) Math.clamp(ecartLu + niveau - niveauLu, -99, 99);
-    }
-
-    static int premiereCT(HackGen3 hack) {
-        return hack == null ? ItemIDs.tm01 : hack.objetFvx(410);
     }
 }

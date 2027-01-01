@@ -180,7 +180,10 @@
       ]
      ],
      "moteur": "cartouche",
-     "aide": "Vaut aussi pour les Pokémon des dresseurs."
+     "aide": "Vaut aussi pour les Pokémon des dresseurs.",
+     "absente": [
+      "sg"
+     ]
     }
    ]
   },
@@ -308,7 +311,8 @@
       "oras",
       "sm",
       "usum",
-      "ie"
+      "ie",
+      "sg"
      ]
     },
     {
@@ -353,7 +357,8 @@
       "oras",
       "sm",
       "usum",
-      "ie"
+      "ie",
+      "sg"
      ]
     },
     {
@@ -378,7 +383,8 @@
       "oras",
       "sm",
       "usum",
-      "ie"
+      "ie",
+      "sg"
      ]
     }
    ]
@@ -521,7 +527,8 @@
       "e",
       "el",
       "frlg",
-      "ie"
+      "ie",
+      "sg"
      ],
      "choix": [
       [
@@ -550,7 +557,8 @@
       "e",
       "el",
       "frlg",
-      "ie"
+      "ie",
+      "sg"
      ],
      "defaut": true,
      "si": "MoveTutorMovesMod"
@@ -571,7 +579,8 @@
       "e",
       "el",
       "frlg",
-      "ie"
+      "ie",
+      "sg"
      ],
      "choix": [
       [
@@ -903,7 +912,8 @@
       "nb2",
       "bb2",
       "bz",
-      "ie"
+      "ie",
+      "sg"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -1028,7 +1038,8 @@
       "nb2",
       "bb2",
       "bz",
-      "ie"
+      "ie",
+      "sg"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -1043,7 +1054,8 @@
       "oras",
       "sm",
       "usum",
-      "ie"
+      "ie",
+      "sg"
      ],
      "defaut": false,
      "si": "TrainersMod=RANDOM",
@@ -1489,7 +1501,8 @@
     {
      "id": "limites",
      "absente": [
-      "ie"
+      "ie",
+      "sg"
      ],
      "nom": "Limites de niveau",
      "type": "oui",
@@ -1551,7 +1564,8 @@
       "e",
       "el",
       "frlg",
-      "ie"
+      "ie",
+      "sg"
      ],
      "aide": "Moins de 256 pas.",
      "defaut": false,

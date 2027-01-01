@@ -91,6 +91,12 @@ const HACKS_GBA = {
     famille: "ie",
     hack: true,
   },
+  "355fd4271330bddefcd8bda4f6d34dcc188ff27db8d57f1a69aafc043366d387": {
+    cle: "soulgold",
+    nom: "Pokémon SoulGold",
+    famille: "sg",
+    hack: true,
+  },
 };
 
 /**

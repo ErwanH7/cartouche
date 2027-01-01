@@ -4,9 +4,12 @@
 // retrouvées en comparant la sauvegarde et la mémoire, et recoupées avec Citra-Tracker-v2.
 const rpc = require("./rpc.cjs");
 const { BOSS } = require("./boss.cjs");
+const { reglesDe } = require("./familles.cjs");
 
 /** Type de chaque arène, dans l'ordre des badges du jeu. */
 const SINNOH = "ROCK GRASS FIGHTING WATER GHOST STEEL ICE ELECTRIC";
+const JOHTO =
+  "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND";
 const ARENES = {
   rs: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   e: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
@@ -16,7 +19,8 @@ const ARENES = {
   dp: SINNOH,
   pt: SINNOH,
   rp: SINNOH,
-  hgss: "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND",
+  hgss: JOHTO,
+  sg: JOHTO,
   nb: "GRASS NORMAL BUG ELECTRIC GROUND FLYING ICE DRAGON",
   nb2: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
   bb2: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
@@ -77,6 +81,7 @@ async function lire3ds(famille) {
  * Combien de boss de la liste sont battus d'après les badges. À Johto, les badges de Kanto viennent
  * après la Ligue : ils ne comptent pas.
  */
+const aKanto = (famille) => reglesDe(famille) === "hgss";
 function bossBattus(famille, pris) {
   if (famille === "usum") {
     // Ultra-Necrozma ne donne rien : ceux d'après disent qu'il est battu.
@@ -84,7 +89,7 @@ function bossBattus(famille, pris) {
     const faits = n < 0 ? pris.length : n;
     return faits > 10 ? faits + 1 : faits;
   }
-  return pris.slice(0, famille === "hgss" ? 8 : undefined).filter(Boolean).length;
+  return pris.slice(0, aKanto(famille) ? 8 : undefined).filter(Boolean).length;
 }
 
 /** Pour la fiche : le type et le nom de chaque arène, et si son badge est gagné. */
@@ -92,7 +97,7 @@ function decrire(famille, pris) {
   const noms = BOSS[famille].filter((b) => !/Necrozma/.test(b.nom)).map((b) => b.nom);
   return types(famille).map((type, i) => ({
     type,
-    nom: famille === "hgss" && i > 7 ? null : (noms[i] ?? null),
+    nom: aKanto(famille) && i > 7 ? null : (noms[i] ?? null),
     pris: !!pris[i],
   }));
 }

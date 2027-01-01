@@ -22,7 +22,10 @@ function tableNationale(rom) {
 }
 
 const estCri = (rom, ou) =>
-  rom[ou] === 0x20 && rom[ou + 1] === 60 && rom[ou + 7] === 0x08 && rom.readUInt32LE(ou + 8) === 0x00ff00ff;
+  rom[ou] === 0x20 &&
+  rom[ou + 1] === 60 &&
+  [0x08, 0x09].includes(rom[ou + 7]) &&
+  rom.readUInt32LE(ou + 8) === 0x00ff00ff;
 
 function tableDesCris(rom) {
   for (let ou = 0; ou + CRIS * ENTREE < rom.length; ou += 4)
@@ -41,9 +44,27 @@ function criDe(rom, cris, place) {
 /** Inclement Emerald range ses cris dans l'ordre du Pokédex. */
 const DANS_L_ORDRE = ["ie"];
 
+/** SoulGold note le cri dans la fiche de chaque espèce : la table ne compte que celles du jeu. */
+const FICHES_SG = { debut: 0x7dd964, taille: 288, nombre: 1578, cri: 64, national: 66 };
+
+function crisParEspece(rom) {
+  const { debut, taille, nombre, cri, national } = FICHES_SG;
+  const places = new Map();
+  for (let i = 1; i < nombre; i++) {
+    const numero = rom.readUInt16LE(debut + i * taille + national);
+    const sien = rom.readUInt16LE(debut + i * taille + cri);
+    if (sien && !places.has(numero)) places.set(numero, sien - 1);
+  }
+  return places;
+}
+
 function ouvrir(chemin, famille) {
   const rom = fs.readFileSync(chemin);
   const cris = tableDesCris(rom);
+  if (cris >= 0 && famille === "sg") {
+    const places = crisParEspece(rom);
+    return (espece) => (places.has(espece) ? criDe(rom, cris, places.get(espece)) : null);
+  }
   if (cris >= 0 && DANS_L_ORDRE.includes(famille))
     return (espece) => (espece <= dernierPokemon(famille) ? criDe(rom, cris, espece - 1) : null);
   const nationaux = tableNationale(rom);

@@ -61,7 +61,8 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 
         @Override
         public Gen3RomHandler create() {
-            return new Gen3RomHandler();
+            // Un hack connu est en tête : certains ont un moteur assez différent pour avoir leur propre lecture.
+            return roms.getFirst().getIntValue("Recent") == 1 ? new Gen3Recent() : new Gen3RomHandler();
         }
 
         public boolean isLoadable(String filename) {
@@ -112,36 +113,36 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
     }
 
     // This ROM's data
-    private Gen3RomEntry romEntry;
+    Gen3RomEntry romEntry;
     /** Un hack au moteur refait (Inclement Emerald), ou null. */
-    private HackGen3 hack;
-    private final Set<Integer> talentsPortes = new HashSet<>();
-    private Species[] pokes, pokesInternal;
-    private List<Species> speciesList;
-    private int numRealPokemon;
-    private List<Item> items;
-    private Move[] moves;
+    HackGen3 hack;
+    final Set<Integer> talentsPortes = new HashSet<>();
+    Species[] pokes, pokesInternal;
+    List<Species> speciesList;
+    int numRealPokemon;
+    List<Item> items;
+    Move[] moves;
     private boolean jamboMovesetHack;
     private boolean havePatchedObedience;
     private String[] tb;
     public Map<String, Byte> d;
     private String[] abilityNames;
     private boolean mapLoadingDone;
-    private List<Integer> itemOffs;
-    private String[][] mapNames;
+    List<Integer> itemOffs;
+    String[][] mapNames;
     /** Le numéro du nom de chaque carte : un Pokémon garde celui de sa capture. Seulement dans un hack. */
-    private int[][] mapLabelNumbers;
+    int[][] mapLabelNumbers;
     private boolean isRomHack;
-    private int[] internalToPokedex, pokedexToInternal;
-    private int pokedexCount;
+    int[] internalToPokedex, pokedexToInternal;
+    int pokedexCount;
     private String[] pokeNames;
     private int pickupItemsTableOffset;
 
-    private int objetFvx(int jeu) {
+    int objetFvx(int jeu) {
         return hack == null ? Gen3Constants.itemIDToStandard(jeu) : hack.objetFvx(jeu);
     }
 
-    private int objetJeu(int fvx) {
+    int objetJeu(int fvx) {
         return hack == null ? Gen3Constants.itemIDToInternal(fvx) : hack.objetJeu(fvx);
     }
 
@@ -159,13 +160,13 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
     }
 
     /** Toutes les espèces à lire et à écrire ; un hack y ajoute ses formes. */
-    private List<Species> especes() {
+    List<Species> especes() {
         return hack == null ? speciesList.subList(1, speciesList.size())
                 : Arrays.asList(pokes).subList(1, pokes.length);
     }
 
     /** SpeciesHolder ne se construit qu'avec une espèce de base : la forme se pose après. */
-    private void poserForme(SpeciesHolder porteur, Species lue) {
+    void poserForme(SpeciesHolder porteur, Species lue) {
         if (hack == null) return;
         porteur.setAltFormeAllowed();
         porteur.setFormeNumber(lue.getFormeNumber());
@@ -237,7 +238,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         addTrainerGraphicsInfoToRomEntry();
     }
 
-    private void addPointerBlocksToRomEntry() {
+    void addPointerBlocksToRomEntry() {
         if (romEntry.getIntValue("HasPointerBlock1") == 1) {
             addPointerBlock1ToRomEntry();
         } else {
@@ -620,12 +621,20 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 
     private static final int S_OBJETS = 14, S_SEXE = 18, S_PAS = 19, S_COURBE = 21, S_OEUFS = 22, S_TALENTS = 24, S_EV = 12;
 
-    private void lireStats(Species pk, int o) {
+    Type typeLu(int octet) {
+        return HackGen3.type(octet);
+    }
+
+    byte octetDe(Type type) {
+        return HackGen3.octet(type);
+    }
+
+    void lireStats(Species pk, int o) {
         pk.setBaseStats(pk.getNumber() == SpeciesIDs.shedinja
                 ? new ShedinjaBaseStats(rom[o + 1] & 0xFF, rom[o + 2] & 0xFF, rom[o + 4] & 0xFF, rom[o + 5] & 0xFF, rom[o + 3] & 0xFF)
                 : new BaseStats(rom[o] & 0xFF, rom[o + 1] & 0xFF, rom[o + 2] & 0xFF, rom[o + 4] & 0xFF, rom[o + 5] & 0xFF, rom[o + 3] & 0xFF));
-        pk.setPrimaryType(HackGen3.type(rom[o + 6]));
-        pk.setSecondaryType(rom[o + 6] == rom[o + 7] ? null : HackGen3.type(rom[o + 7]));
+        pk.setPrimaryType(typeLu(rom[o + 6]));
+        pk.setSecondaryType(rom[o + 6] == rom[o + 7] ? null : typeLu(rom[o + 7]));
         pk.setCatchRate(rom[o + 8] & 0xFF);
         pk.setEVYield(EVYield.fromWord(readWord(o + S_EV)));
         Item commun = items.get(objetFvx(readWord(o + S_OBJETS))), rare = items.get(objetFvx(readWord(o + S_OBJETS + 2)));
@@ -644,14 +653,14 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         pk.setAbility3(readWord(o + S_TALENTS + 4));
     }
 
-    private void ecrireStats(Species pk, int o) {
+    void ecrireStats(Species pk, int o) {
         BaseStats bs = pk.getBaseStats();
         writeBytes(o, new byte[] { (byte) bs.getHp(), (byte) bs.getAttack(), (byte) bs.getDefense(), (byte) bs.getSpeed(),
             (byte) bs.getSpatk(), (byte) bs.getSpdef() });
         // Le type « ??? » d'Arceus et de Silvallié se lit Normal : ne pas l'écraser sans raison.
         Type second = pk.getSecondaryType(false) == null ? pk.getPrimaryType(false) : pk.getSecondaryType(false);
-        if (HackGen3.type(rom[o + 6]) != pk.getPrimaryType(false)) writeByte(o + 6, HackGen3.octet(pk.getPrimaryType(false)));
-        if (HackGen3.type(rom[o + 7]) != second) writeByte(o + 7, HackGen3.octet(second));
+        if (typeLu(rom[o + 6]) != pk.getPrimaryType(false)) writeByte(o + 6, octetDe(pk.getPrimaryType(false)));
+        if (typeLu(rom[o + 7]) != second) writeByte(o + 7, octetDe(second));
         writeByte(o + 8, (byte) pk.getCatchRate());
         writeWord(o + S_EV, pk.getEVYield().toWord());
         boolean sur = pk.getGuaranteedHeldItem() != null;
@@ -776,7 +785,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         }
     }
 
-    private String[] nomsAttaques;
+    String[] nomsAttaques;
     /** Palette d'icône des CT de chaque type, lue sur celles du hack. */
     private final Map<Type, Integer> couleursCT = new HashMap<>();
     /** Au-delà, les effets du moteur refait n'ont plus le sens que FVX leur donne. */
@@ -813,7 +822,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
     private void noterCouleursCT() {
         List<Integer> ct = getTMMoves();
         for (int i = 0; i < ct.size(); i++) {
-            int palette = romEntry.getIntValue("ItemImages") + objetJeu(HackGen3.premiereCT(hack) + i) * 8 + 4;
+            int palette = romEntry.getIntValue("ItemImages") + objetJeu(premiereCT() + i) * 8 + 4;
             couleursCT.putIfAbsent(moves[ct.get(i)].type, readPointer(palette));
         }
     }
@@ -1380,7 +1389,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         return string.toString();
     }
 
-    private byte[] translateString(String text) {
+    byte[] translateString(String text) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         while (!text.isEmpty()) {
             int i = Math.max(0, 4 - text.length());
@@ -1406,15 +1415,15 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         return baos.toByteArray();
     }
 
-    private String readFixedLengthString(int offset, int length) {
+    String readFixedLengthString(int offset, int length) {
         return readString(offset, length);
     }
 
-    private String readVariableLengthString(int offset) {
+    String readVariableLengthString(int offset) {
         return readString(offset, Integer.MAX_VALUE);
     }
 
-    private void writeFixedLengthString(String str, int offset, int length) {
+    void writeFixedLengthString(String str, int offset, int length) {
         byte[] translated = translateString(str);
         int len = Math.min(translated.length, length);
         System.arraycopy(translated, 0, rom, offset, len);
@@ -1486,7 +1495,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         return pointer;
     }
 
-    private int readLong(int offset) {
+    int readLong(int offset) {
         return (rom[offset] & 0xFF) + ((rom[offset + 1] & 0xFF) << 8) + ((rom[offset + 2] & 0xFF) << 16)
                 + (((rom[offset + 3] & 0xFF)) << 24);
     }
@@ -1496,7 +1505,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         writeLong(offset, pointer + 0x8000000);
     }
 
-    private void writeLong(int offset, int value) {
+    void writeLong(int offset, int value) {
         writeBytes(offset, new byte[] { (byte) (value & 0xFF),
                 (byte) ((value >> 8) & 0xFF),
                 (byte) ((value >> 16) & 0xFF),
@@ -1754,7 +1763,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
                         .contains(species.getAbility2()));
     }
 
-    private EncounterArea readEncounterArea(int offset, int numOfEntries, String name, EncounterType encounterType) {
+    EncounterArea readEncounterArea(int offset, int numOfEntries, String name, EncounterType encounterType) {
         EncounterArea area = new EncounterArea();
         area.setRate(rom[offset]);
         area.setDisplayName(name);
@@ -1834,7 +1843,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         }
     }
 
-    private void writeEncounterArea(int offset, int numOfEntries, EncounterArea area) {
+    void writeEncounterArea(int offset, int numOfEntries, EncounterArea area) {
         // Grab the *real* pointer to data
         int dataOffset = readPointer(offset + 4);
         // Write the entries
@@ -2418,7 +2427,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 		return movesets;
 	}
 
-	private List<MoveLearnt> readMovesLearnt(int offset) {
+	List<MoveLearnt> readMovesLearnt(int offset) {
 		List<MoveLearnt> moves = new ArrayList<>();
 		if (hack != null) {
 			for (; readWord(offset) != 0xFFFF; offset += 4) {
@@ -2457,7 +2466,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 		}
 	}
 
-	private byte[] movesLearntToBytes(List<MoveLearnt> movesLearnt) {
+	byte[] movesLearntToBytes(List<MoveLearnt> movesLearnt) {
 		if (hack != null) {
 			byte[] octets = new byte[4 * movesLearnt.size() + 4];
 			for (int i = 0; i < movesLearnt.size(); i++) {
@@ -2574,6 +2583,11 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
                 return 1;
             }
             return rom[levelOffsets[i]];
+        }
+
+        /** Le même Pokémon peut être donné à plusieurs endroits du script. */
+        void ecrireNiveaux(byte[] rom, int level) {
+            for (int i = 0; i < levelOffsets.length; i++) setLevel(rom, level, i);
         }
 
         public void setLevel(byte[] rom, int level, int i) {
@@ -2876,7 +2890,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 		writeTMText(moveIndexes);
 	}
 
-	private void writeTMMoves(List<Integer> moveIndexes) {
+	void writeTMMoves(List<Integer> moveIndexes) {
 		int offset = romEntry.getIntValue("TmMoves");
 		for (int i = 1; i <= getTMCount(); i++) {
 			writeWord(offset + (i - 1) * 2, moveIndexes.get(i - 1));
@@ -2897,7 +2911,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 			for (int i = 0; i < getTMCount(); i++) {
 				Move mv = moves[moveIndexes.get(i)];
 				int typeID = hack == null ? Gen3Constants.typeToByte(mv.type) : 0;
-                int itemID = objetJeu(HackGen3.premiereCT(hack) + i);
+                int itemID = objetJeu(premiereCT() + i);
 				if (hack == null) writePointer(iiOffset + itemID * 8 + 4, pals[typeID]);
 				else if (couleursCT.containsKey(mv.type)) writePointer(iiOffset + itemID * 8 + 4, couleursCT.get(mv.type));
 			}
@@ -2913,7 +2927,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 			int entrySize = romEntry.getIntValue("ItemEntrySize");
 
 			for (int i = 0; i < getTMCount(); i++) {
-				int itemBaseOffset = idOffset + objetJeu(HackGen3.premiereCT(hack) + i) * entrySize;
+				int itemBaseOffset = idOffset + objetJeu(premiereCT() + i) * entrySize;
 				int itemDescPointerOffset = itemBaseOffset + (hack == null ? Gen3Constants.itemDataDescriptionOffset : 28);
                 int moveDescPointerOffset = mdOffset + (moveIndexes.get(i) - 1) * 4;
 
@@ -2953,6 +2967,11 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 	}
 
     private final RomFunctions.StringSizeDeterminer ssd = encodedText -> translateString(encodedText).length;
+
+    /** Le numéro FVX de la première CT. */
+    int premiereCT() {
+        return hack == null ? ItemIDs.tm01 : hack.objetFvx(hack.premiereCT);
+    }
 
     @Override
     public int getTMCount() {
@@ -3030,7 +3049,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         writeMoveTutorText(moveIndexes);
 	}
 
-    private void writeMoveTutorMoves(List<Integer> moveIndexes) {
+    void writeMoveTutorMoves(List<Integer> moveIndexes) {
         int moveCount = romEntry.getIntValue("MoveTutorMoves");
         int offset = romEntry.getIntValue("MoveTutorData");
         if (moveCount != moveIndexes.size()) {
@@ -3464,7 +3483,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         }
     }
 
-    private void lireEvolutions(int table) {
+    void lireEvolutions(int table) {
         for (Species pk : especes()) {
             for (int j = 0; j < HackGen3.EVOLUTIONS; j++) {
                 int o = table + pk.getNumber() * HackGen3.EVOLUTIONS * HackGen3.TAILLE_EVOLUTION + j * HackGen3.TAILLE_EVOLUTION;
@@ -3504,7 +3523,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         }
     }
 
-    private void writeEvolutions() {
+    void writeEvolutions() {
         int baseOffset = romEntry.getIntValue("PokemonEvolutions");
         if (hack != null) {
             ecrireEvolutions(baseOffset);
@@ -3976,7 +3995,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
     public List<Integer> getUselessAbilities() {
         if (hack != null) {
             List<Integer> inutiles = new ArrayList<>(Gen7Constants.uselessAbilities);
-            inutiles.addAll(HackGen3.talentsExclus(talentsPortes));
+            inutiles.addAll(HackGen3.talentsExclus(talentsPortes, highestAbilityIndex()));
             return inutiles;
         }
         return new ArrayList<>(Gen3Constants.uselessAbilities);
@@ -4063,7 +4082,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         return true;
     }
 
-    private void determineMapBankSizes() {
+    void determineMapBankSizes() {
         int mbpsOffset = romEntry.getIntValue("MapHeaders");
         List<Integer> mapBankOffsets = new ArrayList<>();
 
@@ -4122,7 +4141,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         romEntry.putArrayValue("MapBankSizes", bankMapCounts);
     }
 
-    private void preprocessMaps() {
+    void preprocessMaps() {
         itemOffs = new ArrayList<>();
         int bankCount = romEntry.getIntValue("MapBankCount");
         int[] bankMapCounts = romEntry.getArrayValue("MapBankSizes");
@@ -4237,6 +4256,10 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         return itemIdsToSet(hack == null ? Gen3Constants.opShopItems : Gen7Constants.opShopItems);
     }
 
+    String nomObjet(int o) {
+        return readFixedLengthString(o, 20).trim();
+    }
+
     @Override
     public void loadItems() {
         int nameOffs = romEntry.getIntValue("ItemData");
@@ -4250,7 +4273,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
             int id = objetFvx(internal);
             // Des objets inutilisés de ce hack ont un nom vide et sans fin : la place d'un nom fait 20 octets.
             String name = hack == null ? readVariableLengthString(nameOffs + structLen * internal)
-                    : readFixedLengthString(nameOffs + structLen * internal, 20).trim();
+                    : nomObjet(nameOffs + structLen * internal);
             items.set(id, new Item(id, name));
         }
 
@@ -4258,7 +4281,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         Gen3Constants.bannedItems.stream().filter(id -> id < items.size())
                 .map(items::get).filter(Objects::nonNull)
                 .forEach(item -> item.setAllowed(false));
-        for (int i = HackGen3.premiereCT(hack); i < HackGen3.premiereCT(hack) + getTMCount(); i++) {
+        for (int i = premiereCT(); i < premiereCT() + getTMCount(); i++) {
             items.get(i).setTM(true);
         }
         for (int id : Gen3Constants.getBadItems(getROMType())) {
@@ -4293,6 +4316,14 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         return itemIdsToSet(ids);
     }
 
+    int objetATerre(int o) {
+        return readWord(o);
+    }
+
+    void poserATerre(int o, int objet) {
+        writeWord(o, objet);
+    }
+
     @Override
     public List<Item> getFieldItems() {
         if (!mapLoadingDone) {
@@ -4302,7 +4333,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         List<Item> fieldItems = new ArrayList<>();
 
         for (int offset : itemOffs) {
-            Item item = items.get(objetFvx(readWord(offset)));
+            Item item = items.get(objetFvx(objetATerre(offset)));
             if (item.isAllowed()) {
                 fieldItems.add(item);
             }
@@ -4321,10 +4352,10 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         Iterator<Item> iterItems = fieldItems.iterator();
 
         for (int offset : itemOffs) {
-            Item current = items.get(objetFvx(readWord(offset)));
+            Item current = items.get(objetFvx(objetATerre(offset)));
             if (current.isAllowed()) {
                 // Replace it
-                writeWord(offset, objetJeu(iterItems.next().getId()));
+                poserATerre(offset, objetJeu(iterItems.next().getId()));
             }
         }
 

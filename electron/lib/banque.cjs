@@ -12,7 +12,11 @@ const { Souci, lire, ecrire } = require("./util.cjs");
 
 const { niveauDe, points } = sauvegardeDs;
 /** De quoi lire et écrire la sauvegarde d'un hack que PKHeX ne connaît pas. */
-const sauvegardeDe = (cle) => (consoleDe(rom.famille(cle)) === "gba" ? sauvegardeGba : sauvegardeDs);
+function sauvegardeDe(cle) {
+  const famille = rom.famille(cle);
+  if (consoleDe(famille) !== "gba") return sauvegardeDs;
+  return famille === "sg" ? sauvegardeGba.soulgold : sauvegardeGba.inclement;
+}
 
 const PLACES = 30;
 const fichier = path.join(chemins.base, "banque.json");

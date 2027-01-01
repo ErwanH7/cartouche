@@ -44,7 +44,9 @@ final class Hacks {
         "9ca1c7be17fa26a52f4a8f24517e21438684b49a916d1f85ad8c8cd955520f68",
         "Emerald Legacy",
         "9623d05908aa5ea086535c6830a69bb3fcfe9bfd1b017e0101352e520587571a",
-        "Inclement Emerald"
+        "Inclement Emerald",
+        "355fd4271330bddefcd8bda4f6d34dcc188ff27db8d57f1a69aafc043366d387",
+        "SoulGold"
     );
 
     /**
@@ -79,7 +81,8 @@ final class Hacks {
                 ajouter(Gen5RomHandler.class, Gen5RomEntry.READER.readFromString(reperes("gen5_offsets.ini", "hacks_noire2.ini")));
             } else if (rom.length() <= 0x2000000 && EMERAUDE.containsKey(tete = empreinte(rom, (int) rom.length()))) {
                 ouvert = EMERAUDE.get(tete);
-                ajouter(Gen3RomHandler.class, Gen3RomEntry.READER.readFromString(reperes("gen3_offsets.ini", "hacks_emeraude.ini") + "\n" + texte("hacks_inclement.ini")));
+                ajouter(Gen3RomHandler.class, Gen3RomEntry.READER.readFromString(reperes("gen3_offsets.ini", "hacks_emeraude.ini")
+                    + "\n" + texte("hacks_inclement.ini") + "\n" + texte("hacks_soulgold.ini")));
             }
         } catch (IOException | ReflectiveOperationException e) {
             throw new IllegalStateException("HACK", e);

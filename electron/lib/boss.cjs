@@ -90,6 +90,21 @@ const BOSS = {
     { lieu: ["Kanto"], nom: "Blue", qui: [0xfd, 0xfe, 0xff, 0x100, 0x101, 0x102, 0x103, 0x105] },
     { lieu: ["Mont Argenté"], nom: "Red", qui: [0x104] },
   ],
+  // Les arènes 5 à 7 se font dans n'importe quel ordre : leur champion a une équipe pour chaque rang.
+  sg: [
+    arene(1, "Albert", 19),
+    arene(2, "Hector", 596),
+    arene(3, "Blanche", 604),
+    arene(4, "Mortimer", 608),
+    arene(5, "Chuck, Jasmine ou Frédo", 510, 513, 546),
+    arene(6, "Chuck, Jasmine ou Frédo", 442, 651, 578),
+    arene(7, "Chuck, Jasmine ou Frédo", 538, 180, 707),
+    arene(8, "Sandra", 541),
+    ligue("Peter", 736, 383, 379, 381, 249),
+    { lieu: ["Kanto"], nom: "Blue", qui: [543, 544, 302, 303, 305, 304, 306, 595] },
+    // Red n'y est pas : c'est l'autre héros qui attend, selon celui du joueur.
+    { lieu: ["Mont Argenté"], nom: "Gold ou Crystal", qui: [881, 882] },
+  ],
   nb: [
     arene(1, "Rachid, Armando ou Noa", 0x0c, 0x0b, 0x0d),
     arene(2, "Aloé", 0x15),
@@ -184,6 +199,7 @@ const FINALES = {
   dp: [[0x10b]],
   pt: [[0x10b]],
   hgss: [[0xf4], [0x104]],
+  sg: [[249], [881, 882]],
   nb: [[0xe8]],
   nb2: [[0x155, 0x308, 0x218, 0x30d]],
   xy: [[276]],

@@ -2,6 +2,7 @@
 // Places relevées dans Ironmon-Tracker (besteon et ses contributeurs, licence MIT). Celles de la grande
 // mémoire ne changent pas entre
 // les cartouches occidentales ; dans la petite, tout bouge avec la langue : le jeu y est cherché.
+const compact = require("./compact.cjs");
 const { ORDRES } = require("./memoire.cjs");
 const { enReserve, plausible, monter } = require("./memoire-ds.cjs");
 const { bits } = require("./badges.cjs");
@@ -66,6 +67,7 @@ const JEUX = {
     ecart: 0xfa4,
     cle: 0xf20,
     badges: 0xfe4,
+    premierBadge: 0,
     soins: [0x310, 42],
     baies: [0x54c, 43],
   },
@@ -112,6 +114,44 @@ JEUX.ie = {
     types: 0x22,
     pp: 0x25,
     plus: 0x3d,
+  },
+};
+
+// SoulGold suit une version plus récente de ce code, et range ses Pokémon à sa façon. Les 16 badges sont en
+// deux endroits.
+JEUX.sg = {
+  nombre: 0x2038c1d,
+  equipe: 0x2038e68,
+  eux: 0x2038c28,
+  combattants: 0x2001ecc,
+  actifs: 0x2001ab8,
+  genre: 0x2001ab4,
+  issue: 0x2001b3e,
+  pointeur: 0x30040c4,
+  // La sauvegarde, puis les boîtes ; le joueur est avant elles.
+  ecart: 0xaa40,
+  cle: 0xaa40 + 0x3cd4 + 0xb4,
+  badges: 0x19ca,
+  premierBadge: 3,
+  badgesDeKanto: 0x19da,
+  premierDeKanto: 1,
+  soins: [0x7a0, 65],
+  baies: [0xdf4, 70],
+  objets: 930,
+  recent: true,
+  taille: 96,
+  ouvrir: (brut) => (brut[80] > 0 && brut[80] <= 100 && compact.valable(brut) ? Buffer.from(brut) : null),
+  decrire: decrireCompact,
+  terrain: {
+    taille: 0x98,
+    pid: 0x50,
+    pv: 0x2a,
+    pvMax: 0x2e,
+    objet: 0x30,
+    niveau: 0x2c,
+    types: 0x22,
+    pp: 0x25,
+    plus: 0x41,
   },
 };
 
@@ -183,6 +223,33 @@ function decrire(bloc, donnees, recent = false) {
   };
 }
 
+function decrireCompact(bloc, donnees) {
+  const u16 = (i) => bloc.readUInt16LE(i);
+  const lu = compact.lire(bloc);
+  const { espece, forme } = especeDe(lu.espece, donnees);
+  const fiche = donnees?.especes[forme ? `${espece}-${forme}` : espece];
+  return {
+    cle: lu.pid,
+    pid: lu.pid,
+    espece,
+    forme,
+    femelle: (lu.pid & 0xff) < (fiche?.g ?? 0) || fiche?.g === 254,
+    sansSexe: fiche?.g === 255,
+    eclat: lu.eclat,
+    objet: lu.objet,
+    exp: lu.experience,
+    talent: fiche?.k?.[lu.talent] || fiche?.k?.[0] || 0,
+    nature: lu.nature,
+    zone: lu.zone,
+    oeuf: lu.oeuf,
+    attaques: lu.attaques.filter((a) => a.id),
+    etat: bloc.readUInt32LE(76),
+    niveau: bloc[80],
+    pv: u16(82),
+    stats: [84, 86, 88, 92, 94, 90].map(u16),
+  };
+}
+
 const MORPHEO = 351;
 /** Les formes de Morphéo, rangées par numéro de type du jeu. */
 const FORMES_DE_MORPHEO = {
@@ -215,6 +282,7 @@ function creer(famille, titre, lire) {
   let pointeurA = adresses.pointeur;
   let prochain = 0;
   const place = adresses.terrain ?? TERRAIN;
+  const taille = adresses.taille ?? TAILLE;
 
   /**
    * Cherche dans la petite mémoire, par morceaux pour ne jamais ralentir le jeu. Au plus toutes les cinq
@@ -252,12 +320,13 @@ function creer(famille, titre, lire) {
   }
 
   const liste = async (a, nombre, donnees) => {
-    const octets = await lire(a, TAILLE * nombre);
+    const octets = await lire(a, taille * nombre);
     const pokemons = [];
     for (let i = 0; i < nombre; i++) {
-      const clair = dechiffrer(octets.subarray(i * TAILLE, (i + 1) * TAILLE), adresses.especes);
+      const brut = octets.subarray(i * taille, (i + 1) * taille);
+      const clair = (adresses.ouvrir ?? dechiffrer)(brut, adresses.especes);
       if (!clair) break;
-      pokemons.push(decrire(clair, donnees, adresses.recent));
+      pokemons.push((adresses.decrire ?? decrire)(clair, donnees, adresses.recent));
     }
     return pokemons;
   };
@@ -363,8 +432,11 @@ function creer(famille, titre, lire) {
     async badges() {
       const pointeurs = await partie();
       if (!pointeurs) return null;
-      const b = bits(await lire(pointeurs + adresses.badges, 2));
-      return famille === "frlg" ? b.slice(0, 8) : b.slice(7, 15);
+      const huit = async (a, premier) => bits(await lire(pointeurs + a, 2)).slice(premier, premier + 8);
+      const pris = await huit(adresses.badges, adresses.premierBadge ?? 7);
+      return adresses.badgesDeKanto
+        ? [...pris, ...(await huit(adresses.badgesDeKanto, adresses.premierDeKanto))]
+        : pris;
     },
     /** Le groupe de cartes, puis la carte dans ce groupe. */
     async lieu() {

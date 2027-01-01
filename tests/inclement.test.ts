@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 const req = createRequire(import.meta.url);
-const gba = req("../electron/lib/sauvegarde-gba.cjs");
+const gba = req("../electron/lib/sauvegarde-gba.cjs").inclement;
 const banque = req("../electron/lib/banque.cjs");
 const { creer } = req("../electron/lib/memoire-gba.cjs");
 const { deListe } = req("../electron/lib/objets.cjs");
