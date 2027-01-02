@@ -48,3 +48,20 @@ it("allume le thème du moment une seule fois, puis rend celui de base", () => {
   expect(reglages().themesCss).toEqual([]);
   fs.rmSync(themes.cheminDe("nouvel-an.css"));
 });
+
+it("démarre même si le système ne peut plus surveiller de dossier", () => {
+  const vrai = req("node:fs");
+  const [watch, erreur] = [vrai.watch, console.error];
+  const dites: string[] = [];
+  console.error = (...mots: string[]) => dites.push(mots.join(" "));
+  vrai.watch = () => {
+    throw new Error("EMFILE");
+  };
+  try {
+    themes.surveiller(() => {});
+  } finally {
+    vrai.watch = watch;
+    console.error = erreur;
+  }
+  expect(dites).toEqual(["Dossier des thèmes : EMFILE"]);
+});
