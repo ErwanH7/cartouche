@@ -1,5 +1,28 @@
 [
   {
+    "version": "1.18.5",
+    "fr": [
+      "ROM hacks (bêta), par ErwanH7 : ajoute ceux que tu veux, en GBA, DS et 3DS.",
+      "Radical Red, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Renegade Platinum et Blaze Black 2 Redux ont aussi le randomizer, la fiche et la banque.",
+      "Soul Link (bêta) de 2 à 4 joueurs, par ErwanH7 : en jeu, Échap, puis « Nuzlocke et Soul Link ».",
+      "Starters : tu peux garder celui d'origine, place par place.",
+      "Nuzlocke sur DS : une seule capture par zone, dans les nouvelles parties.",
+      "Jeu figé : Cartouche te prévient, et « Continuer » ne reprend plus un jeu bloqué.",
+      "Rapport de bug bien plus complet.",
+      "Le thème de base revient. Le thème 2027 reste dans Options, Mes thèmes."
+    ],
+    "en": [
+      "ROM hacks (beta), by ErwanH7: add any you like, on GBA, DS and 3DS.",
+      "Radical Red, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Renegade Platinum and Blaze Black 2 Redux also have the randomizer, tracker and bank.",
+      "Soul Link (beta) for 2 to 4 players, by ErwanH7: in game, Esc, then “Nuzlocke and Soul Link”.",
+      "Starters: you can keep the original one, slot by slot.",
+      "Nuzlocke on DS: one catch per area, in new runs.",
+      "Frozen game: Cartouche warns you, and “Continue” no longer resumes a stuck game.",
+      "Much more complete bug report.",
+      "The default theme is back. The 2027 theme stays in Options, My themes."
+    ]
+  },
+  {
     "version": "1.18.0",
     "fr": [
       "Game Boy et Game Boy Color : Rouge, Bleu, Jaune, Or, Argent et Cristal, avec le randomizer.",
