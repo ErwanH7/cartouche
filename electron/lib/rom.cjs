@@ -309,7 +309,9 @@ function deDs(fichier, tete, infos) {
   };
   // Les repères d'un hack ne valent que pour les versions vérifiées : une autre se joue telle quelle.
   const connu = jeu && (!jeu.hack || HACKS_DS[empreinte] || VERSIONS[jeu.cle][empreinte]);
-  return connu ? trouve : enLibre(trouve, "ds", interne);
+  if (connu) return trouve;
+  const versions = Object.values(VERSIONS[jeu?.cle] ?? {}).join(", ");
+  return { ...enLibre(trouve, "ds", interne), ...(versions && { versions }) };
 }
 
 /** 0x96 : l'octet que toute cartouche GBA porte à cette place. */

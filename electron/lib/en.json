@@ -1532,6 +1532,7 @@
   "Recharger la dernière sauvegarde": "Reload the last save",
   "Emplacement {0} chargé": "Slot {0} loaded",
   "{0} est ajouté en jeu libre : il se joue tel quel, sans randomizer.": "{0} was added as a free game: it is played as is, without the randomizer.",
+  "{0} est ajouté en jeu libre : il se joue tel quel. Le randomizer et la fiche demandent une de ces versions : {1}.": "{0} was added as a free game: it is played as is. The randomizer and the sheet need one of these versions: {1}.",
   "Cartouche ne connaît pas le contenu de ce jeu : il se joue tel quel, sans randomizer, fiche, banque ni succès.": "Cartouche doesn't know what is inside this game: it is played as is, without the randomizer, tracker, bank or achievements.",
   "Sauvegardes instantanées, vitesse, captures et réglages d'image marchent comme d'habitude.": "Save states, speed, screenshots and picture settings work as usual.",
   "Partie {0}": "Game {0}",

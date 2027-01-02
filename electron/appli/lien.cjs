@@ -149,6 +149,7 @@ function ouvrir(id) {
   const run = runs.obtenir(id);
   const lien = sl.moderniser(lire(fichier(id), null) ?? { code: null, moi: [], prevenus: [], zones: {} });
   const salon = !!lien.code && !lien.quitte;
+  const choisi = lien.nuzlocke !== undefined;
   lien.nuzlocke ??= sl.nuzlockeDOffice(run, salon);
   const moi = {
     run: id,
@@ -160,6 +161,7 @@ function ouvrir(id) {
     statut: null,
   };
   ici = moi;
+  if (!choisi) garder();
   if (!salon) return;
   const { sujet, cle } = sl.salon(lien.code);
   moi.cle = cle;
@@ -205,15 +207,15 @@ function observer(run, { equipe, combat }, morts, lue, sauvage) {
       ici.lien.zones[zone] ??= lue.lieu;
     return zone;
   };
-  if (
-    sl.noter(
-      ici.lien,
-      equipe,
-      morts.map((p) => p.pid),
-      run.tombes ?? [],
-      zoneDe,
-    )
-  ) {
+  const change = sl.noter(
+    ici.lien,
+    equipe,
+    morts.map((p) => p.pid),
+    run.tombes ?? [],
+    zoneDe,
+  );
+  if (!ici.lien.sauvages) sl.accepterPresents(ici.lien);
+  if (change) {
     annoncer(avant, true);
     garder();
     envoyer();

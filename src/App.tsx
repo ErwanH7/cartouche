@@ -141,11 +141,13 @@ export function App() {
     else if (resultat?.nom)
       setMessage({
         genre: "info",
-        texte: resultat.libre
-          ? t`${resultat.nom} est ajouté en jeu libre : il se joue tel quel, sans randomizer.`
-          : resultat.intacte
-            ? t`${resultat.nom} est prêt.`
-            : t`${resultat.nom} est ajouté, mais cette ROM a été modifiée.`,
+        texte: resultat.versions
+          ? t`${resultat.nom} est ajouté en jeu libre : il se joue tel quel. Le randomizer et la fiche demandent une de ces versions : ${resultat.versions}.`
+          : resultat.libre
+            ? t`${resultat.nom} est ajouté en jeu libre : il se joue tel quel, sans randomizer.`
+            : resultat.intacte
+              ? t`${resultat.nom} est prêt.`
+              : t`${resultat.nom} est ajouté, mais cette ROM a été modifiée.`,
       });
   };
   const choisir = async () => recu(await agir("choisirRom"));

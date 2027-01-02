@@ -20,6 +20,17 @@ describe("Soul Link", () => {
     expect(sl.nuzlockeDOffice({ nomPrereglage: "Chaos" }, false)).toBe(false);
     expect(sl.nuzlockeDOffice({ nomPrereglage: "Chaos" }, true)).toBe(true);
   });
+  it("laisse tranquilles une run déjà commencée et les Pokémon déjà attrapés", () => {
+    expect(sl.nuzlockeDOffice({ nomPrereglage: "Nuzlocke", temps: 60000 }, false)).toBe(false);
+    const a = { ...joueur("a"), nuzlocke: true };
+    sl.noter(a, [p(1, 7), p(2, 7)], [], []);
+    sl.accepterPresents(a);
+    expect(sl.interdits(a).size).toBe(0);
+    sl.croiser(a, 7, [], true);
+    a.sauvages = [3];
+    sl.noter(a, [p(1, 7), p(2, 7), p(3, 7)], [], []);
+    expect([...sl.interdits(a).keys()]).toEqual([3]);
+  });
   it("lit un code tapé à la main, et refuse les autres", () => {
     expect(sl.lireCode(" abcd efgh-jkmn ")).toBe("ABCD-EFGH-JKMN");
     const code = sl.nouveauCode();

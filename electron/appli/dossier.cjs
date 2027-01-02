@@ -130,7 +130,7 @@ async function ajouterRom(fichier, { remplacer = true } = {}) {
       visuels.faireLogos({ ...trouve, console: rom.consoleDe(trouve.cle) });
     }
     ecrire(chemins.jeux, [...jeux().filter((j) => j.cle !== trouve.cle), { ...trouve, ajoute: Date.now() }]);
-    return { nom: t(trouve.nom), intacte: trouve.intacte, libre: !!trouve.libre };
+    return { nom: t(trouve.nom), intacte: trouve.intacte, libre: !!trouve.libre, versions: trouve.versions };
   });
 }
 

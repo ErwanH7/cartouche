@@ -140,7 +140,11 @@ function enTrop(lien) {
   if (!lien.nuzlocke) return [];
   const zones = new Set();
   return lien.moi.filter((p) => {
-    if (!capture(p) || p.permis) return false;
+    if (!capture(p)) return false;
+    if (p.permis) {
+      zones.add(p.zone);
+      return false;
+    }
     const premiere = lien.rencontres?.[p.zone];
     if (premiere && !premiere.includes(p.pid)) return true;
     if (zones.has(p.zone)) return true;
@@ -248,9 +252,17 @@ function paires(lien) {
 const condamnes = (lien) =>
   paires(lien).filter((x) => x.moi && !x.moi.mort && x.amis.some((a) => a.pokemon?.mort));
 
-/** Les règles Nuzlocke, tant que le joueur n'a rien choisi. « prereglage » : l'ancien nom du préréglage. */
+/**
+ * Les règles Nuzlocke, tant que le joueur n'a rien choisi. Une run déjà commencée garde celles qu'elle
+ * avait. « prereglage » : l'ancien nom du préréglage.
+ */
 const nuzlockeDOffice = (run, enSalon) =>
-  enSalon || /nuzlocke/i.test(run.nomPrereglage ?? run.prereglage ?? "");
+  enSalon || (!run.temps && /nuzlocke/i.test(run.nomPrereglage ?? run.prereglage ?? ""));
+
+/** Les Pokémon attrapés avant que les zones soient suivies : la règle des zones ne les bloque pas. */
+function accepterPresents(lien) {
+  for (const p of lien.moi) p.permis = true;
+}
 
 /** Nuzlocke : les Pokémon à ne plus utiliser, et pourquoi (« zone », « mort » ou « lien »). */
 function interdits(lien) {
@@ -319,6 +331,7 @@ module.exports = {
   paires,
   condamnes,
   nuzlockeDOffice,
+  accepterPresents,
   interdits,
   aPrevenir,
 };
