@@ -19,6 +19,16 @@ local demandes = {
     emu:write16(tonumber(place), tonumber(valeur))
     return "true"
   end,
+  -- D'un coup, et seulement si le jeu n'a rien changé depuis la lecture : un Pokémon écrit à moitié serait perdu.
+  remplacer = function(x)
+    local place, ancien, nouveau = x:match("^(%d+) (%x+) (%x+)$")
+    place = tonumber(place)
+    if hexa(emu:readRange(place, #ancien // 2)) ~= ancien then return "false" end
+    for i = 0, #nouveau // 2 - 1 do
+      emu:write8(place + i, tonumber(nouveau:sub(2 * i + 1, 2 * i + 2), 16))
+    end
+    return "true"
+  end,
   -- 31 : tout ce que mGBA sait garder. 30 : pareil, sans l'image. La sauvegarde du jeu revient avec l'état.
   sauver = function(x) return tostring(emu:saveStateFile(x, 31)) end,
   charger = function(x) return tostring(emu:loadStateFile(x, 30)) end,

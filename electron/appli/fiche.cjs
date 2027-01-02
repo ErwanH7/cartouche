@@ -21,6 +21,8 @@ const { soins } = require("./compteurs.cjs");
 const { reglesDe, limiteDe, phraseLimite } = require("./defi.cjs");
 const { bossBattus, confirmer } = require("../lib/badges.cjs");
 const { FINALES } = require("../lib/boss.cjs");
+const { corriger } = require("../lib/plafond.cjs");
+const { courbeDe } = require("../lib/banque.cjs");
 const { finalesDuJournal } = require("../lib/succes.cjs");
 
 /* ---- Fiche du Pokémon à côté du jeu ---- */
@@ -196,6 +198,7 @@ async function lireFiche() {
   )
     direEnJeu(soins(run.id, 1));
   if (run.definitif && !run.finie) await garderMorts(instant, run.tombes ?? [], enCours);
+  await bloquerExperience(run, instant, enCours).catch((e) => console.error("Limite :", e.message));
   const tombes = suivi.tombes(instant, enCours.m, run.tombes ?? []);
   lien.observer(run, instant, tombes, enCours, sauvage);
   if (tombes.length) {
@@ -226,6 +229,34 @@ async function garderMorts(instant, morts, lue) {
   if (tousMorts && !lue.prevenu)
     direEnJeu("Toute ton équipe est morte. Prends d'autres Pokémon au PC.", 5000);
   lue.prevenu = tousMorts;
+}
+
+/** Le combat vient de finir : le jeu recopie peut-être encore l'équipe. */
+const CALME = 2;
+
+/** Limite de niveau : au niveau max, l'expérience gagnée est retirée aussitôt. */
+async function bloquerExperience(run, { equipe, combat }, lue) {
+  const limite = run.plafond && !run.finie ? limiteDe(run)?.niveau : null;
+  if (!limite || !lue.sur) return (lue.plafond = null);
+  // Une autre limite : ce qui la dépasse déjà la dépassait avant elle, et garde son niveau.
+  if (lue.plafond?.limite !== limite) lue.plafond = { limite, vus: new Map(), dits: new Set(), repos: 0 };
+  const plafond = lue.plafond;
+  plafond.repos = combat ? 0 : plafond.repos + 1;
+  const suivis = combat ? (lue.lecteur.equipeAuCombat?.(equipe.length) ?? equipe) : equipe;
+  for (const pokemon of suivis) {
+    const espece = suivi.ficheDe(lue.donnees, pokemon);
+    const cible = corriger(pokemon, {
+      ...plafond,
+      courbe: espece && courbeDe(espece, run.options),
+      calme: plafond.repos >= CALME,
+    });
+    if (!cible || !(await lue.lecteur.regler(pokemon, cible)) || plafond.dits.has(pokemon.pid)) continue;
+    plafond.dits.add(pokemon.pid);
+    direEnJeu(
+      t`${suivi.nomDe(pokemon, lue.donnees)} est au niveau max : il ne gagne plus d'expérience.`,
+      4000,
+    );
+  }
 }
 
 /** Pour les statistiques : le Pokémon de tête et son niveau, notés seulement quand ils changent. */

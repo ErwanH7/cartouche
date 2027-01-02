@@ -398,7 +398,10 @@ const pilote = {
     };
     const ecrire = (a, octets) => moi.tuyau.demander(`ecrire ${a} ${octets.readUInt16LE()}`);
     const { creer } = estGameBoy(famille) ? memoireGb : memoireGba;
-    return creer(famille, moi.run.titre, lire, ecrire);
+    const remplacer = async (a, ancien, nouveau) =>
+      (await moi.tuyau.demander(`remplacer ${a} ${ancien.toString("hex")} ${nouveau.toString("hex")}`)) ===
+      "true";
+    return creer(famille, moi.run.titre, lire, ecrire, remplacer);
   },
 };
 

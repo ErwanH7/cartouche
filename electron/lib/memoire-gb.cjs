@@ -1,5 +1,5 @@
-// Lit l'équipe, le combat et le sac des jeux Game Boy. Seuls les PV d'un Pokémon mort pour de bon y sont
-// écrits.
+// Lit l'équipe, le combat et le sac des jeux Game Boy. Seuls y sont écrits les PV d'un Pokémon
+// mort pour de bon, et l'expérience de celui qui a atteint la limite de niveau.
 // Places relevées dans pokered, pokegold et pokecrystal (pret), puis vérifiées en jeu sur Rouge et Or en
 // français.
 const { enReserve, plausible, monter } = require("./memoire-ds.cjs");
@@ -60,7 +60,17 @@ const JOHTO = {
 /** Où se trouve chaque valeur dans un Pokémon de l'équipe, puis dans celui qui est au combat. */
 const FORMATS = {
   1: {
-    equipe: { taille: 44, attaques: 8, dresseur: 12, potentiel: 27, pp: 29, niveau: 33, pv: 1, stats: 34 },
+    equipe: {
+      taille: 44,
+      attaques: 8,
+      dresseur: 12,
+      exp: 14,
+      potentiel: 27,
+      pp: 29,
+      niveau: 33,
+      pv: 1,
+      stats: 34,
+    },
     combat: { taille: 29, attaques: 8, potentiel: 12, pp: 25, niveau: 14, pv: 1, stats: 15 },
   },
   2: {
@@ -69,6 +79,7 @@ const FORMATS = {
       objet: 1,
       attaques: 2,
       dresseur: 6,
+      exp: 8,
       potentiel: 21,
       pp: 23,
       niveau: 31,
@@ -111,6 +122,7 @@ function decoder(octets, format, gen, donnees) {
     eclat: gen === 2 && estBrillant(potentiel) ? 0 : 0xffff,
     objet: format.objet ? octets[format.objet] : 0,
     attaques,
+    ...(format.exp && { exp: octets.readUIntBE(format.exp, 3) }),
     niveau: octets[format.niveau],
     pv: octets.readUInt16BE(format.pv),
     stats: ORDRE_STATS[gen].map((rang) => octets.readUInt16BE(format.stats + rang * 2)),
@@ -148,8 +160,11 @@ const surPlace = (pokemon, combattant) => ({
   ...Object.fromEntries(gardees.map((cle) => [cle, combattant[cle]])),
 });
 
-/** « lire » et « ecrire » rendent une promesse. */
-function creer(famille, titre, lire, ecrire) {
+/**
+ * « lire » et « ecrire » rendent une promesse. « remplacer » écrit d'un coup, seulement si rien n'a changé
+ * depuis la lecture.
+ */
+function creer(famille, titre, lire, ecrire, remplacer) {
   const gen = generation(famille);
   const formats = FORMATS[gen];
   let adresses = gen === 2 ? JOHTO[famille] : null;
@@ -207,6 +222,22 @@ function creer(famille, titre, lire, ecrire) {
       const octets = await lire(adresse, formats.equipe.taille);
       if (decoder(octets, formats.equipe, gen).pid === pid)
         await ecrire(adresse + formats.equipe.pv, Buffer.alloc(2));
+    },
+    /** Change l'expérience, et le niveau avec ce qui en dépend s'il est donné. */
+    async regler({ adresse, pid, exp }, { exp: points, niveau, pv, stats }) {
+      const brut = await lire(adresse, formats.equipe.taille);
+      const lu = decoder(brut, formats.equipe, gen);
+      if (lu.pid !== pid || lu.exp !== exp) return false;
+      const nouveau = Buffer.from(brut);
+      nouveau.writeUIntBE(points, formats.equipe.exp, 3);
+      if (niveau) {
+        nouveau[formats.equipe.niveau] = niveau;
+        nouveau.writeUInt16BE(pv, formats.equipe.pv);
+        ORDRE_STATS[gen].forEach((rang, i) =>
+          nouveau.writeUInt16BE(stats[i], formats.equipe.stats + rang * 2),
+        );
+      }
+      return remplacer(adresse, brut, nouveau);
     },
     async combat(equipe, donnees) {
       const sorte = equipe.length ? await genre() : 0;

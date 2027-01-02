@@ -26,6 +26,7 @@ export type Run = {
   strict?: boolean;
   /** Un Pokémon mort reste à 0 PV, même soigné. */
   definitif?: boolean;
+  plafond?: boolean;
   strictLeve?: boolean;
   morts: number;
   limite: Limite | null;

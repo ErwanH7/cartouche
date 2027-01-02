@@ -216,6 +216,7 @@ module.exports = {
   interroger,
   sauvegardeDe,
   changements,
+  courbeDe,
   experienceDansLeJeu,
   decrire,
   boites,

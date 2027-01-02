@@ -1,7 +1,8 @@
-// Lit l'équipe du joueur et le combat en cours dans la mémoire du jeu. Seuls les PV d'un Pokémon mort pour
-// de bon y sont écrits.
+// Lit l'équipe du joueur et le combat en cours dans la mémoire du jeu. Seuls y sont écrits les PV d'un
+// Pokémon mort pour de bon, et l'expérience de celui qui a atteint la limite de niveau.
 // Adresses : contrôlées en jeu, et recoupées avec Citra-Tracker-v2 (kcblack42), qui lit les mêmes jeux.
 const rpc = require("./rpc.cjs");
+const { difference, poserNiveau } = require("./plafond.cjs");
 const PLACE = 484;
 const BLOC = 56;
 const DEBUT = 8;
@@ -169,6 +170,37 @@ async function mettreKo({ adresse, pid }) {
   await rpc.ecrireMemoire(adresse + place, zero(brut.readUInt16LE(place), clair.readUInt16LE(PV)));
 }
 
+/** L'inverse de « dechiffrer », pour un Pokémon de l'équipe. */
+function rechiffrer(clair) {
+  const octets = Buffer.from(clair);
+  const cle = clair.readUInt32LE(0);
+  let somme = 0;
+  for (let i = DEBUT; i < FIN; i += 2) somme = (somme + clair.readUInt16LE(i)) & 0xffff;
+  octets.writeUInt16LE(somme, 6);
+  const ordre = ORDRES[((cle >>> 13) & 31) % 24];
+  for (let i = 0; i < 4; i++)
+    clair.copy(octets, DEBUT + ordre[i] * BLOC, DEBUT + i * BLOC, DEBUT + (i + 1) * BLOC);
+  chiffre(octets, DEBUT, FIN, cle);
+  if (octets.length > TAILLE_POKEMON) chiffre(octets, TAILLE_POKEMON, octets.length, cle);
+  return octets;
+}
+
+/** Change l'expérience, et le niveau avec ce qui en dépend s'il est donné. Une seule écriture. */
+async function regler({ adresse, pid, exp }, cible) {
+  const brut = await rpc.lireMemoire(adresse, PLACE);
+  const clair = extraire(brut, 0);
+  if (clair?.readUInt32LE(0x18) !== pid || clair.readUInt32LE(0x10) !== exp) return false;
+  clair.writeUInt32LE(cible.exp, 0x10);
+  poserNiveau(clair, 0xec, PV, cible);
+  const chiffres = rechiffrer(clair);
+  const nouveau = Buffer.from(brut);
+  chiffres.copy(nouveau, 0, 0, TAILLE_POKEMON);
+  chiffres.copy(nouveau, STATS, TAILLE_POKEMON);
+  const { debut, octets } = difference(brut, nouveau);
+  await rpc.ecrireMemoire(adresse + debut, octets);
+  return true;
+}
+
 /**
  * Un Pokémon au combat, ou null si la place est vide. Après un combat, le jeu réutilise cette mémoire :
  * tout ce qui est invraisemblable est écarté.
@@ -281,5 +313,7 @@ module.exports = {
   extraire,
   equipe,
   mettreKo,
+  rechiffrer,
+  regler,
   zero,
 };

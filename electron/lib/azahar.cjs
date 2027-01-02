@@ -177,6 +177,7 @@ module.exports = {
     return {
       equipe: () => memoire.equipe(famille),
       mettreKo: memoire.mettreKo,
+      regler: memoire.regler,
       combat: async (equipe) => (enCours = await memoire.combat(famille, equipe)),
       lieu: () => memoire.lieu(famille),
       sauvage: () => !!enCours?.sauvage,

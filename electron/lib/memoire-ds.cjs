@@ -1,11 +1,13 @@
 // Lit l'équipe, le combat et le sac des jeux DS dans la mémoire de melonDS. Seuls y sont
-// écrits les PV d'un Pokémon mort pour de bon et les objets d'événement.
+// écrits les PV d'un Pokémon mort pour de bon, l'expérience de celui qui a atteint la limite de niveau et les
+// objets d'événement.
 // Places relevées dans NDS-Ironmon-Tracker (Brian0255, GPL-3.0) pour les cartouches américaines. Selon
 // la langue, tout se décale : le décalage est mesuré ici.
 const processus = require("./processus.cjs");
 const { ORDRES, chiffre, zero } = require("./memoire.cjs");
 const { bits } = require("./badges.cjs");
 const { generation } = require("./familles.cjs");
+const { poserNiveau } = require("./plafond.cjs");
 const TAILLE = 0x400000;
 /** FullDex double la mémoire de la console pour Noir 2 et Blanc 2. */
 const TAILLES = [TAILLE, 2 * TAILLE];
@@ -58,6 +60,21 @@ function dechiffrer(brut, especes = 650) {
   const pvMax = clair.readUInt16LE(0x90);
   const stats = niveau > 0 && niveau <= 100 && pvMax < 1000 && clair.readUInt16LE(PV) <= pvMax;
   return total === somme && espece > 0 && espece < especes && stats ? clair : null;
+}
+
+/** L'inverse de « dechiffrer ». La somme sert de clé : tout le Pokémon change avec elle. */
+function rechiffrer(clair) {
+  const octets = Buffer.from(clair);
+  const pid = clair.readUInt32LE(0);
+  let somme = 0;
+  for (let i = DEBUT; i < FIN; i += 2) somme = (somme + clair.readUInt16LE(i)) & 0xffff;
+  octets.writeUInt16LE(somme, 6);
+  const ordre = ORDRES[((pid >>> 13) & 31) % 24];
+  for (let i = 0; i < 4; i++)
+    clair.copy(octets, DEBUT + ordre[i] * BLOC, DEBUT + i * BLOC, DEBUT + (i + 1) * BLOC);
+  chiffre(octets, DEBUT, FIN, somme);
+  chiffre(octets, FIN, octets.length, pid);
+  return octets;
 }
 
 /** Le nom du dresseur d'origine. La génération 4 a sa propre table : seuls lettres et chiffres sont lus. */
@@ -167,6 +184,19 @@ const faiseurDeKo =
       ecrire(adresse + PV, zero(brut.readUInt16LE(PV), clair.readUInt16LE(PV)));
   };
 
+/** Change l'expérience, et le niveau avec ce qui en dépend s'il est donné. Une seule écriture. */
+const faiseurDeReglage =
+  (taille, decoder, lire, ecrire) =>
+  ({ adresse, pid, exp }, cible) => {
+    const brut = lire(adresse, taille);
+    const clair = decoder(brut);
+    if (clair?.readUInt32LE(0) !== pid || clair.readUInt32LE(0x10) !== exp) return false;
+    clair.writeUInt32LE(cible.exp, 0x10);
+    poserNiveau(clair, 0x8c, PV, cible);
+    ecrire(adresse, rechiffrer(clair));
+    return true;
+  };
+
 /* ---- Génération 4 : tout est rangé derrière un même pointeur. ---- */
 const QUATRE = {
   dp: {
@@ -274,6 +304,9 @@ function quatre(adresses, lire, ecrire) {
       return b ? liste(b + adresses.equipe, nombre(b)) : [];
     },
     mettreKo: faiseurDeKo(POKE4, dechiffrer, lire, ecrire),
+    regler: faiseurDeReglage(POKE4, dechiffrer, lire, ecrire),
+    /** Pendant un combat, le jeu donne l'expérience à cette copie de l'équipe. */
+    equipeAuCombat: (taille) => (base ? liste(base + adresses.miens, taille) : []),
     combat(equipe, donnees) {
       if (!base) return null;
       const moi = terrain(0, donnees);
@@ -436,6 +469,8 @@ function cinq(adresses, lire, ecrire, national = null) {
       return a ? liste(a, u32(a - 4)) : [];
     },
     mettreKo: faiseurDeKo(POKE5, decoder, lire, ecrire),
+    // Sans le numéro national : l'espèce doit être réécrite comme le jeu la connaît.
+    regler: faiseurDeReglage(POKE5, (brut) => dechiffrer(brut, max), lire, ecrire),
     combat(equipe, donnees) {
       if (!ici) return null;
       const t = lire(vers(adresses.combat), 0x38);
@@ -468,4 +503,4 @@ const creer = (famille, lire, ecrire) =>
     ? quatre(QUATRE[famille], lire, ecrire)
     : cinq(CINQ[famille], lire, ecrire, NATIONAL[famille]);
 
-module.exports = { ouvrir, creer, dechiffrer, decrire, enReserve, plausible, monter };
+module.exports = { ouvrir, creer, dechiffrer, rechiffrer, decrire, enReserve, plausible, monter };

@@ -109,6 +109,7 @@ function ficheDeRun({
     options: choisies,
     strict: !!choisies?.strict,
     definitif: !!choisies?.definitif,
+    plafond: !!choisies?.plafond,
     morts: 0,
     dresseurs: 0,
     seed: version.seed ?? null,

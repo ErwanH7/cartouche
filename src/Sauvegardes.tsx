@@ -135,6 +135,17 @@ export function Sauvegardes({
             >
               {run.definitif ? t("Morts définitives : oui") : t("Morts définitives : non")}
             </button>
+            {run.limite && (
+              <button
+                role="switch"
+                aria-checked={!!run.plafond}
+                onClick={() => agir("bloquerExperience", run.id, !run.plafond)}
+              >
+                {run.plafond
+                  ? t("Expérience bloquée à la limite : oui")
+                  : t("Expérience bloquée à la limite : non")}
+              </button>
+            )}
             {run.strict && <LeverStrict run={run.id} demander={demander} />}
             {run.options && run.options.portes !== "origine" && (
               <button

@@ -1,5 +1,5 @@
 // Lit l'équipe, le combat et le sac des jeux GBA. Seuls y sont écrits les PV d'un Pokémon
-// mort pour de bon et les objets d'événement.
+// mort pour de bon, l'expérience de celui qui a atteint la limite de niveau et les objets d'événement.
 // Places relevées dans Ironmon-Tracker (besteon et ses contributeurs, licence MIT). Celles de la grande
 // mémoire ne changent pas entre
 // les cartouches occidentales ; dans la petite, tout bouge avec la langue : le jeu y est cherché.
@@ -10,6 +10,7 @@ const reduit = require("./reduit.cjs");
 const { ORDRES, zero } = require("./memoire.cjs");
 const { enReserve, plausible, monter } = require("./memoire-ds.cjs");
 const { bits } = require("./badges.cjs");
+const { poserNiveau } = require("./plafond.cjs");
 
 const TAILLE = 100;
 const DEBUT = 0x20;
@@ -30,6 +31,13 @@ const TERRAIN = {
 const PV = 0x56;
 const PETITE = 0x03000000;
 const enGrande = (a) => a >= 0x02000000 && a < 0x02040000;
+
+/** Change les points d'un Pokémon en clair, rangés à cette place. */
+const avecExperience = (place) => (clair, experience) => {
+  const autre = Buffer.from(clair);
+  autre.writeUInt32LE(experience, place);
+  return autre;
+};
 
 /** « ecart » : entre les deux moitiés de la sauvegarde en mémoire, l'une derrière l'autre. */
 const JEUX = {
@@ -147,6 +155,7 @@ JEUX.sg = {
   recent: true,
   taille: 96,
   pv: 82,
+  avecExperience: compact.avecExperience,
   ouvrir: (brut) => (brut[80] > 0 && brut[80] <= 100 && compact.valable(brut) ? Buffer.from(brut) : null),
   decrire: (bloc, donnees) => decrireSerre(compact.lire(bloc), bloc.subarray(76), donnees),
   terrain: {
@@ -184,6 +193,7 @@ JEUX.wt = {
   derniere: 1034,
   objets: 956,
   recent: true,
+  avecExperience: serre.avecExperience,
   decrire: (bloc, donnees) => decrireSerre(serre.lire(bloc), bloc.subarray(80), donnees),
   terrain: {
     taille: 0x88,
@@ -213,6 +223,7 @@ JEUX.rr = {
   objets: 749,
   recent: true,
   talentCourt: true,
+  avecExperience: avecExperience(36),
   ouvrir(brut) {
     const niveau = brut[84];
     return niveau > 0 && niveau <= 100 && reduit.valable(reduit.reduire(brut)) ? Buffer.from(brut) : null;
@@ -243,6 +254,21 @@ function dechiffrer(brut, especes = 440, masque = 0xffff) {
   return somme === clair.readUInt16LE(0x1c) && espece > 0 && espece < especes && niveau > 0 && niveau <= 100
     ? clair
     : null;
+}
+
+/** L'inverse de « dechiffrer ». */
+function rechiffrer(clair) {
+  const octets = Buffer.from(clair);
+  const pid = clair.readUInt32LE(0);
+  const cle = (pid ^ clair.readUInt32LE(4)) >>> 0;
+  let somme = 0;
+  for (let i = DEBUT; i < DEBUT + 48; i += 2) somme = (somme + clair.readUInt16LE(i)) & 0xffff;
+  octets.writeUInt16LE(somme, 0x1c);
+  const ordre = ORDRES[pid % 24];
+  for (let i = 0; i < 4; i++)
+    clair.copy(octets, DEBUT + ordre[i] * BLOC, DEBUT + i * BLOC, DEBUT + (i + 1) * BLOC);
+  for (let i = DEBUT; i < DEBUT + 48; i += 4) octets.writeUInt32LE((octets.readUInt32LE(i) ^ cle) >>> 0, i);
+  return octets;
 }
 
 /** Une forme porte le nom « espèce-forme » dans la fiche. */
@@ -344,10 +370,11 @@ function formeAuCombat(espece, [premier, second], fiche) {
 const MORCEAU = 4096;
 
 /**
- * « lire » rend une promesse. « titre » : le code de la cartouche, dont la dernière lettre est la
+ * « lire » rend une promesse. « remplacer » écrit d'un coup, seulement si rien n'a changé depuis la lecture.
+ * « titre » : le code de la cartouche, dont la dernière lettre est la
  * langue.
  */
-function creer(famille, titre, lire, ecrire) {
+function creer(famille, titre, lire, ecrire, remplacer) {
   const japon = titre.endsWith("J");
   const adresses = JEUX[famille];
   const adresse = (a) => (japon && famille === "frlg" && a >= 0x02000000 && a < PETITE ? a - 0xa0 : a);
@@ -469,9 +496,22 @@ function creer(famille, titre, lire, ecrire) {
       await ecrire(ou + pv, zero(brut.readUInt16LE(pv), clair.readUInt16LE(pv)));
   }
 
+  /** Change l'expérience, et le niveau avec ce qui en dépend s'il est donné. */
+  async function regler({ adresse: ou, pid, exp }, cible) {
+    const brut = await lire(ou, taille);
+    const lu = (adresses.ouvrir ?? dechiffrer)(brut, adresses.especes, adresses.masque);
+    if (!lu || lu.readUInt32LE(0) !== pid) return false;
+    if ((adresses.decrire ?? decrire)(lu, null, adresses.recent).exp !== exp) return false;
+    const clair = (adresses.avecExperience ?? avecExperience(DEBUT + 4))(lu, cible.exp);
+    const placePv = adresses.pv ?? PV;
+    poserNiveau(clair, placePv - 2, placePv, cible);
+    return remplacer(ou, brut, adresses.ouvrir ? clair : rechiffrer(clair));
+  }
+
   return {
     equipe,
     mettreKo,
+    regler,
     async combat(monEquipe, donnees) {
       if (!monEquipe.length) return null;
       const nombre = (await lire(adresse(adresses.actifs), 1))[0];
@@ -555,4 +595,4 @@ function creer(famille, titre, lire, ecrire) {
   };
 }
 
-module.exports = { creer, dechiffrer, decrire, formeAuCombat, JEUX };
+module.exports = { creer, dechiffrer, rechiffrer, decrire, formeAuCombat, JEUX };
