@@ -9,6 +9,7 @@ const { outils } = require("./outils.cjs");
 const boss = require("./boss.cjs");
 const { Souci, deplacer, lire, nettoyer } = require("./util.cjs");
 const { t } = require("./langue.cjs");
+const { EXE } = require("./plateforme.cjs");
 
 // Dans l'appli installée, Java ne peut pas lire un jar rangé dans app.asar.
 const jarOutil = () =>
@@ -20,7 +21,7 @@ function java(args, calme) {
   const dossier = outils.fvx.dossier();
   return new Promise((resoudre) => {
     const processus = execFile(
-      path.join(dossier, "java", "bin", "java.exe"),
+      path.join(dossier, "java", "bin", `java${EXE}`),
       args,
       { cwd: dossier, windowsHide: true, maxBuffer: 64 << 20, timeout: 4 * 60000 },
       (e, out, err) => resoudre({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) }),
@@ -38,7 +39,7 @@ const lancer = (calme, ...args) =>
     [
       "-Xmx4608M",
       "-cp",
-      `${jarOutil()};${path.join(outils.fvx.dossier(), "UPR-FVX.jar")}`,
+      [jarOutil(), path.join(outils.fvx.dossier(), "UPR-FVX.jar")].join(path.delimiter),
       "OutilCartouche",
       ...args,
     ],
@@ -95,15 +96,15 @@ const nouvelleSeed = () => crypto.randomBytes(6).readUIntBE(0, 6);
 
 /**
  * Randomise vers `dossierMod` : des fichiers qui remplacent ceux du jeu pour la 3DS, une ROM entière
- * (jeu.nds, jeu.gba) pour la DS et la GBA. La ROM d'origine est seulement lue. Rend le plus haut niveau
+ * (jeu.nds, jeu.gba, jeu.gbc, jeu.gb) pour les autres consoles. La ROM d'origine est seulement lue. Rend le plus haut niveau
  * de chaque boss.
  */
 async function randomiser({ rom, titre, famille, options, seed, dossierRun, dossierMod, calme = false }) {
   const args = traduire(options, famille);
   const reglages = path.join(dossierRun, "reglages.rnqs");
 
-  // Une ROM entière sur DS et GBA, un dossier de fichiers changés sur 3DS.
-  const ext = { ds: ".nds", gba: ".gba" }[consoleDe(famille)];
+  // Une ROM entière ailleurs, un dossier de fichiers changés sur 3DS.
+  const ext = { ds: ".nds", gba: ".gba", gbc: ".gbc", gb: ".gb" }[consoleDe(famille)];
   const sortie = path.join(dossierRun, "sortie" + (ext ?? ""));
   const resultat = await outil("reglages", reglages, ...args.fvx);
   if (resultat.code || !champ(resultat.out, "REGLAGES"))
@@ -174,14 +175,29 @@ async function visuels(jeu, dossier) {
   fs.writeFileSync(path.join(dossier, `${jeu.cle}.fait`), "");
 }
 
+const fichesEnCours = new Map();
+
 /** Fiche des Pokémon du jeu d'origine : pour les parties normales, une seule par jeu. */
 async function ficheOrigine(rom, famille, sortie) {
   // Une fiche d'avant les succès n'a pas l'équipe des derniers boss.
-  if (!fs.existsSync(sortie) || !fs.readFileSync(sortie, "utf8").includes('"finales":')) {
-    fs.mkdirSync(path.dirname(sortie), { recursive: true });
-    await outil("fiche", rom, famille, sortie, boss.demandeFinales(famille));
-  }
+  if (fs.existsSync(sortie) && fs.readFileSync(sortie, "utf8").includes('"finales":')) return true;
+  // La fiche, les favoris et la banque peuvent la demander en même temps.
+  if (!fichesEnCours.has(sortie))
+    fichesEnCours.set(
+      sortie,
+      ecrireFiche(rom, famille, sortie).finally(() => fichesEnCours.delete(sortie)),
+    );
+  await fichesEnCours.get(sortie);
   return fs.existsSync(sortie);
+}
+
+/** Écrite à côté puis renommée : personne ne lit une fiche à moitié faite. */
+async function ecrireFiche(rom, famille, sortie) {
+  const brouillon = `${sortie}.tmp`;
+  fs.mkdirSync(path.dirname(sortie), { recursive: true });
+  const { code, err } = await outil("fiche", rom, famille, brouillon, boss.demandeFinales(famille));
+  if (code === 0 && fs.existsSync(brouillon)) fs.renameSync(brouillon, sortie);
+  else console.error("Fiche du jeu :", err);
 }
 
 /**

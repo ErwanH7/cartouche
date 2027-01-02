@@ -4,7 +4,7 @@
 
 <h1 align="center">Cartouche</h1>
 
-<p align="center">Your Pokémon 3DS, DS and GBA games in a console-style menu, on Windows.<br>A randomized run in one click, IronMon with its tracker next to the game, on a controller or keyboard.</p>
+<p align="center">Your Pokémon 3DS, DS and GBA games in a console-style menu, on Windows and Linux.<br>A randomized run in one click, IronMon with its tracker next to the game, on a controller or keyboard.</p>
 
 <p align="center"><a href="https://discord.gg/yXTdvHwZBx"><b>Join the Discord</b></a></p>
 
@@ -25,9 +25,11 @@
 2. If Windows says "Windows protected your PC", click "More info", then "Run anyway". The app is not signed.
 3. Choose the folder where you keep your games. Everything else installs itself.
 
-The app is in English unless your Windows is in French. You can change it in Options.
+**On Linux**, download `Cartouche-….AppImage` from the same page instead. Right-click it, open "Properties", allow running it as a program, then open it. There is nothing to install.
 
-Accepted files: `.gba` for Game Boy Advance, `.nds` for DS, decrypted `.3ds`, `.cci` or `.cxi` for 3DS. They are only read, never modified.
+The app is in English unless your system is in French. You can change it in Options.
+
+Accepted files: `.gb` and `.gbc` for Game Boy and Game Boy Color, `.gba` for Game Boy Advance, `.nds` for DS, decrypted `.3ds`, `.cci` or `.cxi` for 3DS. They are only read, never modified.
 
 ## What Cartouche does
 
@@ -35,15 +37,19 @@ Accepted files: `.gba` for Game Boy Advance, `.nds` for DS, decrypted `.3ds`, `.
 - **The original game or a randomized one.** Vanilla to play without changing anything. Otherwise Light, Nuzlocke, Hardcore, Chaos or IronMon. More than 100 settings sit behind "Detailed settings": species, types, moves, trainers, items, dialogue, buildings, shiny rate.
 - **Your own presets.** Edit ours or create yours. A code sends them to a friend: same settings, but each player gets their own run.
 - **The game inside the app.** Esc opens the menu over the game: saves, speed, sound, new attempt.
+- **DS and GBA games on a big screen.** The console's own picture, or a single wide one. There, the music keeps its pace when you speed up.
 - **Pick your picture.** The console's own, or sharper and smoothed. Each game has its own setting, which you can change mid-game.
 - **Tidy runs.** Each run has its own folder. Saves never mix.
 - **Your old saves.** Import them from another emulator and pick up where you left off.
 - **3DS mods.** Add your own when you create a game.
 - **A bank.** See the Pokémon from all your games, keep the ones you want in separate boxes, and send them to a game of the same generation or newer. The save is backed up before each transfer.
+- **Events from back in the day.** More than 1,100 Pokémon given away by Nintendo, from Ruby to Ultra Moon, ready to take in your bank. The items too: Tri-Pass, Eon Ticket, Azure Flute… so you can go and catch the Pokémon in the game.
+- **Trades with nobody.** A Link Cable to evolve Kadabra or Haunter, and Rare Candies if you want some.
 - **Gifts.** Some updates give you a Pokémon, as a tribute to the distributions of old.
 - **Online.** Trade Pokémon from your bank with a friend, using a code. No account, no server: your two PCs talk directly.
+- **A real Nuzlocke.** A Pokémon that dies stays down, even after healing.
 - **Made for videos.** Attempts, timer, deaths, strict mode, and an OBS overlay.
-- **Your way.** Three themes with your own colors, Discord status, English or French, custom controls. Useful buttons are always shown at the bottom of each menu.
+- **Your way.** Three themes with your own colors, or your own written in CSS (a New Year theme is there as an example), Discord status, English or French, custom controls. Useful buttons are always shown at the bottom of each menu.
 
 | Console theme | Pixel theme |
 | --- | --- |
@@ -79,14 +85,21 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | **DS**: Diamond, Pearl, HeartGold, SoulSilver, White, White 2 | Should work, not tested yet |
 | **GBA**: Emerald, FireRed | Tested |
 | **GBA**: Ruby, Sapphire, LeafGreen | Should work, not tested yet |
+| **Fan game**: Boundless Black 2, English 1.1.1 | Tested |
+| **Game Boy Color**: Gold | Tested |
+| **Game Boy Color**: Silver, Crystal | Should work, not tested yet |
+| **Game Boy**: Red | Tested |
+| **Game Boy**: Blue, Yellow | Should work, not tested yet |
 | GBA, DS and 3DS **ROM hacks and fangames** | Played as is, without the randomizer ("free game") |
-| Game Boy, Switch | Recognized and sorted in the menu, not playable yet |
+| Switch | Recognized and sorted in the menu, not playable yet |
+
+On Game Boy and Game Boy Color, randomizing, saves and achievements work. There is no IronMon, tracker or bank.
 
 ## Learn more
 
 - **User guide**: [docs/GUIDE.md](docs/GUIDE.md), with every control and common problems.
 - **Updates**: the app tells you and takes care of it.
-- **Your saves** are in `%LOCALAPPDATA%\Cartouche`. Uninstalling the app does not delete them.
+- **Your saves** are in `%LOCALAPPDATA%\Cartouche` (Linux: `~/.local/share/Cartouche`). Uninstalling the app does not delete them.
 - **Game pictures** are taken from your own games, on your PC. The app contains none.
 - **A problem or an idea?** [Open an issue](https://github.com/Ismalav/cartouche/issues), in English or French. Tell us the game, your graphics card, and the error message.
 
@@ -96,6 +109,7 @@ Downloaded on first launch from their official repositories, and verified:
 
 - [Azahar](https://github.com/azahar-emu/azahar), 3DS emulator, GPL-3.0
 - [melonDS](https://github.com/melonDS-emu/melonDS), DS emulator, GPL-3.0
+- [FullDex](https://github.com/mamesj/fulldex) by mamesj, GPL-3.0, shows DS and GBA games on one big screen, only if you choose it
 - [mGBA](https://github.com/mgba-emu/mgba), GBA emulator, MPL-2.0
 - [7-Zip](https://github.com/ip7z/7zip) by Igor Pavlov, LGPL-2.1, opens the mGBA archive on Windows 10
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
@@ -104,7 +118,7 @@ Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 
 ## Contributors
 
-- [ErwanH7](https://github.com/ErwanH7): helps with the project and with players.
+- [ErwanH7 (R1)](https://github.com/ErwanH7) builds Cartouche with Ismalav: Boundless Black 2, the Linux version, and help for players.
 
 ## Thanks
 
@@ -132,6 +146,7 @@ npm test           # check
 npm run build:java # rebuild the Java tool
 npm run build:banque # build the bank tool
 npm run dist       # build the installer
+npm run dist:linux # build the AppImage, on Linux
 ```
 
 License: GPL-3.0-or-later. Not affiliated with Nintendo, Game Freak or The Pokémon Company.

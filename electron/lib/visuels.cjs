@@ -27,6 +27,12 @@ function partie(cle, liste = runs.lister(), tempsMin = 0) {
 
 /** Le légendaire de chaque jeu, dessiné en grand depuis la ROM : espece-forme. */
 const HEROS = {
+  rouge: "6-0",
+  bleu: "9-0",
+  jaune: "25-0",
+  or: "250-0",
+  argent: "249-0",
+  cristal: "245-0",
   rubis: "383-0",
   saphir: "382-0",
   emeraude: "384-0",
@@ -48,6 +54,7 @@ const HEROS = {
   noir: "643-0",
   blanc: "644-0",
   noir2: "646-2",
+  "boundless-black-2": "646-2",
   blanc2: "646-1",
 };
 

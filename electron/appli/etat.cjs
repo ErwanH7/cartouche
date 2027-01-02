@@ -6,9 +6,11 @@ const runs = require("../lib/runs.cjs");
 const touches = require("../lib/touches.cjs");
 const combinaisons = require("../lib/combinaisons.cjs");
 const outils = require("../lib/outils.cjs");
+const { LINUX } = require("../lib/plateforme.cjs");
 const session = require("../lib/session.cjs");
 const prereglages = require("../lib/prereglages.cjs");
 const obs = require("../lib/obs.cjs");
+const objetsEvenement = require("../lib/objets-evenement.cjs");
 const visuels = require("../lib/visuels.cjs");
 const rom = require("../lib/rom.cjs");
 const { trier } = require("../lib/ordre.cjs");
@@ -19,6 +21,7 @@ const { leDossier, consolesUtiles, jeux } = require("./jeux.cjs");
 const cadeaux = require("./cadeaux.cjs");
 const { tirageDe, optionsDe, limiteDe, reglesDe, soinsDe } = require("./defi.cjs");
 const { graphismesDe } = require("./graphismes.cjs");
+const themes = require("./themes.cjs");
 const commun = require("./commun.cjs");
 
 /** L'émulateur lit ses touches au démarrage. Seule la manette relayée par Cartouche change tout de suite. */
@@ -42,6 +45,7 @@ function etat() {
       touches: lesTouches,
       raccourcis: combinaisons.completer(choisis.raccourcis, lesTouches.clavier),
     },
+    themes: themes.pourLaPage(),
     enligne: amis.profil(),
     langue: langueVoulue(),
     version: app.getVersion(),
@@ -58,6 +62,7 @@ function etat() {
     mesPrereglages: prereglages.lister(),
     supprimees: runs.supprimees(),
     adresseObs: obs.ADRESSE,
+    fulldex: !LINUX,
     outils: Object.values(outils.outils).map(({ nom, version, licence, depot }) => ({
       nom,
       version,
@@ -80,6 +85,12 @@ function etat() {
         console: rom.consoleDe(unJeu.cle),
         famille: rom.famille(unJeu.cle),
         libre: rom.estLibre(unJeu.cle),
+        objetsEvenement: objetsEvenement.lister(unJeu.cle).map(({ numero, nom, pokemon, lieu }) => ({
+          numero,
+          nom: t(nom),
+          pokemon: pokemon.map((x) => t(x.nom)).join(", "),
+          lieu: t(lieu),
+        })),
         intacte: unJeu.intacte,
         depart: relance.aDepart(unJeu.cle),
         logo: visuels.versionLogo(unJeu.cle),

@@ -1,8 +1,9 @@
-// Lit l'équipe, le combat et le sac des jeux GBA. Rien n'y est écrit.
+// Lit l'équipe, le combat et le sac des jeux GBA. Seuls y sont écrits les PV d'un Pokémon
+// mort pour de bon et les objets d'événement.
 // Places relevées dans Ironmon-Tracker (besteon et ses contributeurs, licence MIT). Celles de la grande
 // mémoire ne changent pas entre
 // les cartouches occidentales ; dans la petite, tout bouge avec la langue : le jeu y est cherché.
-const { ORDRES } = require("./memoire.cjs");
+const { ORDRES, zero } = require("./memoire.cjs");
 const { enReserve, plausible, monter } = require("./memoire-ds.cjs");
 const { bits } = require("./badges.cjs");
 
@@ -10,6 +11,7 @@ const TAILLE = 100;
 const DEBUT = 0x20;
 const BLOC = 12;
 const STRUCT = 0x58;
+const PV = 0x56;
 const PETITE = 0x03000000;
 const enGrande = (a) => a >= 0x02000000 && a < 0x02040000;
 
@@ -113,7 +115,7 @@ function decrire(bloc, donnees) {
       .filter((a) => a.id),
     etat: bloc.readUInt32LE(0x50),
     niveau: bloc[0x54],
-    pv: u16(0x56),
+    pv: u16(PV),
     stats: [0x58, 0x5a, 0x5c, 0x60, 0x62, 0x5e].map(u16),
   };
 }
@@ -140,7 +142,7 @@ const MORCEAU = 4096;
  * « lire » rend une promesse. « titre » : le code de la cartouche, dont la dernière lettre est la
  * langue.
  */
-function creer(famille, titre, lire) {
+function creer(famille, titre, lire, ecrire) {
   const japon = titre.endsWith("J");
   const adresses = JEUX[famille];
   const adresse = (a) => (japon && famille === "frlg" && a >= 0x02000000 && a < PETITE ? a - 0xa0 : a);
@@ -191,7 +193,7 @@ function creer(famille, titre, lire) {
     for (let i = 0; i < nombre; i++) {
       const clair = dechiffrer(octets.subarray(i * TAILLE, (i + 1) * TAILLE));
       if (!clair) break;
-      pokemons.push(decrire(clair, donnees));
+      pokemons.push({ ...decrire(clair, donnees), adresse: a + i * TAILLE });
     }
     return pokemons;
   };
@@ -238,8 +240,16 @@ function creer(famille, titre, lire) {
     return plausible(combattant) ? combattant : null;
   }
 
+  async function mettreKo({ adresse: place, pid }) {
+    const brut = await lire(place, TAILLE);
+    const clair = dechiffrer(brut);
+    if (clair?.readUInt32LE(0) === pid)
+      await ecrire(place + PV, zero(brut.readUInt16LE(PV), clair.readUInt16LE(PV)));
+  }
+
   return {
     equipe,
+    mettreKo,
     async combat(monEquipe, donnees) {
       if (!monEquipe.length) return null;
       const nombre = (await lire(adresse(adresses.actifs), 1))[0];
@@ -286,6 +296,16 @@ function creer(famille, titre, lire) {
           objets.push({ id: b.readUInt16LE(i * 4), n: b.readUInt16LE(i * 4 + 2) ^ cle });
       }
       return objets.filter((x) => x.id && x.id < 377 && x.n && x.n < 1000);
+    },
+    /** Pour y mettre un objet. Les nombres du sac sont chiffrés avec « cle ». */
+    async sauvegarde() {
+      const debut = await partie();
+      if (!debut) return null;
+      return {
+        cle: adresses.cle ? (await lire(debut - adresses.ecart + adresses.cle, 4)).readUInt16LE(0) : 0,
+        lire: (ou, taille) => lire(debut + ou, taille),
+        ecrire: (ou, octets) => ecrire(debut + ou, octets),
+      };
     },
     async badges() {
       const pointeurs = await partie();

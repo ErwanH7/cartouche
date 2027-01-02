@@ -1,4 +1,4 @@
-// Lecture seule des en-têtes d'une ROM 3DS, DS ou GBA. La ROM n'est jamais ouverte en écriture.
+// Lecture seule des en-têtes d'une ROM 3DS, DS, GBA ou Game Boy. La ROM n'est jamais ouverte en écriture.
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
@@ -31,6 +31,19 @@ const JEUX_DS = {
   IRA: { cle: "blanc", nom: "Pokémon Blanc", famille: "nb" },
   IRE: { cle: "noir2", nom: "Pokémon Noir 2", famille: "nb2" },
   IRD: { cle: "blanc2", nom: "Pokémon Blanc 2", famille: "nb2" },
+  // Un jeu refait par des fans, tiré de Noir 2 : il a son propre code. « hack » : hors des succès.
+  IMW: { cle: "boundless-black-2", nom: "Boundless Black 2", famille: "bb2", hack: true },
+};
+
+/**
+ * Un hack change de disposition à chaque version, sans changer de code : seules celles-ci sont connues.
+ * SHA-256 des 512 premiers octets.
+ */
+const VERSIONS = {
+  "boundless-black-2": {
+    "89beed4777ee7d71a20d866b921857e5dbe0262190913804c736728e2d6396b1": "1.0.9 FR (RC4)",
+    "1fcb214e2d8959ade4af904b09f0f3ecd8a1f43995f3a4e0c33a42aa327973fc": "1.1.1 EN",
+  },
 };
 
 /** Jeux GBA, sur le même principe. */
@@ -54,13 +67,36 @@ const CARTOUCHES_GBA = new Set(
    2CA11D59 73A72167 16974506 CEE9471A FD1EEB78 4881F3F8 3B2056E9 BB640DF7 0A48556B`.split(/\s+/),
 );
 
-const TOUS = [JEUX, JEUX_DS, JEUX_GBA].flatMap((x) => Object.values(x));
+/**
+ * Jeux Game Boy, par le titre écrit dans la cartouche. À partir d'Or et Argent, il finit par un code de
+ * quatre lettres.
+ */
+const JEUX_GB = [
+  { titre: /^POKEMON RED/, cle: "rouge", nom: "Pokémon Rouge", famille: "rb" },
+  { titre: /^POKEMON BLUE/, cle: "bleu", nom: "Pokémon Bleu", famille: "rb" },
+  { titre: /^POKEMON YEL/, cle: "jaune", nom: "Pokémon Jaune", famille: "j" },
+  { titre: /^.{11}AAU/s, cle: "or", nom: "Pokémon Or", famille: "oa" },
+  { titre: /^.{11}AAX/s, cle: "argent", nom: "Pokémon Argent", famille: "oa" },
+  { titre: /^.{11}B[YX]T/s, cle: "cristal", nom: "Pokémon Cristal", famille: "c" },
+];
+
+/** Même contrôle que pour la GBA. */
+const CARTOUCHES_GB = new Set(
+  `9F7FDD53 D6DA8A1A 7D527D62 13652705 BAEACD2B E4468D14 4EC85504 337FCE11 50E2FC1D
+   D8507D8A D95416F9 89197825 9C336307 2945ACEB 4D0984A9 D03426E9 7A01E45A 8B56FE33
+   964B7A10 6BDE3C3E 8AD48636 EE6F5188 3358E30A 524478D4 4EF7F2A5 BE1B928A 0AEA5383
+   270C4ECC 37A70702 E0C216EA 4889DFAA 96C9DB95 3434A92B 1D9FAAC5 4C184CE3 CBA6D2D4
+   878B2AA7 616D85DE FF0A6F8A D45AC039`.split(/\s+/),
+);
+
+const TOUS = [JEUX, JEUX_DS, JEUX_GBA, JEUX_GB].flatMap((x) => Object.values(x));
 /** Les jeux libres se rangent après ceux que Cartouche connaît. */
 const ordre = (cle) => {
   const rang = TOUS.findIndex((j) => j.cle === cle);
   return rang < 0 ? TOUS.length : rang;
 };
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
+const estHack = (cle) => !!TOUS.find((j) => j.cle === cle)?.hack;
 const UNITE = 0x200;
 
 /* ---- Jeux libres : ROM hacks et fangames, lancés tels quels. ---- Leur contenu est inconnu : ni
@@ -138,9 +174,9 @@ function analyser(fichier) {
     throw new Souci(
       "Ce fichier est un programme PC, pas une ROM. Un fangame PC se lance tout seul, sans Cartouche.",
     );
-  if (![".3ds", ".cci", ".cxi", ".nds", ".gba"].includes(ext))
+  if (![".3ds", ".cci", ".cxi", ".nds", ".gba", ".gb", ".gbc"].includes(ext))
     throw new Souci(
-      "Ce fichier n'est pas une ROM 3DS, DS ou GBA. Formats acceptés : .3ds, .cci, .cxi, .nds ou .gba.",
+      "Ce fichier n'est pas une ROM 3DS, DS, GBA ou Game Boy. Formats acceptés : .3ds, .cci, .cxi, .nds, .gba, .gbc ou .gb.",
     );
 
   let descripteur;
@@ -162,6 +198,7 @@ function analyser(fichier) {
     const tete = lireA(0, 0x200);
     if (ext === ".nds") return deDs(fichier, tete, infos);
     if (ext === ".gba") return deGba(fichier, tete, infos);
+    if (ext === ".gb" || ext === ".gbc") return deGb(fichier, tete, infos);
     let debut = 0;
     if (tete.toString("latin1", 0x100, 0x104) === "NCSD") {
       debut = tete.readUInt32LE(0x120) * UNITE;
@@ -211,6 +248,7 @@ function deDs(fichier, tete, infos) {
   const jeu = JEUX_DS[code.slice(0, 3)];
   if (jeu && tete.readUInt32LE(0x80) > infos.size)
     throw new Souci("La ROM est incomplète : il manque la fin du fichier. Refais l'extraction ou la copie.");
+  const empreinte = crypto.createHash("sha256").update(tete).digest("hex");
   const trouve = {
     ...jeu,
     titre: code,
@@ -218,9 +256,11 @@ function deDs(fichier, tete, infos) {
     taille: infos.size,
     modifie: Math.trunc(infos.mtimeMs),
     produit: `NTR-${code}`,
-    empreinte: crypto.createHash("sha256").update(tete).digest("hex"),
+    empreinte,
   };
-  return jeu ? trouve : enLibre(trouve, "ds", interne);
+  // Les repères d'un hack ne valent que pour les versions vérifiées : une autre se joue telle quelle.
+  const connu = jeu && (!jeu.hack || VERSIONS[jeu.cle][empreinte]);
+  return connu ? trouve : enLibre(trouve, "ds", interne);
 }
 
 /** 0x96 : l'octet que toute cartouche GBA porte à cette place. */
@@ -229,19 +269,43 @@ function deGba(fichier, tete, infos) {
     throw new Souci("Ce fichier n'a pas la structure d'un jeu GBA. L'extraction a peut-être échoué.");
   const code = tete.toString("latin1", 0xac, 0xb0);
   const jeu = JEUX_GBA[code.slice(0, 3)];
-  const tout = fs.readFileSync(fichier);
-  const connue = CARTOUCHES_GBA.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0"));
   const trouve = {
     ...jeu,
     titre: code,
+    produit: `AGB-${code}`,
+    ...releverEntiere(fichier, infos, CARTOUCHES_GBA),
+  };
+  return jeu && trouve.connue ? trouve : enLibre(trouve, "gba", tete.toString("latin1", 0xa0, 0xac));
+}
+
+/** 0xCE 0xED : le début du logo que toute cartouche Game Boy porte à cette place. */
+function deGb(fichier, tete, infos) {
+  if (tete.readUInt16BE(0x104) !== 0xceed)
+    throw new Souci("Ce fichier n'a pas la structure d'un jeu Game Boy. L'extraction a peut-être échoué.");
+  const texte = tete.toString("latin1", 0x134, 0x143);
+  const trouve = JEUX_GB.find((jeu) => jeu.titre.test(texte));
+  if (!trouve)
+    throw Object.assign(
+      new Souci(
+        "Ce jeu Game Boy n'est pas pris en charge. Cartouche accepte Rouge, Bleu, Jaune, Or, Argent et Cristal.",
+      ),
+      { autreJeu: true },
+    );
+  const { titre: _, ...jeu } = trouve;
+  const code = texte.slice(11, 15).replace(/\0/g, "") || texte.replace(/\0/g, "");
+  return { ...jeu, titre: code, produit: code, ...releverEntiere(fichier, infos, CARTOUCHES_GB) };
+}
+
+/** Une petite cartouche se lit en entier : on sait alors si elle a été modifiée. */
+function releverEntiere(fichier, infos, connues) {
+  const tout = fs.readFileSync(fichier);
+  return {
     chemin: fichier,
     taille: infos.size,
     modifie: Math.trunc(infos.mtimeMs),
-    produit: `AGB-${code}`,
-    connue,
+    connue: connues.has(zlib.crc32(tout).toString(16).toUpperCase().padStart(8, "0")),
     empreinte: crypto.createHash("sha256").update(tout).digest("hex"),
   };
-  return jeu && connue ? trouve : enLibre(trouve, "gba", tete.toString("latin1", 0xa0, 0xac));
 }
 
 /** La ROM enregistrée est-elle toujours là, et est-ce toujours la même ? */
@@ -264,6 +328,7 @@ module.exports = {
   analyser,
   controler,
   famille,
+  estHack,
   consoleDe,
   estLibre,
   enLibre,
@@ -275,4 +340,5 @@ module.exports = {
   JEUX,
   JEUX_DS,
   JEUX_GBA,
+  JEUX_GB,
 };

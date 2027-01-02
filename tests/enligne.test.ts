@@ -11,7 +11,7 @@ const banque = req("../electron/lib/banque.cjs");
 const colis = req("../electron/lib/colis.cjs");
 const echange = req("../electron/appli/echange.cjs");
 
-const outil = path.join(import.meta.dirname, "../electron/outil-banque.exe");
+const { outil } = banque;
 /** Un Draco fabriqué pour les essais, au format des jeux GBA. */
 const DRACO =
   "k6WnSjkwCt/O3ejdof8AAAAAAgLD5+HV4NXqAAT0AACUAA0AKrUIAAAAAAAhAC0AoAA5ACMoHg8AFAAAAAAAAAAAAAAAEIUhWbHrDgAAAAA=";
@@ -81,6 +81,11 @@ describe("Le Pokémon reçu", () => {
       { ...bon, propre: { ...propre, base: [1, 2] } },
     ])
       expect(() => colis.deballer(recu)).toThrow(/abîmé/);
+  });
+  it("n'échange pas un Pokémon de hack, dans un sens comme dans l'autre", () => {
+    const hack = { ...bon, jeu: "boundless-black-2" };
+    expect(() => colis.emballer(hack)).toThrow(/ne s'échange pas/);
+    expect(() => colis.deballer(hack)).toThrow(/abîmé/);
   });
   it("n'envoie rien sur la run", () => {
     const envoye = colis.emballer({ ...bon, run: "id", nomRun: "Ma run", date: 1 });

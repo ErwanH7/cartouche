@@ -10,8 +10,9 @@ const { enregistrer, reglages } = require("./reglages.cjs");
 const { basculerPleinEcran } = require("./changements.cjs");
 const { basEnfonce } = require("../lib/premier-plan.cjs");
 const { attendre } = require("../lib/util.cjs");
+const { LINUX } = require("../lib/plateforme.cjs");
 
-const ICONE = path.join(__dirname, "..", "icone.ico");
+const ICONE = path.join(__dirname, "..", LINUX ? "icone.png" : "icone.ico");
 /**
  * Windows retient une icône par identifiant : la version de développement a le sien, sinon le logo
  * d'Electron reste dans la barre des tâches.
@@ -48,7 +49,7 @@ function ouvrirFenetre() {
     autoHideMenuBar: true,
     title: "Cartouche",
     icon: ICONE,
-    fullscreen: pleinEcran,
+    fullscreen: pleinEcran && !LINUX,
     webPreferences: {
       preload: path.join(__dirname, "..", "preload.cjs"),
       contextIsolation: true,
@@ -57,7 +58,11 @@ function ouvrirFenetre() {
       backgroundThrottling: false,
     },
   });
-  if (app.isPackaged)
+  if (LINUX) {
+    fen.setMenuBarVisibility(false);
+    // Demandé dès la création, le plein écran se perd : le bureau ne connaît pas encore la fenêtre.
+    if (pleinEcran) fen.once("ready-to-show", () => fen.setFullScreen(true));
+  } else if (app.isPackaged)
     fen.setAppDetails({
       appId: ID,
       appIconPath: process.execPath,
