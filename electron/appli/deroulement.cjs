@@ -52,6 +52,16 @@ session.ev.on("maj", () => {
     }, 3000);
 });
 
+/** L'image ne bouge plus mais la musique continue : sans ce message, le joueur ne sait pas s'en sortir. */
+session.ev.on("fige", (aUneSauvegarde) =>
+  direEnJeu(
+    aUneSauvegarde
+      ? "Le jeu s'est figé. Échap, puis charge ta sauvegarde ou redémarre le jeu."
+      : "Le jeu s'est figé. Échap, puis redémarre le jeu.",
+    15_000,
+  ),
+);
+
 session.ev.on("souci", (x) => {
   dire(x, "erreur");
 });

@@ -15,6 +15,7 @@ const fulldex = require("./fulldex.cjs");
 const fulldexGba = require("./fulldex-gba.cjs");
 const mgba = require("./mgba.cjs");
 const processus = require("./processus.cjs");
+const sante = require("./sante.cjs");
 const { unSeulEcran } = require("./plan.cjs");
 const { Souci, attendre, horodatage } = require("./util.cjs");
 const { t } = require("./langue.cjs");
@@ -145,6 +146,7 @@ async function demarrer(run, origine, { etat = null, large, ...choix } = {}) {
     attente: [],
     dispo: choix.disposition ?? "large",
     inverse: false,
+    sante: sante.nouvelle(),
     surface,
     ...prepare,
   };
@@ -158,6 +160,7 @@ async function demarrer(run, origine, { etat = null, large, ...choix } = {}) {
     ),
   );
   journal.noter(pilote.nom, "lancé pour", run.jeu, prudent(choix));
+  journal.noter(etat === null ? "Depuis la sauvegarde du jeu" : `Depuis ${nomEtat(etat)}`);
   proc.once("exit", (code) => {
     journal.noter(pilote.nom, `fermé, code ${code}`);
     if (moi.finVoulue) return finir(moi, null);
@@ -204,6 +207,16 @@ function finir(moi, erreur) {
   ev.emit("fin", erreur, moi.run.id, moi.rendu);
 }
 
+/** Le journal garde de quoi distinguer un jeu figé d'un émulateur ou d'une carte graphique en panne. */
+function surveillerSante(moi, mesures, maintenant) {
+  const change = sante.suivre(moi.sante, mesures, maintenant);
+  if (!change) return;
+  const images = `jeu ${mesures.fpsJeu.toFixed(1)}, console ${mesures.fpsSysteme.toFixed(1)}`;
+  const titres = { fige: "Jeu figé", repart: "Le jeu repart", releve: "Images par seconde" };
+  journal.noter(`${titres[change]} : ${images}, vitesse x${moi.vitesse}`);
+  if (change === "fige") ev.emit("fige", runs.derniereSauvegarde(moi.run, moi.pilote.moteur) !== null);
+}
+
 /** Passé ce délai, le jeu est montré même si Cartouche n'arrive pas à le lire. */
 const DEMARRAGE_MAX = 60_000;
 
@@ -228,6 +241,7 @@ async function suivre(moi, etat) {
         verifierIncruste();
       } else if (dernier) {
         verifierIncruste();
+        if (!moi.menu && !moi.occupe) surveillerSante(moi, mesures, maintenant);
         // Temps réel passé en jeu. Un trou de plus de 5 s (veille du PC) n'est pas compté.
         const d = maintenant - dernier;
         if (d < 5000) moi.run.temps += d;
@@ -442,7 +456,8 @@ async function redemarrer() {
     () =>
       seul(async (moi) => {
         await refuserPause();
-        return moi.pilote.redemarrer(moi);
+        // Un jeu figé n'écoute plus ses boutons : il faut rouvrir l'émulateur.
+        return !moi.sante.fige && moi.pilote.redemarrer(moi);
       }),
     { rester: false },
   );
@@ -450,9 +465,36 @@ async function redemarrer() {
   return fait;
 }
 
-async function ecrireEtat(emplacement) {
+const nomEtat = (emplacement) =>
+  emplacement === runs.REPRISE ? "la reprise automatique" : `l'emplacement ${emplacement}`;
+
+/** Note au journal comment l'action s'est passée, et en combien de temps. */
+async function noterAction(titre, action) {
+  const debut = Date.now();
+  const noter = (issue) =>
+    journal.noter(`${titre} : ${issue}, ${((Date.now() - debut) / 1000).toFixed(1)} s`);
+  try {
+    const resultat = await action();
+    noter("réussi");
+    return resultat;
+  } catch (erreur) {
+    noter(`raté (${erreur.message})`);
+    throw erreur;
+  }
+}
+
+const ecrireEtat = (emplacement) =>
+  noterAction(`Sauvegarde dans ${nomEtat(emplacement)}`, () => garderEtat(emplacement));
+const lireEtat = (emplacement) =>
+  noterAction(`Chargement de ${nomEtat(emplacement)}`, () => reprendreEtat(emplacement));
+
+async function garderEtat(emplacement) {
   return seul(async (moi) => {
     await refuserPause();
+    if (moi.sante.fige)
+      throw new Souci(
+        "Le jeu est figé : cette sauvegarde le serait aussi. Charges-en une autre, ou redémarre le jeu.",
+      );
     const fichier = runs.fichierEtat(moi.run, emplacement);
     const prec = fichier + ".prec";
     let png = null;
@@ -485,7 +527,7 @@ async function ecrireEtat(emplacement) {
   });
 }
 
-async function lireEtat(emplacement) {
+async function reprendreEtat(emplacement) {
   return seul(async (moi) => {
     await refuserPause();
     runs.verifierEtat(moi.run, emplacement);
@@ -494,6 +536,7 @@ async function lireEtat(emplacement) {
       bon = await moi.pilote.charger(moi, emplacement);
     } catch {}
     if (!bon) throw new Souci(t`${moi.pilote.nom} a refusé de charger cette sauvegarde.`);
+    moi.sante = sante.nouvelle();
   });
 }
 
@@ -564,7 +607,9 @@ async function quitter({ reprise = true } = {}) {
   moi.finVoulue = true;
   ev.emit("maj");
   const r = runs.obtenir(moi.run.id);
-  if (moi.pret && reprise && !(r.finie && runs.estEphemere(r))) {
+  if (moi.sante.fige && reprise)
+    ev.emit("souci", "Le jeu était figé : il repartira de ta dernière sauvegarde, pas de cet instant.");
+  else if (moi.pret && reprise && !(r.finie && runs.estEphemere(r))) {
     // En pause, on relance le jeu le temps de créer la reprise.
     if (moi.menu || (await enPauseSure())) await reveiller();
     else if (moi.pilote.console !== "3ds") moi.image = await moi.pilote.capture(moi).catch(() => null);

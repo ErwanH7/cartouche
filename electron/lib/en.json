@@ -1467,5 +1467,9 @@
   "Jeu libre": "Free game",
   "ROM hack": "ROM hack",
   "Ce fichier est un patch, pas un jeu. Applique-le d'abord à ta ROM, puis ajoute la ROM obtenue.": "This file is a patch, not a game. Apply it to your ROM first, then add the resulting ROM.",
-  "Ce fichier est un programme PC, pas une ROM. Un fangame PC se lance tout seul, sans Cartouche.": "This file is a PC program, not a ROM. A PC fangame runs on its own, without Cartouche."
+  "Ce fichier est un programme PC, pas une ROM. Un fangame PC se lance tout seul, sans Cartouche.": "This file is a PC program, not a ROM. A PC fangame runs on its own, without Cartouche.",
+  "Le jeu s'est figé. Échap, puis charge ta sauvegarde ou redémarre le jeu.": "The game froze. Press Esc, then load your save or restart the game.",
+  "Le jeu s'est figé. Échap, puis redémarre le jeu.": "The game froze. Press Esc, then restart the game.",
+  "Le jeu était figé : il repartira de ta dernière sauvegarde, pas de cet instant.": "The game was frozen: it will start from your last save, not from this moment.",
+  "Le jeu est figé : cette sauvegarde le serait aussi. Charges-en une autre, ou redémarre le jeu.": "The game is frozen, and this save would be too. Load another one, or restart the game."
 }

@@ -12,5 +12,7 @@ module.exports = {
   /** Vrai pendant que le joueur écrit dans la fiche : le jeu ne reprend pas le clavier. */
   saisie: false,
   carte: null,
+  /** La version du pilote de chaque carte graphique, pour le rapport. */
+  pilotes: [],
   maj: null,
 };

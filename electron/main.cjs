@@ -55,6 +55,7 @@ ipcMain.handle("action", async (_e, nom, ...args) => {
 
 async function choisirCarte() {
   commun.carte = await carte.detecter();
+  commun.pilotes = await rapport.pilotesGraphiques();
   pousser();
 }
 

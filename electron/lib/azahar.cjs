@@ -113,7 +113,7 @@ module.exports = {
   async mesures(moi) {
     const m = await rpc.mesures();
     if (m?.fpsSysteme > 0 && moi.pret) accorder(moi);
-    return m && { marche: m.fpsSysteme > 0 };
+    return m && { ...m, marche: m.fpsSysteme > 0 };
   },
   pause: (moi) => touche(moi, fenetre.F4),
   capture: (moi, grand) => rpc.capture(grand ? 0 : 1),
