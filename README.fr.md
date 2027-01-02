@@ -90,6 +90,7 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | **Game Boy Color** : Argent, Cristal                           | Devraient marcher, pas encore essayés                |
 | **Game Boy** : Rouge                                           | Essayé                                               |
 | **Game Boy** : Bleu, Jaune                                     | Devraient marcher, pas encore essayés                |
+| **ROM hacks et fangames** GBA, DS et 3DS                       | Joués tels quels, sans randomizer (« jeu libre »)    |
 | Switch                                                         | Reconnus et rangés dans le menu, pas encore jouables |
 
 Sur Game Boy et Game Boy Color, la randomisation, les sauvegardes et les succès marchent. Il n'y a ni IronMon, ni fiche, ni banque.

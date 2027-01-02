@@ -17,7 +17,7 @@ const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
 const { seuilShiny } = require("../lib/suivi.cjs");
 const { Souci, lireSansSouci } = require("../lib/util.cjs");
-const { jeux } = require("./jeux.cjs");
+const { jeuxConnus } = require("./jeux.cjs");
 
 /** Lu à l'ouverture de la page : aucun jeu ne tourne pendant qu'elle est affichée. */
 let parties = new Map(); // run → { run, fiche, sauvegarde, presents }
@@ -33,7 +33,7 @@ const accepte = (cle) => !estGameBoy(rom.famille(cle));
 const sauvegardees = () =>
   runs
     .lister()
-    .filter((run) => !run.allegee && accepte(run.jeu) && jeux().some((jeu) => jeu.cle === run.jeu))
+    .filter((run) => !run.allegee && accepte(run.jeu) && jeuxConnus().some((jeu) => jeu.cle === run.jeu))
     .map((run) => ({ run, chemin: relance.fichierSauvegarde(run) }))
     .filter(({ chemin }) => chemin)
     .sort((a, b) => (b.run.jouee ?? 0) - (a.run.jouee ?? 0));
@@ -50,7 +50,7 @@ async function lireHack({ run, chemin }) {
   try {
     const lue = hack.lire(fs.readFileSync(chemin));
     if (lue.etat !== "lue") return lue;
-    const jeu = jeux().find(({ cle }) => cle === run.jeu);
+    const jeu = jeuxConnus().find(({ cle }) => cle === run.jeu);
     const famille = rom.famille(run.jeu);
     const origine = path.join(chemins.commun, `fiche-${famille}.json`);
     if (!run.options) await fvx.ficheOrigine(jeu.chemin, famille, origine);
@@ -100,7 +100,7 @@ const presents = ({ equipe, boites }) =>
   new Set([equipe, ...boites.map((boite) => boite.places)].flat().filter(Boolean).map(banque.identite));
 
 const jeuxRecents = () =>
-  jeux()
+  jeuxConnus()
     .filter(({ cle }) => accepte(cle))
     .sort((a, b) => generation(rom.famille(b.cle)) - generation(rom.famille(a.cle)));
 
@@ -139,7 +139,7 @@ async function ouvrir() {
  */
 function jeuxDuPokemon(espece, cle) {
   const rang = (jeu) => (jeu.cle === cle ? Infinity : generation(jeu.famille));
-  return jeux()
+  return jeuxConnus()
     .filter((jeu) => accepte(jeu.cle))
     .map((jeu) => ({ cle: jeu.cle, chemin: jeu.chemin, famille: rom.famille(jeu.cle) }))
     .filter((jeu) => (jeu.cle === cle || !rom.estHack(jeu.cle)) && espece <= dernierPokemon(jeu.famille))

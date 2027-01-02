@@ -90,6 +90,7 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | **Game Boy Color**: Silver, Crystal | Should work, not tested yet |
 | **Game Boy**: Red | Tested |
 | **Game Boy**: Blue, Yellow | Should work, not tested yet |
+| GBA, DS and 3DS **ROM hacks and fangames** | Played as is, without the randomizer ("free game") |
 | Switch | Recognized and sorted in the menu, not playable yet |
 
 On Game Boy and Game Boy Color, randomizing, saves and achievements work. There is no IronMon, tracker or bank.

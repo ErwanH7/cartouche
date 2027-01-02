@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const rom = require("./rom.cjs");
+const { deFichier } = rom;
 const { Souci } = require("./util.cjs");
 const { t } = require("./langue.cjs");
 
@@ -36,7 +37,7 @@ const PROFONDEUR = 12;
 /** Sortie au Japon seulement : le randomizer la lit, mais ses données ne sont pas celles des autres. */
 const TITRES = [["POKEMON GREEN", "Pokémon Vert"]];
 /** Une ROM entière par jeu : sa somme de contrôle dit si elle a été modifiée. */
-const ENTIERES = new Set(["gba", "gbc", "gb"]);
+const GAME_BOY = new Set(["gbc", "gb"]);
 
 const POKEMON = /pok[eé]mon/i;
 function entete(fichier, taille) {
@@ -49,16 +50,6 @@ function entete(fichier, taille) {
   }
 }
 
-/** « Pokemon_X (Europe) [b1].nds » devient « Pokémon X ». */
-const deFichier = (fichier) =>
-  path
-    .basename(fichier, path.extname(fichier))
-    .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
-    .replace(/_/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(POKEMON, "Pokémon");
-
 /** Nom d'un jeu que Cartouche ne lance pas encore, ou null si ce n'est pas un Pokémon. */
 function nommer(fichier, console_) {
   const nom = path.basename(fichier);
@@ -70,7 +61,7 @@ function nommer(fichier, console_) {
   const connu = console_ === "gb" && TITRES.find(([x]) => tete.slice(0x134, 0x144).startsWith(x))?.[1];
   return connu
     ? { nom: connu, connu: true }
-    : POKEMON.test(nom)
+    : rom.semblePokemon(nom)
       ? { nom: deFichier(fichier), connu: false }
       : null;
 }
@@ -128,15 +119,15 @@ async function parcourir(dossier) {
     if (!console) continue;
     try {
       if (console !== "switch") {
-        if (ext === ".cia" && !POKEMON.test(path.basename(fichier))) {
+        if (ext === ".cia" && !rom.semblePokemon(fichier)) {
           bilan.ignores++;
           continue;
         }
         let x;
         try {
           x = rom.analyser(fichier);
-          // Un jeu modifié : reconnu, mais pas pris à la place de l'original.
-          if (ENTIERES.has(console) && !x.connue) x = null;
+          // Un jeu Game Boy modifié : reconnu, mais pas pris à la place de l'original.
+          if (GAME_BOY.has(console) && !x.connue) x = null;
         } catch (e) {
           if (console === "3ds" || !e.autreJeu || !nommer(fichier, console)) throw e;
         }
@@ -149,7 +140,10 @@ async function parcourir(dossier) {
           });
           continue;
         }
-        if (bilan.roms.some((y) => y.cle === x.cle)) bilan.doubles++;
+        // Même code, autre contenu : une autre langue, ou un jeu modifié. L'ajout les départage.
+        if (x.libre && !x.pokemon) bilan.ignores++;
+        else if (bilan.roms.some((y) => y.empreinte === x.empreinte && y.taille === x.taille))
+          bilan.doubles++;
         else bilan.roms.push(x);
         continue;
       }

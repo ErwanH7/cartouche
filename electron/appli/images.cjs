@@ -11,7 +11,7 @@ const themes = require("../lib/themes.cjs");
 const visuels = require("../lib/visuels.cjs");
 const { jeuxDuPokemon, jeuxRecents } = require("./banque.cjs");
 const { animationDe, imageDe } = require("./dossier.cjs");
-const { jeux, leDossier } = require("./jeux.cjs");
+const { jeux, jeuxConnus, leDossier } = require("./jeux.cjs");
 const { reglages } = require("./reglages.cjs");
 
 /** À appeler avant que l'appli soit prête. */
@@ -112,7 +112,7 @@ function servir() {
           ? fondsBoites.imageDe(cle, Number(nom))
           : await fondsBoites.trouver(jeuxRecents(), Number(cle));
       else if (adresse.host === "modele") {
-        const j = jeux().find((x) => x.cle === cle);
+        const j = jeuxConnus().find((x) => x.cle === cle);
         if (j) fichier = await imageDe(j, nom);
       } else {
         const unJeu = [...jeux(), ...leDossier().autres].find((x) => x.cle === cle);

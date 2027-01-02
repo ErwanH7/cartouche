@@ -13,7 +13,7 @@ const { t } = require("../lib/langue.cjs");
 const { reglesDe: reglesJeu } = require("../lib/familles.cjs");
 const { lire, Souci } = require("../lib/util.cjs");
 const { reglages, langueVoulue } = require("./reglages.cjs");
-const { jeux } = require("./jeux.cjs");
+const { jeuxConnus } = require("./jeux.cjs");
 
 /** Prochain boss et niveau à ne pas dépasser, pour les runs qui jouent avec des limites. */
 function limiteDe(run) {
@@ -88,7 +88,7 @@ function tirageDe(choix) {
  * 7, qui les connaît tous.
  */
 async function especes(cle) {
-  const presents = jeux().filter((j) => fs.existsSync(j.chemin));
+  const presents = jeuxConnus().filter((j) => fs.existsSync(j.chemin));
   const reference = cle
     ? presents.find((jeu) => jeu.cle === cle)
     : (presents.find((x) => ["sm", "usum"].includes(rom.famille(x.cle))) ?? presents[0]);

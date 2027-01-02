@@ -59,10 +59,18 @@ const REFUS = {
 
 async function verifier(rom) {
   const resultat = await outil("verifier", rom);
+  const refus = champ(resultat.out, "ERREUR");
   if (!champ(resultat.out, "NOM"))
-    throw new Souci(
-      REFUS[champ(resultat.out, "ERREUR")] ||
-        "Le randomizer n'arrive pas à lire la ROM. L'extraction est peut-être incomplète.",
+    throw Object.assign(
+      new Souci(
+        REFUS[refus] || "Le randomizer n'arrive pas à lire la ROM. L'extraction est peut-être incomplète.",
+      ),
+      // Un hack trop différent fait aussi planter FVX. Un manque de mémoire ne dit rien de la ROM.
+      {
+        inconnu:
+          refus === "UNSUPPORTED_ROM" ||
+          (!refus && /^Exception in thread/m.test(resultat.err) && !/OutOfMemory/.test(resultat.err)),
+      },
     );
   return { nomFvx: champ(resultat.out, "NOM"), intacte: champ(resultat.out, "INTACTE") === "true" };
 }

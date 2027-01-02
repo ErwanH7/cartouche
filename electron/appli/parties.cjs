@@ -38,7 +38,9 @@ const LARGES = {
   ds: { pilote: fulldex, reglage: "affichageDs" },
   gba: { pilote: fulldexGba, reglage: "affichageGba" },
 };
-const enLarge = (cle) => !LINUX && reglages()[LARGES[rom.consoleDe(cle)]?.reglage] === "large";
+/** FullDex ne connaît que les jeux officiels : un jeu libre en garde parfois le code, pas le programme. */
+const enLarge = (cle) =>
+  !LINUX && !rom.estLibre(cle) && reglages()[LARGES[rom.consoleDe(cle)]?.reglage] === "large";
 
 /** Ce qu'il faut télécharger pour lancer ce jeu : sa console, ou FullDex. */
 const outilPour = ({ cle, titre }) =>
@@ -86,7 +88,7 @@ function ficheDeRun({
   unJeu,
   numero,
   nom,
-  nomPrereglage = "Vanilla",
+  nomPrereglage = rom.estLibre(unJeu.cle) ? "Jeu libre" : "Vanilla",
   options: choisies = null,
   version = {},
 }) {
@@ -96,7 +98,9 @@ function ficheDeRun({
     id,
     jeu: unJeu.cle,
     titre: unJeu.titre,
-    nom: runs.nomPropre(nom) || (choisies ? `Run ${numero}` : `Vanilla ${numero}`),
+    nom:
+      runs.nomPropre(nom) ||
+      (choisies ? `Run ${numero}` : rom.estLibre(unJeu.cle) ? t`Partie ${numero}` : `Vanilla ${numero}`),
     numero,
     nomPrereglage,
     options: choisies,
@@ -127,13 +131,14 @@ function ficheDeRun({
 async function nouvelleRun({ cle, options: choix, prereglage, normale, nom, remplace = [] }) {
   if (session.courante()) throw new Souci("Ferme d'abord la partie en cours.");
   const unJeu = jeu(cle);
+  if (unJeu.libre && !normale) throw new Souci("Ce jeu se joue tel quel : il ne peut pas être randomisé.");
   const famille = rom.famille(cle);
   rom.controler(unJeu);
   const opts = normale ? null : options.sansAbsentes(options.valider(choix), famille);
   const effacees = runs
     .lister()
     .filter((r) => r.jeu === cle && runs.estIronmon(opts) && runs.estEphemere(r) && remplace.includes(r.id));
-  const nomPrereglage = normale ? "Vanilla" : String(prereglage || "Personnalisé").slice(0, 30);
+  const nomPrereglage = normale ? undefined : String(prereglage || "Personnalisé").slice(0, 30);
   if (opts) options.traduire(opts, famille); // refuse tout de suite une association impossible
   const run = await travail("Préparation de la nouvelle run", async (avance) => {
     await outils.installer(avance, outilPour(unJeu));
