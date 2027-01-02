@@ -1,10 +1,19 @@
 // Le statut affiché sur Discord, par le canal que Discord ouvre sur ce PC. Rien ne part si Discord est fermé.
 const crypto = require("crypto");
 const net = require("net");
+const os = require("os");
+const path = require("path");
+const { LINUX } = require("./plateforme.cjs");
 
 /** L'application créée par Ismael sur le site de Discord. Ce numéro est public. */
 const APPLICATION = "1588032270172692552";
 const CANAUX = 10;
+/** Sous Linux, le canal est un fichier de la session. Flatpak et Snap ont chacun leur dossier. */
+const PREFIXES = LINUX
+  ? ["", "app/com.discordapp.Discord", "snap.discord"].map((dossier) =>
+      path.join(process.env.XDG_RUNTIME_DIR ?? os.tmpdir(), dossier, "discord-ipc-"),
+    )
+  : ["\\\\.\\pipe\\discord-ipc-"];
 const SALUT = 0;
 const MESSAGE = 1;
 const ADIEU = 2;
@@ -42,15 +51,16 @@ const ouvrir = (chemin) =>
     prise.once("error", () => resoudre(null));
   });
 
-async function trouver(prefixe) {
-  for (let numero = 0; numero < CANAUX; numero++) {
-    const prise = await ouvrir(prefixe + numero);
-    if (prise) return prise;
-  }
+async function trouver(prefixes) {
+  for (const prefixe of prefixes)
+    for (let numero = 0; numero < CANAUX; numero++) {
+      const prise = await ouvrir(prefixe + numero);
+      if (prise) return prise;
+    }
   return null;
 }
 
-function creer({ prefixe = "\\\\.\\pipe\\discord-ipc-" } = {}) {
+function creer({ prefixe } = {}) {
   let prise = null;
   let pret = false;
   let cherche = false;
@@ -106,7 +116,7 @@ function creer({ prefixe = "\\\\.\\pipe\\discord-ipc-" } = {}) {
     if (prise) return envoyer();
     if (!statut || cherche) return;
     cherche = true;
-    prise = await trouver(prefixe);
+    prise = await trouver(prefixe ? [prefixe] : PREFIXES);
     cherche = false;
     if (prise) ecouter();
   }

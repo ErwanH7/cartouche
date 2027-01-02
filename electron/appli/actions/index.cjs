@@ -10,4 +10,5 @@ module.exports = {
   ...require("./prereglages.cjs"),
   ...require("./reglages.cjs"),
   ...require("./runs.cjs"),
+  ...require("./themes.cjs"),
 };

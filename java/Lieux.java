@@ -2,7 +2,6 @@
 // nommer les rencontres.
 import com.uprfvx.romio.ctr.GARCArchive;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler;
-import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
@@ -74,18 +73,22 @@ final class Lieux {
         );
     }
 
-    /** Une carte GBA porte deux numéros, son groupe et sa place dedans : groupe × 256 + place. */
+    /**
+     * Jusqu'à la GBA, une carte porte deux numéros, son groupe et sa place dedans : groupe × 256 + place.
+     * La génération 1 n'a qu'un groupe.
+     */
     private static void gba(RomHandler handler, String sortie) throws Exception {
-        Field attribut = Gen3RomHandler.class.getDeclaredField("mapNames");
+        Field attribut = handler.getClass().getDeclaredField("mapNames");
         attribut.setAccessible(true);
-        String[][] noms = (String[][]) attribut.get(handler);
+        Object cartes = attribut.get(handler);
+        String[][] noms = cartes instanceof String[] seule ? new String[][] { seule } : (String[][]) cartes;
         try (PrintStream ecrit = new PrintStream(sortie, "UTF-8")) {
             ecrit.print("{");
             String v = "";
             for (int i = 0; i < noms.length; i++) {
                 for (int j = 0; j < noms[i].length; j++) {
                     if (noms[i][j] == null) continue;
-                    String n = Fiche.txt(Fiche.gba(handler, noms[i][j]));
+                    String n = Fiche.txt(Fiche.gba(handler, noms[i][j].replace(" (Building)", "")));
                     ecrit.print(v + "\"" + (i * 256 + j) + "\":[" + n + "," + n + "]");
                     v = ",\n";
                 }
@@ -96,10 +99,10 @@ final class Lieux {
 
     /**
      * Français puis anglais pour chaque carte, dans l'ordre du jeu. Une cartouche DS n'a qu'une langue :
-     * elle sert deux fois.
+     * elle sert deux fois. Le numéro du nom suit : un Pokémon garde celui de l'endroit de sa capture.
      */
     static void ecrire(RomHandler handler, String famille, String sortie) throws Exception {
-        if (handler.generationOfPokemon() == 3) {
+        if (handler.generationOfPokemon() < 4) {
             gba(handler, sortie);
             return;
         }
@@ -115,7 +118,7 @@ final class Lieux {
                 int n = t.nom(i);
                 String fr = n < noms.getFirst().size() ? noms.getFirst().get(n) : "",
                     en = n < noms.getLast().size() ? noms.getLast().get(n) : "";
-                ecrit.print((i == 0 ? "" : ",\n") + "[" + Fiche.txt(fr) + "," + Fiche.txt(en) + "]");
+                ecrit.print((i == 0 ? "" : ",\n") + "[" + Fiche.txt(fr) + "," + Fiche.txt(en) + "," + n + "]");
             }
             ecrit.print("]\n");
         }

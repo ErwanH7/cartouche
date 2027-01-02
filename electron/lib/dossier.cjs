@@ -12,6 +12,7 @@ const CONSOLES = [
   ["switch", "Switch"],
   ["ds", "DS"],
   ["gba", "GBA"],
+  ["gbc", "Game Boy Color"],
   ["gb", "Game Boy"],
 ];
 
@@ -23,7 +24,7 @@ const EXTENSIONS = {
   ".nds": "ds",
   ".gba": "gba",
   ".gb": "gb",
-  ".gbc": "gb",
+  ".gbc": "gbc",
   ".nsp": "switch",
   ".xci": "switch",
 };
@@ -32,21 +33,12 @@ const ARCHIVES = new Set([".zip", ".7z", ".rar"]);
 const MAX = 100000;
 const PROFONDEUR = 12;
 
-/** Trois premières lettres du code du jeu, relevées dans UPR FVX. La quatrième est la langue. */
-const CODES = {
-  gb: { AAU: "Pokémon Or", AAX: "Pokémon Argent", BYT: "Pokémon Cristal", BXT: "Pokémon Cristal" },
-};
-
-const TITRES = [
-  ["POKEMON RED", "Pokémon Rouge"],
-  ["POKEMON GREEN", "Pokémon Vert"],
-  ["POKEMON BLUE", "Pokémon Bleu"],
-  ["POKEMON YEL", "Pokémon Jaune"],
-];
+/** Sortie au Japon seulement : le randomizer la lit, mais ses données ne sont pas celles des autres. */
+const TITRES = [["POKEMON GREEN", "Pokémon Vert"]];
+/** Une ROM entière par jeu : sa somme de contrôle dit si elle a été modifiée. */
+const ENTIERES = new Set(["gba", "gbc", "gb"]);
 
 const POKEMON = /pok[eé]mon/i;
-const ordre = [...TITRES.map((x) => x[1]), ...Object.values(CODES.gb)];
-
 function entete(fichier, taille) {
   const descripteur = fs.openSync(fichier, "r");
   try {
@@ -75,10 +67,7 @@ function nommer(fichier, console_) {
       ? { nom: deFichier(fichier), connu: false }
       : null;
   const tete = entete(fichier, 0x150);
-  const code = console_ === "gb" ? tete.slice(0x13f, 0x142) : "";
-  const connu =
-    CODES[console_]?.[code] ??
-    (console_ === "gb" ? TITRES.find(([x]) => tete.slice(0x134, 0x144).startsWith(x))?.[1] : undefined);
+  const connu = console_ === "gb" && TITRES.find(([x]) => tete.slice(0x134, 0x144).startsWith(x))?.[1];
   return connu
     ? { nom: connu, connu: true }
     : POKEMON.test(nom)
@@ -98,7 +87,7 @@ async function* fichiers(dossier) {
       entrees = await fs.promises.readdir(courant, { withFileTypes: true });
     } catch (e) {
       if (profondeur) continue;
-      throw new Souci("Ce dossier est introuvable ou Windows refuse de l'ouvrir.");
+      throw new Souci("Ce dossier est introuvable ou le système refuse de l'ouvrir.");
     }
     for (const x of entrees.sort((a, b) => a.name.localeCompare(b.name))) {
       if (++vus > MAX)
@@ -138,7 +127,7 @@ async function parcourir(dossier) {
     }
     if (!console) continue;
     try {
-      if (console === "3ds" || console === "ds" || console === "gba") {
+      if (console !== "switch") {
         if (ext === ".cia" && !POKEMON.test(path.basename(fichier))) {
           bilan.ignores++;
           continue;
@@ -147,7 +136,7 @@ async function parcourir(dossier) {
         try {
           x = rom.analyser(fichier);
           // Un jeu modifié : reconnu, mais pas pris à la place de l'original.
-          if (console === "gba" && !x.connue) x = null;
+          if (ENTIERES.has(console) && !x.connue) x = null;
         } catch (e) {
           if (console === "3ds" || !e.autreJeu || !nommer(fichier, console)) throw e;
         }
@@ -155,7 +144,7 @@ async function parcourir(dossier) {
           bilan.autres.push({
             cle: cleDe(console, fichier),
             console,
-            nom: deFichier(fichier),
+            nom: nommer(fichier, console)?.nom ?? deFichier(fichier),
             chemin: fichier,
           });
           continue;
@@ -187,13 +176,9 @@ async function parcourir(dossier) {
         });
     }
   }
-  const rang = (x) => {
-    const i = ordre.indexOf(x.nom);
-    return i < 0 ? 999 : i;
-  };
   const k = (x) => CONSOLES.findIndex((y) => y[0] === x.console);
-  bilan.autres.sort((a, b) => k(a) - k(b) || rang(a) - rang(b) || a.nom.localeCompare(b.nom));
+  bilan.autres.sort((a, b) => k(a) - k(b) || a.nom.localeCompare(b.nom));
   return bilan;
 }
 
-module.exports = { CONSOLES, CODES, TITRES, parcourir, releve, deFichier };
+module.exports = { CONSOLES, TITRES, parcourir, releve, deFichier };

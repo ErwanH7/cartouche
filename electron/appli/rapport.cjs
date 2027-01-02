@@ -6,6 +6,7 @@ const { app, screen, shell } = require("electron");
 const azahar = require("../lib/azahar.cjs");
 const chemins = require("../lib/chemins.cjs");
 const journal = require("../lib/journal.cjs");
+const { LINUX } = require("../lib/plateforme.cjs");
 const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
 const session = require("../lib/session.cjs");
@@ -31,7 +32,7 @@ function ordinateur() {
   const disque = fs.statfsSync(chemins.base);
   return [
     `Cartouche ${app.getVersion()}, ${langueVoulue()}`,
-    `Windows ${os.release()}`,
+    `${LINUX ? "Linux" : "Windows"} ${os.release()}`,
     `Processeur : ${os.cpus()[0]?.model.trim()}`,
     `Mémoire : ${enGo(os.totalmem())}, libre ${enGo(os.freemem())}`,
     `Carte graphique : ${commun.carte?.nom ?? "inconnue"} (${commun.carte?.rendu ?? "?"})`,
@@ -111,6 +112,7 @@ const DELAI_WINDOWS = 6000;
 
 /** Ajoute au rapport le fichier que Windows accuse, s'il en accuse un. */
 async function completer(fichier) {
+  if (LINUX) return;
   await attendre(DELAI_WINDOWS);
   const arrets = await plantageWindows.recents(PROGRAMMES);
   if (!arrets.length || !fs.existsSync(fichier)) return;
