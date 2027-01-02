@@ -7,13 +7,19 @@ const { BOSS } = require("./boss.cjs");
 
 /** Type de chaque arène, dans l'ordre des badges du jeu. */
 const SINNOH = "ROCK GRASS FIGHTING WATER GHOST STEEL ICE ELECTRIC";
+const KANTO = "ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND";
+const JOHTO = "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON";
 const ARENES = {
+  rb: KANTO,
+  j: KANTO,
+  oa: `${JOHTO} ${KANTO}`,
+  c: `${JOHTO} ${KANTO}`,
   rs: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   e: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
-  frlg: "ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND",
+  frlg: KANTO,
   dp: SINNOH,
   pt: SINNOH,
-  hgss: "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND",
+  hgss: `${JOHTO} ${KANTO}`,
   nb: "GRASS NORMAL BUG ELECTRIC GROUND FLYING ICE DRAGON",
   nb2: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
   bb2: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
@@ -46,6 +52,22 @@ const PLACES = {
   usum: { cristaux: 0x330126c8, sac: 0x330124a8, garde: 0x3301275c },
 };
 const POCHE = 35;
+
+const LECTURES_DE_SUITE = 3;
+
+/**
+ * Au début d'un combat, certains jeux écrasent cette mémoire : une lecture n'est crue qu'après s'être
+ * répétée. « releve » : { badges, lus, fois }, gardé d'une lecture à l'autre.
+ */
+function confirmer(releve, lus) {
+  const cle = JSON.stringify(lus);
+  releve.fois = cle === releve.lus ? releve.fois + 1 : 1;
+  releve.lus = cle;
+  if (lus && releve.fois >= LECTURES_DE_SUITE) releve.badges = lus;
+}
+
+/** À Johto, huit badges de plus attendent après la Ligue. */
+const aKanto = (famille) => ["hgss", "oa", "c"].includes(famille);
 
 const types = (famille) => ARENES[famille].split(" ");
 
@@ -80,7 +102,7 @@ function bossBattus(famille, pris) {
     const faits = n < 0 ? pris.length : n;
     return faits > 10 ? faits + 1 : faits;
   }
-  return pris.slice(0, famille === "hgss" ? 8 : undefined).filter(Boolean).length;
+  return pris.slice(0, aKanto(famille) ? 8 : undefined).filter(Boolean).length;
 }
 
 /** Pour la fiche : le type et le nom de chaque arène, et si son badge est gagné. */
@@ -88,9 +110,9 @@ function decrire(famille, pris) {
   const noms = BOSS[famille].filter((b) => !/Necrozma/.test(b.nom)).map((b) => b.nom);
   return types(famille).map((type, i) => ({
     type,
-    nom: famille === "hgss" && i > 7 ? null : (noms[i] ?? null),
+    nom: aKanto(famille) && i > 7 ? null : (noms[i] ?? null),
     pris: !!pris[i],
   }));
 }
 
-module.exports = { ARENES, bits, depuisSac, lire3ds, bossBattus, decrire };
+module.exports = { ARENES, bits, confirmer, depuisSac, lire3ds, bossBattus, decrire };

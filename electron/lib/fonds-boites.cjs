@@ -289,4 +289,13 @@ function lister(cles) {
     .filter(({ fonds }) => fonds.length);
 }
 
-module.exports = { preparer, lister, imageDe, dessinsDeLArchive, semblables, couleurDuCadre };
+/** Le premier de ces jeux qui a ce fond : un thème le demande sans savoir quels jeux a le joueur. */
+async function trouver(jeux, numero) {
+  for (const jeu of jeux) {
+    await preparer([jeu]);
+    if (lireIndex(jeu.cle)?.[numero]) return imageDe(jeu.cle, numero);
+  }
+  return null;
+}
+
+module.exports = { preparer, lister, trouver, imageDe, dessinsDeLArchive, semblables, couleurDuCadre };

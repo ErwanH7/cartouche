@@ -49,7 +49,7 @@ function direEnJeu(texte, duree = 2300, rang = "") {
   pastille
     .loadFile(path.join(__dirname, "..", "pastille.html"), {
       query: {
-        texte: t(texte),
+        message: t(texte),
         theme: reglages().theme,
         ...teintes(),
         rang,
@@ -57,7 +57,10 @@ function direEnJeu(texte, duree = 2300, rang = "") {
       },
     })
     .then(() => {
-      if (pastille && !pastille.isDestroyed()) pastille.showInactive();
+      if (!pastille || pastille.isDestroyed()) return;
+      pastille.showInactive();
+      // En plein écran, le jeu a pu repasser devant depuis le dernier message.
+      pastille.moveTop();
     })
     .catch(() => {});
   libre = Date.now() + duree;

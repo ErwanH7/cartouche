@@ -25,6 +25,7 @@ function Entrer({ fermer }: { fermer: () => void }) {
       <div className="commandes">
         <input
           type="text"
+          className="champ"
           maxLength={20}
           aria-label={t("Code reçu de ton ami")}
           placeholder={t("Code reçu de ton ami")}
@@ -172,6 +173,7 @@ export function SoulLink({
         <span>{t("Ton pseudo")}</span>
         <input
           type="text"
+          className="champ"
           maxLength={16}
           defaultValue={lien.nom}
           onBlur={(e) => e.target.value !== lien.nom && agir("nommerDresseur", e.target.value)}

@@ -2,6 +2,7 @@
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const { EXE } = require("../electron/lib/plateforme.cjs");
 const { outils } = require("../electron/lib/outils.cjs");
 const racine = path.join(__dirname, "..");
 const jar = process.argv[2] || path.join(outils.fvx.dossier(), "UPR-FVX.jar");
@@ -14,14 +15,13 @@ if (!fs.existsSync(jar))
 const bin = path.join(process.env.CARTOUCHE_JDK || path.join(racine, ".jdk"), "bin");
 const tmp = path.join(racine, "java", "classes");
 const sortie = path.join(racine, "electron", "outil-cartouche.jar");
-const exe = process.platform === "win32" ? ".exe" : "";
 // java/fvx : quelques classes de FVX modifiées pour les hacks. Au lancement, elles passent avant les siennes.
 const sources = fs.readdirSync(path.join(racine, "java"), { recursive: true });
 
 fs.rmSync(tmp, { recursive: true, force: true });
 
 execFileSync(
-  path.join(bin, "javac" + exe),
+  path.join(bin, `javac${EXE}`),
   [
     "--release",
     "25",
@@ -39,7 +39,7 @@ execFileSync(
 const fiches = path.join("com", "uprfvx", "romio", "romentries");
 fs.cpSync(path.join(racine, "java", "fvx", fiches), path.join(tmp, fiches), { recursive: true });
 
-execFileSync(path.join(bin, "jar" + exe), ["--create", "--file", sortie, "-C", tmp, "."], {
+execFileSync(path.join(bin, `jar${EXE}`), ["--create", "--file", sortie, "-C", tmp, "."], {
   stdio: "inherit",
 });
 fs.rmSync(tmp, { recursive: true, force: true });

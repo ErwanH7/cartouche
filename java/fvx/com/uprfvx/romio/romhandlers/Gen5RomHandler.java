@@ -209,6 +209,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         } catch (IOException e) {
             throw new RomIOException(e);
         }
+        if (hack != null) hack.reconnaitre(romEntry.getStaticPokemon(), scriptNarc);
         if (romEntry.getRomType() == Gen5Constants.Type_BW2) {
             try {
                 shopNarc = readNARC(romEntry.getFile("ShopItems"));
@@ -860,8 +861,8 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
             if (hack != null) {
                 for (int i = 0; i < 3; i++) {
                     int n = Gen5Constants.bw2StarterTextOffset - i;
-                    starterTownStrings.set(n, starterTownStrings.get(n).replaceFirst("de type [\\p{L}]+",
-                            "de type " + HackGen5.nomType(newStarters.get(i).getPrimaryType(false))));
+                    starterTownStrings.set(n, HackGen5.changerType(starterTownStrings.get(n),
+                            newStarters.get(i).getPrimaryType(false)));
                 }
             }
             if (!starterText.isEmpty()) {
@@ -2542,8 +2543,8 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         try {
             TypeTable typeTable = new TypeTable(Type.getAllTypes(hack == null ? 5 : 6));
             byte[] battleOverlay = hack == null ? readOverlay(romEntry.getIntValue("BattleOvlNumber")) : arm9;
-            int tableOffset = romEntry.getIntValue(
-                    hack == null ? "TypeEffectivenessOffset" : "TypeEffectivenessArm9Offset");
+            int tableOffset = hack == null
+                    ? romEntry.getIntValue("TypeEffectivenessOffset") : hack.tableDesTypes();
             int tableWidth = typeTable.getTypes().size();
 
             for (Type attacker : typeTable.getTypes()) {
@@ -2576,8 +2577,8 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
     private void writeTypeTable(TypeTable typeTable) {
         try {
             byte[] battleOverlay = hack == null ? readOverlay(romEntry.getIntValue("BattleOvlNumber")) : arm9;
-            int tableOffset = romEntry.getIntValue(
-                    hack == null ? "TypeEffectivenessOffset" : "TypeEffectivenessArm9Offset");
+            int tableOffset = hack == null
+                    ? romEntry.getIntValue("TypeEffectivenessOffset") : hack.tableDesTypes();
             int tableWidth = typeTable.getTypes().size();
 
             for (Type attacker : typeTable.getTypes()) {
@@ -2716,7 +2717,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
                 tms.add(readWord(arm9, offset + i * 2));
             }
             for (int i = 0; i < ctEnPlus(); i++) {
-                tms.add(readWord(arm9, romEntry.getIntValue("ExtraTMTableOffset") + i * 6 + 2));
+                tms.add(readWord(arm9, hack.ligneCT(i) + 2));
             }
             return tms;
         } else {
@@ -2770,7 +2771,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
             }
             for (int i = 0; i < ctEnPlus(); i++) {
                 int attaque = moveIndexes.get(Gen5Constants.tmCount + i);
-                int fiche = romEntry.getIntValue("ExtraTMTableOffset") + i * 6;
+                int fiche = hack.ligneCT(i);
                 writeWord(arm9, fiche + 2, attaque);
                 itemDescriptions.set(readWord(arm9, fiche), moveDescriptions.get(attaque));
             }
@@ -2847,7 +2848,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
     private byte[] compatibiliteCT(byte[] neuve) {
         try {
             NARCArchive narc = readNARC(romEntry.getFile("TMCompatibility"));
-            int n = romEntry.getIntValue("TMCompatibilityNumber");
+            int n = HackGen5.fichierDesCT(narc);
             if (neuve != null) {
                 narc.files.set(n, neuve);
                 writeNARC(romEntry.getFile("TMCompatibility"), narc);

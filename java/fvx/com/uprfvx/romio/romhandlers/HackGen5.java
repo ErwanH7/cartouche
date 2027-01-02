@@ -9,6 +9,8 @@ import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.gamedata.Trainer;
 import com.uprfvx.romio.gamedata.Type;
 import com.uprfvx.romio.gamedata.basestats.BaseStats;
+import com.uprfvx.romio.newnds.NARCArchive;
+import com.uprfvx.romio.romhandlers.romentries.DSStaticPokemon;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -63,6 +65,24 @@ final class HackGen5 {
     private final Set<Integer> irregulieres = new HashSet<>();
     private final Map<Integer, Integer> pierres = new HashMap<>();
 
+    /**
+     * Ce qui change de place d'une version à l'autre. « scripts » : décalage des Pokémon fixes, script par script,
+     * par rapport à hacks_gen5.ini. « ct » : la table des CT en plus, et la taille d'une ligne.
+     */
+    private record Version(Map<Integer, Integer> scripts, int types, int ct, int ligneCT) { }
+
+    private static final List<Version> VERSIONS = List.of(
+            // 1.0.9 française
+            new Version(Map.of(), 0xADD26, 0xB0B52, 6),
+            // 1.1.1 anglaise
+            new Version(Map.ofEntries(
+                    Map.entry(192, 4), Map.entry(304, 8), Map.entry(310, 4), Map.entry(316, 4), Map.entry(396, 4),
+                    Map.entry(464, 4), Map.entry(478, 0x48), Map.entry(510, 4), Map.entry(770, 4), Map.entry(916, 4),
+                    Map.entry(950, 8), Map.entry(1008, 4), Map.entry(1323, 4), Map.entry(1327, 4)),
+                    0xAEE0E, 0xB222E, 8));
+
+    private Version version;
+
     /** Le hack qui porte ce code, ou null pour un jeu officiel. */
     static HackGen5 pour(String code) {
         return "IMWE".equals(code) ? new HackGen5(code) : null;
@@ -86,6 +106,28 @@ final class HackGen5 {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** Retrouve la version du jeu, qui ne change ni de code ni de numéro. */
+    void reconnaitre(List<DSStaticPokemon> fixes, NARCArchive scripts) {
+        int derniereDansLaRom = national.keySet().stream().mapToInt(Integer::intValue).max().orElseThrow();
+        for (Version essayee : VERSIONS) {
+            fixes.forEach(fixe -> fixe.decaler(essayee.scripts()));
+            if (fixes.stream().allMatch(fixe -> fixe.estBienPlace(scripts, derniereDansLaRom))) {
+                version = essayee;
+                return;
+            }
+        }
+        throw new IllegalStateException("Version inconnue du hack : ses Pokémon fixes ne sont pas à leur place");
+    }
+
+    int tableDesTypes() {
+        return version.types();
+    }
+
+    /** La ligne d'une CT en plus : son objet, puis son attaque. */
+    int ligneCT(int ct) {
+        return version.ct() + ct * version.ligneCT();
     }
 
     String codeOfficiel() {
@@ -208,6 +250,16 @@ final class HackGen5 {
         return CT_EN_PLUS;
     }
 
+    /** Son rang change à chaque version, pas sa signature. */
+    static int fichierDesCT(NARCArchive archive) {
+        byte[] signature = "TML1".getBytes(StandardCharsets.US_ASCII);
+        for (int i = 0; i < archive.files.size(); i++) {
+            byte[] fichier = archive.files.get(i);
+            if (fichier.length > 4 && Arrays.equals(fichier, 0, 4, signature, 0, 4)) return i;
+        }
+        throw new IllegalStateException("Compatibilité des CT introuvable");
+    }
+
     // Le fichier « TML1 » : nombre de Pokémon, octets par CT, puis pour chaque CT un bit par Pokémon.
     private static int octetCT(byte[] compat, int ct, int pokemon) {
         if (pokemon >= mot(compat, 4)) throw new IllegalStateException("Compatibilité des CT : Pokémon " + pokemon);
@@ -237,7 +289,13 @@ final class HackGen5 {
         return flags;
     }
 
-    static String nomType(Type type) {
+    /** La phrase qui présente un starter, en français ou en anglais. */
+    static String changerType(String phrase, Type type) {
+        return phrase.replaceFirst("de type [\\p{L}]+", "de type " + nomType(type))
+                .replaceFirst("[\\p{L}]+-type", type.camelCase() + "-type");
+    }
+
+    private static String nomType(Type type) {
         return switch (type) {
             case NORMAL -> "Normal";
             case FIGHTING -> "Combat";

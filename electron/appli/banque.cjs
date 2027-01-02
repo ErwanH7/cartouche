@@ -8,8 +8,9 @@ const echanges = require("../lib/echanges.cjs");
 const fondsBoites = require("../lib/fonds-boites.cjs");
 const fvx = require("../lib/fvx.cjs");
 const hack = require("../lib/sauvegarde-hack.cjs");
-const { GENERATION, dernierPokemon, generation } = require("../lib/familles.cjs");
+const { GENERATION, dernierPokemon, estGameBoy, generation } = require("../lib/familles.cjs");
 const { langue, t } = require("../lib/langue.cjs");
+const objetsEvenement = require("../lib/objets-evenement.cjs");
 const pokedex = require("../lib/pokedex.cjs");
 const relance = require("../lib/relance.cjs");
 const rom = require("../lib/rom.cjs");
@@ -25,11 +26,14 @@ let talents = [];
 let fonds = []; // [{ jeu, fonds }], les plus nets d'abord
 let langueLue = "";
 
+/** La banque commence à la génération 3 : avant, un Pokémon n'a ni talent ni nature, et rien ne le distingue. */
+const accepte = (cle) => !estGameBoy(rom.famille(cle));
+
 /** Les runs dont la partie existe encore, la dernière jouée d'abord. */
 const sauvegardees = () =>
   runs
     .lister()
-    .filter((run) => !run.allegee && jeux().some((jeu) => jeu.cle === run.jeu))
+    .filter((run) => !run.allegee && accepte(run.jeu) && jeux().some((jeu) => jeu.cle === run.jeu))
     .map((run) => ({ run, chemin: relance.fichierSauvegarde(run) }))
     .filter(({ chemin }) => chemin)
     .sort((a, b) => (b.run.jouee ?? 0) - (a.run.jouee ?? 0));
@@ -95,9 +99,14 @@ async function completerLecture(toutes = []) {
 const presents = ({ equipe, boites }) =>
   new Set([equipe, ...boites.map((boite) => boite.places)].flat().filter(Boolean).map(banque.identite));
 
+const jeuxRecents = () =>
+  jeux()
+    .filter(({ cle }) => accepte(cle))
+    .sort((a, b) => generation(rom.famille(b.cle)) - generation(rom.famille(a.cle)));
+
 /** Les fonds de boîtes des jeux du joueur. La première lecture prend un instant par jeu. */
 async function lireFonds() {
-  const recents = [...jeux()].sort((a, b) => generation(rom.famille(b.cle)) - generation(rom.famille(a.cle)));
+  const recents = jeuxRecents();
   await fondsBoites.preparer(recents);
   fonds = fondsBoites.lister(recents.map(({ cle }) => cle));
 }
@@ -131,6 +140,7 @@ async function ouvrir() {
 function jeuxDuPokemon(espece, cle) {
   const rang = (jeu) => (jeu.cle === cle ? Infinity : generation(jeu.famille));
   return jeux()
+    .filter((jeu) => accepte(jeu.cle))
     .map((jeu) => ({ cle: jeu.cle, chemin: jeu.chemin, famille: rom.famille(jeu.cle) }))
     .filter((jeu) => (jeu.cle === cle || !rom.estHack(jeu.cle)) && espece <= dernierPokemon(jeu.famille))
     .sort((a, b) => rang(b) - rang(a));
@@ -196,6 +206,27 @@ function refusDeRecevoir(run) {
   return null;
 }
 
+/** Les objets qui ouvrent un événement dans ce jeu, avec les Pokémon à y attraper. */
+function objetsDe(jeu, { objets = [] }) {
+  return objets.flatMap(({ numero, nom, possede }) => {
+    const ouvre = objetsEvenement.decrire(jeu, numero);
+    return ouvre
+      ? [
+          {
+            numero,
+            nom: nom.replace(/ \(.*\)$/, ""),
+            possede,
+            lieu: t(ouvre.lieu),
+            pokemon: ouvre.pokemon.map(({ espece, nom: pokemon }) => ({
+              nom: t(pokemon),
+              image: { jeu: jeuxDuPokemon(espece, jeu)[0]?.cle ?? null, nom: `${espece}-0-0-0` },
+            })),
+          },
+        ]
+      : [];
+  });
+}
+
 function vueDePartie({ run, fiche, sauvegarde }, connus) {
   const place = (pokemon) =>
     pokemon && {
@@ -218,6 +249,7 @@ function vueDePartie({ run, fiche, sauvegarde }, connus) {
     refus: refusDeRecevoir(run) && t(refusDeRecevoir(run)),
     reprise: !!runs.obtenir(run.id).reprise,
     instantanees: runs.emplacements(runs.obtenir(run.id)).some(({ depassee }) => !depassee),
+    objets: objetsDe(run.jeu, sauvegarde),
     equipe: sauvegarde.equipe.map(place),
     boites: sauvegarde.boites.map((b) => ({
       nom: b.nom,
@@ -339,6 +371,7 @@ module.exports = {
   clesPresentes,
   cleDansLaBanque: (octets) => (ranges.has(octets) ? cleDe(ranges.get(octets)) : null),
   jeuxDuPokemon,
+  jeuxRecents,
   notice,
   pourLaBanque,
   deplacer: puisVoir(banque.deplacer),

@@ -1,13 +1,48 @@
 // Combats qui fixent la limite de niveau d'un Nuzlocke, dans l'ordre de l'histoire.
 // Les nombres sont les numéros de dresseur du jeu, repris des étiquettes d'UPR FVX (Gen3Constants à
 // Gen7Constants) ;
+// sur Game Boy, c'est le début de ces étiquettes : les numéros y changent selon la version.
 // « t » + position désigne un Pokémon dominant. Seul le plus haut niveau est lu, après la randomisation.
 const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui });
 const epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui });
 const ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
 
+const DE_KANTO = [
+  arene(1, "Pierre", "GYM1-LEADER"),
+  arene(2, "Ondine", "GYM2-LEADER"),
+  arene(3, "Major Bob", "GYM3-LEADER"),
+  arene(4, "Erika", "GYM4-LEADER"),
+  arene(5, "Koga", "GYM5-LEADER"),
+  arene(6, "Morgane", "GYM6-LEADER"),
+  arene(7, "Auguste", "GYM7-LEADER"),
+  arene(8, "Giovanni", "GYM8-LEADER"),
+  ligue("Blue", "ELITE", "RIVAL8-"),
+];
+
+const DE_JOHTO = [
+  arene(1, "Albert", "GYM1-LEADER"),
+  arene(2, "Hector", "GYM2-LEADER"),
+  arene(3, "Blanche", "GYM3-LEADER"),
+  arene(4, "Mortimer", "GYM4-LEADER"),
+  arene(5, "Chuck", "GYM5-LEADER"),
+  arene(6, "Jasmine", "GYM6-LEADER"),
+  arene(7, "Frédo", "GYM7-LEADER"),
+  arene(8, "Sandra", "GYM8-LEADER"),
+  ligue("Peter", "ELITE", "CHAMPION"),
+  {
+    lieu: ["Kanto"],
+    nom: "Blue",
+    qui: [9, 10, 11, 12, 13, 14, 15, 16].map((n) => `GYM${n}-LEADER`),
+  },
+  { lieu: ["Mont Argenté"], nom: "Red", qui: ["UBER"] },
+];
+
 const BOSS = {
+  rb: DE_KANTO,
+  j: DE_KANTO,
+  oa: DE_JOHTO,
+  c: DE_JOHTO,
   rs: [
     arene(1, "Roxanne", 0x109),
     arene(2, "Bastien", 0x10a),
@@ -161,6 +196,10 @@ BOSS.bb2 = BOSS.nb2;
  * dresseur a plusieurs équipes, selon le starter, la version ou la difficulté.
  */
 const FINALES = {
+  rb: [["RIVAL8-"]],
+  j: [["RIVAL8-"]],
+  oa: [["CHAMPION"], ["UBER"]],
+  c: [["CHAMPION"], ["UBER"]],
   rs: [[0x14f]],
   e: [[0x14f], [804]],
   frlg: [[0x1b6, 0x1b7, 0x1b8]],

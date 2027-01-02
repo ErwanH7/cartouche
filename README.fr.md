@@ -4,7 +4,7 @@
 
 <h1 align="center">Cartouche</h1>
 
-<p align="center">Tes jeux Pokémon 3DS, DS et GBA dans un menu de console, sur Windows.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
+<p align="center">Tes jeux Pokémon 3DS, DS et GBA dans un menu de console, sur Windows et Linux.<br>Une run randomisée en un clic, l'IronMon avec sa fiche à côté du jeu, à la manette ou au clavier.</p>
 
 <p align="center"><a href="https://discord.gg/yXTdvHwZBx"><b>Rejoindre le Discord</b></a></p>
 
@@ -25,9 +25,11 @@
 2. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». L'appli n'est pas signée.
 3. Choisis le dossier où tu ranges tes jeux. Le reste s'installe tout seul.
 
-L'appli est en français si ton Windows l'est, en anglais sinon. Ça se change dans Options.
+**Sous Linux**, télécharge plutôt `Cartouche-….AppImage` depuis la même page. Clic droit, « Propriétés », autorise l'exécution, puis ouvre-la. Il n'y a rien à installer.
 
-Fichiers acceptés : `.gba` pour la Game Boy Advance, `.nds` pour la DS, `.3ds`, `.cci` ou `.cxi` déchiffré pour la 3DS. Ils sont seulement lus, jamais modifiés.
+L'appli est en français si ton système l'est, en anglais sinon. Ça se change dans Options.
+
+Fichiers acceptés : `.gb` et `.gbc` pour la Game Boy et la Game Boy Color, `.gba` pour la Game Boy Advance, `.nds` pour la DS, `.3ds`, `.cci` ou `.cxi` déchiffré pour la 3DS. Ils sont seulement lus, jamais modifiés.
 
 ## Ce que fait Cartouche
 
@@ -35,15 +37,19 @@ Fichiers acceptés : `.gba` pour la Game Boy Advance, `.nds` pour la DS, `.3ds`,
 - **Le jeu d'origine ou randomisé.** Vanilla pour jouer sans rien changer. Sinon Léger, Nuzlocke, Hardcore, Chaos ou IronMon. Plus de 100 réglages se cachent derrière « Régler en détail » : espèces, types, attaques, dresseurs, objets, dialogues, bâtiments, taux de shiny.
 - **Tes préréglages.** Modifie les nôtres ou crée les tiens. Un code les envoie à un ami : mêmes réglages, mais chacun sa run.
 - **Le jeu dans l'application.** Échap ouvre le menu par-dessus la partie : sauvegardes, vitesse, son, nouvelle tentative.
+- **Les jeux DS et GBA en grand.** L'image de la console, ou un seul grand écran large. Là, la musique garde son rythme en accéléré.
 - **L'image au choix.** Celle de la console, ou plus nette et lissée. Chaque jeu a son réglage, modifiable en pleine partie.
 - **Des runs bien rangées.** Chaque run a son dossier. Les sauvegardes ne se mélangent jamais.
 - **Tes anciennes sauvegardes.** Importe celles d'un autre émulateur et reprends où tu en étais.
 - **Des mods 3DS.** Ajoute les tiens en créant une partie.
 - **Une banque.** Vois les Pokémon de toutes tes parties, garde ceux que tu veux dans des boîtes à part, et envoie-les dans un jeu de la même génération ou plus récent. Une copie de la sauvegarde est faite avant chaque envoi.
+- **Les événements d'autrefois.** Plus de 1 100 Pokémon distribués par Nintendo, de Rubis à Ultra-Lune, à prendre dans ta banque. Les objets aussi : Tri-Passe, Passe Éon, Flûte Azur… pour aller attraper le Pokémon dans le jeu.
+- **Échanges sans personne.** Un câble link pour faire évoluer Kadabra ou Spectrum, et des Super Bonbons si tu en veux.
 - **Des cadeaux.** Certaines mises à jour offrent un Pokémon, en hommage aux distributions d'autrefois.
 - **En ligne.** Échange des Pokémon de ta banque avec un ami, grâce à un code. Ni compte ni serveur : vos deux PC se parlent directement.
+- **Un vrai Nuzlocke.** Un Pokémon mort reste K.O., même soigné.
 - **Pour les vidéos.** Tentatives, chrono, morts, mode strict, et un affichage pour OBS.
-- **À ta façon.** Trois thèmes avec tes propres couleurs, français ou anglais, touches au choix, statut Discord. En bas de chaque menu, les touches utiles sont toujours affichées.
+- **À ta façon.** Trois thèmes avec tes propres couleurs, ou le tien écrit en CSS (un thème du Nouvel An sert d'exemple), français ou anglais, touches au choix, statut Discord. En bas de chaque menu, les touches utiles sont toujours affichées.
 
 | Thème Console                                            | Thème Pixel                                          |
 | -------------------------------------------------------- | ---------------------------------------------------- |
@@ -80,13 +86,20 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2 | Devraient marcher, pas encore essayés                |
 | **GBA** : Émeraude, Rouge Feu                                  | Essayés                                              |
 | **GBA** : Rubis, Saphir, Vert Feuille                          | Devraient marcher, pas encore essayés                |
-| Game Boy, Switch                                               | Reconnus et rangés dans le menu, pas encore jouables |
+| **Jeu de fans** : Boundless Black 2, 1.1.1 anglaise            | Essayé                                               |
+| **Game Boy Color** : Or                                        | Essayé                                               |
+| **Game Boy Color** : Argent, Cristal                           | Devraient marcher, pas encore essayés                |
+| **Game Boy** : Rouge                                           | Essayé                                               |
+| **Game Boy** : Bleu, Jaune                                     | Devraient marcher, pas encore essayés                |
+| Switch                                                         | Reconnus et rangés dans le menu, pas encore jouables |
+
+Sur Game Boy et Game Boy Color, la randomisation, les sauvegardes et les succès marchent. Il n'y a ni IronMon, ni fiche, ni banque.
 
 ## En savoir plus
 
 - **Mode d'emploi** : [docs/GUIDE.fr.md](docs/GUIDE.fr.md), avec toutes les touches et les soucis courants.
 - **Mises à jour** : l'application te prévient et s'en occupe.
-- **Tes parties** sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.
+- **Tes parties** sont dans `%LOCALAPPDATA%\Cartouche` (Linux : `~/.local/share/Cartouche`). Désinstaller l'appli ne les efface pas.
 - **Les images des jeux** sont tirées de tes jeux, sur ton PC. L'appli n'en contient aucune.
 - **Un souci ou une idée ?** [Ouvre un ticket](https://github.com/Ismalav/cartouche/issues), en français ou en anglais. Dis le jeu, ta carte graphique et le message d'erreur.
 
@@ -96,6 +109,7 @@ Téléchargés au premier lancement depuis leurs dépôts officiels, et vérifi�
 
 - [Azahar](https://github.com/azahar-emu/azahar), émulateur 3DS, GPL-3.0
 - [melonDS](https://github.com/melonDS-emu/melonDS), émulateur DS, GPL-3.0
+- [FullDex](https://github.com/mamesj/fulldex) de mamesj, GPL-3.0, affiche les jeux DS et GBA en grand, seulement si tu le choisis
 - [mGBA](https://github.com/mgba-emu/mgba), émulateur GBA, MPL-2.0
 - [7-Zip](https://github.com/ip7z/7zip) d'Igor Pavlov, LGPL-2.1, ouvre l'archive de mGBA sur Windows 10
 - [Universal Pokemon Randomizer FVX](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx), GPL-3.0
@@ -104,7 +118,7 @@ Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à 
 
 ## Contributeurs
 
-- [ErwanH7](https://github.com/ErwanH7) : aide sur le projet et auprès des joueurs.
+- [ErwanH7 (R1)](https://github.com/ErwanH7) construit Cartouche avec Ismalav : Boundless Black 2, la version Linux, et l'aide aux joueurs.
 
 ## Remerciements
 
@@ -132,6 +146,7 @@ npm test           # vérifier
 npm run build:java # recompiler l'outil Java
 npm run build:banque # compiler l'outil de la banque
 npm run dist       # fabriquer l'installateur
+npm run dist:linux # fabriquer l'AppImage, sous Linux
 npm run release -- minor "Ce qui change" "What changed"  # nouvelle version, proposée par l'appli installée sur ce PC
 npm run release -- envoyer                # la mettre en ligne sur GitHub
 ```

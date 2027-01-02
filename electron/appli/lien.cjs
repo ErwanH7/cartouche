@@ -248,14 +248,16 @@ function croiser(combat, lue, sauvage) {
 /** Nuzlocke : garde à zéro les PV des Pokémon interdits, hors combat. */
 function bloquer(equipe, enCombat, lue) {
   ici.calme = enCombat ? 0 : ici.calme + 1;
-  if (ici.calme < CALME || !lue.lecteur.assommer) return;
+  // Les Balls ne se comptent que sur DS : ailleurs, une rencontre ne se juge pas.
+  if (ici.calme < CALME || !lue.lecteur.balls) return;
   const interdits = sl.interdits(ici.lien);
   const debout = equipe.filter((p) => !p.oeuf && p.pv > 0);
   // Le jeu ne prévoit pas une équipe entière à zéro hors combat : il en faut un qui puisse se battre.
   if (debout.every((p) => interdits.has(p.pid))) return;
   for (const p of debout) {
     const raison = interdits.get(p.pid);
-    if (!raison || !lue.lecteur.assommer(p.pid)) continue;
+    if (!raison) continue;
+    lue.lecteur.mettreKo(p);
     // Ce n'est pas un K.O. du joueur : il ne compte pas dans les morts.
     lue.m.vus.delete(p.pid);
     if (raison === "lien" || ici.dits.has(p.pid)) continue;

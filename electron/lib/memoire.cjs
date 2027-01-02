@@ -1,4 +1,5 @@
-// Lit l'équipe du joueur et le combat en cours dans la mémoire du jeu. Rien n'y est écrit.
+// Lit l'équipe du joueur et le combat en cours dans la mémoire du jeu. Seuls les PV d'un Pokémon mort pour
+// de bon y sont écrits.
 // Adresses : contrôlées en jeu, et recoupées avec Citra-Tracker-v2 (kcblack42), qui lit les mêmes jeux.
 const rpc = require("./rpc.cjs");
 const PLACE = 484;
@@ -7,6 +8,7 @@ const DEBUT = 8;
 const FIN = DEBUT + 4 * BLOC;
 const TAILLE_POKEMON = 232;
 const COMPLET = 260;
+const PV = 0xf0;
 
 /** Ordre des quatre blocs selon la clé du Pokémon : place de A, B, C et D dans les données mélangées. */
 const ORDRES = [
@@ -92,7 +94,7 @@ function decrire(bloc) {
       ? {
           etat: bloc.readUInt32LE(0xe8),
           niveau: bloc[0xec],
-          pv: u16(0xf0),
+          pv: u16(PV),
           stats: [0xf2, 0xf4, 0xf6, 0xfa, 0xfc, 0xf8].map(u16),
         }
       : {}),
@@ -143,10 +145,28 @@ const extraire = (octets, i) =>
 
 async function equipe(famille) {
   const octets = await rpc.lireMemoire(JEUX[famille].equipe, PLACE * 6);
-  return [0, 1, 2, 3, 4, 5]
-    .map((i) => extraire(octets, i))
-    .filter(Boolean)
-    .map(decrire);
+  return [0, 1, 2, 3, 4, 5].flatMap((i) => {
+    const clair = extraire(octets, i);
+    return clair ? [{ ...decrire(clair), adresse: JEUX[famille].equipe + i * PLACE }] : [];
+  });
+}
+
+/**
+ * Les deux octets à écrire pour mettre des PV à zéro. Les jeux chiffrent par « ou exclusif » : retirer la
+ * valeur claire des octets chiffrés donne un zéro chiffré.
+ */
+function zero(brut, clair) {
+  const octets = Buffer.alloc(2);
+  octets.writeUInt16LE(brut ^ clair);
+  return octets;
+}
+
+async function mettreKo({ adresse, pid }) {
+  const brut = await rpc.lireMemoire(adresse, PLACE);
+  const clair = extraire(brut, 0);
+  if (!clair || decrire(clair).pid !== pid) return;
+  const place = STATS + PV - TAILLE_POKEMON;
+  await rpc.ecrireMemoire(adresse + place, zero(brut.readUInt16LE(place), clair.readUInt16LE(PV)));
 }
 
 /**
@@ -249,4 +269,17 @@ async function combat(famille, miens) {
   return null;
 }
 
-module.exports = { ORDRES, chiffre, combat, lieu, trier, JEUX, dechiffrer, decrire, extraire, equipe };
+module.exports = {
+  ORDRES,
+  chiffre,
+  combat,
+  lieu,
+  trier,
+  JEUX,
+  dechiffrer,
+  decrire,
+  extraire,
+  equipe,
+  mettreKo,
+  zero,
+};

@@ -13,6 +13,10 @@ const plafond = (famille) => ({ 6: 600, 7: 655 })[generation(famille)] ?? 598;
 
 /** Starters d'origine : ils disent quelle place prendre, sans nommer celui qui s'y trouve vraiment. */
 const ORIGINE = {
+  rb: [1, 4, 7],
+  j: [25],
+  oa: [152, 155, 158],
+  c: [152, 155, 158],
   rs: [252, 255, 258],
   e: [252, 255, 258],
   frlg: [1, 4, 7],

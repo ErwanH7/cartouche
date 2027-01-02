@@ -13,7 +13,7 @@ export function refusDe(partie: Partie, envoyes: Pokemon[]) {
 }
 
 /** Un passage par la banque ne touche que la sauvegarde faite dans le jeu. */
-const retourAuJeu = (partie: Partie) => [
+export const retourAuJeu = (partie: Partie) => [
   partie.reprise && t("« Continuer » repartira de ta dernière sauvegarde faite dans le jeu."),
   partie.instantanees && t("Les sauvegardes instantanées d'avant ne pourront plus être chargées."),
 ];

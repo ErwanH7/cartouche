@@ -23,7 +23,7 @@ afterAll(() => {
   fs.rmSync(dossier, { recursive: true, force: true });
 });
 
-it("Un .7z que Windows n'ouvre pas passe par 7-Zip", async () => {
+it.skipIf(process.platform === "linux")("Un .7z que Windows n'ouvre pas passe par 7-Zip", async () => {
   const demandes: string[] = [];
   vi.stubGlobal("fetch", async (adresse: string) => {
     demandes.push(adresse);
@@ -33,7 +33,7 @@ it("Un .7z que Windows n'ouvre pas passe par 7-Zip", async () => {
   expect(demandes).toEqual([expect.stringMatching(/ip7z\/7zip.*7zr\.exe$/)]);
 });
 
-it("Un .zip abîmé n'appelle pas 7-Zip", async () => {
+it.skipIf(process.platform === "linux")("Un .zip abîmé n'appelle pas 7-Zip", async () => {
   const appel = vi.fn();
   vi.stubGlobal("fetch", appel);
   await expect(extraire(outils.melonds, "archive", dossier)).rejects.toThrow("extraire melonDS");
@@ -62,26 +62,47 @@ const extrait = (nom: string) => {
   return { chemin, outil };
 };
 
-it("Attend que l'antivirus lâche un fichier, puis installe l'outil", async () => {
-  const { chemin, outil } = extrait("court");
-  const { fini } = await occuper(path.join(chemin, "outil.jar"), 2000);
+it.skipIf(process.platform === "linux")(
+  "Attend que l'antivirus lâche un fichier, puis installe l'outil",
+  async () => {
+    const { chemin, outil } = extrait("court");
+    const { fini } = await occuper(path.join(chemin, "outil.jar"), 2000);
+    await mettreEnPlace(outil, chemin);
+    expect(outil.pret()).toBe(true);
+    expect(fs.existsSync(chemin)).toBe(false);
+    await fini;
+  },
+  30_000,
+);
+
+it.skipIf(process.platform === "linux")(
+  "Copie l'outil si le fichier reste lu trop longtemps",
+  async () => {
+    const { chemin, outil } = extrait("copie");
+    const { fini } = await occuper(path.join(chemin, "outil.jar"), 4000);
+    await mettreEnPlace(outil, chemin, 600);
+    expect(outil.pret()).toBe(true);
+    await fini;
+  },
+  30_000,
+);
+
+it.skipIf(process.platform === "linux")(
+  "Dit clairement que l'installation est bloquée si le fichier n'est jamais lâché",
+  async () => {
+    const { chemin, outil } = extrait("long");
+    const { fini } = await occuper(path.join(chemin, "outil.jar"), 4000, "None");
+    await expect(mettreEnPlace(outil, chemin, 600)).rejects.toThrow("Redémarre ton PC");
+    await fini;
+  },
+  30_000,
+);
+
+it.skipIf(process.platform !== "linux")("Remplace un outil incomplet sous Linux", async () => {
+  const { chemin, outil } = extrait("linux");
+  fs.mkdirSync(outil.dossier());
+  fs.writeFileSync(path.join(outil.dossier(), "reste"), "");
   await mettreEnPlace(outil, chemin);
-  expect(outil.pret()).toBe(true);
-  expect(fs.existsSync(chemin)).toBe(false);
-  await fini;
-}, 30_000);
-
-it("Copie l'outil si le fichier reste lu trop longtemps", async () => {
-  const { chemin, outil } = extrait("copie");
-  const { fini } = await occuper(path.join(chemin, "outil.jar"), 4000);
-  await mettreEnPlace(outil, chemin, 600);
-  expect(outil.pret()).toBe(true);
-  await fini;
-}, 30_000);
-
-it("Dit clairement que l'installation est bloquée si le fichier n'est jamais lâché", async () => {
-  const { chemin, outil } = extrait("long");
-  const { fini } = await occuper(path.join(chemin, "outil.jar"), 4000, "None");
-  await expect(mettreEnPlace(outil, chemin, 600)).rejects.toThrow("Redémarre ton PC");
-  await fini;
-}, 30_000);
+  expect(fs.readdirSync(outil.dossier())).toEqual(["outil.jar"]);
+  await expect(mettreEnPlace({ ...outil, pret: () => false }, chemin, 0)).rejects.toThrow("sur le disque");
+});
