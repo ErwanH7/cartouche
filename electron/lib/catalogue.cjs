@@ -35,6 +35,9 @@ const existe = (o, famille) =>
   (!o.pour || o.pour.includes(famille)) &&
   !o.sans?.some((exclue) => exclue === famille || exclue === generation(famille));
 
+/** Un préréglage les active partout, même dans un jeu qui a déjà les siennes et ne les propose pas. */
+const avecLimites = (options, famille) => !!options?.limites && existe(parId.get("limites"), famille);
+
 /**
  * Catégories et options d'un jeu. Un choix peut porter un second nom pour les jeux d'avant Alola, qui
  * n'ont pas d'îles.
@@ -121,6 +124,7 @@ module.exports = {
   PREREGLAGES,
   defaut,
   pourJeu,
+  avecLimites,
   permis,
   completer,
   active,

@@ -55,6 +55,13 @@ const HEROS = {
   blanc: "644-0",
   noir2: "646-2",
   "boundless-black-2": "646-2",
+  "emerald-legacy": "384-0",
+  "inclement-emerald": "384-0",
+  soulgold: "250-0",
+  wishes: "998-0",
+  "radical-red": "6-1",
+  "renegade-platinum": "487-1",
+  "blaze-black-2-redux": "646-2",
   blanc2: "646-1",
 };
 

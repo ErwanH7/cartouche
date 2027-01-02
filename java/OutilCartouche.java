@@ -17,6 +17,7 @@ import com.uprfvx.romio.gamedata.BattleStyle;
 import com.uprfvx.romio.gamedata.ExpCurve;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler.DSPokemonImageGetter;
+import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.PokemonImageGetter;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romio.RomOpener;
@@ -26,6 +27,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Method;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,6 +38,11 @@ import javax.imageio.ImageIO;
 public class OutilCartouche {
 
     public static void main(String[] args) throws Exception {
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].startsWith("utf8:")) {
+                args[i] = URLDecoder.decode(args[i].substring(5), StandardCharsets.UTF_8);
+            }
+        }
         if (args.length >= 2 && args[0].equals("verifier")) verifier(args[1]);
         else if (args.length >= 2 && args[0].equals("reglages")) reglages(args);
         else if (args.length >= 5 && args[0].equals("randomiser")) randomiser(args);
@@ -54,7 +62,10 @@ public class OutilCartouche {
         RomOpener ouvreur = new RomOpener();
         // Cartouche lance toujours Java avec -Xmx4608M, comme le lanceur officiel de FVX.
         ouvreur.setExtraMemoryAvailable(true);
-        return ouvreur.openRomFile(new File(chemin));
+        Hacks.preparer(new File(chemin));
+        RomOpener.Results ouverture = ouvreur.openRomFile(new File(chemin));
+        if (ouverture.wasOpeningSuccessful()) Hacks.completer(ouverture.getRomHandler());
+        return ouverture;
     }
 
     /** Même déroulement que CliRandomizer dans FVX. */
@@ -78,6 +89,11 @@ public class OutilCartouche {
         if (!demande.equals(reglagesFvx.toString())) System.out.println(
             "AJUSTE=" + demande + " -> " + reglagesFvx
         );
+        if (
+            ouverture.getRomHandler() instanceof Gen3RomHandler gba &&
+            reglagesFvx.getStartersTypeMod() != Settings.StartersTypeMod.NONE &&
+            reglagesFvx.getStartersTypeMod() != Settings.StartersTypeMod.UNIQUE
+        ) gba.memesStartersPartout();
         if (monde.containsKey("starters")) {
             Starters.regler(reglagesFvx, ouverture.getRomHandler(), monde.get("starters"), seed);
         }
@@ -270,9 +286,12 @@ public class OutilCartouche {
         RomHandler handler = ouverture.getRomHandler();
         dossier.mkdirs();
         int n = 0;
-        for (Species espece : handler.getSpecies()) {
+        boolean gba = handler.generationOfPokemon() == 3;
+        for (Species espece : gba ? handler.getSpeciesInclFormes() : handler.getSpecies()) {
             if (espece == null) continue;
             if (handler.generationOfPokemon() < 4) {
+                // Un hack GBA range ses formes à la suite des espèces.
+                String nom = espece.getBaseNumber() + "-" + espece.getFormeNumber();
                 int couleurs = handler.generationOfPokemon() == 1 ? 1 : 2;
                 for (int b = 0; b < couleurs; b++) {
                     PokemonImageGetter dessin = handler
@@ -281,9 +300,9 @@ public class OutilCartouche {
                     if (b == 1) dessin.setShiny(true);
                     BufferedImage image = rogner(dessin.get());
                     if (image == null) continue;
-                    ImageIO.write(image, "png", new File(dossier, espece.getNumber() + "-0-0-" + b + ".png"));
+                    ImageIO.write(image, "png", new File(dossier, nom + "-0-" + b + ".png"));
                     n++;
-                    if (b == 0 && heros.equals(espece.getNumber() + "-0")) {
+                    if (b == 0 && heros.equals(nom)) {
                         ImageIO.write(grandir(image, 8), "png", new File(dossier, heros + "-0-0-grand.png"));
                     }
                 }

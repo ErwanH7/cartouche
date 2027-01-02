@@ -83,14 +83,22 @@ function importer(chemin) {
 
 const ajouterExemple = () => importer(EXEMPLE);
 
-/** Prévient quand un fichier change, pour voir le résultat pendant qu'on l'écrit dans un autre éditeur. */
+/**
+ * Prévient quand un fichier change, pour voir le résultat pendant qu'on l'écrit dans un autre éditeur. Linux
+ * limite le nombre de dossiers surveillés : sans cette surveillance, l'appli marche quand même.
+ */
 function surveiller(change) {
-  fs.mkdirSync(DOSSIER, { recursive: true });
+  const prevenir = (erreur) => console.error("Dossier des thèmes :", erreur.message);
   let attente;
-  fs.watch(DOSSIER, () => {
-    clearTimeout(attente);
-    attente = setTimeout(change, 150);
-  }).on("error", (erreur) => console.error("Dossier des thèmes :", erreur.message));
+  try {
+    fs.mkdirSync(DOSSIER, { recursive: true });
+    fs.watch(DOSSIER, () => {
+      clearTimeout(attente);
+      attente = setTimeout(change, 150);
+    }).on("error", prevenir);
+  } catch (erreur) {
+    prevenir(erreur);
+  }
 }
 
 module.exports = {

@@ -206,6 +206,8 @@
      "moteur": "cartouche",
      "aide": "Vaut aussi pour les Pokémon des dresseurs.",
      "sans": [
+      "sg",
+      "wt",
       1,
       2
      ]
@@ -329,14 +331,20 @@
      "pour": [
       "dp",
       "pt",
+      "rp",
       "hgss",
       "nb",
       "nb2",
       "bb2",
+      "bz",
       "xy",
       "oras",
       "sm",
-      "usum"
+      "usum",
+      "ie",
+      "sg",
+      "wt",
+      "rr"
      ]
     },
     {
@@ -364,6 +372,27 @@
        "INVERSE",
        "Inversée"
       ]
+     ],
+     "pour": [
+      "rs",
+      "e",
+      "el",
+      "frlg",
+      "dp",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2",
+      "bb2",
+      "bz",
+      "xy",
+      "oras",
+      "sm",
+      "usum",
+      "ie",
+      "sg",
+      "wt",
+      "rr"
      ]
     },
     {
@@ -371,7 +400,28 @@
      "nom": "Garder des immunités, au hasard",
      "type": "oui",
      "defaut": false,
-     "si": "TypeEffectivenessMod=INVERSE"
+     "si": "TypeEffectivenessMod=INVERSE",
+     "pour": [
+      "rs",
+      "e",
+      "el",
+      "frlg",
+      "dp",
+      "pt",
+      "hgss",
+      "nb",
+      "nb2",
+      "bb2",
+      "bz",
+      "xy",
+      "oras",
+      "sm",
+      "usum",
+      "ie",
+      "sg",
+      "wt",
+      "rr"
+     ]
     }
    ]
   },
@@ -511,11 +561,17 @@
       "oras",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb2",
       "bb2",
+      "bz",
       "e",
+      "el",
       "frlg",
+      "ie",
+      "sg",
+      "rr",
       "c"
      ],
      "choix": [
@@ -537,11 +593,17 @@
       "oras",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb2",
       "bb2",
+      "bz",
       "e",
+      "el",
       "frlg",
+      "ie",
+      "sg",
+      "rr",
       "c"
      ],
      "defaut": true,
@@ -555,11 +617,17 @@
       "oras",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb2",
       "bb2",
+      "bz",
       "e",
+      "el",
       "frlg",
+      "ie",
+      "sg",
+      "rr",
       "c"
      ],
      "choix": [
@@ -698,8 +766,10 @@
       "usum",
       "dp",
       "pt",
+      "rp",
       "rs",
       "e",
+      "el",
       "frlg",
       "oa",
       "c"
@@ -899,7 +969,12 @@
       "usum",
       "nb",
       "nb2",
-      "bb2"
+      "bb2",
+      "bz",
+      "ie",
+      "sg",
+      "wt",
+      "rr"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -1021,10 +1096,16 @@
       "sm",
       "usum",
       "pt",
+      "rp",
       "hgss",
       "nb",
       "nb2",
-      "bb2"
+      "bb2",
+      "bz",
+      "ie",
+      "sg",
+      "wt",
+      "rr"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -1038,7 +1119,11 @@
       "xy",
       "oras",
       "sm",
-      "usum"
+      "usum",
+      "ie",
+      "sg",
+      "wt",
+      "rr"
      ],
      "defaut": false,
      "si": "TrainersMod=RANDOM",
@@ -1530,6 +1615,11 @@
     },
     {
      "id": "limites",
+     "sans": [
+      "ie",
+      "sg",
+      "wt"
+     ],
      "nom": "Limites de niveau",
      "type": "oui",
      "defaut": false,
@@ -1553,6 +1643,7 @@
       "usum",
       "rs",
       "e",
+      "el",
       "frlg",
       "rb",
       "j",
@@ -1583,13 +1674,20 @@
       "usum",
       "dp",
       "pt",
+      "rp",
       "hgss",
       "nb",
       "nb2",
       "bb2",
+      "bz",
       "rs",
       "e",
+      "el",
       "frlg",
+      "ie",
+      "sg",
+      "wt",
+      "rr",
       "oa",
       "c"
      ],

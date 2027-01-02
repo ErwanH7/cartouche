@@ -34,6 +34,12 @@ function java(args, calme) {
   });
 }
 
+/**
+ * Java reçoit ses arguments dans l'encodage Windows d'Europe de l'Ouest. Un « é » écrit par un Mac, en deux
+ * caractères, n'y entre pas : ces arguments-là voyagent codés, et OutilCartouche les décode.
+ */
+const pourJava = (arg) => (/[^\u0000-\u00ff]/.test(arg) ? `utf8:${encodeURIComponent(arg)}` : arg);
+
 const lancer = (calme, ...args) =>
   java(
     [
@@ -41,7 +47,7 @@ const lancer = (calme, ...args) =>
       "-cp",
       [jarOutil(), path.join(outils.fvx.dossier(), "UPR-FVX.jar")].join(path.delimiter),
       "OutilCartouche",
-      ...args,
+      ...args.map(pourJava),
     ],
     calme,
   );
@@ -180,7 +186,9 @@ const fichesEnCours = new Map();
 /** Fiche des Pokémon du jeu d'origine : pour les parties normales, une seule par jeu. */
 async function ficheOrigine(rom, famille, sortie) {
   // Une fiche d'avant les succès n'a pas l'équipe des derniers boss.
-  if (fs.existsSync(sortie) && fs.readFileSync(sortie, "utf8").includes('"finales":')) return true;
+  // Un hack a plusieurs éditions : une ROM remplacée depuis demande une nouvelle fiche.
+  const aJour = fs.existsSync(sortie) && fs.statSync(sortie).mtimeMs >= fs.statSync(rom).ctimeMs;
+  if (aJour && fs.readFileSync(sortie, "utf8").includes('"finales":')) return true;
   // La fiche, les favoris et la banque peuvent la demander en même temps.
   if (!fichesEnCours.has(sortie))
     fichesEnCours.set(
@@ -212,4 +220,4 @@ async function lieux(rom, famille, sortie) {
   return lire(sortie, []);
 }
 
-module.exports = { ficheOrigine, lieux, visuels, verifier, randomiser, nouvelleSeed };
+module.exports = { pourJava, ficheOrigine, lieux, visuels, verifier, randomiser, nouvelleSeed };

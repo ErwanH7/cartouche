@@ -6,6 +6,8 @@ const { langue, t } = require("./langue.cjs");
 const { decrire: decrireBadges } = require("./badges.cjs");
 const { compter } = require("./objets.cjs");
 const { alerte } = require("./interdits.cjs");
+const compact = require("./compact.cjs");
+const serre = require("./serre.cjs");
 const { estGameBoy, generation } = require("./familles.cjs");
 
 const TYPES = [
@@ -71,9 +73,10 @@ const effetDeKanto = (attaque, defense) =>
 
 /**
  * Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon
- * mettent la table à jour.
+ * mettent la table à jour, et plusieurs hacks GBA ont déjà celle des jeux récents.
  */
-const ancienne = (famille, ironmon) => generation(famille) < 6 && (!ironmon || ironmon === "non");
+const ancienne = (famille, ironmon) =>
+  generation(famille) < 6 && !["ie", "rr", "sg", "wt"].includes(famille) && (!ironmon || ironmon === "non");
 
 /** Les jeux d'avant Noir et Blanc ne rangent pas ces formes parmi leurs espèces. */
 const TYPES_DE_MORPHEO = { "351-1": ["FIRE"], "351-2": ["WATER"], "351-3": ["ICE"] };
@@ -102,8 +105,16 @@ function nature(numero) {
 }
 
 /** En dessous de ce nombre, un Pokémon est shiny. « chromatiques » : le taux choisi pour la run. */
-const seuilShiny = (famille, chromatiques) =>
-  Number(chromatiques) ? 65536 / chromatiques : generation(famille) < 6 ? 8 : 16;
+const seuilShiny = (famille, chromatiques) => {
+  if (Number(chromatiques)) return 65536 / chromatiques;
+  // Renegade Platinum et Blaze Black 2 Redux donnent un shiny sur 512.
+  if (famille === "rp" || famille === "bz") return 128;
+  // Inclement Emerald, un sur 1024.
+  if (famille === "ie") return 64;
+  if (famille === "sg") return compact.SEUIL_SHINY;
+  if (famille === "wt") return serre.SEUIL_SHINY;
+  return generation(famille) < 6 ? 8 : 16;
+};
 
 /** Mémoire d'une partie : qui est au combat, et qui est déjà tombé. */
 const nouvelle = () => ({ actifs: [0, 0], signes: [[], []], vus: new Set(), absent: 0, croises: new Set() });

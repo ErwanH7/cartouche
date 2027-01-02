@@ -38,9 +38,12 @@ const LARGES = {
   ds: { pilote: fulldex, reglage: "affichageDs" },
   gba: { pilote: fulldexGba, reglage: "affichageGba" },
 };
-/** FullDex ne connaît que les jeux officiels : un jeu libre en garde parfois le code, pas le programme. */
+/** FullDex ne connaît que les jeux officiels : un hack en garde le code, pas le programme. */
 const enLarge = (cle) =>
-  !LINUX && !rom.estLibre(cle) && reglages()[LARGES[rom.consoleDe(cle)]?.reglage] === "large";
+  !LINUX &&
+  !rom.estHack(cle) &&
+  !rom.estLibre(cle) &&
+  reglages()[LARGES[rom.consoleDe(cle)]?.reglage] === "large";
 
 /** Ce qu'il faut télécharger pour lancer ce jeu : sa console, ou FullDex. */
 const outilPour = ({ cle, titre }) =>

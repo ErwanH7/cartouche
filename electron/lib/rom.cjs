@@ -36,6 +36,27 @@ const JEUX_DS = {
 };
 
 /**
+ * Les hacks qui gardent le code de leur jeu d'origine, reconnus à leur empreinte (SHA-256 des 512 premiers
+ * octets). Leur sauvegarde est celle du jeu d'origine : « memeSauvegarde ».
+ */
+const HACKS_DS = {
+  "09dc86af4de8cc55486fdefad5dfadf54967b038c8a93f54749fe25a6fab83db": {
+    cle: "renegade-platinum",
+    nom: "Pokémon Renegade Platinum",
+    famille: "rp",
+    hack: true,
+    memeSauvegarde: true,
+  },
+  "36475f8a531d09529b5479d98ac6b2329740c464e066925129f4c3b5081fd34d": {
+    cle: "blaze-black-2-redux",
+    nom: "Pokémon Blaze Black 2 Redux",
+    famille: "bz",
+    hack: true,
+    memeSauvegarde: true,
+  },
+};
+
+/**
  * Un hack change de disposition à chaque version, sans changer de code : seules celles-ci sont connues.
  * SHA-256 des 512 premiers octets.
  */
@@ -53,6 +74,42 @@ const JEUX_GBA = {
   BPE: { cle: "emeraude", nom: "Pokémon Émeraude", famille: "e" },
   BPR: { cle: "rouge-feu", nom: "Pokémon Rouge Feu", famille: "frlg" },
   BPG: { cle: "vert-feuille", nom: "Pokémon Vert Feuille", famille: "frlg" },
+};
+
+/** Un hack GBA garde souvent l'en-tête de l'original : son empreinte est celle de tout le fichier. */
+const HACKS_GBA = {
+  "9ca1c7be17fa26a52f4a8f24517e21438684b49a916d1f85ad8c8cd955520f68": {
+    cle: "emerald-legacy",
+    nom: "Pokémon Emerald Legacy",
+    famille: "el",
+    hack: true,
+    memeSauvegarde: true,
+    deplacee: true,
+  },
+  "9623d05908aa5ea086535c6830a69bb3fcfe9bfd1b017e0101352e520587571a": {
+    cle: "inclement-emerald",
+    nom: "Pokémon Inclement Emerald",
+    famille: "ie",
+    hack: true,
+  },
+  "355fd4271330bddefcd8bda4f6d34dcc188ff27db8d57f1a69aafc043366d387": {
+    cle: "soulgold",
+    nom: "Pokémon SoulGold",
+    famille: "sg",
+    hack: true,
+  },
+  "42402f53fe5842651f48477f1f8a5e72277658cb6f12d540da9d9f965961e309": {
+    cle: "wishes",
+    nom: "Pokémon Wishes of Tomorrow",
+    famille: "wt",
+    hack: true,
+  },
+  "679d112cdfe699c2793d82c7e7999ac9dfca9e222ad5a85d4f8f1e457cd0283f": {
+    cle: "radical-red",
+    nom: "Pokémon Radical Red",
+    famille: "rr",
+    hack: true,
+  },
 };
 
 /**
@@ -89,7 +146,7 @@ const CARTOUCHES_GB = new Set(
    878B2AA7 616D85DE FF0A6F8A D45AC039`.split(/\s+/),
 );
 
-const TOUS = [JEUX, JEUX_DS, JEUX_GBA, JEUX_GB].flatMap((x) => Object.values(x));
+const TOUS = [JEUX, JEUX_DS, HACKS_DS, JEUX_GBA, HACKS_GBA, JEUX_GB].flatMap((x) => Object.values(x));
 /** Les jeux libres se rangent après ceux que Cartouche connaît. */
 const ordre = (cle) => {
   const rang = TOUS.findIndex((j) => j.cle === cle);
@@ -97,6 +154,10 @@ const ordre = (cle) => {
 };
 const famille = (cle) => TOUS.find((j) => j.cle === cle)?.famille;
 const estHack = (cle) => !!TOUS.find((j) => j.cle === cle)?.hack;
+/** Un hack dont l'outil de la banque ne sait pas lire la sauvegarde. */
+const aSaSauvegarde = (cle) => estHack(cle) && !TOUS.find((j) => j.cle === cle).memeSauvegarde;
+/** Un hack dont la sauvegarde a gardé ses boîtes, mais déplacé le Pokédex. */
+const estDeplacee = (cle) => !!TOUS.find((j) => j.cle === cle)?.deplacee;
 const UNITE = 0x200;
 
 /* ---- Jeux libres : ROM hacks et fangames, lancés tels quels. ---- Leur contenu est inconnu : ni
@@ -147,18 +208,6 @@ function enLibre({ famille: _famille, connue: _connue, ...jeu }, console_, inter
 
 const PATCHS = [".ips", ".ups", ".bps", ".xdelta", ".vcdiff"];
 const JEUX_PC = [".exe", ".rgssad", ".rgss2a", ".rgss3a", ".rxproj"];
-
-/**
- * Java reçoit ses arguments dans l'encodage Windows d'Europe de l'Ouest. Un « é » écrit par un Mac, en deux
- * caractères, n'y entre pas.
- */
-const lisibleParJava = (fichier) => !/[^\u0000-\u00ff]/.test(fichier);
-
-function refuserChemin() {
-  throw new Souci(
-    "Le chemin de la ROM contient des caractères spéciaux que le randomizer ne sait pas lire. Renomme la ROM, ou déplace-la dans un dossier au nom simple.",
-  );
-}
 
 function analyser(fichier) {
   const ext = path.extname(fichier).toLowerCase();
@@ -245,10 +294,10 @@ function deDs(fichier, tete, infos) {
   if ((interne.length < 4 || tete.readUInt32LE(0x84) !== 0x4000) && tete.readUInt16LE(0x15c) !== LOGO_DS)
     throw new Souci("Ce fichier n'a pas la structure d'un jeu DS. L'extraction a peut-être échoué.");
   const code = tete.toString("latin1", 0x0c, 0x10);
-  const jeu = JEUX_DS[code.slice(0, 3)];
+  const empreinte = crypto.createHash("sha256").update(tete).digest("hex");
+  const jeu = HACKS_DS[empreinte] ?? JEUX_DS[code.slice(0, 3)];
   if (jeu && tete.readUInt32LE(0x80) > infos.size)
     throw new Souci("La ROM est incomplète : il manque la fin du fichier. Refais l'extraction ou la copie.");
-  const empreinte = crypto.createHash("sha256").update(tete).digest("hex");
   const trouve = {
     ...jeu,
     titre: code,
@@ -259,7 +308,7 @@ function deDs(fichier, tete, infos) {
     empreinte,
   };
   // Les repères d'un hack ne valent que pour les versions vérifiées : une autre se joue telle quelle.
-  const connu = jeu && (!jeu.hack || VERSIONS[jeu.cle][empreinte]);
+  const connu = jeu && (!jeu.hack || HACKS_DS[empreinte] || VERSIONS[jeu.cle][empreinte]);
   return connu ? trouve : enLibre(trouve, "ds", interne);
 }
 
@@ -268,13 +317,10 @@ function deGba(fichier, tete, infos) {
   if (tete[0xb2] !== 0x96)
     throw new Souci("Ce fichier n'a pas la structure d'un jeu GBA. L'extraction a peut-être échoué.");
   const code = tete.toString("latin1", 0xac, 0xb0);
-  const jeu = JEUX_GBA[code.slice(0, 3)];
-  const trouve = {
-    ...jeu,
-    titre: code,
-    produit: `AGB-${code}`,
-    ...releverEntiere(fichier, infos, CARTOUCHES_GBA),
-  };
+  const releve = releverEntiere(fichier, infos, CARTOUCHES_GBA);
+  const jeu = HACKS_GBA[releve.empreinte] ?? JEUX_GBA[code.slice(0, 3)];
+  const trouve = { ...jeu, titre: code, produit: `AGB-${code}`, ...releve };
+  if (jeu?.hack) trouve.connue = true;
   return jeu && trouve.connue ? trouve : enLibre(trouve, "gba", tete.toString("latin1", 0xa0, 0xac));
 }
 
@@ -314,7 +360,6 @@ function controler(jeu) {
     throw new Souci(
       t`La ROM de ${t(jeu.nom)} est introuvable. Elle a été déplacée ou renommée : ajoute-la de nouveau.`,
     );
-  if (!estLibre(jeu.cle) && !lisibleParJava(jeu.chemin)) refuserChemin();
   const r = analyser(jeu.chemin);
   if (r.empreinte !== jeu.empreinte || r.taille !== jeu.taille)
     throw new Souci(
@@ -329,13 +374,13 @@ module.exports = {
   controler,
   famille,
   estHack,
+  aSaSauvegarde,
+  estDeplacee,
   consoleDe,
   estLibre,
   enLibre,
   deFichier,
   semblePokemon,
-  lisibleParJava,
-  refuserChemin,
   ordre,
   JEUX,
   JEUX_DS,

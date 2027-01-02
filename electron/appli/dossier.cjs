@@ -87,30 +87,6 @@ const avecHeros = (j) => (rom.consoleDe(j.cle) !== "3ds" ? { ...j, heros: visuel
 const occupantDe = (analyse) =>
   jeux().find((x) => x.cle === analyse.cle && !memeRom(x, analyse) && fs.existsSync(x.chemin));
 
-/** Donne à FVX un chemin qu'il sait lire, le temps de l'essai : un lien, ou une copie sur un autre disque. */
-async function verifierAilleurs(fichier) {
-  const dossier = fs.mkdtempSync(path.join(chemins.base, "rom-"));
-  const simple = path.join(dossier, "jeu" + path.extname(fichier));
-  try {
-    try {
-      fs.linkSync(fichier, simple);
-    } catch {
-      await fs.promises.copyFile(fichier, simple);
-      // Windows copie aussi la lecture seule, et refuse ensuite d'effacer.
-      fs.chmodSync(simple, 0o666);
-    }
-    return await fvx.verifier(simple);
-  } finally {
-    // Un reste ne doit pas empêcher d'ajouter le jeu.
-    try {
-      fs.unlinkSync(simple);
-      fs.rmdirSync(dossier);
-    } catch (erreur) {
-      console.error("Copie de la ROM :", erreur.message);
-    }
-  }
-}
-
 /**
  * Un hack garde souvent le code de l'original. S'il est illisible pour le randomizer, ou si la place est
  * prise, il devient un jeu libre au lieu de remplacer l'autre.
@@ -118,10 +94,8 @@ async function verifierAilleurs(fichier) {
 async function examiner(analyse) {
   if (analyse.libre) return analyse;
   try {
-    const lisible = rom.lisibleParJava(analyse.chemin);
-    const verdict = await (lisible ? fvx.verifier : verifierAilleurs)(analyse.chemin);
+    const verdict = await fvx.verifier(analyse.chemin);
     if (!verdict.intacte && occupantDe(analyse)) return enJeuLibre(analyse);
-    if (!lisible) rom.refuserChemin();
     return { ...analyse, ...verdict };
   } catch (erreur) {
     if (erreur.inconnu) return enJeuLibre(analyse);

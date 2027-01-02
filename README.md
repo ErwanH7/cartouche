@@ -86,12 +86,12 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | **DS**: Diamond, Pearl, HeartGold, SoulSilver, White, White 2 | Should work, not tested yet |
 | **GBA**: Emerald, FireRed | Tested |
 | **GBA**: Ruby, Sapphire, LeafGreen | Should work, not tested yet |
-| **Fan game**: Boundless Black 2, English 1.1.1 | Tested |
+| **ROM hacks**: Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Radical Red | Tested, with randomizer, tracker and bank |
+| Other GBA, DS and 3DS **ROM hacks and fangames** | Played as is, without the randomizer ("free game") |
 | **Game Boy Color**: Gold | Tested |
 | **Game Boy Color**: Silver, Crystal | Should work, not tested yet |
 | **Game Boy**: Red | Tested |
 | **Game Boy**: Blue, Yellow | Should work, not tested yet |
-| GBA, DS and 3DS **ROM hacks and fangames** | Played as is, without the randomizer ("free game") |
 | Switch | Recognized and sorted in the menu, not playable yet |
 
 On Game Boy and Game Boy Color, randomizing, saves and achievements work. There is no IronMon, tracker or bank.

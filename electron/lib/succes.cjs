@@ -1,7 +1,8 @@
 // Les succès : ce que Cartouche retient de chaque jeu, et ce qui se débloque avec. Rien ne vient
 // d'Internet, rien n'est écrit dans le jeu.
 const { BOSS } = require("./boss.cjs");
-const { TOUS } = require("./rom.cjs");
+const { avecLimites } = require("./catalogue.cjs");
+const { TOUS, famille: familleDe } = require("./rom.cjs");
 const { consoleDe, estGameBoy, generation } = require("./familles.cjs");
 
 const HEURE = 3600 * 1000;
@@ -174,7 +175,7 @@ function deBoss(famille) {
       but: 1,
     };
     const lieu = champion.lieu[0];
-    if (["Ligue", "Site Météore", "Mont Argenté"].includes(lieu)) {
+    if (["Ligue", "Site Météore", "Mont Argenté", "Dernier combat"].includes(lieu)) {
       const n = finale++;
       return { ...trophee, rang: n ? "platine" : "or", ou: (f) => (f.finales[n] ? 1 : 0) };
     }
@@ -252,7 +253,7 @@ function gagner(faits, { run, combat, finales }) {
   faits.finales[finale] = true;
   if (finale || !run.options) return;
   poser(faits.marques, "ligue-hasard");
-  if (run.options.limites) poser(faits.marques, "ligue-limites");
+  if (avecLimites(run.options, familleDe(run.jeu))) poser(faits.marques, "ligue-limites");
   if (!run.morts) poser(faits.marques, "ligue-sans-mort");
   // Chaque niveau d'IronMon reprend les règles des précédents.
   if (!run.finie)

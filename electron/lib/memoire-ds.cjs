@@ -209,6 +209,8 @@ const QUATRE = {
     sacCombat: 0x46ad8,
   },
 };
+// Renegade Platinum range sa mémoire comme Platine.
+QUATRE.rp = QUATRE.pt;
 
 const POKE4 = 236;
 const STRUCT = 0xc0;
@@ -343,6 +345,9 @@ const CINQ = {
     dresseur: 0x62d5e,
   },
 };
+
+// Blaze Black 2 Redux range sa mémoire comme Noir 2.
+CINQ.bz = CINQ.nb2;
 
 const POKE5 = 220;
 const CASES = 48 + 64;

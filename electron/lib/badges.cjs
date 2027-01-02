@@ -4,6 +4,7 @@
 // retrouvées en comparant la sauvegarde et la mémoire, et recoupées avec Citra-Tracker-v2.
 const rpc = require("./rpc.cjs");
 const { BOSS } = require("./boss.cjs");
+const { reglesDe } = require("./familles.cjs");
 
 /** Type de chaque arène, dans l'ordre des badges du jeu. */
 const SINNOH = "ROCK GRASS FIGHTING WATER GHOST STEEL ICE ELECTRIC";
@@ -16,13 +17,22 @@ const ARENES = {
   c: `${JOHTO} ${KANTO}`,
   rs: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   e: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
+  el: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
+  ie: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   frlg: KANTO,
   dp: SINNOH,
   pt: SINNOH,
+  rp: SINNOH,
   hgss: `${JOHTO} ${KANTO}`,
+  sg: `${JOHTO} ${KANTO}`,
+  // Dans l'ordre des niveaux : Morgane se bat avant Koga.
+  rr: "ROCK WATER ELECTRIC GRASS PSYCHIC POISON FIRE DRAGON",
+  // Pas des badges : les boss de l'histoire, chacun avec le type de son équipe.
+  wt: "FIRE DARK DRAGON GHOST GHOST DRAGON FIGHTING DARK FIRE DRAGON",
   nb: "GRASS NORMAL BUG ELECTRIC GROUND FLYING ICE DRAGON",
   nb2: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
   bb2: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
+  bz: "NORMAL POISON BUG ELECTRIC GROUND FLYING DRAGON WATER",
   xy: "BUG ROCK FIGHTING GRASS ELECTRIC FAIRY PSYCHIC ICE",
   oras: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   sm: "NORMAL FIGHTING WATER FIRE GRASS ROCK ELECTRIC GHOST DARK GROUND DRAGON",
@@ -67,7 +77,7 @@ function confirmer(releve, lus) {
 }
 
 /** À Johto, huit badges de plus attendent après la Ligue. */
-const aKanto = (famille) => ["hgss", "oa", "c"].includes(famille);
+const aKanto = (famille) => ["hgss", "oa", "c"].includes(reglesDe(famille));
 
 const types = (famille) => ARENES[famille].split(" ");
 

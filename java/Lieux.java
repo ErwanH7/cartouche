@@ -2,6 +2,7 @@
 // nommer les rencontres.
 import com.uprfvx.romio.ctr.GARCArchive;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler;
+import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
@@ -82,6 +83,13 @@ final class Lieux {
         attribut.setAccessible(true);
         Object cartes = attribut.get(handler);
         String[][] noms = cartes instanceof String[] seule ? new String[][] { seule } : (String[][]) cartes;
+        // Dans un hack GBA, le numéro du nom suit, comme sur DS : PKHeX ne connaît pas ses lieux.
+        int[][] numeros = null;
+        if (handler instanceof Gen3RomHandler) {
+            Field rangs = Gen3RomHandler.class.getDeclaredField("mapLabelNumbers");
+            rangs.setAccessible(true);
+            numeros = (int[][]) rangs.get(handler);
+        }
         try (PrintStream ecrit = new PrintStream(sortie, "UTF-8")) {
             ecrit.print("{");
             String v = "";
@@ -89,7 +97,8 @@ final class Lieux {
                 for (int j = 0; j < noms[i].length; j++) {
                     if (noms[i][j] == null) continue;
                     String n = Fiche.txt(Fiche.gba(handler, noms[i][j].replace(" (Building)", "")));
-                    ecrit.print(v + "\"" + (i * 256 + j) + "\":[" + n + "," + n + "]");
+                    String numero = numeros == null ? "" : "," + numeros[i][j];
+                    ecrit.print(v + "\"" + (i * 256 + j) + "\":[" + n + "," + n + numero + "]");
                     v = ",\n";
                 }
             }

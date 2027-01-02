@@ -7,10 +7,10 @@ const copies = require("../lib/copies.cjs");
 const echanges = require("../lib/echanges.cjs");
 const { langue, t } = require("../lib/langue.cjs");
 const objetsEvenement = require("../lib/objets-evenement.cjs");
+const pokedexGba = require("../lib/pokedex-gba.cjs");
 const relance = require("../lib/relance.cjs");
 const rom = require("../lib/rom.cjs");
 const runs = require("../lib/runs.cjs");
-const hack = require("../lib/sauvegarde-hack.cjs");
 const session = require("../lib/session.cjs");
 const { Souci } = require("../lib/util.cjs");
 const page = require("./banque.cjs");
@@ -25,6 +25,7 @@ const REFUS = {
   plein: "Les boîtes de ce jeu sont pleines.",
   change: "Ce Pokémon a changé de place.",
   bloque: "Il est bloqué dans une équipe de combat.",
+  lettre: "Il tient une lettre : reprends-la d'abord.",
   dernier: "Garde au moins un Pokémon en forme dans ton équipe.",
   maximum: "Tu en as déjà le maximum.",
   evolution: "Un échange ne le fait pas évoluer. Il lui manque peut-être un objet.",
@@ -60,6 +61,7 @@ function evolutionsDe({ run, fiche }) {
 
 /** Le même travail que l'outil de la banque, pour la sauvegarde d'un hack. */
 function passerParUnHack(cle, genre, { source, sortie, pokemon }) {
+  const hack = banque.sauvegardeDe(cle);
   const avant = fs.readFileSync(source);
   const { octets, poses } =
     genre === "envoi" ? hack.poser(avant, cle, pokemon) : hack.retirer(avant, pokemon);
@@ -82,10 +84,14 @@ async function ecrire(run, genre, demande, ranger = () => {}) {
   const sortie = `${chemin}.banque`;
   try {
     const passage = { source: chemin, sortie, ...demande };
-    const envoi = rom.estHack(run.jeu)
+    const envoi = rom.aSaSauvegarde(run.jeu)
       ? passerParUnHack(run.jeu, genre, passage)
       : (await banque.interroger({ langue: langue(), sauvegardes: [], pokemon: [], [genre]: passage })).envoi;
     const passes = envoi.poses.filter((pose) => !pose.refus);
+    if (envoi.reussi && rom.estDeplacee(run.jeu))
+      fs.writeFileSync(sortie, pokedexGba.replacer(fs.readFileSync(chemin), fs.readFileSync(sortie)), {
+        flush: true,
+      });
     if (envoi.reussi)
       remplacer({ run, genre, chemin, sortie }, () => ranger(new Set(passes.map(({ id }) => id))));
     else if (passes.length) throw new Souci("La sauvegarde n'a pas passé le contrôle. Rien n'a été modifié.");

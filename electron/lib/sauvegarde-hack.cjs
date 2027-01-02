@@ -114,7 +114,7 @@ function estLibre(brut) {
 
 /* ---- Les niveaux ---- */
 
-/** Points au niveau n, par courbe : moyenne, erratique, fluctuante, mi-lente, rapide, lente. */
+/** Points au niveau n, par courbe : moyenne, erratique, fluctuante, mi-lente, rapide, lente, puis celles d'un hack. */
 const COURBES = [
   (n) => n ** 3,
   (n) =>
@@ -129,6 +129,10 @@ const COURBES = [
   (n) => (6 * n ** 3) / 5 - 15 * n ** 2 + 100 * n - 140,
   (n) => (4 * n ** 3) / 5,
   (n) => (5 * n ** 3) / 4,
+  // Les trois du milieu, arrondies comme dans Radical Red.
+  (n) => (n > 68 && n <= 98 ? (n ** 3 * (1911 - 10 * n)) / 1500 : COURBES[1](n)),
+  (n) => COURBES[2](n) - ([5, 37, 45, 85].includes(n) ? 1 : 0),
+  (n) => COURBES[3](n) - (n % 10 === 5 ? 1 : 0),
 ];
 const points = (courbe, niveau) => (niveau <= 1 ? 0 : Math.floor(COURBES[courbe](niveau)));
 
@@ -517,6 +521,7 @@ module.exports = {
   estBienRetire,
   ouvrir,
   fermer,
+  ORDRES,
   points,
   niveauDe,
 };

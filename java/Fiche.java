@@ -1,6 +1,5 @@
 import com.uprfvx.romio.constants.Gen1Constants;
 import com.uprfvx.romio.constants.Gen2Constants;
-import com.uprfvx.romio.constants.Gen3Constants;
 // Ce que la fiche du Pokémon affiche en jeu : tout vient de la ROM du joueur, après la randomisation.
 import com.uprfvx.romio.gamedata.Evolution;
 import com.uprfvx.romio.gamedata.Item;
@@ -16,6 +15,7 @@ import com.uprfvx.romio.romhandlers.RomHandler;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import text.N3DSTextHandler;
@@ -176,12 +176,13 @@ final class Fiche {
 
     /** Jusqu'à la GBA, le jeu compte les objets dans son ordre à lui, et FVX dans celui des jeux suivants. */
     private static List<Item> objets(RomHandler handler) {
+        if (handler instanceof Gen3RomHandler gba) return gba.objetsDuJeu();
         List<Item> l = handler.getItems();
         int generation = handler.generationOfPokemon();
         if (generation > 3) return l;
         List<Item> r = new ArrayList<>();
-        for (int i = 0; i < (generation == 3 ? 377 : 256); i++) {
-            int n = i == 0 ? 0 : standard(generation, i);
+        for (int i = 0; i < 256; i++) {
+            int n = i == 0 ? 0 : generation == 1 ? Gen1Constants.itemIDToStandard(i) : Gen2Constants.itemIDToStandard(i);
             boolean vrai = generation > 1 || i <= DERNIER_ETAGE || i >= PREMIERE_CS;
             r.add(vrai && n < l.size() ? l.get(n) : null);
         }
@@ -192,12 +193,10 @@ final class Fiche {
     private static final int DERNIER_ETAGE = 97;
     private static final int PREMIERE_CS = 196;
 
-    private static int standard(int generation, int objet) {
-        return switch (generation) {
-            case 1 -> Gen1Constants.itemIDToStandard(objet);
-            case 2 -> Gen2Constants.itemIDToStandard(objet);
-            default -> Gen3Constants.itemIDToStandard(objet);
-        };
+    /** Radical Red arrondit trois courbes à sa façon : l'appli les compte à part (COURBES, sauvegarde-hack.cjs). */
+    private static int courbe(RomHandler handler, int courbe) {
+        boolean aSaFacon = handler instanceof Gen3RomHandler gba && gba.numerosDuJeu() != null;
+        return aSaFacon && courbe >= 1 && courbe <= 3 ? courbe + 5 : courbe;
     }
 
     /** PV, attaque, défense, att. spé., déf. spé., vitesse. La génération 1 n'a qu'un Spécial. */
@@ -209,18 +208,15 @@ final class Fiche {
             defense + "," + stats.getSpeed();
     }
 
-    private static boolean ordreInterne(RomHandler handler) {
-        return handler.generationOfPokemon() == 1 || handler.generationOfPokemon() == 3;
-    }
-
-    /** Le numéro du Pokédex de chaque espèce, dans l'ordre du jeu. */
+    /** Le numéro du Pokédex de chaque espèce, dans l'ordre de la génération 1. */
     private static int[] internes(RomHandler handler) throws Exception {
-        Field attribut =
-            handler.generationOfPokemon() == 1
-                ? Gen1RomHandler.class.getDeclaredField("pokeRBYToNumTable")
-                : Gen3RomHandler.class.getDeclaredField("internalToPokedex");
+        Field attribut = Gen1RomHandler.class.getDeclaredField("pokeRBYToNumTable");
         attribut.setAccessible(true);
         return (int[]) attribut.get(handler);
+    }
+
+    private static String sansEspaces(int[] nombres) {
+        return Arrays.toString(nombres).replace(" ", "");
     }
 
     /**
@@ -272,7 +268,9 @@ final class Fiche {
                     ",\"s\":[" +
                         statistiques(stats) +
                         "],\"l\":" +
-                        (espece.isLegendary() ? 1 : 0)
+                        (espece.isLegendary() ? 1 : 0) +
+                        ",\"c\":" +
+                        courbe(handler, espece.getGrowthCurve().toByte())
                 );
                 // Jusqu'à la GBA, le jeu ne garde en mémoire ni le talent ni le sexe, seulement de quoi les
                 // retrouver.
@@ -282,6 +280,7 @@ final class Fiche {
                             espece.getAbility1() +
                             "," +
                             espece.getAbility2() +
+                            (handler.abilitiesPerSpecies() == 3 ? "," + espece.getAbility3() : "") +
                             "],\"g\":" +
                             espece.getGenderRatio()
                     );
@@ -375,12 +374,22 @@ final class Fiche {
                     suite = true;
                 }
             }
-            if (ordreInterne(handler)) {
+            if (handler.generationOfPokemon() == 1) {
+                ecrit.print("],\"internes\":" + sansEspaces(internes(handler)).replace("]", ""));
+            }
+            if (handler instanceof Gen3RomHandler gba) {
+                // Une forme a son propre numéro dans un hack : « 479-2 ».
                 ecrit.print("],\"internes\":[");
                 suite = false;
-                for (int n : internes(handler)) {
-                    ecrit.print((suite ? "," : "") + n);
+                for (int[] n : gba.especesDuJeu()) {
+                    ecrit.print((suite ? "," : "") + (n[1] == 0 ? "" + n[0] : txt(n[0] + "-" + n[1])));
                     suite = true;
+                }
+                // Le combat, l'équipe et la sauvegarde ont les numéros du jeu, tout le reste ceux de FVX.
+                int[][] numeros = gba.numerosDuJeu();
+                if (numeros != null) {
+                    ecrit.print("],\"attaquesDuJeu\":" + sansEspaces(numeros[0]));
+                    ecrit.print(",\"talentsDuJeu\":" + sansEspaces(numeros[1]).replace("]", ""));
                 }
             }
             ecrit.print("],\"finales\":" + Nuzlocke.equipes(handler, finales) + "}\n");

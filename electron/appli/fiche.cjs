@@ -121,7 +121,7 @@ async function lireFiche() {
     try {
       releve =
         generation(lue.famille) < 6
-          ? objets.deListe(donnees.donnees.objets, generation(lue.famille))
+          ? objets.deListe(donnees.donnees.objets, lue.famille)
           : objets.donnees(
               jeu(run.jeu).chemin,
               lue.famille,

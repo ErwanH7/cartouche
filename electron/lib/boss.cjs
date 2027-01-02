@@ -6,6 +6,7 @@
 const arene = (n, nom, ...qui) => ({ lieu: ["Arène {0}", n], nom, qui });
 const epreuve = (nom, ...qui) => ({ lieu: ["Épreuve"], nom, qui });
 const ile = (nom, ...qui) => ({ lieu: ["Grande épreuve"], nom, qui });
+const etape = (lieu, nom, ...qui) => ({ lieu: [lieu], nom, qui });
 const ligue = (nom, ...qui) => ({ lieu: ["Ligue"], nom, qui });
 
 const DE_KANTO = [
@@ -66,6 +67,19 @@ const BOSS = {
     ligue("Marc", 0x105, 0x106, 0x107, 0x108, 0x14f),
     { lieu: ["Site Météore"], nom: "Pierre Rochard", qui: [804] },
   ],
+  // Marc a repris l'arène de Juan, et Pierre Rochard la Ligue.
+  el: [
+    arene(1, "Roxanne", 0x109),
+    arene(2, "Bastien", 0x10a),
+    arene(3, "Voltère", 0x10b),
+    arene(4, "Adriane", 0x10c),
+    arene(5, "Norman", 0x10d),
+    arene(6, "Alizée", 0x10e),
+    arene(7, "Lévy et Tatia", 0x10f),
+    arene(8, "Marc", 0x14f),
+    ligue("Pierre Rochard", 0x105, 0x106, 0x107, 0x108, 804),
+    { lieu: ["Site Météore"], nom: "Pierre Rochard", qui: [862] },
+  ],
   frlg: [
     arene(1, "Pierre", 0x19e),
     arene(2, "Ondine", 0x19f),
@@ -76,6 +90,18 @@ const BOSS = {
     arene(7, "Auguste", 0x1a3),
     arene(8, "Giovanni", 0x15e),
     ligue("Blue", 0x19a, 0x19b, 0x19c, 0x19d, 0x1b6, 0x1b7, 0x1b8),
+  ],
+  // Deux équipes possibles pour chaque membre du Conseil 4, et une par starter pour le rival.
+  rr: [
+    arene(1, "Pierre", 414),
+    arene(2, "Ondine", 415),
+    arene(3, "Major Bob", 416),
+    arene(4, "Erika", 417),
+    arene(5, "Morgane", 420),
+    arene(6, "Koga", 418),
+    arene(7, "Auguste", 419),
+    arene(8, "Sandra", 74),
+    ligue("Blue", 77, 78, 80, 81, 83, 84, 86, 87, 438, 439, 440),
   ],
   dp: [
     arene(1, "Pierrick", 0xf6),
@@ -111,6 +137,35 @@ const BOSS = {
     ligue("Peter", 0xf5, 0xf7, 0x1a2, 0xf6, 0xf4),
     { lieu: ["Kanto"], nom: "Blue", qui: [0xfd, 0xfe, 0xff, 0x100, 0x101, 0x102, 0x103, 0x105] },
     { lieu: ["Mont Argenté"], nom: "Red", qui: [0x104] },
+  ],
+  // Les arènes 5 à 7 se font dans n'importe quel ordre : leur champion a une équipe pour chaque rang.
+  sg: [
+    arene(1, "Albert", 19),
+    arene(2, "Hector", 596),
+    arene(3, "Blanche", 604),
+    arene(4, "Mortimer", 608),
+    arene(5, "Chuck, Jasmine ou Frédo", 510, 513, 546),
+    arene(6, "Chuck, Jasmine ou Frédo", 442, 651, 578),
+    arene(7, "Chuck, Jasmine ou Frédo", 538, 180, 707),
+    arene(8, "Sandra", 541),
+    ligue("Peter", 736, 383, 379, 381, 249),
+    { lieu: ["Kanto"], nom: "Blue", qui: [543, 544, 302, 303, 305, 304, 306, 595] },
+    // Red n'y est pas : c'est l'autre héros qui attend, selon celui du joueur.
+    { lieu: ["Mont Argenté"], nom: "Gold ou Crystal", qui: [881, 882] },
+  ],
+  // Ce jeu n'a pas d'arènes : ses propres limites de niveau suivent ces combats. Draco a une équipe par starter.
+  wt: [
+    etape("Badge Braise", "Red Fatality", 265),
+    etape("Tunnel de Munen", "Capitaine McCormick", 889),
+    etape("Torii", "Draco", 865, 866, 867),
+    etape("Badge Lanterne", "Madame Tsuji", 878),
+    etape("Badge Distorsion", "Vesper", 892),
+    etape("Laboratoire de Munen", "Draco", 882, 883, 884),
+    etape("Village Sennen", "Général Edwards", 885),
+    etape("Rue de la Tour", "White Tiger", 235),
+    etape("Milieu de la Tour", "Suzaku", 575),
+    etape("Badge de la Tour", "Mutrid Alpha", 583),
+    etape("Dernier combat", "L'Oni", 660),
   ],
   nb: [
     arene(1, "Rachid, Armando ou Noa", 0x0c, 0x0b, 0x0d),
@@ -190,6 +245,9 @@ const BOSS = {
 
 // Boundless Black 2 garde les numéros de Noir 2 pour ses champions, son Conseil 4 et Iris.
 BOSS.bb2 = BOSS.nb2;
+BOSS.bz = BOSS.nb2;
+BOSS.rp = BOSS.pt;
+BOSS.ie = BOSS.e;
 
 /**
  * Les combats sans badge : le Maître d'abord, puis le boss caché s'il y en a un. Plusieurs numéros : le
@@ -202,10 +260,14 @@ const FINALES = {
   c: [["CHAMPION"], ["UBER"]],
   rs: [[0x14f]],
   e: [[0x14f], [804]],
+  el: [[804], [862]],
   frlg: [[0x1b6, 0x1b7, 0x1b8]],
+  rr: [[438, 439, 440]],
   dp: [[0x10b]],
   pt: [[0x10b]],
   hgss: [[0xf4], [0x104]],
+  sg: [[249], [881, 882]],
+  wt: [[660]],
   nb: [[0xe8]],
   nb2: [[0x155, 0x308, 0x218, 0x30d]],
   xy: [[276]],
@@ -214,6 +276,9 @@ const FINALES = {
   usum: [[494, 495, 496]],
 };
 FINALES.bb2 = FINALES.nb2;
+FINALES.bz = FINALES.nb2;
+FINALES.rp = FINALES.pt;
+FINALES.ie = FINALES.e;
 const demandeFinales = (famille) => FINALES[famille].map((l) => l.join("+")).join(";");
 
 const demande = (famille) => BOSS[famille].map((b) => b.qui.join("+")).join(";");

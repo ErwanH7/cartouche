@@ -7,7 +7,6 @@ const chemins = require("../lib/chemins.cjs");
 const echanges = require("../lib/echanges.cjs");
 const fondsBoites = require("../lib/fonds-boites.cjs");
 const fvx = require("../lib/fvx.cjs");
-const hack = require("../lib/sauvegarde-hack.cjs");
 const { GENERATION, dernierPokemon, estGameBoy, generation } = require("../lib/familles.cjs");
 const { langue, t } = require("../lib/langue.cjs");
 const objetsEvenement = require("../lib/objets-evenement.cjs");
@@ -48,19 +47,21 @@ const dansLaBanque = () =>
 async function lireHack({ run, chemin }) {
   const illisible = { etat: "illisible" };
   try {
+    const hack = banque.sauvegardeDe(run.jeu);
     const lue = hack.lire(fs.readFileSync(chemin));
     if (lue.etat !== "lue") return lue;
     const jeu = jeuxConnus().find(({ cle }) => cle === run.jeu);
     const famille = rom.famille(run.jeu);
-    const origine = path.join(chemins.commun, `fiche-${famille}.json`);
-    if (!run.options) await fvx.ficheOrigine(jeu.chemin, famille, origine);
-    const fiche = lireSansSouci(run.options ? path.join(runs.dossier(run.id), "fiche.json") : origine, null);
+    const fiche = await ficheDe(run);
     if (!fiche) return illisible;
     // Sans les noms des lieux, il ne manque que « Rencontre ».
     const zones = await fvx
       .lieux(jeu.chemin, famille, path.join(chemins.commun, `zones-${run.jeu}.json`))
       .catch(() => []);
-    const decrire = (clair) => clair && hack.decrire(clair, { cle: run.jeu, fiche, zones, langue: langue() });
+    // Le joueur a pu renommer sa ROM.
+    const { nom } = rom.TOUS.find(({ cle }) => cle === run.jeu);
+    const decrire = (clair) =>
+      clair && hack.decrire(clair, { cle: run.jeu, nom, fiche, zones, langue: langue() });
     return {
       ...lue,
       equipe: lue.equipe.map(decrire).filter(Boolean),
@@ -75,13 +76,13 @@ async function lireHack({ run, chemin }) {
 
 /** Seuls les Pokémon pas encore décrits passent par l'outil. */
 async function completerLecture(toutes = []) {
-  const sauvegardes = toutes.filter(({ run }) => !rom.estHack(run.jeu));
+  const sauvegardes = toutes.filter(({ run }) => !rom.aSaSauvegarde(run.jeu));
   if (langueLue !== langue()) ranges = new Map();
   langueLue = langue();
   // Un Pokémon de hack est rangé avec sa description : sa run peut disparaître, et ses noms avec elle.
   for (const { octets, vu } of dansLaBanque()) if (vu) ranges.set(octets, vu);
   const lues = new Map();
-  for (const x of toutes) if (rom.estHack(x.run.jeu)) lues.set(x.run.id, await lireHack(x));
+  for (const x of toutes) if (rom.aSaSauvegarde(x.run.jeu)) lues.set(x.run.id, await lireHack(x));
   const dansLOrdre = () => toutes.map(({ run }) => lues.get(run.id));
   const inconnus = dansLaBanque().filter((p) => !ranges.has(p.octets));
   if (!inconnus.length && !sauvegardes.length) return dansLOrdre();
@@ -117,17 +118,29 @@ function decorDe(jeu, numero) {
   return trouve ? { fond: `${jeu}/${numero}`, cadre: trouve.couleur } : null;
 }
 
+/** Ce que la run a changé, ou ce que le hack a changé s'il est joué tel quel. */
+async function ficheDe(run) {
+  if (run.options) return lireSansSouci(path.join(runs.dossier(run.id), "fiche.json"), null);
+  const jeu = rom.estHack(run.jeu) && jeuxConnus().find(({ cle }) => cle === run.jeu);
+  if (!jeu) return null;
+  const famille = rom.famille(run.jeu);
+  const origine = path.join(chemins.commun, `fiche-${famille}.json`);
+  await fvx.ficheOrigine(jeu.chemin, famille, origine).catch(() => null);
+  return lireSansSouci(origine, null);
+}
+
 async function ouvrir() {
   await lireFonds();
   const trouvees = sauvegardees();
   const lues = await completerLecture(trouvees);
+  const fiches = new Map();
+  for (const { run } of trouvees) fiches.set(run.id, await ficheDe(run));
   parties = new Map(
     trouvees
       .map(({ run }, i) => ({ run, sauvegarde: lues[i] }))
       .filter(({ sauvegarde }) => sauvegarde.etat === "lue")
       .map(({ run, sauvegarde }) => {
-        const fiche = run.options ? lireSansSouci(path.join(runs.dossier(run.id), "fiche.json"), null) : null;
-        return [run.id, { run, fiche, sauvegarde, presents: presents(sauvegarde) }];
+        return [run.id, { run, fiche: fiches.get(run.id), sauvegarde, presents: presents(sauvegarde) }];
       }),
   );
   return vue();
@@ -320,7 +333,7 @@ const pourLaBanque = ({ run, fiche }, pokemon) => ({
   date: Date.now(),
   chromatiques: run.options?.chromatiques,
   propre: banque.changements(pokemon, fiche, run.options),
-  ...(rom.estHack(run.jeu) && { vu: pokemon }),
+  ...(rom.aSaSauvegarde(run.jeu) && { vu: pokemon }),
 });
 
 /** Un Pokémon dont l'échange a été coupé est peut-être déjà chez l'autre joueur. */
