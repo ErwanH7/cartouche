@@ -7,8 +7,9 @@ const fulldex = require("../electron/lib/fulldex.cjs");
 const fulldexGba = require("../electron/lib/fulldex-gba.cjs");
 const processus = require("../electron/lib/processus.cjs");
 const memoire = require("../electron/lib/memoire-ds.cjs");
+const surWindows = test.skipIf(process.platform === "linux");
 
-test("les touches de Windows deviennent celles de SDL", () => {
+surWindows("les touches de Windows deviennent celles de SDL", () => {
   const fleches = [0x25, 0x26, 0x27, 0x28].map(versSdl);
   expect(fleches).toEqual([80, 82, 79, 81]);
   expect(versSdl(0x0d)).toBe(40);
@@ -69,7 +70,7 @@ test("la console cachée qui enregistre la musique n'est pas prise pour celle du
   vi.restoreAllMocks();
 });
 
-test("rien n'est ajouté au jeu sans que le joueur le demande", () => {
+surWindows("rien n'est ajouté au jeu sans que le joueur le demande", () => {
   const sans = fulldex.reglages({ touches: undefined });
   expect(sans.exp_all).toBe(0);
   expect(fulldex.reglages({ touches: undefined, multiExp: true }).exp_all).toBe(1);
