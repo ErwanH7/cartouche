@@ -97,7 +97,7 @@ IronMon is a very hard challenge: almost everything is random, opponents are muc
 
 **Achievements.** The "Achievements" button on the home screen shows those of the chosen game and those that count all games. They unlock as you play, in normal and randomized games, and stay even if you delete the run. The first time, your play time and past runs count. A badge you already had unlocks when you open that game again; a League you already beat does not. In Options, "Achievements" removes the sound or turns them off. "Start over", at the bottom of the page, erases those of the game or of all games: after that, only new saves count.
 
-**Choose your starters.** In New game, "Detailed settings", "Starters and gifts", set Starters to "My choice". Pick up to three Pokémon among those that exist in the game, legendaries included. A slot left on "Random" gets a surprise Pokémon, never a legendary. The starters given later in X, Y, Omega Ruby and Alpha Sapphire are also random.
+**Choose your starters.** In New game, "Detailed settings", "Starters and gifts", set Starters to "My choice". Pick up to three Pokémon among those that exist in the game, legendaries included. A slot left on "Random" gets a surprise Pokémon, never a legendary; "Original" keeps the game's own starter. The starters given later in X, Y, Omega Ruby and Alpha Sapphire are also random.
 
 **Skip the intro.** Save in the game right before choosing your starter, then Esc and "Skip the intro". All your new attempts on this game will start there, with new randomness.
 
