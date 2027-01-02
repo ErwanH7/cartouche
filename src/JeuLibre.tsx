@@ -19,6 +19,7 @@ export function JeuLibre({
     <section className="page">
       <h1>{t("Nouvelle partie")}</h1>
       <h2>{jeu.nom}</h2>
+      <p>{t("Les ROM hacks sont en bêta.")}</p>
       <p>
         {t(
           "Cartouche ne connaît pas le contenu de ce jeu : il se joue tel quel, sans randomizer, fiche, banque ni succès.",

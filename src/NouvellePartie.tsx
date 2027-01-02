@@ -151,6 +151,7 @@ export function NouvellePartie({
   return (
     <section className="page large">
       <h1>{t("Nouvelle partie")}</h1>
+      {jeu.hack && <p>{t("Les ROM hacks sont en bêta.")}</p>}
       <div className="presets" role="radiogroup" aria-label={t("Préréglage")}>
         <button
           role="radio"

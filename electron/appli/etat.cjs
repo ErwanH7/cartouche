@@ -86,6 +86,7 @@ function etat() {
         console: rom.consoleDe(unJeu.cle),
         famille: rom.famille(unJeu.cle),
         libre: rom.estLibre(unJeu.cle),
+        hack: rom.estHack(unJeu.cle),
         objetsEvenement: objetsEvenement.lister(unJeu.cle).map(({ numero, nom, pokemon, lieu }) => ({
           numero,
           nom: t(nom),

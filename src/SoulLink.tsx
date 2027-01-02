@@ -125,7 +125,7 @@ export function SoulLink({
     return (
       <div>
         {lien && <Regles lien={lien} />}
-        <h2>{t("Soul Link")}</h2>
+        <h2>{t("Soul Link (bêta)")}</h2>
         <Entrer fermer={fermer} />
       </div>
     );
@@ -160,7 +160,7 @@ export function SoulLink({
   );
   return (
     <div>
-      <h2>{t("Soul Link")}</h2>
+      <h2>{t("Soul Link (bêta)")}</h2>
       <p className="code-salon">{lien.code}</p>
       <p>
         {!lien.enLigne

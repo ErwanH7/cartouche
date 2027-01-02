@@ -25,7 +25,7 @@
 2. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». L'appli n'est pas signée.
 3. Choisis le dossier où tu ranges tes jeux. Le reste s'installe tout seul.
 
-**Sous Linux**, télécharge plutôt `Cartouche-….AppImage` depuis la même page. Clic droit, « Propriétés », autorise l'exécution, puis ouvre-la. Il n'y a rien à installer.
+**Sous Linux (bêta)**, télécharge plutôt `Cartouche-….AppImage` depuis la même page. Clic droit, « Propriétés », autorise l'exécution, puis ouvre-la. Il n'y a rien à installer.
 
 L'appli est en français si ton système l'est, en anglais sinon. Ça se change dans Options.
 
@@ -67,7 +67,7 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | Survival   | Kaizo, avec 10 soins au Centre Pokémon en tout      |
 
 - **La fiche** reprend l'affichage d'Ironmon-Tracker, le tracker d'origine de l'IronMon, pour les jeux GBA, DS et 3DS : statistiques, nature, talent, objet, soins du sac, attaques et badges. Le lieu et les Pokémon sauvages que tu y as vus, tes favoris et tes notes y sont aussi. En combat, l'adversaire prend sa place, avec ses attaques au fur et à mesure. Clique sur un Pokémon ou une attaque pour ses détails.
-- **Le Soul Link** se joue à deux, trois ou quatre, chacun sur son PC. Dans le menu de la partie, l'un crée un salon et donne son code aux autres. Les Pokémon attrapés dans la même zone sont liés, et Cartouche prévient quand un lien tombe. À côté du jeu, on voit où est l'autre, contre qui il se bat et son équipe ; survoler un Pokémon lié montre ses IV. Les échanges passent par [ntfy.sh](https://ntfy.sh), chiffrés avec le code du salon. En Nuzlocke (jeux DS), seule la première rencontre de chaque zone compte, prise ou ratée : les captures en trop et ceux qui sont perdus restent à 0 PV.
+- **Le Soul Link (bêta)** se joue à deux, trois ou quatre, chacun sur son PC. Dans le menu de la partie, l'un crée un salon et donne son code aux autres. Les Pokémon attrapés dans la même zone sont liés, et Cartouche prévient quand un lien tombe. À côté du jeu, on voit où est l'autre, contre qui il se bat et son équipe ; survoler un Pokémon lié montre ses IV. Les échanges passent par [ntfy.sh](https://ntfy.sh), chiffrés avec le code du salon. En Nuzlocke (jeux DS), seule la première rencontre de chaque zone compte, prise ou ratée : les captures en trop et ceux qui sont perdus restent à 0 PV.
 - **Tes favoris** : 4 à 7 selon le jeu, dont un seul légendaire. Si l'un d'eux est proposé comme starter, Cartouche te le dit. Sinon, le hasard choisit, sans rien révéler.
 - **Les règles suivies de près** : soins au Centre comptés en Survival, alerte si un talent ou un Pokémon est interdit, lien vers les règles officielles.
 - **Tes statistiques** : tentatives, temps de jeu, morts et plus longue run, dans une page à part.
@@ -86,8 +86,8 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 | **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2                                                                                          | Devraient marcher, pas encore essayés                |
 | **GBA** : Émeraude, Rouge Feu                                                                                                                           | Essayés                                              |
 | **GBA** : Rubis, Saphir, Vert Feuille                                                                                                                   | Devraient marcher, pas encore essayés                |
-| **ROM hacks** : Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Radical Red | Essayés, avec randomizer, fiche et banque            |
-| **Autres ROM hacks et fangames** GBA, DS et 3DS                                                                                                         | Joués tels quels, sans randomizer (« jeu libre »)    |
+| **ROM hacks (bêta)** : Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Radical Red | Essayés, avec randomizer, fiche et banque            |
+| **Autres ROM hacks et fangames (bêta)** GBA, DS et 3DS                                                                                                         | Joués tels quels, sans randomizer (« jeu libre »)    |
 | **Game Boy Color** : Or                                                                                                                                 | Essayé                                               |
 | **Game Boy Color** : Argent, Cristal                                                                                                                    | Devraient marcher, pas encore essayés                |
 | **Game Boy** : Rouge                                                                                                                                    | Essayé                                               |

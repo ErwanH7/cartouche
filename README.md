@@ -25,7 +25,7 @@
 2. If Windows says "Windows protected your PC", click "More info", then "Run anyway". The app is not signed.
 3. Choose the folder where you keep your games. Everything else installs itself.
 
-**On Linux**, download `Cartouche-….AppImage` from the same page instead. Right-click it, open "Properties", allow running it as a program, then open it. There is nothing to install.
+**On Linux (beta)**, download `Cartouche-….AppImage` from the same page instead. Right-click it, open "Properties", allow running it as a program, then open it. There is nothing to install.
 
 The app is in English unless your system is in French. You can change it in Options.
 
@@ -67,7 +67,7 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | Survival | Kaizo, with 10 Pokémon Center heals in total |
 
 - **The tracker** follows the layout of Ironmon-Tracker, the original IronMon tracker, for GBA, DS and 3DS games: stats, nature, ability, item, heals in the bag, moves and badges. It also has your location, the wild Pokémon you have seen there, your favorites and your notes. In battle, the opponent takes its place, with its moves as they are revealed. Click a Pokémon or a move for details.
-- **Soul Link** is played by two to four players, each on their own PC. In the game menu, one player creates a room and gives the code to the others. Pokémon caught in the same area are linked, and Cartouche warns you when a link faints. Next to the game, you see where the other player is, who they are fighting and their party; hovering a linked Pokémon shows its IVs. Messages go through [ntfy.sh](https://ntfy.sh), encrypted with the room code. In a Nuzlocke (DS games), only the first encounter in each area counts, caught or missed: extra catches and lost ones stay at 0 HP.
+- **Soul Link (beta)** is played by two to four players, each on their own PC. In the game menu, one player creates a room and gives the code to the others. Pokémon caught in the same area are linked, and Cartouche warns you when a link faints. Next to the game, you see where the other player is, who they are fighting and their party; hovering a linked Pokémon shows its IVs. Messages go through [ntfy.sh](https://ntfy.sh), encrypted with the room code. In a Nuzlocke (DS games), only the first encounter in each area counts, caught or missed: extra catches and lost ones stay at 0 HP.
 - **Your favorites**: 4 to 7 depending on the game, with only one legendary. If one of them is offered as a starter, Cartouche tells you. Otherwise the pick is random, with no spoilers.
 - **Rules closely followed**: Center heals counted in Survival, a warning if an ability or a Pokémon is banned, links to the official rules.
 - **Your statistics**: attempts, play time, deaths and longest run, on their own page.
@@ -86,8 +86,8 @@ Almost everything is random, opponents are much stronger and death is permanent.
 | **DS**: Diamond, Pearl, HeartGold, SoulSilver, White, White 2 | Should work, not tested yet |
 | **GBA**: Emerald, FireRed | Tested |
 | **GBA**: Ruby, Sapphire, LeafGreen | Should work, not tested yet |
-| **ROM hacks**: Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Radical Red | Tested, with randomizer, tracker and bank |
-| Other GBA, DS and 3DS **ROM hacks and fangames** | Played as is, without the randomizer ("free game") |
+| **ROM hacks (beta)**: Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Radical Red | Tested, with randomizer, tracker and bank |
+| Other GBA, DS and 3DS **ROM hacks and fangames (beta)** | Played as is, without the randomizer ("free game") |
 | **Game Boy Color**: Gold | Tested |
 | **Game Boy Color**: Silver, Crystal | Should work, not tested yet |
 | **Game Boy**: Red | Tested |

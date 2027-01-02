@@ -8,7 +8,7 @@
 2. Lance Cartouche depuis le Bureau.
 3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS, mGBA pour la GBA, la Game Boy et la Game Boy Color) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
 
-**Sous Linux**, prends `Cartouche-….AppImage` à la place des deux premières étapes : range le fichier où tu veux, autorise son exécution (clic droit, « Propriétés »), puis ouvre-le. Sous Wayland, il faut XWayland, présent d'office sur la plupart des systèmes.
+**Sous Linux (bêta)**, prends `Cartouche-….AppImage` à la place des deux premières étapes : range le fichier où tu veux, autorise son exécution (clic droit, « Propriétés »), puis ouvre-le. Sous Wayland, il faut XWayland, présent d'office sur la plupart des systèmes.
 
 Il te faut la copie d'un jeu que tu possèdes : un `.gb` ou `.gbc` pour la Game Boy et la Game Boy Color, un `.gba` pour la GBA, un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
 
@@ -23,7 +23,9 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 - Les jeux Switch sont rangés dans leur onglet, mais ne se lancent pas. Ils sont reconnus au nom du fichier.
 - Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
 
-## ROM hacks et fangames
+## ROM hacks et fangames (bêta)
+
+C'est en bêta : tout n'a pas encore été essayé. Un souci ? Dis-le sur le Discord.
 
 Un ROM hack ou un fangame GBA, DS ou 3DS s'ajoute comme les autres jeux. Cartouche ne connaît pas son contenu : il devient un « jeu libre », joué tel quel. Seuls Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow et Radical Red ont tout le reste aussi : randomizer, fiche et banque. Leurs Pokémon ne vont que dans les parties du même hack.
 
@@ -93,7 +95,9 @@ Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de 
 
 Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
 
-## Jouer en Soul Link
+## Jouer en Soul Link (bêta)
+
+C'est en bêta : tout n'a pas encore été essayé. Un souci ? Dis-le sur le Discord.
 
 De deux à quatre joueurs, chacun sur son PC. Les Pokémon attrapés dans la même zone sont liés : si l'un tombe, les autres sont perdus.
 

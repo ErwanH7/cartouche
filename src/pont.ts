@@ -55,6 +55,8 @@ export type Jeu = {
   famille: string;
   /** Un ROM hack ou un fangame : il se joue tel quel, et n'a pas de famille. */
   libre: boolean;
+  /** Un ROM hack que Cartouche connaît : il a aussi le randomizer et la fiche. */
+  hack: boolean;
   /** Les objets que Nintendo distribuait pour ce jeu, chacun pour aller chercher un Pokémon. */
   objetsEvenement: { numero: number; nom: string; pokemon: string; lieu: string }[];
   intacte: boolean;

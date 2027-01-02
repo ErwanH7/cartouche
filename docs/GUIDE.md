@@ -8,7 +8,7 @@
 2. Launch Cartouche from the Desktop.
 3. Choose the folder where you keep your games, or drop it in the window. A single ROM works too. Cartouche then downloads the emulator you need (Azahar for 3DS, melonDS for DS, mGBA for GBA, Game Boy and Game Boy Color) and the UPR FVX randomizer from their official repositories. You only need Internet that one time.
 
-**On Linux**, use `Cartouche-….AppImage` instead of the first two steps: put the file wherever you like, allow running it as a program (right-click, "Properties"), then open it. On Wayland you need XWayland, which most systems include.
+**On Linux (beta)**, use `Cartouche-….AppImage` instead of the first two steps: put the file wherever you like, allow running it as a program (right-click, "Properties"), then open it. On Wayland you need XWayland, which most systems include.
 
 You need a copy of a game you own: a `.gb` or `.gbc` for Game Boy and Game Boy Color, a `.gba` for GBA, a `.nds` for DS, a **decrypted** `.3ds`, `.cci` or `.cxi` for 3DS. Cartouche never modifies this file and does not provide any game.
 
@@ -23,7 +23,9 @@ Cartouche searches the folder and all its subfolders. Your files are only read, 
 - Switch games are sorted in their own tab, but can't be launched. They are recognized by file name.
 - A game in an archive (zip, 7z, rar) must be extracted first.
 
-## ROM hacks and fangames
+## ROM hacks and fangames (beta)
+
+This is in beta: not everything has been tested yet. Any problem? Tell us on Discord.
 
 A GBA, DS or 3DS ROM hack or fangame is added like any other game. Cartouche doesn't know what is inside, so it becomes a "free game", played as is. Only Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow and Radical Red get everything else too: randomizer, tracker and bank. Their Pokémon can only go to games of the same hack.
 
@@ -93,7 +95,9 @@ Pick the "Nuzlocke" preset, or turn on these options in "Run rules":
 
 In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the Kahunas and the League.
 
-## Play a Soul Link
+## Play a Soul Link (beta)
+
+This is in beta: not everything has been tested yet. Any problem? Tell us on Discord.
 
 Two to four players, each on their own PC. Pokémon caught in the same area are linked: if one faints, the others are lost.
 
