@@ -189,16 +189,26 @@ describe("Inclement Emerald", () => {
     grande[0x25411] = 1;
     gba.fermer(pokemon(7, INTERNE)).copy(grande, 0x25414);
     grande[0x25414 + 0x54] = 10;
+    grande.writeUInt16LE(30, 0x25414 + 0x56);
     grande.writeUInt16LE(28, un + 0xa84);
     grande.writeUInt16LE(3, un + 0xa86);
     grande.writeUInt16LE(0x0180, un + 0x1a04);
-    const jeu = creer("ie", "BPEE", async (a: number, n: number) =>
-      a >= 0x03000000
-        ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
-        : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+    const jeu = creer(
+      "ie",
+      "BPEE",
+      async (a: number, n: number) =>
+        a >= 0x03000000
+          ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
+          : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+      async (a: number, octets: Buffer) => octets.copy(grande, a - 0x02000000),
     );
     expect(await jeu.equipe(fiche)).toMatchObject([{ espece: 479, forme: 2, nature: 15, niveau: 10 }]);
     expect(await jeu.sac()).toEqual([{ id: 28, n: 3 }]);
     expect((await jeu.badges()).filter(Boolean).length).toBe(2);
+    // Mort pour de bon : seuls ses PV changent.
+    const [mort] = await jeu.equipe(fiche);
+    expect(mort.pv).toBeGreaterThan(0);
+    await jeu.mettreKo(mort);
+    expect(await jeu.equipe(fiche)).toEqual([{ ...mort, pv: 0 }]);
   });
 });

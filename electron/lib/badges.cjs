@@ -8,19 +8,23 @@ const { reglesDe } = require("./familles.cjs");
 
 /** Type de chaque arène, dans l'ordre des badges du jeu. */
 const SINNOH = "ROCK GRASS FIGHTING WATER GHOST STEEL ICE ELECTRIC";
-const JOHTO =
-  "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND";
+const KANTO = "ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND";
+const JOHTO = "FLYING BUG NORMAL GHOST FIGHTING STEEL ICE DRAGON";
 const ARENES = {
+  rb: KANTO,
+  j: KANTO,
+  oa: `${JOHTO} ${KANTO}`,
+  c: `${JOHTO} ${KANTO}`,
   rs: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   e: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   el: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
   ie: "ROCK FIGHTING ELECTRIC FIRE NORMAL FLYING PSYCHIC WATER",
-  frlg: "ROCK WATER ELECTRIC GRASS POISON PSYCHIC FIRE GROUND",
+  frlg: KANTO,
   dp: SINNOH,
   pt: SINNOH,
   rp: SINNOH,
-  hgss: JOHTO,
-  sg: JOHTO,
+  hgss: `${JOHTO} ${KANTO}`,
+  sg: `${JOHTO} ${KANTO}`,
   // Dans l'ordre des niveaux : Morgane se bat avant Koga.
   rr: "ROCK WATER ELECTRIC GRASS PSYCHIC POISON FIRE DRAGON",
   // Pas des badges : les boss de l'histoire, chacun avec le type de son équipe.
@@ -59,6 +63,22 @@ const PLACES = {
 };
 const POCHE = 35;
 
+const LECTURES_DE_SUITE = 3;
+
+/**
+ * Au début d'un combat, certains jeux écrasent cette mémoire : une lecture n'est crue qu'après s'être
+ * répétée. « releve » : { badges, lus, fois }, gardé d'une lecture à l'autre.
+ */
+function confirmer(releve, lus) {
+  const cle = JSON.stringify(lus);
+  releve.fois = cle === releve.lus ? releve.fois + 1 : 1;
+  releve.lus = cle;
+  if (lus && releve.fois >= LECTURES_DE_SUITE) releve.badges = lus;
+}
+
+/** À Johto, huit badges de plus attendent après la Ligue. */
+const aKanto = (famille) => ["hgss", "oa", "c"].includes(reglesDe(famille));
+
 const types = (famille) => ARENES[famille].split(" ");
 
 /** Un badge par bit, du premier au dernier. */
@@ -85,7 +105,6 @@ async function lire3ds(famille) {
  * Combien de boss de la liste sont battus d'après les badges. À Johto, les badges de Kanto viennent
  * après la Ligue : ils ne comptent pas.
  */
-const aKanto = (famille) => reglesDe(famille) === "hgss";
 function bossBattus(famille, pris) {
   if (famille === "usum") {
     // Ultra-Necrozma ne donne rien : ceux d'après disent qu'il est battu.
@@ -106,4 +125,4 @@ function decrire(famille, pris) {
   }));
 }
 
-module.exports = { ARENES, bits, depuisSac, lire3ds, bossBattus, decrire };
+module.exports = { ARENES, bits, confirmer, depuisSac, lire3ds, bossBattus, decrire };

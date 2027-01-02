@@ -35,6 +35,22 @@ describe("Jeux DS", () => {
     expect(planDs(1920, 1080, "large", true).ecrans[0].l).toBe(1440);
     expect(planDs(1920, 1080, "large", true, true).ecrans[1].l).toBe(1440);
   });
+  it("pose le petit écran dans un coin du grand, à travers un trou", () => {
+    for (const inverse of [false, true]) {
+      const { ecrans, trous } = planDs(1920, 1080, "incruste", true, inverse);
+      const [grand, petit] = inverse ? [ecrans[1], ecrans[0]] : ecrans;
+      const [trouDuGrand, autre] = inverse ? [trous[1], trous[0]] : trous;
+      expect(grand.l).toBe(1440);
+      expect(petit.x + petit.l).toBe(grand.x + grand.l);
+      expect(trouDuGrand).toEqual([
+        petit.x - grand.x,
+        petit.y,
+        petit.x - grand.x + petit.l,
+        petit.y + petit.h,
+      ]);
+      expect(autre).toBe(null);
+    }
+  });
   it("traduit la manette en touches de la DS", () => {
     const b = Array(16).fill(false);
     const n = (k: string) => 1 << t.DS.findIndex((x: any) => x.nom === k);
@@ -83,13 +99,59 @@ describe("Jeux DS", () => {
         ram[0x234a04] = 1;
         p.copy(ram, 0x234a08);
       }
-      const j = m.creer(famille, lire);
+      const ecrire = (a: number, octets: Buffer) => octets.copy(ram, a & 0x3fffff);
+      const j = m.creer(famille, lire, ecrire);
       const e = j.equipe();
       expect(e.length).toBe(1);
       expect(e[0]).toMatchObject({ espece: 387, niveau: 5, pv: 18, attaques: [{ id: 33, pp: 35 }] });
       expect(e[0].stats[0]).toBe(20);
       expect(j.combat(e, null)).toBe(null);
+      j.mettreKo({ ...e[0], pid: 1 });
+      expect(j.equipe()[0].pv).toBe(18);
+      j.mettreKo(e[0]);
+      expect(j.equipe()).toEqual([{ ...e[0], pv: 0 }]);
     }
+  });
+  it("revient à l'équipe d'origine après avoir lu une copie", () => {
+    const ram = Buffer.alloc(0x400000);
+    const lire = (a: number, n: number) => ram.subarray(a & 0x3fffff, (a & 0x3fffff) + n);
+    const poser = (adresse: number, espece: number) => {
+      ram[adresse - 8] = 6;
+      ram[adresse - 4] = 1;
+      creer(0x12345678, espece, 220).copy(ram, adresse);
+    };
+    poser(0x300008, 25);
+    const jeu = m.creer("nb", lire);
+    expect(jeu.equipe()[0].espece).toBe(25);
+    poser(0x2349b4, 387);
+    expect(jeu.equipe()[0].espece).toBe(387);
+  });
+  it("ne croit un badge qu'après l'avoir relu", () => {
+    const { confirmer } = req("../electron/lib/badges.cjs");
+    const releve: any = {};
+    const lire = (...badges: number[]) => confirmer(releve, badges.map(Boolean));
+    for (let i = 0; i < 3; i++) lire(1, 0, 0, 0, 0);
+    expect(releve.badges).toEqual([true, false, false, false, false]);
+    lire(1, 1, 1, 1, 1);
+    expect(releve.badges).toEqual([true, false, false, false, false]);
+    for (let i = 0; i < 3; i++) lire(1, 1, 0, 0, 0);
+    expect(releve.badges).toEqual([true, true, false, false, false]);
+  });
+  it("repère une vitesse qui n'a pas changé", () => {
+    const { basculeManquee } = req("../electron/lib/melon.cjs");
+    for (const [images, voulue] of [
+      [60, 1],
+      [180, 3],
+      [300, 5],
+      [240, 5],
+      [120, 3],
+    ])
+      expect(basculeManquee(images, voulue)).toBe(null);
+    const [rapide, max] = [basculeManquee(60, 3), basculeManquee(60, 5)];
+    expect(rapide).not.toEqual(max);
+    expect(basculeManquee(180, 5)).toEqual(max);
+    expect(basculeManquee(180, 1)).toEqual(rapide);
+    expect(basculeManquee(300, 1)).toEqual(max);
   });
   it("lit Boundless Black 2 : l'équipe, la zone de capture, le lieu et le combat", () => {
     const ram = Buffer.alloc(0x400000);
@@ -133,8 +195,9 @@ describe("Jeux DS", () => {
     const avant = Buffer.from(ram);
     const ecrire = (a: number, b: Buffer) => b.copy(ram, a & 0x3fffff) > 0;
     const k = m.creer("bb2", lire, ecrire);
-    expect(k.assommer(1)).toBe(false);
-    expect(k.assommer(e[0].pid)).toBe(true);
+    k.mettreKo({ ...e[0], pid: 1 });
+    expect(ram.equals(avant)).toBe(true);
+    k.mettreKo(e[0]);
     expect(k.equipe()).toEqual([{ ...e[0], pv: 0 }]);
     expect([...ram].filter((x, i) => x !== avant[i]).length).toBeLessThanOrEqual(2);
   });

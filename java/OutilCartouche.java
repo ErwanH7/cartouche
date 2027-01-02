@@ -7,8 +7,8 @@
 // famille=… fiche=… finales=… starters=…] : créer le mod LayeredFS et <sortie>.log
 //   fiche <rom> <famille> <sortie.json> <finales> : écrire les données d'origine pour la fiche du Pokémon
 //   lieux <rom> <famille> <sortie.json>  : écrire le nom de chaque carte
-//   dessins <rom> <dossier> <numero-forme> : écrire les dessins des Pokémon d'un jeu DS ou GBA, et un
-// grand pour l'accueil
+//   dessins <rom> <dossier> <numero-forme> : écrire les dessins des Pokémon d'un jeu DS, GBA ou Game Boy, et
+// un grand pour l'accueil
 //   image <rom> <sortie.png> <garc> <fichier> <position> : tirer une image de la ROM
 import com.uprfvx.random.GameRandomizer;
 import com.uprfvx.random.Settings;
@@ -18,6 +18,7 @@ import com.uprfvx.romio.gamedata.ExpCurve;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler.DSPokemonImageGetter;
 import com.uprfvx.romio.romhandlers.Gen3RomHandler;
+import com.uprfvx.romio.romhandlers.PokemonImageGetter;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romio.RomOpener;
 import java.awt.image.BufferedImage;
@@ -109,10 +110,7 @@ public class OutilCartouche {
         ResourceBundle textes = textes();
         try (PrintStream log = new PrintStream(new FileOutputStream(sortie + ".log"), false, "UTF-8")) {
             GameRandomizer jeu = new GameRandomizer(reglagesFvx, null, handler, textes, !ds);
-            String evoluesDes = monde.getOrDefault("evoluesDes", "non");
-            if (!evoluesDes.equals("non")) {
-                Dresseurs.brancher(jeu, handler, reglagesFvx, Integer.parseInt(evoluesDes), seed);
-            }
+            Dresseurs.brancher(jeu, handler, reglagesFvx, monde.getOrDefault("evoluesDes", "non"), seed);
             GameRandomizer.Results res = jeu.randomize(sortie, log, seed);
             // FVX garde ses erreurs dans le résultat au lieu de les lever.
             if (!res.wasSaveSuccessful()) throw res.getException();
@@ -291,17 +289,16 @@ public class OutilCartouche {
         boolean gba = handler.generationOfPokemon() == 3;
         for (Species espece : gba ? handler.getSpeciesInclFormes() : handler.getSpecies()) {
             if (espece == null) continue;
-            if (gba) {
-                // Un hack range ses formes à la suite des espèces.
+            if (handler.generationOfPokemon() < 4) {
+                // Un hack GBA range ses formes à la suite des espèces.
                 String nom = espece.getBaseNumber() + "-" + espece.getFormeNumber();
-                for (int b = 0; b < 2; b++) {
-                    BufferedImage image = rogner(
-                        (BufferedImage) handler
-                            .createPokemonImageGetter(espece)
-                            .setShiny(b == 1)
-                            .setTransparentBackground(true)
-                            .get()
-                    );
+                int couleurs = handler.generationOfPokemon() == 1 ? 1 : 2;
+                for (int b = 0; b < couleurs; b++) {
+                    PokemonImageGetter dessin = handler
+                        .createPokemonImageGetter(espece)
+                        .setTransparentBackground(true);
+                    if (b == 1) dessin.setShiny(true);
+                    BufferedImage image = rogner(dessin.get());
                     if (image == null) continue;
                     ImageIO.write(image, "png", new File(dossier, nom + "-0-" + b + ".png"));
                     n++;

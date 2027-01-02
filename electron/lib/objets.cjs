@@ -84,7 +84,7 @@ function lire(rom, famille) {
 }
 
 /**
- * Jeux DS et GBA : les noms viennent avec la fiche de la run. Les natures et les effets des objets ne
+ * Avant la 3DS : les noms viennent avec la fiche de la run. Les natures et les effets des objets ne
  * changent pas d'un jeu à l'autre.
  */
 const NATURES = [
@@ -205,6 +205,28 @@ const ETATS_RECENTS = [
 const PV_RR = { ...PV_GBA, 142: 253 };
 const ETATS_RR = [...ETATS_GBA, 52, 53, 54, 56, 82];
 
+/** Sur Game Boy aussi, et chaque génération a les siens. */
+const PV_KANTO = { 16: 255, 17: 255, 18: 200, 19: 50, 20: 20, 60: 50, 61: 60, 62: 80 };
+const ETATS_KANTO = [11, 12, 13, 14, 15, 16, 52];
+const PV_JOHTO = {
+  14: 255,
+  15: 255,
+  16: 200,
+  17: 50,
+  18: 20,
+  46: 50,
+  47: 60,
+  48: 80,
+  72: 100,
+  114: 20,
+  121: 50,
+  122: 200,
+  139: 20,
+  173: 10,
+  174: 30,
+};
+const ETATS_JOHTO = [9, 10, 11, 12, 13, 14, 38, 74, 78, 79, 80, 83, 84, 109, 123];
+
 const table = (soin, etats) =>
   Object.fromEntries(
     [...new Set([...Object.keys(soin).map(Number), ...etats])].map((i) => [
@@ -213,7 +235,13 @@ const table = (soin, etats) =>
     ]),
   );
 
-const SOINS = { 3: table(PV_GBA, ETATS_GBA), 4: table(PV_DS, ETATS_DS), 5: table(PV_DS, ETATS_DS) };
+const SOINS = {
+  1: table(PV_KANTO, ETATS_KANTO),
+  2: table(PV_JOHTO, ETATS_JOHTO),
+  3: table(PV_GBA, ETATS_GBA),
+  4: table(PV_DS, ETATS_DS),
+  5: table(PV_DS, ETATS_DS),
+};
 const SOINS_HACKS = {
   ie: table(PV_IE, ETATS_IE),
   sg: table(PV_SG, [...ETATS_RECENTS, 818]),

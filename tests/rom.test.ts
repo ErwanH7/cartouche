@@ -110,6 +110,7 @@ describe("Dossier de jeux", () => {
       b.writeUInt32LE(0x4000, 0x84);
     }
     if (f.toLowerCase().endsWith(".gba")) b[0xb2] = 0x96;
+    if (/\.gbc?$/.test(f)) b.writeUInt16BE(0xceed, 0x104);
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, b);
   };
@@ -118,6 +119,9 @@ describe("Dossier de jeux", () => {
     poser("GBA/x.GBA", 0xac, "BPEF");
     poser("GBA/hack.gba", 0xac, "BPEF");
     poser("r.gb", 0x134, "POKEMON RED");
+    poser("o.gbc", 0x134, "POKEMON_GLDAAUF");
+    poser("v.gb", 0x134, "POKEMON GREEN");
+    poser("tetris.gb", 0x134, "TETRIS");
     poser("autre.nds", 0x0c, "AMCP");
     poser("s/Pokemon_Violet [01008F6008C5E000][v0].nsp", 0, "");
     poser("s/Pokemon Violet [01008F6008C5E800][v1].nsp", 0, "");
@@ -127,9 +131,11 @@ describe("Dossier de jeux", () => {
     const r = await parcourir(path.join(base, "jeux"));
     expect(r.autres.map((x: any) => [x.console, x.nom])).toEqual([
       ["switch", "Pokémon Violet"],
-      ["gb", "Pokémon Rouge"],
+      ["gbc", "o"],
+      ["gb", "Pokémon Vert"],
+      ["gb", "r"],
     ]);
-    expect([r.ignores, r.archives, r.doubles, r.roms.length]).toEqual([2, 1, 1, 2]);
+    expect([r.ignores, r.archives, r.doubles, r.roms.length]).toEqual([3, 1, 1, 2]);
     expect(r.roms.find((x: any) => !x.libre)).toMatchObject({ cle: "platine", famille: "pt", titre: "CPUF" });
     expect(r.soucis.map((x: any) => x.fichier)).toEqual(["Pokemon X.3ds"]);
   });

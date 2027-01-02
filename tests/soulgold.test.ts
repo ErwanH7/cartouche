@@ -230,18 +230,28 @@ describe("SoulGold", () => {
     grande[0x38c1d] = 1;
     pokemon(7, 1100).copy(grande, 0x38e68);
     grande[0x38e68 + 80] = 10;
+    grande.writeUInt16LE(30, 0x38e68 + 82);
     grande.writeUInt16LE(28, un + 0x7a0);
     grande.writeUInt16LE(3 ^ 0x1234, un + 0x7a2);
     grande.writeUInt16LE(0x0018, un + 0x19ca);
     grande.writeUInt16LE(0x0102, un + 0x19da);
-    const jeu = creer("sg", "BPEE", async (a: number, n: number) =>
-      a >= 0x03000000
-        ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
-        : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+    const jeu = creer(
+      "sg",
+      "BPEE",
+      async (a: number, n: number) =>
+        a >= 0x03000000
+          ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
+          : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+      async (a: number, octets: Buffer) => octets.copy(grande, a - 0x02000000),
     );
     expect(await jeu.equipe(fiche)).toMatchObject([{ espece: 479, forme: 2, nature: 7, niveau: 10 }]);
     expect(await jeu.sac()).toEqual([{ id: 28, n: 3 }]);
     const badges = await jeu.badges();
     expect(badges.flatMap((b: boolean, i: number) => (b ? [i] : []))).toEqual([0, 1, 8, 15]);
+    // Mort pour de bon : seuls ses PV changent.
+    const [mort] = await jeu.equipe(fiche);
+    expect(mort.pv).toBeGreaterThan(0);
+    await jeu.mettreKo(mort);
+    expect(await jeu.equipe(fiche)).toEqual([{ ...mort, pv: 0 }]);
   });
 });

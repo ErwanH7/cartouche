@@ -1,3 +1,5 @@
+import com.uprfvx.romio.constants.Gen1Constants;
+import com.uprfvx.romio.constants.Gen2Constants;
 // Ce que la fiche du Pokémon affiche en jeu : tout vient de la ROM du joueur, après la randomisation.
 import com.uprfvx.romio.gamedata.Evolution;
 import com.uprfvx.romio.gamedata.Item;
@@ -6,9 +8,12 @@ import com.uprfvx.romio.gamedata.MoveLearnt;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.gamedata.Type;
 import com.uprfvx.romio.gamedata.basestats.BaseStats;
+import com.uprfvx.romio.gamedata.basestats.Gen1BaseStats;
+import com.uprfvx.romio.romhandlers.Gen1RomHandler;
 import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import java.io.PrintStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -80,7 +85,7 @@ final class Fiche {
         return l;
     }
 
-    /** Une cartouche DS ou GBA n'a qu'une langue : la même liste sert deux fois. */
+    /** Avant la 3DS, une cartouche n'a qu'une langue : la même liste sert deux fois. */
     private static List<List<String>> nomsDs(RomHandler handler) {
         List<String> pokemon = new ArrayList<>(),
             talents = new ArrayList<>(),
@@ -92,7 +97,7 @@ final class Fiche {
                 espece == null ? "" : minuscules(espece.getName())
             );
         }
-        for (int i = 0; i <= handler.highestAbilityIndex(); i++) {
+        for (int i = 0; handler.generationOfPokemon() > 2 && i <= handler.highestAbilityIndex(); i++) {
             talents.add(gba(handler, handler.abilityName(i)));
         }
         for (Move attaque : handler.getMoves()) {
@@ -137,10 +142,12 @@ final class Fiche {
         "the"
     );
 
-    /** Sur GBA, tout est en majuscules : MOULIN À VENT devient Moulin à Vent. */
-    static String gba(RomHandler handler, String s) {
+    /** Jusqu'à la GBA, tout est en majuscules : MOULIN À VENT devient Moulin à Vent. */
+    static String gba(RomHandler handler, String brut) {
+        // Sur Game Boy, FVX met entre crochets ce que le jeu écrit en un seul signe.
+        String s = brut == null ? null : brut.replaceAll("\\[([^\\]]+)\\]", "$1");
         if (
-            handler.generationOfPokemon() != 3 ||
+            handler.generationOfPokemon() > 3 ||
             s == null ||
             !s.replace('é', 'É').equals(s.toUpperCase()) ||
             s.length() < 3
@@ -167,10 +174,24 @@ final class Fiche {
         l.set(i, s);
     }
 
-    /** Sur GBA, le jeu compte les objets dans son ordre à lui, et FVX dans celui des jeux suivants. */
+    /** Jusqu'à la GBA, le jeu compte les objets dans son ordre à lui, et FVX dans celui des jeux suivants. */
     private static List<Item> objets(RomHandler handler) {
-        return handler instanceof Gen3RomHandler gba ? gba.objetsDuJeu() : handler.getItems();
+        if (handler instanceof Gen3RomHandler gba) return gba.objetsDuJeu();
+        List<Item> l = handler.getItems();
+        int generation = handler.generationOfPokemon();
+        if (generation > 3) return l;
+        List<Item> r = new ArrayList<>();
+        for (int i = 0; i < 256; i++) {
+            int n = i == 0 ? 0 : generation == 1 ? Gen1Constants.itemIDToStandard(i) : Gen2Constants.itemIDToStandard(i);
+            boolean vrai = generation > 1 || i <= DERNIER_ETAGE || i >= PREMIERE_CS;
+            r.add(vrai && n < l.size() ? l.get(n) : null);
+        }
+        return r;
     }
+
+    /** Entre les deux, la génération 1 n'a pas d'objet, et le nom lu ne veut rien dire. */
+    private static final int DERNIER_ETAGE = 97;
+    private static final int PREMIERE_CS = 196;
 
     /** Radical Red arrondit trois courbes à sa façon : l'appli les compte à part (COURBES, sauvegarde-hack.cjs). */
     private static int courbe(RomHandler handler, int courbe) {
@@ -178,8 +199,43 @@ final class Fiche {
         return aSaFacon && courbe >= 1 && courbe <= 3 ? courbe + 5 : courbe;
     }
 
+    /** PV, attaque, défense, att. spé., déf. spé., vitesse. La génération 1 n'a qu'un Spécial. */
+    private static String statistiques(BaseStats stats) {
+        boolean unSpecial = stats instanceof Gen1BaseStats;
+        int attaque = unSpecial ? ((Gen1BaseStats) stats).getSpecial() : stats.getSpatk();
+        int defense = unSpecial ? attaque : stats.getSpdef();
+        return stats.getHp() + "," + stats.getAttack() + "," + stats.getDefense() + "," + attaque + "," +
+            defense + "," + stats.getSpeed();
+    }
+
+    /** Le numéro du Pokédex de chaque espèce, dans l'ordre de la génération 1. */
+    private static int[] internes(RomHandler handler) throws Exception {
+        Field attribut = Gen1RomHandler.class.getDeclaredField("pokeRBYToNumTable");
+        attribut.setAccessible(true);
+        return (int[]) attribut.get(handler);
+    }
+
     private static String sansEspaces(int[] nombres) {
         return Arrays.toString(nombres).replace(" ", "");
+    }
+
+    /**
+     * Pour la banque, qui fait évoluer un Pokémon échangé : espèce, forme, objet tenu et talents. La fiche
+     * ne les montre pas.
+     */
+    private static void echanges(PrintStream ecrit, Species espece) {
+        List<String> trouvees = new ArrayList<>();
+        for (Evolution evolution : espece.getEvolutionsFrom()) {
+            String type = evolution.getType().name();
+            if (!type.equals("TRADE") && !type.equals("TRADE_ITEM")) continue;
+            Species vers = evolution.getTo();
+            int objet = type.equals("TRADE") ? 0 : evolution.getExtraInfo();
+            trouvees.add(
+                "[" + vers.getBaseNumber() + "," + vers.getFormeNumber() + "," + objet + ",[" +
+                    vers.getAbility1() + "," + vers.getAbility2() + "," + vers.getAbility3() + "]]"
+            );
+        }
+        ecrit.print(",\"v\":[" + String.join(",", trouvees) + "]");
     }
 
     static void ecrire(RomHandler handler, String famille, String sortie, String finales) throws Exception {
@@ -210,25 +266,15 @@ final class Fiche {
                 );
                 ecrit.print(
                     ",\"s\":[" +
-                        stats.getHp() +
-                        "," +
-                        stats.getAttack() +
-                        "," +
-                        stats.getDefense() +
-                        "," +
-                        stats.getSpatk() +
-                        "," +
-                        stats.getSpdef() +
-                        "," +
-                        stats.getSpeed() +
+                        statistiques(stats) +
                         "],\"l\":" +
                         (espece.isLegendary() ? 1 : 0) +
                         ",\"c\":" +
                         courbe(handler, espece.getGrowthCurve().toByte())
                 );
-                // Sur GBA, le jeu ne garde en mémoire ni le talent ni le sexe, seulement de quoi les
+                // Jusqu'à la GBA, le jeu ne garde en mémoire ni le talent ni le sexe, seulement de quoi les
                 // retrouver.
-                if (handler.generationOfPokemon() == 3) {
+                if (handler.generationOfPokemon() < 4) {
                     ecrit.print(
                         ",\"k\":[" +
                             espece.getAbility1() +
@@ -270,7 +316,9 @@ final class Fiche {
                     );
                     v = ",";
                 }
-                ecrit.print("]}");
+                ecrit.print("]");
+                echanges(ecrit, espece);
+                ecrit.print("}");
                 suite = true;
             }
             ecrit.print("},\n\"attaques\":{");
@@ -325,6 +373,9 @@ final class Fiche {
                     ecrit.print((suite ? "," : "") + txt(objet == null ? "" : gba(handler, objet.getName())));
                     suite = true;
                 }
+            }
+            if (handler.generationOfPokemon() == 1) {
+                ecrit.print("],\"internes\":" + sansEspaces(internes(handler)).replace("]", ""));
             }
             if (handler instanceof Gen3RomHandler gba) {
                 // Une forme a son propre numéro dans un hack : « 479-2 ».

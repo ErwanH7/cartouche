@@ -181,10 +181,14 @@ describe("Radical Red", () => {
     grande.writeUInt16LE(13, 0x3bb20);
     grande.writeUInt16LE(4, 0x3bb22);
     grande[0x2552c + 0xfe4] = 0b00101111;
-    const jeu = creer("rr", "BPRE", async (a: number, n: number) =>
-      a >= 0x03000000
-        ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
-        : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+    const jeu = creer(
+      "rr",
+      "BPRE",
+      async (a: number, n: number) =>
+        a >= 0x03000000
+          ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
+          : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+      async (a: number, octets: Buffer) => octets.copy(grande, a - 0x02000000),
     );
     expect(await jeu.equipe(fiche)).toMatchObject([
       {
@@ -204,5 +208,10 @@ describe("Radical Red", () => {
     expect(badges).toEqual([true, true, true, true, true, false, false, false]);
     expect(bossBattus("rr", badges)).toBe(5);
     expect(decrireBadges("rr", badges)[4]).toEqual({ type: "PSYCHIC", nom: "Morgane", pris: true });
+    // Mort pour de bon : seuls ses PV changent.
+    const [mort] = await jeu.equipe(fiche);
+    expect(mort.pv).toBeGreaterThan(0);
+    await jeu.mettreKo(mort);
+    expect(await jeu.equipe(fiche)).toEqual([{ ...mort, pv: 0 }]);
   });
 });

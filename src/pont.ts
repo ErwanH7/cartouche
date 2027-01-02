@@ -24,6 +24,8 @@ export type Run = {
   mods?: string[];
   options: Options | null;
   strict?: boolean;
+  /** Un Pokémon mort reste à 0 PV, même soigné. */
+  definitif?: boolean;
   strictLeve?: boolean;
   morts: number;
   limite: Limite | null;
@@ -53,6 +55,8 @@ export type Jeu = {
   famille: string;
   /** Un ROM hack ou un fangame : il se joue tel quel, et n'a pas de famille. */
   libre: boolean;
+  /** Les objets que Nintendo distribuait pour ce jeu, chacun pour aller chercher un Pokémon. */
+  objetsEvenement: { numero: number; nom: string; pokemon: string; lieu: string }[];
   intacte: boolean;
   depart: boolean;
   logo: string | null;
@@ -81,7 +85,12 @@ export type Reglages = {
   volume: number;
   theme: "nuit" | "console" | "pixel";
   couleurs: Partial<Record<"nuit" | "console" | "pixel", CouleursDuTheme>>;
+  themesCss: string[];
   disposition: string;
+  affichageDs: "ecrans" | "large";
+  affichageGba: "origine" | "large";
+  multiExp: boolean;
+  niveauLimite: boolean;
   commandes: string;
   obs: boolean;
   discord: boolean;
@@ -116,6 +125,8 @@ export type Reglages = {
   /** Annoncés avec un son, sans son, ou pas du tout. */
   succes: "son" | "muet" | "non";
 };
+
+export type ThemeCss = { fichier: string; nom: string; auteur: string; version: number; actif: boolean };
 
 export type Tirage = {
   favoris: { nom: string; place: number; origine: string }[];
@@ -190,6 +201,7 @@ export type EnLigne = { pseudo: string; visible: boolean; amis: Ami[] };
 export type Etat = {
   enligne: EnLigne;
   reglages: Reglages;
+  themes: ThemeCss[];
   langue: "fr" | "en";
   version: string;
   maj: Maj;
@@ -216,13 +228,17 @@ export type Etat = {
     fiche: boolean;
     disposition: string;
     inverse: boolean;
-    console: "3ds" | "ds" | "gba";
+    console: "3ds" | "ds" | "gba" | "gbc" | "gb";
+    /** Une GBA, une Game Boy, ou une DS en large : rien à disposer. */
+    unEcran: boolean;
   } | null;
   tirage: Tirage | null;
   enchaine: { run: string; suivante: boolean } | null;
   lien: Lien | null;
   mesPrereglages: Prereglage[];
   adresseObs: string;
+  /** FullDex peut servir sur ce système. */
+  fulldex: boolean;
   supprimees: { dossier: string; nom: string; jeu: string; date: number }[];
   outils: { nom: string; version: string; licence: string; depot: string }[];
   jeux: Jeu[];
@@ -247,7 +263,7 @@ export type Attaque = {
 export type Fiche = {
   jeu: string;
   badges: { type: string; nom: string | null; pris: boolean }[] | null;
-  /** Où est le joueur, et les Pokémon sauvages déjà vus là. Jeux DS et GBA seulement. */
+  /** Où est le joueur, et les Pokémon sauvages déjà vus là. Avant la 3DS seulement. */
   lieu: { nom: string; vus: { image: string; nom: string; niveaux: [number, number] }[] } | null;
   coup: { nom: string; degats: number } | null;
   equipe: { image: string; nom: string; niveau: number; pv: number; pvMax: number; actif: boolean }[];
@@ -315,7 +331,7 @@ declare global {
       cheminDe(f: File): string;
       surEtat(f: (e: Etat) => void): void;
       surFiche(f: (x: Fiche | null) => void): void;
-      surManette(f: (m: ManetteXbox | null) => void): void;
+      surManette(f: (genre: "xbox" | "autre", lue: ManetteLue | null) => void): void;
       surSucces(f: (rang: Succes["rang"]) => void): void;
       surMessage(f: (m: Message) => void): void;
     };
@@ -378,6 +394,7 @@ export type Vue =
   | "options"
   | "touches"
   | "couleurs"
+  | "themes"
   | "statistiques"
   | "succes"
   | "banque"
@@ -399,6 +416,6 @@ export const remplacees = (runs: Run[], cle: string, options: Options) =>
 /** « nePlus » : ce que fait la case « Ne plus demander », si la question peut être passée. */
 export type Question = { titre: string; texte: string; oui: string; faire: () => void; nePlus?: () => void };
 
-/** Une manette Xbox lue par Windows, dans la disposition « standard » du navigateur. */
-export type ManetteXbox = { boutons: boolean[]; axes: number[] };
+/** Une manette lue hors de la page, dans la disposition « standard » du navigateur. Une Xbox n'a pas d'« id ». */
+export type ManetteLue = { id?: string; boutons: boolean[]; axes: number[] };
 export type Entree = "clavier" | "manette" | "souris";

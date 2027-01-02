@@ -194,10 +194,14 @@ describe("Wishes of Tomorrow", () => {
     grande.writeUInt16LE(28, un + 0x560);
     grande.writeUInt16LE(3 ^ 0x1234, un + 0x562);
     for (const n of [265, 889, 866]) grande[un + 0x1310 + (n >> 3)] |= 1 << (n & 7);
-    const jeu = creer("wt", "BPEE", async (a: number, n: number) =>
-      a >= 0x03000000
-        ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
-        : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+    const jeu = creer(
+      "wt",
+      "BPEE",
+      async (a: number, n: number) =>
+        a >= 0x03000000
+          ? petite.subarray(a - 0x03000000, a - 0x03000000 + n)
+          : grande.subarray(a - 0x02000000, a - 0x02000000 + n),
+      async (a: number, octets: Buffer) => octets.copy(grande, a - 0x02000000),
     );
     expect(await jeu.equipe(fiche)).toMatchObject([{ espece: 1034, niveau: 22, pv: 70, talent: 22 }]);
     expect(await jeu.sac()).toEqual([{ id: 28, n: 3 }]);
@@ -207,5 +211,10 @@ describe("Wishes of Tomorrow", () => {
     const decrits = decrireBadges("wt", badges);
     expect(decrits.length).toBe(BOSS.wt.length - 1);
     expect(decrits[9]).toEqual({ type: "DRAGON", nom: "Mutrid Alpha", pris: false });
+    // Mort pour de bon : seuls ses PV changent.
+    const [mort] = await jeu.equipe(fiche);
+    expect(mort.pv).toBeGreaterThan(0);
+    await jeu.mettreKo(mort);
+    expect(await jeu.equipe(fiche)).toEqual([{ ...mort, pv: 0 }]);
   });
 });

@@ -101,6 +101,10 @@
        "RANDOMIZE",
        "Au hasard"
       ]
+     ],
+     "sans": [
+      1,
+      2
      ]
     },
     {
@@ -108,14 +112,22 @@
      "nom": "Talents par famille",
      "type": "oui",
      "defaut": true,
-     "si": "AbilitiesMod"
+     "si": "AbilitiesMod",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "AllowWonderGuard",
      "nom": "Autoriser Garde Mystik",
      "type": "oui",
      "defaut": false,
-     "si": "AbilitiesMod"
+     "si": "AbilitiesMod",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "BanTrappingAbilities",
@@ -123,7 +135,11 @@
      "type": "oui",
      "defaut": true,
      "aide": "Marque Ombre, Piège, Magnépiège.",
-     "si": "AbilitiesMod"
+     "si": "AbilitiesMod",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "BanNegativeAbilities",
@@ -131,14 +147,22 @@
      "type": "oui",
      "defaut": true,
      "aide": "Absentéisme, Début Calme, Défaitiste…",
-     "si": "AbilitiesMod"
+     "si": "AbilitiesMod",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "BanBadAbilities",
      "nom": "Interdire les talents inutiles",
      "type": "oui",
      "defaut": true,
-     "si": "AbilitiesMod"
+     "si": "AbilitiesMod",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "StandardizeEXPCurves",
@@ -181,9 +205,11 @@
      ],
      "moteur": "cartouche",
      "aide": "Vaut aussi pour les Pokémon des dresseurs.",
-     "absente": [
+     "sans": [
       "sg",
-      "wt"
+      "wt",
+      1,
+      2
      ]
     }
    ]
@@ -262,7 +288,10 @@
      "id": "RemoveTimeBasedEvolutions",
      "nom": "Ignorer l'heure de la journée",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     }
    ]
   },
@@ -453,7 +482,10 @@
      "nom": "Plusieurs attaques dès le niveau 1",
      "type": "oui",
      "defaut": false,
-     "si": "MovesetsMod"
+     "si": "MovesetsMod",
+     "sans": [
+      "oa"
+     ]
     },
     {
      "id": "GuaranteedMoveCount",
@@ -464,7 +496,10 @@
      "pas": 1,
      "unite": "",
      "defaut": 4,
-     "si": "StartWithGuaranteedMoves"
+     "si": "StartWithGuaranteedMoves",
+     "sans": [
+      "oa"
+     ]
     },
     {
      "id": "BlockBrokenMovesetMoves",
@@ -536,7 +571,8 @@
       "frlg",
       "ie",
       "sg",
-      "rr"
+      "rr",
+      "c"
      ],
      "choix": [
       [
@@ -567,7 +603,8 @@
       "frlg",
       "ie",
       "sg",
-      "rr"
+      "rr",
+      "c"
      ],
      "defaut": true,
      "si": "MoveTutorMovesMod"
@@ -590,7 +627,8 @@
       "frlg",
       "ie",
       "sg",
-      "rr"
+      "rr",
+      "c"
      ],
      "choix": [
       [
@@ -672,7 +710,10 @@
      "defaut": 0,
      "min": 0,
      "max": 1025,
-     "si": "StartersMod=CUSTOM"
+     "si": "StartersMod=CUSTOM",
+     "sans": [
+      "j"
+     ]
     },
     {
      "id": "StartersTypeMod",
@@ -699,6 +740,9 @@
      "si": "StartersMod",
      "sauf": [
       "StartersMod=CUSTOM"
+     ],
+     "sans": [
+      "j"
      ]
     },
     {
@@ -726,7 +770,9 @@
       "rs",
       "e",
       "el",
-      "frlg"
+      "frlg",
+      "oa",
+      "c"
      ],
      "defaut": false
     },
@@ -799,7 +845,10 @@
      "nom": "Échanges : objet tenu au hasard",
      "type": "oui",
      "defaut": false,
-     "si": "InGameTradesMod"
+     "si": "InGameTradesMod",
+     "sans": [
+      1
+     ]
     },
     {
      "id": "RandomizeInGameTradesIVs",
@@ -946,7 +995,10 @@
      "id": "RandomizeWildPokemonHeldItems",
      "nom": "Objets tenus au hasard",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     },
     {
      "id": "UseMinimumCatchRate",
@@ -1084,7 +1136,11 @@
      "nom": "Une chance de chromatique",
      "type": "oui",
      "defaut": false,
-     "si": "TrainersMod"
+     "si": "TrainersMod",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "BattleStyle",
@@ -1103,6 +1159,10 @@
        "RANDOM:SINGLE_BATTLE",
        "Au hasard"
       ]
+     ],
+     "sans": [
+      1,
+      2
      ]
     },
     {
@@ -1179,43 +1239,66 @@
      "max": 5,
      "pas": 1,
      "unite": "",
-     "defaut": 0
+     "defaut": 0,
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "BetterBossTrainerMovesets",
      "nom": "Meilleures attaques : boss",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     },
     {
      "id": "BetterImportantTrainerMovesets",
      "nom": "Meilleures attaques : dresseurs importants",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     },
     {
      "id": "BetterRegularTrainerMovesets",
      "nom": "Meilleures attaques : autres dresseurs",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "RandomizeHeldItemsForBossTrainerPokemon",
      "nom": "Objets tenus : boss",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     },
     {
      "id": "RandomizeHeldItemsForImportantTrainerPokemon",
      "nom": "Objets tenus : dresseurs importants",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     },
     {
      "id": "RandomizeHeldItemsForRegularTrainerPokemon",
      "nom": "Objets tenus : autres dresseurs",
      "type": "oui",
-     "defaut": false
+     "defaut": false,
+     "sans": [
+      1
+     ]
     },
     {
      "id": "RandomizeTrainerNames",
@@ -1411,6 +1494,10 @@
        "RANDOM",
        "Au hasard"
       ]
+     ],
+     "sans": [
+      1,
+      2
      ]
     }
    ]
@@ -1504,7 +1591,11 @@
        "Survival"
       ]
      ],
-     "moteur": "regle"
+     "moteur": "regle",
+     "sans": [
+      1,
+      2
+     ]
     },
     {
      "id": "strict",
@@ -1515,8 +1606,16 @@
      "aide": "Pas de chargement en jeu."
     },
     {
+     "id": "definitif",
+     "nom": "Morts définitives",
+     "type": "oui",
+     "defaut": false,
+     "moteur": "regle",
+     "aide": "Un Pokémon mort reste K.O., même soigné."
+    },
+    {
      "id": "limites",
-     "absente": [
+     "sans": [
       "ie",
       "sg",
       "wt"
@@ -1545,7 +1644,11 @@
       "rs",
       "e",
       "el",
-      "frlg"
+      "frlg",
+      "rb",
+      "j",
+      "oa",
+      "c"
      ],
      "defaut": true,
      "moteur": "tweak"
@@ -1584,7 +1687,9 @@
       "ie",
       "sg",
       "wt",
-      "rr"
+      "rr",
+      "oa",
+      "c"
      ],
      "aide": "Moins de 256 pas.",
      "defaut": false,
@@ -1595,7 +1700,10 @@
      "nom": "Pas d'Œuf Chance dans les objets au hasard",
      "type": "oui",
      "defaut": false,
-     "moteur": "tweak"
+     "moteur": "tweak",
+     "sans": [
+      1
+     ]
     },
     {
      "id": "NATIONAL_DEX_AT_START",
@@ -1636,6 +1744,7 @@
    "TotemPokemonMod": "SIMILAR_STRENGTH",
    "AllyPokemonMod": "SIMILAR_STRENGTH",
    "strict": true,
+   "definitif": true,
    "limites": true
   },
   "hardcore": {

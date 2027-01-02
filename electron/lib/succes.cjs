@@ -3,7 +3,7 @@
 const { BOSS } = require("./boss.cjs");
 const { avecLimites } = require("./catalogue.cjs");
 const { TOUS, famille: familleDe } = require("./rom.cjs");
-const { consoleDe } = require("./familles.cjs");
+const { consoleDe, estGameBoy, generation } = require("./familles.cjs");
 
 const HEURE = 3600 * 1000;
 const NIVEAUX_IRONMON = ["standard", "ultimate", "kaizo", "survie"];
@@ -115,7 +115,7 @@ const GLOBAUX = [
     "consoles",
     "bronze",
     "Trois consoles",
-    "Joue sur GBA, sur DS et sur 3DS.",
+    "Joue sur trois consoles différentes.",
     3,
     (x) =>
       new Set(
@@ -194,12 +194,16 @@ function deBoss(famille) {
   });
 }
 
+/** Ce qu'un jeu Game Boy ne permet pas : IronMon commence à la génération 3, les shiny à la 2. */
+const possible = (famille, { id }) =>
+  !(estGameBoy(famille) && id.startsWith("ironmon")) && !(generation(famille) === 1 && id === "shiny");
+
 const cache = {};
 const duJeu = (famille) =>
   (cache[famille] ??= [
     ...deBoss(famille),
     ...Object.entries(COMMUNS).flatMap(([groupe, l]) => lire(groupe, l)),
-  ]);
+  ].filter((trophee) => possible(famille, trophee)));
 const DE_TOUS = lire("Tous les jeux", GLOBAUX);
 
 const poser = (l, x) => !l.includes(x) && !!l.push(x);

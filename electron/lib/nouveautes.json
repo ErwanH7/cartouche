@@ -1,5 +1,38 @@
 [
   {
+    "version": "1.18.0",
+    "fr": [
+      "Game Boy et Game Boy Color : Rouge, Bleu, Jaune, Or, Argent et Cristal, avec le randomizer.",
+      "Un thème du Nouvel An, avec Wattouat, Lainergie et Pharamp en 3D. Pour le couper : Options, Mes thèmes.",
+      "Thèmes CSS : écris le tien ou importe celui d’un ami.",
+      "Plus de 1 100 Pokémon d’événements dans la banque.",
+      "Objets d’événement (Passe Éon, Flûte Azur, Passe Liberté…) : en pleine partie, Échap puis « Objets d’événement ».",
+      "Banque : évolutions par échange sans personne, et Super Bonbons.",
+      "DS et GBA sur un grand écran, avec FullDex : musique normale en accéléré, Multi Exp au choix.",
+      "Nuzlocke : un Pokémon mort peut rester K.O. pour de bon.",
+      "Boundless Black 2, par ErwanH7.",
+      "Manettes PlayStation, Switch et autres.",
+      "Linux, en version d’essai, par ErwanH7.",
+      "Trois cadeaux shiny : Wattouat, Lainergie et Pharamp.",
+      "Corrigé : raccourcis, vitesse, succès, et le petit écran peut se placer dans le grand."
+    ],
+    "en": [
+      "Game Boy and Game Boy Color: Red, Blue, Yellow, Gold, Silver and Crystal, with the randomizer.",
+      "A New Year theme, with Mareep, Flaaffy and Ampharos in 3D. To turn it off: Options, My themes.",
+      "CSS themes: write your own or import a friend’s.",
+      "More than 1,100 event Pokémon in the bank.",
+      "Event items (Eon Ticket, Azure Flute, Liberty Pass…): while playing, Esc then “Event items”.",
+      "Bank: trade evolutions without anyone, and Rare Candies.",
+      "DS and GBA on one large screen, with FullDex: normal music when sped up, optional Exp. Share.",
+      "Nuzlocke: a dead Pokémon can stay fainted for good.",
+      "Boundless Black 2, by ErwanH7.",
+      "PlayStation, Switch and other controllers.",
+      "Linux, as a test version, by ErwanH7.",
+      "Three shiny gifts: Mareep, Flaaffy and Ampharos.",
+      "Fixed: shortcuts, speed, achievements, and the small screen can sit inside the large one."
+    ]
+  },
+  {
     "version": "1.17.1",
     "fr": [
       "Corrigé : un double clic sur « Continuer » lançait le jeu deux fois, et bloquait le changement de touches en jeu.",
