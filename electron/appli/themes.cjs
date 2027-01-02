@@ -3,7 +3,7 @@ const themes = require("../lib/themes.cjs");
 const { enregistrer, reglages } = require("./reglages.cjs");
 
 /** Le thème allumé d'office dans cette version. Avec null, le thème de base revient. */
-const THEME_DU_MOMENT = "nouvel-an.css";
+const THEME_DU_MOMENT = null;
 
 const sien = (fichier) => reglages().themesCss.includes(fichier);
 
