@@ -225,6 +225,16 @@ function noterLieu(lieux, nom, combat, sauvage, memoire) {
 }
 
 /**
+ * Une même zone peut porter plusieurs numéros (un par bâtiment, parfois) : le plus petit sert pour tous.
+ * « noms » : [français, anglais, numéro] pour chaque carte.
+ */
+function zoneUnique(zone, noms) {
+  const cartes = Object.values(noms ?? {});
+  const nom = cartes.find((x) => x[2] === zone)?.[0];
+  return nom ? Math.min(...cartes.filter((x) => x[0] === nom).map((x) => x[2])) : zone;
+}
+
+/**
  * « donnees » : fiche.json de la run. « sur » : ces données décrivent bien cette run, et pas le jeu
  * d'origine.
  */
@@ -474,6 +484,7 @@ module.exports = {
   noterCoup,
   contreDresseur,
   noterLieu,
+  zoneUnique,
   decrire,
   nomDe,
   identite,

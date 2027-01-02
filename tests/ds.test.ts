@@ -153,7 +153,7 @@ describe("Jeux DS", () => {
     expect(basculeManquee(180, 1)).toEqual(rapide);
     expect(basculeManquee(300, 1)).toEqual(max);
   });
-  it("lit Boundless Black 2 : l'équipe, le lieu et le combat", () => {
+  it("lit Boundless Black 2 : l'équipe, la zone de capture, le lieu et le combat", () => {
     const ram = Buffer.alloc(0x400000);
     const lire = (a: number, n: number) => ram.subarray(a & 0x3fffff, (a & 0x3fffff) + n);
     const base = 0x239d94;
@@ -182,7 +182,7 @@ describe("Jeux DS", () => {
     const j = m.creer("bb2", lire);
     const e = j.equipe();
     expect(e).toHaveLength(1);
-    expect(e[0]).toMatchObject({ espece: 498 });
+    expect(e[0]).toMatchObject({ espece: 498, zone: 117 });
     expect([j.lieu(), j.sauvage()]).toEqual([437, true]);
     const c = j.combat(e, null);
     expect([...c.moi, ...c.eux].map((x: any) => [x.espece, x.pv])).toEqual([
@@ -191,6 +191,15 @@ describe("Jeux DS", () => {
     ]);
     ram.writeUInt16LE(162, base + 0x62d5e);
     expect(j.sauvage()).toBe(false);
+    // Nuzlocke : deux octets écrits, et le Pokémon reste lisible, à 0 PV.
+    const avant = Buffer.from(ram);
+    const ecrire = (a: number, b: Buffer) => b.copy(ram, a & 0x3fffff) > 0;
+    const k = m.creer("bb2", lire, ecrire);
+    k.mettreKo({ ...e[0], pid: 1 });
+    expect(ram.equals(avant)).toBe(true);
+    k.mettreKo(e[0]);
+    expect(k.equipe()).toEqual([{ ...e[0], pv: 0 }]);
+    expect([...ram].filter((x, i) => x !== avant[i]).length).toBeLessThanOrEqual(2);
   });
   it("écrit des réglages sans micro ni raccourcis de melonDS", () => {
     const { reglages, toml } = req("../electron/lib/melon.cjs");

@@ -84,7 +84,9 @@ function decrire(bloc) {
     exp: bloc.readUInt32LE(0x10),
     talent: bloc[0x14],
     nature: bloc[0x1c],
+    zone: u16(0xda),
     oeuf: !!((genes >>> 30) & 1),
+    genes: (genes & 0x3fffffff) >>> 0,
     attaques: [0, 1, 2, 3]
       .map((i) => ({ id: u16(0x5a + i * 2), pp: bloc[0x62 + i], plus: bloc[0x66 + i] }))
       .filter((a) => a.id),

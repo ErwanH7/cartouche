@@ -26,7 +26,7 @@ async function pilotesGraphiques() {
   return gpuDevice.filter((x) => x.driverVersion).map((x) => x.driverVersion);
 }
 
-const sinon = (texte, absent) => texte || absent;
+const sinon = (contenu, absent) => contenu || absent;
 const enGo = (octets) => `${(octets / 2 ** 30).toFixed(1)} Go`;
 
 function ordinateur() {

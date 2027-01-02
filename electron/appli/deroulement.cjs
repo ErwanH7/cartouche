@@ -9,6 +9,7 @@ const { limiteDe, optionsDe, phraseLimite, reglesDe } = require("./defi.cjs");
 const { envoyerFiche, pousser } = require("./etat.cjs");
 const { tourFiche } = require("./fiche.cjs");
 const { jeu } = require("./jeux.cjs");
+const lien = require("./lien.cjs");
 const { avecRapport } = require("./rapport.cjs");
 const { reglages } = require("./reglages.cjs");
 const { montrerStatut } = require("./statut-discord.cjs");
@@ -26,6 +27,7 @@ session.ev.on("maj", () => {
   pousser();
   if (!courante?.pret || annonce === courante.pid) return;
   annonce = courante.pid;
+  lien.ouvrir(courante.run);
   const joue = runs.obtenir(courante.run);
   // La mémoire d'un jeu libre n'est pas rangée comme celle d'un jeu connu : la lire donnerait n'importe quoi.
   if (!rom.estLibre(joue.jeu)) tourFiche(courante.pid);
@@ -82,6 +84,7 @@ function effacerPerdue(id) {
 
 session.ev.on("fin", (erreur, id, rendu) => {
   arreterVeille();
+  lien.fermer();
   montrerStatut();
   // « enchaine » : le jeu va rouvrir tout de suite, ou la run suivante s'en charge.
   if (!erreur && !commun.enchaine) effacerPerdue(id);

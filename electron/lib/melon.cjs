@@ -25,6 +25,9 @@ const PLACE = 8;
 
 const LANGUES = { fr: 2, en: 1 };
 
+/** Une machine virtuelle n'a pas OpenGL : CARTOUCHE_RENDU=logiciel fait dessiner le jeu par le processeur. */
+const LOGICIEL = process.env.CARTOUCHE_RENDU === "logiciel";
+
 /**
  * melonDS n'ouvre pas de micro, ne met pas en pause hors du premier plan et n'écrit rien par-dessus
  * l'image.
@@ -63,8 +66,8 @@ function reglages({ touches: choix, nettete = 4, filtre = "aucun", langue = "fr"
     Mouse: { Hide: true, HideSeconds: 3 },
     Audio: { BitDepth: 0, Interpolation: 0 },
     JIT: { Enable: true },
-    Screen: { UseGL: true, VSync: false },
-    "3D": { Renderer: 1 },
+    Screen: { UseGL: !LOGICIEL, VSync: false },
+    "3D": { Renderer: LOGICIEL ? 0 : 1 },
     "3D.GL": { ScaleFactor: nettete, BetterPolygons: nettete > 1, HiresCoordinates: true },
     Instance0: {
       SaveFilePath: chemin("saves"),

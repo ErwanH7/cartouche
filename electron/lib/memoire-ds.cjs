@@ -60,6 +60,20 @@ function dechiffrer(brut, especes = 650) {
   return total === somme && espece > 0 && espece < especes && stats ? clair : null;
 }
 
+/** Le nom du dresseur d'origine. La génération 4 a sa propre table : seuls lettres et chiffres sont lus. */
+function dresseur(bloc, gen) {
+  let nom = "";
+  for (let i = 0x68; i < 0x78; i += 2) {
+    const c = bloc.readUInt16LE(i);
+    if (!c || c === 0xffff) break;
+    if (gen === 5) nom += String.fromCharCode(c);
+    else if (c >= 0x121 && c < 0x12b) nom += c - 0x121;
+    else if (c >= 0x12b && c < 0x145) nom += String.fromCharCode(65 + c - 0x12b);
+    else if (c >= 0x145 && c < 0x15f) nom += String.fromCharCode(97 + c - 0x145);
+  }
+  return nom;
+}
+
 function decrire(bloc, gen) {
   const u16 = (i) => bloc.readUInt16LE(i);
   const pid = bloc.readUInt32LE(0);
@@ -76,7 +90,11 @@ function decrire(bloc, gen) {
     exp: bloc.readUInt32LE(0x10),
     talent: bloc[0x15],
     nature: gen === 5 ? bloc[0x41] : pid % 25,
+    // Où il a été attrapé. Platine, HeartGold et SoulSilver ont leur propre case, vide dans les autres.
+    zone: (gen === 4 && u16(0x46)) || u16(0x80),
     oeuf: !!((genes >>> 30) & 1),
+    genes: (genes & 0x3fffffff) >>> 0,
+    dresseur: dresseur(bloc, gen),
     attaques: [0, 1, 2, 3]
       .map((i) => ({ id: u16(0x28 + i * 2), pp: bloc[0x30 + i], plus: bloc[0x34 + i] }))
       .filter((a) => a.id),
@@ -86,6 +104,10 @@ function decrire(bloc, gen) {
     stats: [0x90, 0x92, 0x94, 0x98, 0x9a, 0x96].map(u16),
   };
 }
+
+/** Les Balls, de la Master Ball à l'Honor Ball et la suite, puis celles de Johto et la Rêve Ball. */
+const estBall = (id) => (id >= 1 && id <= 16) || (id >= 492 && id <= 500) || id === 576;
+const aDesBalls = (contenu) => poche(contenu).some((x) => estBall(x.id));
 
 const maxPp = (attaque, donnees) => {
   const d = donnees?.attaques[attaque.id];
@@ -270,6 +292,8 @@ function quatre(adresses, lire, ecrire) {
     sac(combat) {
       return base ? poche(lire(base + (combat ? adresses.sacCombat : adresses.sac), (40 + 64) * 4)) : null;
     },
+    /** Les Balls suivent les soins et les baies. */
+    balls: () => !!base && aDesBalls(lire(base + adresses.sac + (40 + 64) * 4, 24 * 4)),
     badges: () => (base ? adresses.badges.flatMap((o) => bits(lire(base + o, 1))) : null),
     /** 0 : aucune carte n'est encore chargée. */
     lieu: () => (base && lire(base + adresses.lieu, 2).readUInt16LE()) || null,
@@ -422,6 +446,8 @@ function cinq(adresses, lire, ecrire, national = null) {
     sac() {
       return ici ? poche(lire(vers(adresses.sac), CASES * 4)) : null;
     },
+    /** Les Balls sont avec les objets, au début du sac : les soins viennent 502 cases plus loin. */
+    balls: () => !!ici && aDesBalls(lire(vers(adresses.sac) - 502 * 4, 310 * 4)),
     badges: () => (ici ? bits(lire(vers(adresses.badges), 1)) : null),
     lieu: () => (ici && lire(vers(adresses.lieu), 2).readUInt16LE()) || null,
     sauvage: () => !!ici && lire(vers(adresses.dresseur), 2).readUInt16LE() === 0,

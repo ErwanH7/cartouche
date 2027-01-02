@@ -59,6 +59,7 @@ function etat() {
     touchesAReprendre: touchesAReprendre(lesTouches),
     tirage: tirageDe(session.courante()),
     enchaine: commun.enchaine,
+    lien: commun.lien(),
     mesPrereglages: prereglages.lister(),
     supprimees: runs.supprimees(),
     adresseObs: obs.ADRESSE,

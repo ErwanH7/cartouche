@@ -6,6 +6,7 @@ module.exports = {
   ...require("./banque.cjs"),
   ...require("./enligne.cjs"),
   ...require("./jeux.cjs"),
+  ...require("./lien.cjs"),
   ...require("./partie.cjs"),
   ...require("./prereglages.cjs"),
   ...require("./reglages.cjs"),

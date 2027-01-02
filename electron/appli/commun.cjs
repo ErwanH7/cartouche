@@ -15,4 +15,6 @@ module.exports = {
   /** La version du pilote de chaque carte graphique, pour le rapport. */
   pilotes: [],
   maj: null,
+  /** Ce que la page montre du Soul Link. Donné par lien.cjs. */
+  lien: () => null,
 };

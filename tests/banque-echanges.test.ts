@@ -50,6 +50,18 @@ describe("Banque : envoyer vers un jeu", () => {
     expect(page.refusDeRecevoir({ options: {}, strict: true })).toMatch(/strict/);
     expect(page.refusDeRecevoir({ options: null })).toBe(null);
   });
+  it("protège les runs en Soul Link, tant que le salon n'est pas quitté", () => {
+    const dossier = path.join(base, "runs", "liee");
+    fs.mkdirSync(dossier, { recursive: true });
+    const noter = (lien: object) =>
+      fs.writeFileSync(path.join(dossier, "soullink.json"), JSON.stringify(lien));
+    noter({ code: "ABC" });
+    expect(page.refusDeRecevoir({ id: "liee", options: {} })).toMatch(/Soul Link/);
+    noter({ code: "ABC", quitte: true });
+    expect(page.refusDeRecevoir({ id: "liee", options: {} })).toBe(null);
+    noter({ code: null });
+    expect(page.refusDeRecevoir({ id: "liee", options: {} })).toBe(null);
+  });
   it("refuse une run inconnue", async () => {
     await expect(envoyer("absente", 0, 0)).rejects.toThrow(/n'existe plus/);
     await expect(deposer("absente", 0, 0)).rejects.toThrow(/n'existe plus/);

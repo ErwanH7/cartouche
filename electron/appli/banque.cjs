@@ -179,6 +179,13 @@ function montrer(pokemon, propre, jeu, chromatiques) {
   };
 }
 
+/** La run est dans un salon Soul Link que le joueur n'a pas quitté. */
+function enSoulLink(run) {
+  if (!run.id) return false;
+  const lien = lireSansSouci(path.join(runs.dossier(run.id), "soullink.json"), null);
+  return !!lien?.code && !lien.quitte;
+}
+
 /** Un Pokémon qui n'est pas dans la banque. Lu seul : s'il est abîmé, le reste n'en souffre pas. */
 async function apercu({ octets, generation: numero, propre, jeu, chromatiques }) {
   const reponse = await banque.interroger({
@@ -195,6 +202,7 @@ async function apercu({ octets, generation: numero, propre, jeu, chromatiques })
 function refusDeRecevoir(run) {
   if (runs.estIronmon(run.options)) return "Une run IronMon ne reçoit pas de Pokémon.";
   if (run.strict) return "Une run en mode strict ne reçoit pas de Pokémon.";
+  if (enSoulLink(run)) return "Une run en Soul Link ne reçoit pas de Pokémon.";
   return null;
 }
 
