@@ -9,21 +9,7 @@ const koffi = require("koffi");
 const { screen } = require("electron");
 const { placer } = require("./plan.cjs");
 const { LINUX } = require("./plateforme.cjs");
-
-const user32 = koffi.load("user32.dll");
-const GetDpiForWindow = user32.func("uint32_t __stdcall GetDpiForWindow(intptr_t h)");
-koffi.struct("RECT_BORDURES", { gauche: "int", haut: "int", droite: "int", bas: "int" });
-const AdjustWindowRectExForDpi = user32.func(
-  "bool __stdcall AdjustWindowRectExForDpi(_Inout_ RECT_BORDURES* r, uint32_t style, bool menu, uint32_t etendu, uint32_t ppp)",
-);
-const FENETRE_ORDINAIRE = 0x00cf0000;
-
-/** Les bordures qu'aurait une fenêtre ordinaire sur cet écran : à gauche, en haut, puis au total. */
-function bordures(fen) {
-  const r = { gauche: 0, haut: 0, droite: 0, bas: 0 };
-  AdjustWindowRectExForDpi(r, FENETRE_ORDINAIRE, false, 0, GetDpiForWindow(poignee(fen)));
-  return { gauche: -r.gauche, haut: -r.haut, l: r.droite - r.gauche, h: r.bas - r.haut };
-}
+const { bordures } = require("./bordures.cjs");
 
 let fil = null;
 let dernierN = 0;
@@ -74,10 +60,10 @@ const actif = () => !!cadre;
 /** La taille du jeu en pixels de l'écran, pour une vue donnée. */
 function surface(fen, vue) {
   const contenu = fen.getContentBounds();
-  const physique = screen.dipToScreenRect(fen, contenu);
+  const physique = enPixelsReels(fen, contenu);
   const { jeu } = placer(contenu.width, contenu.height, vue);
   const k = physique.width / contenu.width;
-  return { l: Math.round(jeu.l * k), h: Math.round(jeu.h * k), bordures: bordures(fen) };
+  return { l: Math.round(jeu.l * k), h: Math.round(jeu.h * k), bordures: bordures(poignee(fen)) };
 }
 
 /**
