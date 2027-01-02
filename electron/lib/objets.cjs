@@ -272,25 +272,36 @@ function donnees(rom, famille, fichier) {
 
 /**
  * Poche des soins, suivie de celle des baies. « garde » (génération 7) : cette adresse doit contenir
- * celle de la poche, sinon le sac n'est pas prêt.
+ * celle de la poche, sinon le sac n'est pas prêt. « objets » : la première poche, où sont les Balls, et sa
+ * distance avant celle des soins.
  */
 const SACS = {
-  xy: { ou: 0x8c67ebc, n: 64 + 72 },
-  oras: { ou: 0x8c6b5f0, n: 64 + 72 },
-  sm: { ou: 0x330d647c, n: 64 + 67, garde: 0x330d6714 },
-  usum: { ou: 0x330124a8, n: 60 + 67, garde: 0x3301275c },
+  xy: { ou: 0x8c67ebc, n: 64 + 72, objets: [0x968, 400] },
+  oras: { ou: 0x8c6b5f0, n: 64 + 72, objets: [0x970, 400] },
+  sm: { ou: 0x330d647c, n: 64 + 67, garde: 0x330d6714, objets: [0xb48, 430] },
+  usum: { ou: 0x330124a8, n: 60 + 67, garde: 0x3301275c, objets: [0xb74, 427] },
 };
 
-async function sac(famille) {
-  const adresses = SACS[famille];
-  if (!adresses) return null;
-  if (adresses.garde && (await rpc.lireMemoire(adresses.garde, 4)).readUInt32LE() !== adresses.ou)
-    return null;
-  const octets = await rpc.lireMemoire(adresses.ou, adresses.n * 4);
-  return Array.from({ length: adresses.n }, (_, i) => {
+/** Une poche, ou null si le sac n'est pas prêt. */
+async function poche({ garde, ou: soins }, ou, nombre) {
+  if (garde && (await rpc.lireMemoire(garde, 4)).readUInt32LE() !== soins) return null;
+  const octets = await rpc.lireMemoire(ou, nombre * 4);
+  return Array.from({ length: nombre }, (_, i) => {
     const v = octets.readUInt32LE(i * 4);
-    return adresses.garde ? { id: v & 0x3ff, n: (v >>> 10) & 0x3ff } : { id: v & 0xffff, n: v >>> 16 };
+    return garde ? { id: v & 0x3ff, n: (v >>> 10) & 0x3ff } : { id: v & 0xffff, n: v >>> 16 };
   }).filter((x) => x.id && x.n);
+}
+
+const sac = async (famille) =>
+  SACS[famille] ? poche(SACS[famille], SACS[famille].ou, SACS[famille].n) : null;
+
+/** De la Master Ball à la Rêve Ball, puis l'Ultra Ball des Ultra-Chimères. */
+const estBall = ({ id }) => (id >= 1 && id <= 16) || (id >= 492 && id <= 500) || id === 576 || id === 851;
+
+/** Le joueur a-t-il de quoi capturer ? */
+async function balls(famille) {
+  const { ou, objets } = SACS[famille];
+  return !!(await poche(SACS[famille], ou - objets[0], objets[1]))?.some(estBall);
 }
 
 /**
@@ -322,4 +333,4 @@ function compter(contenu, soins, pvMax) {
   return total;
 }
 
-module.exports = { NATURES, PLACES, deListe, textes, lire, donnees, sac, compter };
+module.exports = { NATURES, PLACES, deListe, textes, lire, donnees, sac, balls, compter };

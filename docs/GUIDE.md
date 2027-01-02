@@ -92,7 +92,7 @@ Pick the "Nuzlocke" preset, or turn on these options in "Run rules":
 - **Experience blocked at the cap**: in the game too, a Pokémon at the cap stops gaining experience. The game still shows the points, but Cartouche takes them back right away. If one battle gives several levels at once, the Pokémon goes back down to the cap after it. A Rare Candy used at the cap is lost. A Pokémon caught above the cap keeps its level. On for the "Nuzlocke" preset; for a run you already started, turn it on in Saves. Hacks with their own caps (Inclement Emerald, SoulGold, Wishes of Tomorrow) keep theirs.
 - **Strict mode**: no going back.
 
-- **One catch per area** (DS games): only the first encounter in each area counts, caught or missed. Extra catches stay at 0 HP. With the Nuzlocke preset, it is on in a new run. To change it: Esc, "Nuzlocke and Soul Link".
+- **One catch per area** (GBA, DS and 3DS games): only the first encounter in each area counts, caught or missed. Extra catches stay at 0 HP. With the Nuzlocke preset, it is on in a new run. To change it: Esc, "Nuzlocke and Soul Link".
 
 In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the Kahunas and the League.
 
@@ -104,7 +104,7 @@ Two to four players, each on their own PC. Pokémon caught in the same area are 
 
 1. Start your game, then Esc, "Nuzlocke and Soul Link".
 2. One player picks "Create a room" and shares the code. The others type it, then "Join".
-3. Next to the game, you see where your friends are, their battles, their party and the linked Pokémon.
+3. Next to the game, you see where your friends are, their battles, their party and the linked Pokémon. On DS and 3DS, only with the screens set to "Large and small".
 
 Messages go through [ntfy.sh](https://ntfy.sh), encrypted with the room code. A Soul Link run can't receive Pokémon from the bank.
 

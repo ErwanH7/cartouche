@@ -200,7 +200,10 @@ async function lireFiche() {
   if (run.definitif && !run.finie) await garderMorts(instant, run.tombes ?? [], enCours);
   await bloquerExperience(run, instant, enCours).catch((e) => console.error("Limite :", e.message));
   const tombes = suivi.tombes(instant, enCours.m, run.tombes ?? []);
-  lien.observer(run, instant, tombes, enCours, sauvage);
+  // Une écriture refusée ne doit pas faire oublier une mort.
+  await lien
+    .observer(run, instant, tombes, enCours, sauvage)
+    .catch((e) => console.error("Soul Link :", e.message));
   if (tombes.length) {
     const total = (run.morts ?? 0) + tombes.length;
     const finie = suivi.fini(instant) && !!reglesDe(run);

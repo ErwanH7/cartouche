@@ -44,11 +44,7 @@ export function Partie({
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [largeur, hauteur] = useTaille();
   const plan = placer(largeur, hauteur, session);
-  // Sur DS, la disposition « large » laisse cette place vide quand il n'y a pas de fiche.
-  const libre =
-    etat.lien?.code && !plan.fiche && session.console === "ds" && session.disposition === "large"
-      ? placer(largeur, hauteur, { ...session, fiche: true }).fiche
-      : null;
+  const libre = etat.lien?.code ? plan.panneau : null;
   const taille = libre ? Math.max(11.5, Math.min(libre.l / 25, libre.h / 29)) : 0;
   const run = etat.runs.find((x) => x.id === session.run);
   useEffect(() => {

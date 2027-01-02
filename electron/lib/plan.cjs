@@ -131,8 +131,19 @@ function planUnEcran(largeur, hauteur, proportion, fiche) {
   };
 }
 
-/** « choix » : { console, disposition, fiche, inverse }. */
+/**
+ * Sans fiche, le panneau du Soul Link prend sa place : au-dessus du petit écran, ou à côté des jeux à un
+ * seul écran. Les autres dispositions n'ont pas de place libre.
+ */
+const panneauPossible = ({ lien, fiche, entier, console, disposition }) =>
+  lien && !fiche && !entier && (unSeulEcran(console) || disposition === "large");
+
+/** « choix » : { console, disposition, fiche, lien, inverse }. « panneau » : la place du Soul Link. */
 function placer(largeur, hauteur, choix) {
+  if (panneauPossible(choix)) {
+    const { fiche: panneau, ...reste } = placer(largeur, hauteur, { ...choix, fiche: true });
+    return { ...reste, fiche: null, panneau };
+  }
   if (choix.entier) return plan(largeur, hauteur, "entier", choix.fiche);
   if (unSeulEcran(choix.console)) return planUnEcran(largeur, hauteur, UN_ECRAN[choix.console], choix.fiche);
   return choix.console === "ds"

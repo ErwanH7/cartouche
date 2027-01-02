@@ -79,7 +79,7 @@ function poser(forcer) {
   const vue = cadre.voir();
   const plan = placer(contenu.width, contenu.height, vue);
   const zones = plan.ecrans ?? [plan.jeu];
-  const { fiche } = plan;
+  const fiche = plan.fiche ?? plan.panneau;
   const trous = plan.trous ?? [plan.trou ? [fiche.x, fiche.y, fiche.x + fiche.l, fiche.y + fiche.h] : null];
   // Certains pilotes donnent tout l'écran à un jeu OpenGL qui le remplit : nos messages passent alors
   // dessous. Un pixel de moins suffit à l'éviter.

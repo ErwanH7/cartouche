@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const chemins = require("./chemins.cjs");
 const { outils } = require("./outils.cjs");
+const fcram = require("./fcram.cjs");
 const rpc = require("./rpc.cjs");
 const runs = require("./runs.cjs");
 const qt = require("./qtconfig.cjs");
@@ -173,6 +174,7 @@ module.exports = {
   /** De quoi lire l'équipe, le combat et le sac, ou null si le jeu n'est pas encore là. */
   async memoire(moi, famille) {
     if (!(await rpc.choisirProcessus(moi.run.titre))) return null;
+    fcram.viser(moi.proc.pid, memoire.JEUX[famille].equipe);
     let enCours = null;
     return {
       equipe: () => memoire.equipe(famille),
@@ -182,8 +184,9 @@ module.exports = {
       lieu: () => memoire.lieu(famille),
       sauvage: () => !!enCours?.sauvage,
       sac: () => objets.sac(famille),
+      balls: () => objets.balls(famille),
       sauvegarde: async () =>
-        (await memoire.equipe(famille)).length ? { lire: rpc.lireMemoire, ecrire: rpc.ecrireMemoire } : null,
+        (await memoire.equipe(famille)).length ? { lire: rpc.lireMemoire, ecrire: fcram.ecrire } : null,
       badges: () => badges.lire3ds(famille),
     };
   },

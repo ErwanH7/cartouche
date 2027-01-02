@@ -51,6 +51,7 @@ const JEUX = {
     issue: 0x2024d26,
     partie: 0x2025734,
     badges: 0x1320,
+    balls: [0x600, 16],
     soins: [0x560, 20],
     baies: [0x740, 46],
   },
@@ -66,6 +67,7 @@ const JEUX = {
     ecart: 0xfac,
     cle: 0xac,
     badges: 0x137c,
+    balls: [0x650, 16],
     soins: [0x560, 30],
     baies: [0x790, 46],
   },
@@ -82,6 +84,7 @@ const JEUX = {
     cle: 0xf20,
     badges: 0xfe4,
     premierBadge: 0,
+    balls: [0x430, 13],
     soins: [0x310, 42],
     baies: [0x54c, 43],
   },
@@ -94,6 +97,7 @@ JEUX.el = {
   pointeur: 0x3005f6c,
   ecart: 0xfc0,
   badges: 0x14f0,
+  balls: [0x7b8, 16],
   soins: [0x560, 120],
   baies: [0x8f8, 46],
 };
@@ -112,6 +116,7 @@ JEUX.ie = {
   ecart: 0xfac,
   cle: 0xac,
   badges: 0x1a04,
+  balls: [0x760, 27],
   soins: [0xa84, 44],
   baies: [0x97c, 66],
   // Le premier numéro après la dernière espèce et le dernier objet.
@@ -149,6 +154,7 @@ JEUX.sg = {
   premierBadge: 3,
   badgesDeKanto: 0x19da,
   premierDeKanto: 1,
+  balls: [0x96c, 27],
   soins: [0x7a0, 65],
   baies: [0xdf4, 70],
   objets: 930,
@@ -186,6 +192,7 @@ JEUX.wt = {
   ecart: 0x85e0,
   cle: 0xc3dc + 0xac,
   dresseurs: 0x1310,
+  balls: [0x650, 16],
   soins: [0x560, 30],
   baies: [0x790, 46],
   especes: 1610,
@@ -216,6 +223,7 @@ JEUX.rr = {
   // Morgane se bat avant Koga, mais son badge vient après.
   ordre: [0, 1, 2, 3, 5, 4, 6, 7],
   sacFixe: true,
+  balls: [0x203c354, 50],
   soins: [0x203bb20, 450],
   baies: [0x203c61c, 75],
   especes: reduit.ESPECES,
@@ -559,6 +567,14 @@ function creer(famille, titre, lire, ecrire, remplacer) {
       }
       return objets.filter((x) => x.id && x.id < (adresses.objets ?? 377) && x.n && x.n < 1000);
     },
+    /** Leur poche ne contient rien d'autre. */
+    async balls() {
+      const debut = await partie();
+      if (!debut) return false;
+      const [o, nombre] = adresses.balls;
+      const b = await lire(adresses.sacFixe ? o : debut + o, nombre * 4);
+      return Array.from({ length: nombre }, (_, i) => b.readUInt16LE(i * 4)).some(Boolean);
+    },
     /** Pour y mettre un objet. Les nombres du sac sont chiffrés avec « cle ». */
     async sauvegarde() {
       const debut = await partie();
@@ -592,6 +608,8 @@ function creer(famille, titre, lire, ecrire, remplacer) {
       return b[0] * 256 + b[1];
     },
     sauvage: async () => !((await lire(adresse(adresses.genre), 1))[0] & 8),
+    /** Timmy ou le vieil homme montre comment capturer : ce n'est pas une rencontre du joueur. */
+    demonstration: async () => !!((await lire(adresse(adresses.genre) + 1, 1))[0] & 2),
   };
 }
 

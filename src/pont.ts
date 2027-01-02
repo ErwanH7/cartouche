@@ -229,6 +229,8 @@ export type Etat = {
     fin: boolean;
     integre: boolean;
     fiche: boolean;
+    /** La partie est dans un salon Soul Link. */
+    lien: boolean;
     disposition: string;
     inverse: boolean;
     console: "3ds" | "ds" | "gba" | "gbc" | "gb";

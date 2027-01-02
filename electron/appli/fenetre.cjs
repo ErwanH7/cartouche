@@ -89,7 +89,11 @@ function ouvrirFenetre() {
     } else if (!fen.isFullScreen()) garderPlace(fen);
   });
   // Sans IronMon, le jeu prend toute la place.
-  session.accueillir({ fen, fiche: (run) => reglages().fiche && !!reglesDe(run) });
+  session.accueillir({
+    fen,
+    fiche: (run) => reglages().fiche && !!reglesDe(run),
+    lien: () => !!commun.enSalon?.(),
+  });
   fen.on("focus", () => verifierDossier());
   // Un clic sur la fiche ne doit pas priver le jeu du clavier. On attend que la souris soit relâchée :
   // elle déplace peut-être la fenêtre.

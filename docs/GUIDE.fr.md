@@ -92,7 +92,7 @@ Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de 
 - **Expérience bloquée à la limite** : dans le jeu aussi, un Pokémon au niveau max ne gagne plus d'expérience. Le jeu affiche encore les points, mais Cartouche les retire aussitôt. Si un seul combat donne plusieurs niveaux, le Pokémon redescend à la limite juste après. Un Super Bonbon utilisé à la limite est perdu. Un Pokémon capturé au-dessus de la limite garde son niveau. Activé avec le préréglage « Nuzlocke » ; pour une partie déjà commencée, active-le dans Sauvegardes. Les hacks qui ont leurs propres limites (Inclement Emerald, SoulGold, Wishes of Tomorrow) gardent les leurs.
 - **Mode strict** : pas de retour en arrière.
 
-- **Une capture par zone** (jeux DS) : seule la première rencontre de chaque zone compte, prise ou ratée. Les captures en trop restent à 0 PV. Avec le préréglage Nuzlocke, c'est activé dans une nouvelle partie. Pour changer : Échap, « Nuzlocke et Soul Link ».
+- **Une capture par zone** (jeux GBA, DS et 3DS) : seule la première rencontre de chaque zone compte, prise ou ratée. Les captures en trop restent à 0 PV. Avec le préréglage Nuzlocke, c'est activé dans une nouvelle partie. Pour changer : Échap, « Nuzlocke et Soul Link ».
 
 Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
 
@@ -104,7 +104,7 @@ De deux à quatre joueurs, chacun sur son PC. Les Pokémon attrapés dans la mê
 
 1. Lance ta partie, puis Échap, « Nuzlocke et Soul Link ».
 2. L'un choisit « Créer un salon » et donne son code. Les autres le tapent, puis « Rejoindre ».
-3. À côté du jeu, tu vois où sont tes amis, leurs combats, leur équipe et les Pokémon liés.
+3. À côté du jeu, tu vois où sont tes amis, leurs combats, leur équipe et les Pokémon liés. Sur DS et 3DS, seulement avec les écrans en « Grand et petit ».
 
 Les messages passent par [ntfy.sh](https://ntfy.sh), chiffrés avec le code du salon. Une run Soul Link ne reçoit pas de Pokémon de la banque.
 

@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const path = require("path");
 const relais = require("../lib/relais.cjs");
 const rom = require("../lib/rom.cjs");
+const cadre = require("../lib/cadre.cjs");
 const runs = require("../lib/runs.cjs");
 const session = require("../lib/session.cjs");
 const sl = require("../lib/soullink.cjs");
@@ -20,6 +21,9 @@ const JOUR = 24 * 3600000;
 const REPONSE = 1500;
 /** Lectures hors combat, une par seconde, avant de toucher à l'équipe : le jeu la range après un combat. */
 const CALME = 3;
+/** Les consoles dont on sait compter les Balls et mettre un Pokémon à zéro. */
+const BLOQUABLES = ["ds", "3ds", "gba"];
+const consoleDe = (run) => rom.consoleDe(run.jeu);
 
 /** { run, jeu, lien, cle, fil, enLigne, complet, donnees, noms, combat, rappel, calme, dits, sauvage, dite, statut, dit, reponse } */
 let ici = null;
@@ -143,8 +147,14 @@ function recevoir(texte, ancien) {
   pousser();
 }
 
-/** Reprend le salon de la run, s'il y en a un. */
+/** Reprend le salon de la run, s'il y en a un. Le jeu lui laisse une place, ou la reprend. */
 function ouvrir(id) {
+  reprendreSalon(id);
+  cadre.poser();
+  pousser();
+}
+
+function reprendreSalon(id) {
   fermer();
   const run = runs.obtenir(id);
   const lien = sl.moderniser(lire(fichier(id), null) ?? { code: null, moi: [], prevenus: [], zones: {} });
@@ -192,13 +202,16 @@ function fermer() {
 }
 
 /** Appelé à chaque lecture de la mémoire. « lue » : la lecture en cours, avec les noms du jeu. */
-function observer(run, { equipe, combat }, morts, lue, sauvage) {
-  if (ici?.run !== run.id) return;
+async function observer(run, { equipe, combat }, morts, lue, sauvage) {
+  const moi = ici;
+  if (moi?.run !== run.id) return;
   Object.assign(ici, { donnees: lue.donnees, noms: lue.noms });
   prevenir();
   // Sans les noms de zones, deux numéros d'une même zone ne se rejoignent pas : on les attend.
   if (!lue.noms && !lue.sansNoms) return;
-  croiser(combat, lue, sauvage);
+  await croiser(combat, lue, sauvage);
+  // La partie a pu se fermer, ou le joueur changer de salon, pendant la lecture.
+  if (ici !== moi) return;
   suivre({ equipe, combat }, lue, sauvage);
   const avant = sl.paires(ici.lien);
   const zoneDe = (p) => {
@@ -214,7 +227,9 @@ function observer(run, { equipe, combat }, morts, lue, sauvage) {
     run.tombes ?? [],
     zoneDe,
   );
-  if (!ici.lien.sauvages) sl.accepterPresents(ici.lien);
+  // Une partie GBA ou 3DS d'avant ces règles garde tout ce qu'elle a déjà.
+  if (!ici.lien.sauvages || (!ici.lien.regles && consoleDe(run) !== "ds")) sl.accepterPresents(ici.lien);
+  ici.lien.regles = true;
   if (change) {
     annoncer(avant, true);
     garder();
@@ -224,18 +239,37 @@ function observer(run, { equipe, combat }, morts, lue, sauvage) {
   // À partir d'ici, un Pokémon jamais vu sauvage est un cadeau.
   ici.lien.sauvages ??= [];
   rappeler(equipe, !!combat);
-  bloquer(equipe, !!combat, lue);
+  await bloquer(equipe, !!combat, lue);
 }
 
 /** Nuzlocke : la première rencontre d'une zone est la seule qu'on peut garder. */
-function croiser(combat, lue, sauvage) {
+async function croiser(combat, lue, sauvage) {
+  const moi = ici;
   // Deux lectures de suite : au tout début, le jeu n'a pas encore dit si c'est un dresseur.
-  ici.sauvage = combat && sauvage ? (ici.sauvage ?? 0) + 1 : 0;
-  if (ici.sauvage !== 2) return;
+  moi.sauvage = combat && sauvage ? (moi.sauvage ?? 0) + 1 : 0;
+  if (moi.sauvage < 2) {
+    moi.notes = false;
+    return;
+  }
+  const eux = combat.eux.filter((x) => x.pid);
+  // Sur 3DS, l'identifiant arrive parfois après le reste.
+  if (!eux.length) return;
+  if (moi.notes) {
+    // Un renfort appelé par le sauvage n'est pas la rencontre de la zone, mais il est bien sauvage.
+    if (eux.some((x) => !moi.lien.sauvages?.includes(x.pid))) {
+      sl.croiser(moi.lien, 0, eux, false);
+      garder();
+    }
+    return;
+  }
+  moi.notes = true;
+  if (await lue.lecteur.demonstration?.()) return;
+  const aDesBalls = await lue.lecteur.balls?.();
+  if (ici !== moi) return;
   const zone = lue.lieu ? suivi.zoneUnique(lue.lieu[2], lue.noms) : 0;
   // Sans Ball, le joueur ne pouvait rien capturer : la rencontre ne compte pas.
-  const compte = !!lue.lecteur.balls?.() || ici.lien.moi.some((p) => ici.lien.sauvages?.includes(p.pid));
-  const quoi = sl.croiser(ici.lien, zone, combat.eux, compte);
+  const compte = !!aDesBalls || ici.lien.moi.some((p) => ici.lien.sauvages?.includes(p.pid));
+  const quoi = sl.croiser(ici.lien, zone, eux, compte);
   garder();
   if (!quoi || !ici.lien.nuzlocke) return;
   if (quoi === "premier")
@@ -248,18 +282,20 @@ function croiser(combat, lue, sauvage) {
 }
 
 /** Nuzlocke : garde à zéro les PV des Pokémon interdits, hors combat. */
-function bloquer(equipe, enCombat, lue) {
+async function bloquer(equipe, enCombat, lue) {
   ici.calme = enCombat ? 0 : ici.calme + 1;
-  // Les Balls ne se comptent que sur DS : ailleurs, une rencontre ne se juge pas.
+  // Sans compter les Balls, comme sur Game Boy, une rencontre ne se juge pas.
   if (ici.calme < CALME || !lue.lecteur.balls) return;
-  const interdits = sl.interdits(ici.lien);
+  const moi = ici;
+  const interdits = sl.interdits(moi.lien);
   const debout = equipe.filter((p) => !p.oeuf && p.pv > 0);
   // Le jeu ne prévoit pas une équipe entière à zéro hors combat : il en faut un qui puisse se battre.
   if (debout.every((p) => interdits.has(p.pid))) return;
   for (const p of debout) {
     const raison = interdits.get(p.pid);
     if (!raison) continue;
-    lue.lecteur.mettreKo(p);
+    await lue.lecteur.mettreKo(p);
+    if (ici !== moi) return;
     // Ce n'est pas un K.O. du joueur : il ne compte pas dans les morts.
     lue.m.vus.delete(p.pid);
     if (raison === "lien" || ici.dits.has(p.pid)) continue;
@@ -389,7 +425,7 @@ function vue() {
   const interdits = sl.interdits(lien);
   return {
     nuzlocke: !!lien.nuzlocke,
-    bloquable: rom.consoleDe(runs.obtenir(ici.run).jeu) === "ds",
+    bloquable: BLOQUABLES.includes(consoleDe(runs.obtenir(ici.run))),
     bloques: lien.moi
       .filter((p) => interdits.has(p.pid))
       .map((p) => ({ ...montrer(p), zone: nomZone(p.zone), raison: interdits.get(p.pid) })),
@@ -417,6 +453,7 @@ function vue() {
 }
 
 commun.lien = vue;
+commun.enSalon = () => !!ici?.fil;
 
 module.exports = {
   ouvrir,

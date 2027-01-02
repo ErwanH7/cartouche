@@ -1,6 +1,7 @@
 // Lit l'équipe du joueur et le combat en cours dans la mémoire du jeu. Seuls y sont écrits les PV d'un
 // Pokémon mort pour de bon, et l'expérience de celui qui a atteint la limite de niveau.
 // Adresses : contrôlées en jeu, et recoupées avec Citra-Tracker-v2 (kcblack42), qui lit les mêmes jeux.
+const fcram = require("./fcram.cjs");
 const rpc = require("./rpc.cjs");
 const { difference, poserNiveau } = require("./plafond.cjs");
 const PLACE = 484;
@@ -167,7 +168,7 @@ async function mettreKo({ adresse, pid }) {
   const clair = extraire(brut, 0);
   if (!clair || decrire(clair).pid !== pid) return;
   const place = STATS + PV - TAILLE_POKEMON;
-  await rpc.ecrireMemoire(adresse + place, zero(brut.readUInt16LE(place), clair.readUInt16LE(PV)));
+  await fcram.ecrire(adresse + place, zero(brut.readUInt16LE(place), clair.readUInt16LE(PV)));
 }
 
 /** L'inverse de « dechiffrer », pour un Pokémon de l'équipe. */
@@ -197,8 +198,7 @@ async function regler({ adresse, pid, exp }, cible) {
   chiffres.copy(nouveau, 0, 0, TAILLE_POKEMON);
   chiffres.copy(nouveau, STATS, TAILLE_POKEMON);
   const { debut, octets } = difference(brut, nouveau);
-  await rpc.ecrireMemoire(adresse + debut, octets);
-  return true;
+  return fcram.ecrire(adresse + debut, octets);
 }
 
 /**
@@ -286,6 +286,43 @@ async function lieu(famille) {
   return place.every((x) => x > 1 && x < 1e6) ? octets.readUInt16LE() : null;
 }
 
+const AVANT = 0x40;
+const pointe = (a) => a >= 0x08000000 && a < 0x40000000 && a % 4 === 0;
+
+/**
+ * Un combattant n'a pas son identifiant, mais le jeu garde juste avant lui l'adresse de son Pokémon, qui
+ * mène aux données chiffrées. Elles se vérifient toutes seules : une mauvaise piste ne rend rien.
+ */
+async function identifier(adresse, espece) {
+  const avant = await rpc.lireMemoire(adresse - AVANT, AVANT);
+  for (let i = AVANT - 4; i >= 0; i -= 4) {
+    const pokemon = avant.readUInt32LE(i);
+    if (!pointe(pokemon)) continue;
+    const suite = await rpc.lireMemoire(pokemon, 16).catch(() => Buffer.alloc(16));
+    for (let k = 0; k < 16; k += 4) {
+      const ou = suite.readUInt32LE(k);
+      if (!pointe(ou)) continue;
+      const brut = await rpc.lireMemoire(ou, TAILLE_POKEMON).catch(() => null);
+      const clair = brut && dechiffrer(brut);
+      if (clair && decrire(clair).espece === espece)
+        return { espece, ou, cle: brut.readUInt32LE(), pid: decrire(clair).pid };
+    }
+  }
+  return null;
+}
+
+/** Ceux du combat en cours, par adresse. La clé des données change quand un autre prend la place. */
+const identifies = new Map();
+async function avecIdentifiant(x, adresse) {
+  let connu = identifies.get(adresse);
+  if (connu?.espece !== x.espece || (await rpc.lireMemoire(connu.ou, 4)).readUInt32LE() !== connu.cle) {
+    connu = await identifier(adresse, x.espece);
+    if (!connu) return x;
+    identifies.set(adresse, connu);
+  }
+  return { ...x, pid: connu.pid };
+}
+
 async function combat(famille, miens) {
   const format = JEUX[famille].combat;
   if (!format || !miens.length) return null;
@@ -296,8 +333,16 @@ async function combat(famille, miens) {
       miens,
     );
     // Génération 6 : les combats sauvages ont leur propre liste, la première.
-    if (trouves) return { ...trouves, sauvage: format.rang ? !(await contreDresseur()) : i === 0 };
+    if (!trouves) continue;
+    const sauvage = format.rang ? !(await contreDresseur()) : i === 0;
+    if (!sauvage) return { ...trouves, sauvage };
+    const debut = a + (format.rang ?? miens.length) * format.pas;
+    const eux = [];
+    for (const [rang, x] of trouves.eux.entries())
+      eux.push(await avecIdentifiant(x, debut + rang * format.pas).catch(() => x));
+    return { ...trouves, eux, sauvage };
   }
+  identifies.clear();
   return null;
 }
 

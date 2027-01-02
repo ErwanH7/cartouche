@@ -188,6 +188,7 @@ async function integrer(moi) {
         cadre.attacher(fenetres, hote.fen, () => ({
           disposition: moi.dispo,
           fiche: hote.fiche(moi.run),
+          lien: hote.lien(),
           console: moi.pilote.console,
           entier: moi.pilote.cadre === "entier",
           inverse: moi.inverse,
@@ -646,6 +647,7 @@ const courante = () =>
     fin: !!partie.finVoulue,
     integre: cadre.actif(),
     fiche: !!hote?.fiche(partie.run),
+    lien: !!hote?.lien(),
     disposition: partie.dispo,
     inverse: partie.inverse,
     console: partie.pilote.console,
