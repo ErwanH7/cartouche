@@ -55,7 +55,10 @@ export function Starters({
           jeu={jeu}
           especes={especes}
           pris={presents}
-          origineLibre={!presents.some((numero, i) => i !== ouverte && numero === origine[ouverte])}
+          origineLibre={
+            origine[ouverte] !== undefined &&
+            !presents.some((numero, i) => i !== ouverte && numero === origine[ouverte])
+          }
           choisir={(numero) => changer(PLACES[ouverte], numero)}
           fermer={() => setOuverte(null)}
         />

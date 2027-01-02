@@ -3,10 +3,12 @@ module.exports = {
   fen: null,
   /** L'opération longue en cours : { texte, part }, ou null. */
   tache: null,
-  /** Vrai pendant qu'une run se ferme pour laisser la place à la suivante. */
-  enchaine: false,
+  /** La run qui se ferme pour rouvrir, ou pour laisser la place à la suivante : { run, suivante }, ou null. */
+  enchaine: null,
   /** Une manette a-t-elle servi depuis qu'elle est branchée ? C'est la page qui le dit. */
   manette: false,
+  /** Ce qui est branché : une manette Xbox, une autre. */
+  manettes: { xbox: false, autre: false },
   /** Vrai pendant que le joueur écrit dans la fiche : le jeu ne reprend pas le clavier. */
   saisie: false,
   carte: null,

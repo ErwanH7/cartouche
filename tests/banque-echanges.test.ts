@@ -11,7 +11,7 @@ const { emballer } = req("../electron/lib/colis.cjs");
 const { notice } = req("../electron/lib/pokedex.cjs");
 const { wav, pcm8, differencesGba } = req("../electron/lib/cris/onde.cjs");
 
-const outil = path.join(import.meta.dirname, "../electron/outil-banque.exe");
+const { outil } = banque;
 /** Un Draco fabriqué pour les essais, au format des jeux GBA. */
 const DRACO =
   "k6WnSjkwCt/O3ejdof8AAAAAAgLD5+HV4NXqAAT0AACUAA0AKrUIAAAAAAAhAC0AoAA5ACMoHg8AFAAAAAAAAAAAAAAAEIUhWbHrDgAAAAA=";

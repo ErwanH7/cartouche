@@ -6,9 +6,11 @@
 
 1. Ouvre `Installer-Cartouche` et clique sur Installer. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée : clique sur « Informations complémentaires », puis « Exécuter quand même ».
 2. Lance Cartouche depuis le Bureau.
-3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS, mGBA pour la GBA) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
+3. Choisis le dossier où tu ranges tes jeux, ou dépose-le dans la fenêtre. Une seule ROM marche aussi. Cartouche télécharge alors l'émulateur qu'il faut (Azahar pour la 3DS, melonDS pour la DS, mGBA pour la GBA, la Game Boy et la Game Boy Color) et le randomizer UPR FVX depuis leurs dépôts officiels. Il faut Internet cette fois-là seulement.
 
-Il te faut la copie d'un jeu que tu possèdes : un `.gba` pour la GBA, un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
+**Sous Linux**, prends `Cartouche-….AppImage` à la place des deux premières étapes : range le fichier où tu veux, autorise son exécution (clic droit, « Propriétés »), puis ouvre-le. Sous Wayland, il faut XWayland, présent d'office sur la plupart des systèmes.
+
+Il te faut la copie d'un jeu que tu possèdes : un `.gb` ou `.gbc` pour la Game Boy et la Game Boy Color, un `.gba` pour la GBA, un `.nds` pour la DS, un `.3ds`, `.cci` ou `.cxi` **déchiffré** pour la 3DS. Cartouche ne modifie jamais ce fichier et ne fournit aucun jeu.
 
 ## Ton dossier de jeux
 
@@ -17,7 +19,8 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 - Les nouveaux jeux du dossier s'ajoutent au démarrage de Cartouche et quand tu reviens sur sa fenêtre, ou avec « Chercher maintenant » dans Options.
 - Le jeu le plus joué est en premier. Pour les ranger autrement, tire une icône à la souris. « Le plus joué en premier », dans Options, rend l'ordre de départ.
 - Un jeu dont la ROM a disparu quitte le menu. Il revient avec ses runs quand la ROM revient, même rangée ailleurs dans le dossier.
-- Les jeux Game Boy et Switch sont rangés dans leur onglet, mais ne se lancent pas encore. Ceux de la Switch sont reconnus au nom du fichier.
+- Or, Argent et Cristal tournent sur Game Boy Color, même si leur fichier finit par `.gb`. Rouge, Bleu et Jaune tournent sur Game Boy.
+- Les jeux Switch sont rangés dans leur onglet, mais ne se lancent pas. Ils sont reconnus au nom du fichier.
 - Un jeu dans une archive (zip, 7z, rar) doit être décompressé d'abord.
 
 ## Commencer une partie
@@ -33,9 +36,11 @@ La fois suivante, tes derniers réglages sont déjà choisis : il ne reste qu'à
 
 **Des dresseurs plus forts.** « Toujours au dernier stade », dans Dresseurs, fait évoluer tous leurs Pokémon à partir du niveau 20, 30, 40 ou 50.
 
+**Sur Game Boy et Game Boy Color.** Les préréglages et les réglages marchent, sauf ce qui n'existait pas encore, comme les talents. Il n'y a ni IronMon, dont les règles commencent avec Rubis et Saphir, ni fiche, ni banque.
+
 ## Reprendre une partie d'un autre émulateur
 
-Sauvegardes, puis « Importer une sauvegarde ». Cartouche montre celles d'Azahar, Citra, Lime3DS et RetroArch, et celles rangées à côté de tes jeux. « Choisir un fichier » en prend une autre : `.sav`, `.srm`, `.dsv`, ou `main` sur 3DS. Tu peux aussi la glisser dans la fenêtre. Clique sur le jeu : une nouvelle partie apparaît dans Sauvegardes. Ton fichier n'est jamais modifié.
+Sauvegarde d'abord dans le jeu, avec son menu : les sauvegardes rapides de l'émulateur ne se reprennent pas. Ensuite, Sauvegardes, puis « Importer une sauvegarde ». Cartouche montre celles d'Azahar, Citra, Lime3DS et RetroArch, et celles rangées à côté de tes jeux. « Choisir un fichier » en prend une autre : `.sav`, `.srm`, `.dsv`, ou `main` sur 3DS. Tu peux aussi la glisser dans la fenêtre. Clique sur le jeu : une nouvelle partie apparaît dans Sauvegardes. Ton fichier n'est jamais modifié.
 
 Il faut une sauvegarde faite dans le jeu, pas une sauvegarde instantanée, et une partie du jeu d'origine : un jeu randomisé ailleurs ne peut pas être repris.
 
@@ -55,6 +60,7 @@ Dans Nouvelle partie, « Partager un code » copie un code à envoyer par messag
 
 Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de la run » :
 
+- **Morts définitives** : un Pokémon mis K.O. le reste, même soigné. Cartouche remet ses PV à zéro. Une erreur ? « Enlever une mort », sur la fiche, fait revenir le dernier. Si toute ton équipe est morte, il ne touche plus à rien et te prévient. Ce choix se change aussi dans Sauvegardes, pour une partie déjà commencée.
 - **Limites de niveau** : Cartouche affiche le niveau à ne pas dépasser avant le prochain boss. C'est celui de son Pokémon le plus fort dans ta run, même si tu as monté le niveau des dresseurs. Une fois le boss battu, appuie sur Maj + F2 (ou Select + croix haut) pour passer au suivant. Le jeu lui-même ne bloque rien.
 - **Mode strict** : pas de retour en arrière.
 
@@ -131,6 +137,8 @@ Sur l'accueil, « Banque » montre les Pokémon de tes parties, équipe et boît
 - Pour un Pokémon envoyé avant la 1.17.0, une ombre et le nom du jeu montrent où il se trouve.
 - **Chercher** trouve un Pokémon dans la banque et tous tes jeux : nom, type, attaque, talent, « shiny ».
 - **Importer** et **Exporter** lisent et écrivent les fichiers `.pk3` à `.pk7`, les mêmes que PKHeX et PKForge. Un Pokémon que tu as déjà, ou que tu as donné en échange, ne s'importe pas.
+- **Câble link** fait évoluer les Pokémon qui évoluent par échange, sans personne en face. Un Pokémon envoyé de la banque évolue aussi, comme dans un vrai échange. Une Pierre Stase l'en empêche.
+- **Super Bonbons** en met 10, 50 ou 99 dans le sac d'une partie.
 - **Relâcher** le retire de la banque pour toujours.
 - **C**, ou le stick droit enfoncé, joue son cri.
 
@@ -143,6 +151,28 @@ La banque reste même si tu supprimes la run. Le cri vient de ton jeu. La descri
 - Une attaque de CS peut être oubliée en passant à une génération plus récente, comme dans les vrais jeux.
 - « Continuer » repart ensuite de ta sauvegarde faite dans le jeu. Les sauvegardes instantanées d'avant un envoi ou un dépôt ne peuvent plus être chargées : elles mettraient un Pokémon en double, ou en feraient disparaître un.
 - Avant chaque envoi ou dépôt, la sauvegarde est copiée dans `copies/banque`, dans le dossier de données de Cartouche.
+
+### Les événements
+
+Dans la banque, **Événements** propose les Pokémon distribués autrefois par Nintendo, de Rubis et Saphir à Ultra-Soleil et Ultra-Lune : plus de 1 100, avec leurs attaques, leur dresseur et leur objet d'origine.
+
+- Choisis la génération, puis cherche par nom, attaque, année, « shiny »…
+- Valide un Pokémon : il arrive dans ta banque. Tu peux le reprendre autant de fois que tu veux.
+- Envoie-le ensuite dans un jeu de la même génération ou plus récent. Un œuf ne va que dans un jeu de sa génération.
+- Une distribution sortie seulement au Japon ou en Corée garde le nom de son dresseur dans cette langue.
+
+**Objets d'événement** met dans le sac l'objet distribué à l'époque, pour attraper le Pokémon dans le jeu. En pleine partie : Échap, **Objets d'événement**, puis **Prendre**. Le jeu reprend avec l'objet dans le sac. Le même bouton est aussi dans Sauvegardes.
+
+| Jeu | Objet | Pokémon | Où l'utiliser |
+| --- | --- | --- | --- |
+| Rubis, Saphir | Passe Éon | Latias ou Latios | Port de Nénucrique, après la Ligue |
+| Émeraude | Passe Éon, Vieillecarte, Ticketaurora, Ticketmystik | Latias et Latios, Mew, Deoxys, Lugia et Ho-Oh | Port de Nénucrique, après la Ligue |
+| Rouge Feu, Vert Feuille | Ticketaurora, Ticketmystik | Deoxys, Lugia et Ho-Oh | Port de Carmin sur Mer, avec le Tri-Passe |
+| Diamant, Perle, Platine | Carte Membre, Lettre Chen, Flûte Azur | Darkrai, Shaymin, Arceus | Joliberges, Route 224, Colonnes Lances, après la Ligue |
+| Platine | Clé Secrète | Motisma | Immeuble Galaxie de Vestigion |
+| HeartGold, SoulSilver | Mystécristal | Latios ou Latias | Musée d'Argenta |
+| Noir, Blanc | Passe Liberté | Victini | Port de Volucité |
+| Rubis Oméga, Saphir Alpha | Passe Éon | Latias ou Latios | Chez Norman, à Clémenti-Ville |
 
 ## Les cadeaux
 
@@ -173,6 +203,18 @@ Sur l'accueil, « En ligne » sert à échanger des Pokémon de ta banque avec u
 
 F10 change leur disposition : un grand et un petit, côte à côte, l'un sur l'autre, ou un seul. F7 les inverse. Sur DS, clique dans l'écran du bas pour toucher. La GBA n'a qu'un écran.
 
+« Petit dans le grand » pose le petit écran dans un coin du grand.
+
+### Un grand écran pour la DS et la GBA
+
+Dans Options, « Jeux DS » puis « Un grand écran », ou « Jeux GBA » puis « Image large ». Le jeu s'affiche en large, et la musique garde son rythme en accéléré. Cartouche télécharge FullDex la première fois (103 Mo).
+
+- **Expérience pour toute l'équipe** : toute l'équipe gagne de l'expérience à chaque combat.
+- **Niveau limité par les badges**, sur GBA.
+- Ces deux options sont coupées en IronMon.
+- Une sauvegarde instantanée ne s'ouvre que dans l'affichage où elle a été faite. La sauvegarde du jeu marche dans les deux.
+- Diamant en français et les jeux de fans gardent deux écrans. Ce choix n'existe pas encore sous Linux.
+
 ## Choisir l'image
 
 Au départ, l'image est celle de la console. Chaque jeu a son propre réglage, dans Options ou en pleine partie : Échap, puis « Paramètres ».
@@ -188,7 +230,7 @@ En pleine partie, « Appliquer l'image » relance le jeu là où tu en étais, e
 
 ## Changer la langue
 
-Options, « Langue ». Automatique donne le français si Windows est en français, l'anglais sinon. Au premier démarrage d'une partie, le jeu propose lui-même sa langue ; elle ne peut plus changer ensuite dans cette partie.
+Options, « Langue ». Automatique donne le français si ton système est en français, l'anglais sinon. Au premier démarrage d'une partie, le jeu propose lui-même sa langue ; elle ne peut plus changer ensuite dans cette partie.
 
 ## Renommer
 
@@ -212,6 +254,48 @@ Options, « Thème » : Nuit violette, Console ou Pixel. Le bouton rond en haut 
 
 « Changer les couleurs » règle la couleur principale, le fond et sa luminosité. Chaque thème garde les siennes. La fiche IronMon ne change pas.
 
+### Écrire ton thème en CSS
+
+Options, « Thèmes CSS », puis « Mes thèmes ». « Nouveau thème » ouvre un éditeur, et le résultat se voit pendant que tu écris.
+
+```css
+/**
+ * @name Cerise
+ * @author Ton pseudo
+ */
+:root {
+  --accent: #ff4d6d;
+  --fond: #1a0710;
+}
+body {
+  background: url("image.png") center / cover fixed;
+}
+```
+
+- Un thème est un fichier `.css`. **Ouvrir le dossier** montre où ils sont : range tes images à côté.
+- **Importer un thème** ajoute celui d'un ami. Plusieurs thèmes peuvent être activés ensemble.
+- **Ctrl + Maj + T** coupe tous les thèmes, puis les remet : pratique si un thème cache un bouton.
+- Un thème ne peut rien charger depuis Internet.
+
+**Un exemple.** Le thème du Nouvel An est un thème complet, avec Wattouat, Lainergie et Pharamp qui se promènent, un feu d'artifice et des fonds de boîtes. Dans la 1.18, il est allumé d'office. Pour retrouver le thème d'avant : **Options**, **Mes thèmes**, puis clique sur **Activé**. « Modifier » montre comment il est fait : change-le, ou copies-en un morceau. Il prend ses images dans tes jeux, avec deux adresses que tu peux utiliser aussi :
+
+| Adresse | Image |
+| --- | --- |
+| `url("etat://pokemon/25")` | Un Pokémon, par son numéro national |
+| `url("etat://pokemon/25-brillant")` | Le même, shiny |
+| `url("etat://boite/6")` | Un fond de boîte PC, de 0 à 23 |
+
+Il faut au moins un jeu GBA, DS ou 3DS qui connaît ce Pokémon. Sinon, la place reste vide.
+
+Deux lignes dans `:root` animent l'accueil :
+
+| Ligne | Effet |
+| --- | --- |
+| `--pokemon: 179 180 181-brillant;` | Ces Pokémon se promènent en bas de l'accueil, six au plus |
+| `--feux: 1;` | Un feu d'artifice |
+
+Ils marchent avec un jeu de Soleil à Ultra-Lune. Avec un autre jeu 3DS, ils bougent sur place. Sinon, c'est leur image.
+
 ## Statut Discord
 
 Quand Discord est ouvert, tes amis voient le jeu auquel tu joues, le défi et depuis quand. Les noms que tu écris ne sont jamais montrés. Options, « Statut Discord » le coupe.
@@ -225,6 +309,8 @@ En pleine partie : Échap, Paramètres, « Changer les touches », puis « Appli
 ## Mettre à jour
 
 Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Cartouche se ferme, s'installe et se relance. Tes runs ne bougent pas.
+
+Sous Linux, Cartouche remplace son AppImage, qui garde son nom et sa place. Si elle est dans un dossier protégé, il te le dit : télécharge alors la nouvelle version toi-même.
 
 ## En jeu
 
@@ -240,7 +326,7 @@ Quand une nouvelle version existe, un bandeau « Mettre à jour » apparaît. Ca
 | Vitesse suivante | F6 | Y |
 | Vitesse normale | Maj + F6 | Croix gauche |
 | Capture | F8 | X |
-| Chargement rapide | F9 | LB |
+| Recharger la dernière sauvegarde | F9 | LB |
 | Menu du jeu | Échap | Start |
 | Redémarrer le jeu (deux fois) | Maj + F9 | Stick droit enfoncé |
 | Nouvelle tentative (deux fois) | Maj + F1 | Croix droite |
@@ -253,11 +339,11 @@ Le tableau donne les boutons d'une manette Xbox. Dans le jeu, Échap puis Param�
 
 Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une touche dans Options, ou dans Paramètres pendant une partie.
 
-**Vitesse** : dans le menu Échap ou avec F6. x1 à x5 sur 3DS et GBA. Sur DS, x1, x3 et x5 : melonDS ne garde que deux vitesses rapides. Si ton PC ne suit pas, le jeu va aussi vite qu'il peut.
+**Vitesse** : dans le menu Échap ou avec F6. x1 à x5 sur 3DS, GBA et Game Boy. Sur DS, x1, x3 et x5 : melonDS ne garde que deux vitesses rapides. Si ton PC ne suit pas, le jeu va aussi vite qu'il peut.
 
 **Fenêtré** : F11, ou « Affichage » dans Options. Cartouche retient ton choix, la taille et la place de la fenêtre.
 
-**Plus de son ?** Une manette PlayStation branchée devient souvent la sortie de son de Windows. Clique sur l'icône du son dans la barre des tâches et choisis ton casque ou tes enceintes.
+**Plus de son ?** Une manette PlayStation branchée devient souvent la sortie de son du PC. Clique sur l'icône du son du bureau et choisis ton casque ou tes enceintes.
 
 ## Pour tes vidéos
 
@@ -275,4 +361,4 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 - **Le jeu rame.** Remets « Style de l'image » sur « D'origine ».
 - **Le disque se remplit.** Une run pèse environ 500 Mo (beaucoup moins sur DS et GBA). Les runs IronMon perdues ou remplacées sont effacées au fur et à mesure. Pour les autres, supprime celles qui ne servent plus dans Sauvegardes, puis « Libérer de la place » dans Options.
 
-Tes parties sont dans `%LOCALAPPDATA%\Cartouche`. Désinstaller l'appli ne les efface pas.
+Tes parties sont dans `%LOCALAPPDATA%\Cartouche` (Linux : `~/.local/share/Cartouche`). Désinstaller l'appli ne les efface pas.

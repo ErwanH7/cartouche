@@ -2,7 +2,7 @@
 // d'Internet, rien n'est écrit dans le jeu.
 const { BOSS } = require("./boss.cjs");
 const { TOUS } = require("./rom.cjs");
-const { consoleDe } = require("./familles.cjs");
+const { consoleDe, estGameBoy, generation } = require("./familles.cjs");
 
 const HEURE = 3600 * 1000;
 const NIVEAUX_IRONMON = ["standard", "ultimate", "kaizo", "survie"];
@@ -103,9 +103,10 @@ const COMMUNS = {
 };
 
 const tous = (faits) => Object.entries(faits).map(([cle, f]) => ({ cle, f }));
-const ligues = (faits) => tous(faits).filter(({ f }) => f.finales[0]).length;
+const hacks = new Set(TOUS.filter((j) => j.hack).map((j) => j.cle));
+const ligues = (faits) => tous(faits).filter(({ cle, f }) => !hacks.has(cle) && f.finales[0]).length;
 const badges = (faits) => tous(faits).reduce((s, { f }) => s + f.badges.filter(Boolean).length, 0);
-const JEUX = TOUS.length;
+const JEUX = TOUS.filter((j) => !j.hack).length;
 
 /** Ceux qui comptent tous les jeux ensemble. */
 const GLOBAUX = [
@@ -113,7 +114,7 @@ const GLOBAUX = [
     "consoles",
     "bronze",
     "Trois consoles",
-    "Joue sur GBA, sur DS et sur 3DS.",
+    "Joue sur trois consoles différentes.",
     3,
     (x) =>
       new Set(
@@ -192,12 +193,16 @@ function deBoss(famille) {
   });
 }
 
+/** Ce qu'un jeu Game Boy ne permet pas : IronMon commence à la génération 3, les shiny à la 2. */
+const possible = (famille, { id }) =>
+  !(estGameBoy(famille) && id.startsWith("ironmon")) && !(generation(famille) === 1 && id === "shiny");
+
 const cache = {};
 const duJeu = (famille) =>
   (cache[famille] ??= [
     ...deBoss(famille),
     ...Object.entries(COMMUNS).flatMap(([groupe, l]) => lire(groupe, l)),
-  ]);
+  ].filter((trophee) => possible(famille, trophee)));
 const DE_TOUS = lire("Tous les jeux", GLOBAUX);
 
 const poser = (l, x) => !l.includes(x) && !!l.push(x);
