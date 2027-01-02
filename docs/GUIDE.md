@@ -27,6 +27,18 @@ Cartouche searches the folder and all its subfolders. Your files are only read, 
 
 A GBA, DS or 3DS ROM hack or fangame is added like any other game. Cartouche doesn't know what is inside, so it becomes a "free game", played as is. Only Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow and Radical Red get everything else too: randomizer, tracker and bank. Their Pokémon can only go to games of the same hack.
 
+Every version of a hack stores its data elsewhere: the randomizer, tracker and bank only work with the known version. Any other version is added as a free game.
+
+| ROM hack | Known version |
+| --- | --- |
+| Boundless Black 2 | 1.0.9 FR (RC4) and 1.1.1 EN |
+| Emerald Legacy | 1.1.4 |
+| Inclement Emerald | 1.13 |
+| SoulGold | 1.2.1 |
+| Wishes of Tomorrow | 1.3.3 |
+| Radical Red | 4.1 |
+| Renegade Platinum, Blaze Black 2 Redux | one each, recognized when you add it |
+
 - It is named after its file and has its own place: the original and your saves are not touched.
 - Your games, save states, speed, screenshots, controls and picture settings work as usual. The randomizer, tracker, bank, achievements and save import don't work with it.
 - A DS or 3DS hack close enough to the original can still be randomized. It then takes that game's place, as long as the original is not in your list.
@@ -77,7 +89,19 @@ Pick the "Nuzlocke" preset, or turn on these options in "Run rules":
 - **Level caps**: Cartouche shows the level you must not go over before the next boss. It is the level of their strongest Pokémon in your run, even if you raised trainer levels. Once the boss is beaten, press Shift + F2 (or Select + D-pad up) to move to the next one. The game itself blocks nothing.
 - **Strict mode**: no going back.
 
+- **One catch per area** (DS games): only the first encounter in each area counts, caught or missed. Extra catches stay at 0 HP. With the Nuzlocke preset, it is on in a new run. To change it: Esc, "Nuzlocke and Soul Link".
+
 In Sun, Moon, Ultra Sun and Ultra Moon, the bosses are the Totem Pokémon, the Kahunas and the League.
+
+## Play a Soul Link
+
+Two to four players, each on their own PC. Pokémon caught in the same area are linked: if one faints, the others are lost.
+
+1. Start your game, then Esc, "Nuzlocke and Soul Link".
+2. One player picks "Create a room" and shares the code. The others type it, then "Join".
+3. Next to the game, you see where your friends are, their battles, their party and the linked Pokémon.
+
+Messages go through [ntfy.sh](https://ntfy.sh), encrypted with the room code. A Soul Link run can't receive Pokémon from the bank.
 
 ## Play IronMon
 
@@ -367,7 +391,8 @@ All of these shortcuts can be changed, on keyboard and controller: click a key i
 
 ## If something goes wrong
 
-- **A bug or a crash?** After a crash, Cartouche puts a report, a text file, on your Desktop by itself. For any other bug, make one in Options, "Create a report". Send it on Discord. It contains your version, your hardware, your settings and the latest errors, but not your name, and nothing is sent automatically.
+- **A bug or a crash?** After a crash, Cartouche puts a report, a text file, on your Desktop by itself. For any other bug, make one in Options, "Create a report". Send it on Discord. It contains your version, your hardware, your settings, your latest games and the latest errors, but not your name, and nothing is sent automatically.
+- **The game froze but the sound keeps playing.** Cartouche tells you after 30 seconds. Press Esc, then load a save state, or pick "Restart the game" to go back to your last in-game save. A frozen game is never saved.
 - **I'm stuck because of a shuffled building.** Save in the game, quit, then in Saves choose "I'm stuck". Buildings go back to their place, and the rest of the run does not change.
 - **The ROM is refused.** The message says why: encrypted, incomplete or unknown game.
 - **The game picture is black or broken.** Update your graphics driver (Nvidia, AMD or Intel). If that doesn't help, set "Graphics card" to OpenGL in Options.

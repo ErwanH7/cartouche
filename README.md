@@ -119,7 +119,7 @@ Shuffled buildings and dialogue, and the shiny rate, are Cartouche's own.
 
 ## Contributors
 
-- [ErwanH7 (R1)](https://github.com/ErwanH7) builds Cartouche with Ismalav: Boundless Black 2, the Linux version, and help for players.
+- [ErwanH7 (R1)](https://github.com/ErwanH7) builds Cartouche with Ismalav: ROM hacks, Soul Link, the Linux version, and help for players.
 
 ## Thanks
 

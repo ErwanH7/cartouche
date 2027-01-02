@@ -119,7 +119,7 @@ Le mélange des bâtiments et des dialogues et le taux de shiny sont propres à 
 
 ## Contributeurs
 
-- [ErwanH7 (R1)](https://github.com/ErwanH7) construit Cartouche avec Ismalav : Boundless Black 2, la version Linux, et l'aide aux joueurs.
+- [ErwanH7 (R1)](https://github.com/ErwanH7) construit Cartouche avec Ismalav : les ROM hacks, le Soul Link, la version Linux, et l'aide aux joueurs.
 
 ## Remerciements
 

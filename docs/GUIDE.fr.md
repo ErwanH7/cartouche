@@ -27,6 +27,18 @@ Cartouche cherche dans le dossier et tous ses sous-dossiers. Tes fichiers sont s
 
 Un ROM hack ou un fangame GBA, DS ou 3DS s'ajoute comme les autres jeux. Cartouche ne connaît pas son contenu : il devient un « jeu libre », joué tel quel. Seuls Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow et Radical Red ont tout le reste aussi : randomizer, fiche et banque. Leurs Pokémon ne vont que dans les parties du même hack.
 
+Chaque version d'un hack range ses données ailleurs : le randomizer, la fiche et la banque ne marchent qu'avec la version connue. Une autre version s'ajoute en jeu libre.
+
+| ROM hack | Version connue |
+| --- | --- |
+| Boundless Black 2 | 1.0.9 FR (RC4) et 1.1.1 EN |
+| Emerald Legacy | 1.1.4 |
+| Inclement Emerald | 1.13 |
+| SoulGold | 1.2.1 |
+| Wishes of Tomorrow | 1.3.3 |
+| Radical Red | 4.1 |
+| Renegade Platinum, Blaze Black 2 Redux | une seule chacun, reconnue à l'ajout |
+
 - Il porte le nom de son fichier et a sa propre place : l'original et tes parties ne bougent pas.
 - Tes parties, les sauvegardes instantanées, la vitesse, les captures, les touches et les réglages d'image marchent comme d'habitude. Le randomizer, la fiche, la banque, les succès et l'import de sauvegarde ne marchent pas avec lui.
 - Un hack DS ou 3DS assez proche de l'original peut encore être randomisé. Il prend alors la place de ce jeu, tant que l'original n'est pas dans ta liste.
@@ -77,7 +89,19 @@ Prends le préréglage « Nuzlocke », ou active ces options dans « Règles de 
 - **Limites de niveau** : Cartouche affiche le niveau à ne pas dépasser avant le prochain boss. C'est celui de son Pokémon le plus fort dans ta run, même si tu as monté le niveau des dresseurs. Une fois le boss battu, appuie sur Maj + F2 (ou Select + croix haut) pour passer au suivant. Le jeu lui-même ne bloque rien.
 - **Mode strict** : pas de retour en arrière.
 
+- **Une capture par zone** (jeux DS) : seule la première rencontre de chaque zone compte, prise ou ratée. Les captures en trop restent à 0 PV. Avec le préréglage Nuzlocke, c'est activé dans une nouvelle partie. Pour changer : Échap, « Nuzlocke et Soul Link ».
+
 Dans Soleil, Lune, Ultra-Soleil et Ultra-Lune, les boss sont les Pokémon dominants, les Doyens et la Ligue.
+
+## Jouer en Soul Link
+
+De deux à quatre joueurs, chacun sur son PC. Les Pokémon attrapés dans la même zone sont liés : si l'un tombe, les autres sont perdus.
+
+1. Lance ta partie, puis Échap, « Nuzlocke et Soul Link ».
+2. L'un choisit « Créer un salon » et donne son code. Les autres le tapent, puis « Rejoindre ».
+3. À côté du jeu, tu vois où sont tes amis, leurs combats, leur équipe et les Pokémon liés.
+
+Les messages passent par [ntfy.sh](https://ntfy.sh), chiffrés avec le code du salon. Une run Soul Link ne reçoit pas de Pokémon de la banque.
 
 ## Jouer à IronMon
 
@@ -367,7 +391,8 @@ Tous ces raccourcis se changent, au clavier comme à la manette : clique sur une
 
 ## En cas de souci
 
-- **Un bug ou un plantage ?** Après un plantage, Cartouche pose tout seul un rapport, un fichier texte, sur ton Bureau. Pour un autre bug, fais-le dans Options, « Créer un rapport ». Envoie-le sur le Discord. Il contient ta version, ton matériel, tes réglages et les dernières erreurs, mais pas ton nom, et rien ne part tout seul.
+- **Un bug ou un plantage ?** Après un plantage, Cartouche pose tout seul un rapport, un fichier texte, sur ton Bureau. Pour un autre bug, fais-le dans Options, « Créer un rapport ». Envoie-le sur le Discord. Il contient ta version, ton matériel, tes réglages, tes dernières parties et les dernières erreurs, mais pas ton nom, et rien ne part tout seul.
+- **Le jeu s'est figé, mais le son continue.** Cartouche te prévient au bout de 30 secondes. Appuie sur Échap, puis charge une sauvegarde instantanée, ou choisis « Redémarrer le jeu » pour repartir de ta dernière sauvegarde dans le jeu. Un jeu figé n'est jamais enregistré.
 - **Je suis bloqué par un bâtiment mélangé.** Sauvegarde dans le jeu, quitte, puis dans Sauvegardes choisis « Je suis bloqué ». Les bâtiments reprennent leur place, le reste de la run ne change pas.
 - **La ROM est refusée.** Le message dit pourquoi : chiffrée, incomplète ou jeu non reconnu.
 - **L'image du jeu est noire ou abîmée.** Mets à jour le pilote de ta carte graphique (Nvidia, AMD ou Intel). Sinon, dans Options, passe « Carte graphique » sur OpenGL.
