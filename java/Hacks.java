@@ -40,7 +40,7 @@ final class Hacks {
     );
 
     /** Sur GBA, l'en-tête est souvent celui de l'original : l'empreinte est celle de tout le fichier. */
-    private static final Map<String, String> EMERAUDE = Map.of(
+    private static final Map<String, String> GBA = Map.of(
         "9ca1c7be17fa26a52f4a8f24517e21438684b49a916d1f85ad8c8cd955520f68",
         "Emerald Legacy",
         "9623d05908aa5ea086535c6830a69bb3fcfe9bfd1b017e0101352e520587571a",
@@ -48,7 +48,9 @@ final class Hacks {
         "355fd4271330bddefcd8bda4f6d34dcc188ff27db8d57f1a69aafc043366d387",
         "SoulGold",
         "42402f53fe5842651f48477f1f8a5e72277658cb6f12d540da9d9f965961e309",
-        "Wishes of Tomorrow"
+        "Wishes of Tomorrow",
+        "679d112cdfe699c2793d82c7e7999ac9dfca9e222ad5a85d4f8f1e457cd0283f",
+        "Radical Red"
     );
 
     /**
@@ -81,11 +83,11 @@ final class Hacks {
             } else if (NOIRE2.containsKey(tete)) {
                 ouvert = NOIRE2.get(tete);
                 ajouter(Gen5RomHandler.class, Gen5RomEntry.READER.readFromString(reperes("gen5_offsets.ini", "hacks_noire2.ini")));
-            } else if (rom.length() <= 0x2000000 && EMERAUDE.containsKey(tete = empreinte(rom, (int) rom.length()))) {
-                ouvert = EMERAUDE.get(tete);
+            } else if (rom.length() <= 0x2000000 && GBA.containsKey(tete = empreinte(rom, (int) rom.length()))) {
+                ouvert = GBA.get(tete);
                 ajouter(Gen3RomHandler.class, Gen3RomEntry.READER.readFromString(reperes("gen3_offsets.ini", "hacks_emeraude.ini")
                     + "\n" + texte("hacks_inclement.ini") + "\n" + texte("hacks_soulgold.ini")
-                    + "\n" + texte("hacks_wishes.ini")));
+                    + "\n" + texte("hacks_wishes.ini") + "\n" + texte("hacks_radical.ini")));
             }
         } catch (IOException | ReflectiveOperationException e) {
             throw new IllegalStateException("HACK", e);

@@ -10,6 +10,7 @@ import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import text.N3DSTextHandler;
@@ -171,6 +172,16 @@ final class Fiche {
         return handler instanceof Gen3RomHandler gba ? gba.objetsDuJeu() : handler.getItems();
     }
 
+    /** Radical Red arrondit trois courbes à sa façon : l'appli les compte à part (COURBES, sauvegarde-hack.cjs). */
+    private static int courbe(RomHandler handler, int courbe) {
+        boolean aSaFacon = handler instanceof Gen3RomHandler gba && gba.numerosDuJeu() != null;
+        return aSaFacon && courbe >= 1 && courbe <= 3 ? courbe + 5 : courbe;
+    }
+
+    private static String sansEspaces(int[] nombres) {
+        return Arrays.toString(nombres).replace(" ", "");
+    }
+
     static void ecrire(RomHandler handler, String famille, String sortie, String finales) throws Exception {
         Places places = PLACES.get(famille);
         List<List<String>> noms = places == null ? nomsDs(handler) : noms3ds(handler, places);
@@ -213,7 +224,7 @@ final class Fiche {
                         "],\"l\":" +
                         (espece.isLegendary() ? 1 : 0) +
                         ",\"c\":" +
-                        espece.getGrowthCurve().toByte()
+                        courbe(handler, espece.getGrowthCurve().toByte())
                 );
                 // Sur GBA, le jeu ne garde en mémoire ni le talent ni le sexe, seulement de quoi les
                 // retrouver.
@@ -322,6 +333,12 @@ final class Fiche {
                 for (int[] n : gba.especesDuJeu()) {
                     ecrit.print((suite ? "," : "") + (n[1] == 0 ? "" + n[0] : txt(n[0] + "-" + n[1])));
                     suite = true;
+                }
+                // Le combat, l'équipe et la sauvegarde ont les numéros du jeu, tout le reste ceux de FVX.
+                int[][] numeros = gba.numerosDuJeu();
+                if (numeros != null) {
+                    ecrit.print("],\"attaquesDuJeu\":" + sansEspaces(numeros[0]));
+                    ecrit.print(",\"talentsDuJeu\":" + sansEspaces(numeros[1]).replace("]", ""));
                 }
             }
             ecrit.print("],\"finales\":" + Nuzlocke.equipes(handler, finales) + "}\n");

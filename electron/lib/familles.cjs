@@ -8,6 +8,7 @@ const GENERATION = {
   sg: 3,
   wt: 3,
   frlg: 3,
+  rr: 3,
   dp: 4,
   pt: 4,
   rp: 4,
@@ -34,6 +35,7 @@ const DERNIERS = {
   ie: 898,
   sg: 1025,
   wt: 1034,
+  rr: 1026,
   bb2: 1025,
 };
 const dernierPokemon = (famille) => DERNIERS[famille] ?? DERNIERS[generation(famille)];
@@ -41,7 +43,7 @@ const dernierPokemon = (famille) => DERNIERS[famille] ?? DERNIERS[generation(fam
  * Les règles d'IronMon sont communes à certains jeux : Diamant et Perle suivent Platine, Ultra-Soleil et
  * Ultra-Lune suivent Soleil et Lune. Un hack suit le jeu dont il est tiré : Boundless Black 2 et
  * Blaze Black 2 Redux suivent Noir 2, Renegade Platinum suit Platine, Emerald Legacy et
- * Inclement Emerald et Wishes of Tomorrow suivent Émeraude, SoulGold suit HeartGold.
+ * Inclement Emerald et Wishes of Tomorrow suivent Émeraude, SoulGold suit HeartGold, Radical Red suit Rouge Feu.
  */
 const REGLES = {
   usum: "sm",
@@ -53,6 +55,7 @@ const REGLES = {
   ie: "e",
   sg: "hgss",
   wt: "e",
+  rr: "frlg",
 };
 const reglesDe = (famille) => REGLES[famille] ?? famille;
 module.exports = { GENERATION, generation, dernierPokemon, consoleDe, reglesDe };

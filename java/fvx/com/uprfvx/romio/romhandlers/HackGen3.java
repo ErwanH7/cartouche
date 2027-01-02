@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Ce qu'un hack d'Émeraude au moteur refait (pokeemerald-expansion) change pour FVX : plus d'espèces et de formes, le
@@ -78,6 +79,15 @@ final class HackGen3 {
     final Map<Integer, String> etiquettes = new HashMap<>();
     /** Rang du Pokémon fixe, adresses de ses dessins sur la carte. */
     final Map<Integer, List<Integer>> dessins = new HashMap<>();
+    /** Un moteur greffé sur Rouge Feu numérote à sa façon les attaques et les talents : numéro du jeu, numéro de FVX. */
+    private final Map<Integer, Integer> attaquesFvx = new HashMap<>(), attaquesJeu = new TreeMap<>();
+    private final Map<Integer, Integer> talentsFvx = new HashMap<>(), talentsJeu = new HashMap<>();
+    /** Un texte qui nomme l'attaque d'une CT ou d'un tuteur. */
+    record Texte(boolean ct, int rang, int pointeur) { }
+    final List<Texte> textes = new ArrayList<>();
+    /** Les Pokémon d'un raid : leur liste, leur nombre, la difficulté et le lieu. */
+    record Raid(int liste, int nombre, int etoiles, String lieu) { }
+    final List<Raid> raids = new ArrayList<>();
 
     /** Le hack de ces repères, ou null pour un jeu qui garde le moteur d'origine. */
     static HackGen3 pour(Gen3RomEntry jeu) {
@@ -109,6 +119,11 @@ final class HackGen3 {
                     case "X" -> Arrays.stream(m).skip(1).map(Integer::parseInt).forEach(attaquesSansEffet::add);
                     case "T" -> etiquettes.put(Integer.parseInt(m[1]), m[2]);
                     case "G" -> dessins.computeIfAbsent(Integer.parseInt(m[1]), k -> new ArrayList<>()).add(Integer.decode(m[2]));
+                    case "M" -> relier(m, attaquesFvx, attaquesJeu);
+                    case "H" -> relier(m, talentsFvx, talentsJeu);
+                    case "P" -> textes.add(new Texte(m[1].equals("c"), Integer.parseInt(m[2]), Integer.parseInt(m[3])));
+                    case "R" -> raids.add(new Raid(Integer.parseInt(m[1]), Integer.parseInt(m[2]), Integer.parseInt(m[3]),
+                            ligne.split(" ", 5)[4]));
                     default -> { }
                 }
             }
@@ -116,6 +131,60 @@ final class HackGen3 {
             throw new UncheckedIOException(e);
         }
         dernierObjet = versJeu.keySet().stream().mapToInt(Integer::intValue).max().orElseThrow();
+    }
+
+    private static void relier(String[] m, Map<Integer, Integer> versFvx, Map<Integer, Integer> versJeu) {
+        for (int i = 0; i <= Integer.parseInt(m[3]); i++) {
+            versFvx.put(Integer.parseInt(m[1]) + i, Integer.parseInt(m[2]) + i);
+            versJeu.put(Integer.parseInt(m[2]) + i, Integer.parseInt(m[1]) + i);
+        }
+    }
+
+    // ---- Attaques et talents d'un moteur qui a ses propres numéros
+
+    private static int traduire(Map<Integer, Integer> table, int numero) {
+        if (numero == 0) return 0;
+        Integer trouve = table.get(numero);
+        if (trouve == null) throw new IllegalArgumentException("Absent du hack : " + numero);
+        return trouve;
+    }
+
+    int attaqueFvx(int jeu) {
+        return traduire(attaquesFvx, jeu);
+    }
+
+    int attaqueJeu(int fvx) {
+        return traduire(attaquesJeu, fvx);
+    }
+
+    Set<Integer> attaquesPresentes() {
+        return attaquesJeu.keySet();
+    }
+
+    int talentFvx(int jeu) {
+        return traduire(talentsFvx, jeu);
+    }
+
+    int talentJeu(int fvx) {
+        return traduire(talentsJeu, fvx);
+    }
+
+    private static int[] parPlace(Map<Integer, Integer> table) {
+        int[] tous = new int[table.keySet().stream().mapToInt(Integer::intValue).max().orElse(-1) + 1];
+        table.forEach((jeu, fvx) -> tous[jeu] = fvx);
+        return tous;
+    }
+
+    int[] attaquesDuJeu() {
+        return parPlace(attaquesFvx);
+    }
+
+    int[] talentsDuJeu() {
+        return parPlace(talentsFvx);
+    }
+
+    int talentJeuOuZero(int fvx) {
+        return talentsJeu.getOrDefault(fvx, 0);
     }
 
     // ---- Objets

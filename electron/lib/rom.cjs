@@ -103,6 +103,12 @@ const HACKS_GBA = {
     famille: "wt",
     hack: true,
   },
+  "679d112cdfe699c2793d82c7e7999ac9dfca9e222ad5a85d4f8f1e457cd0283f": {
+    cle: "radical-red",
+    nom: "Pokémon Radical Red",
+    famille: "rr",
+    hack: true,
+  },
 };
 
 /**

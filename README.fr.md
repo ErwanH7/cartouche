@@ -72,17 +72,17 @@ Presque tout est au hasard, les adversaires sont bien plus forts et la mort est 
 
 ## Jeux
 
-| Jeu                                                                                                                                        | État                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| **3DS** : Soleil, Ultra-Soleil, Y, Rubis Oméga                                                                                             | Essayés                                              |
-| **3DS** : Lune, Ultra-Lune, X, Saphir Alpha                                                                                                | Devraient marcher, pas encore essayés                |
-| **DS** : Platine, Noir, Noir 2                                                                                                             | Essayés                                              |
-| **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2                                                                             | Devraient marcher, pas encore essayés                |
-| **GBA** : Émeraude, Rouge Feu                                                                                                              | Essayés                                              |
-| **GBA** : Rubis, Saphir, Vert Feuille                                                                                                      | Devraient marcher, pas encore essayés                |
-| **ROM hacks** : Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow | Essayés, avec randomizer, fiche et banque            |
-| **Autres ROM hacks et fangames** GBA, DS et 3DS                                                                                            | Joués tels quels, sans randomizer (« jeu libre »)    |
-| Game Boy, Switch                                                                                                                           | Reconnus et rangés dans le menu, pas encore jouables |
+| Jeu                                                                                                                                                     | État                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **3DS** : Soleil, Ultra-Soleil, Y, Rubis Oméga                                                                                                          | Essayés                                              |
+| **3DS** : Lune, Ultra-Lune, X, Saphir Alpha                                                                                                             | Devraient marcher, pas encore essayés                |
+| **DS** : Platine, Noir, Noir 2                                                                                                                          | Essayés                                              |
+| **DS** : Diamant, Perle, HeartGold, SoulSilver, Blanc, Blanc 2                                                                                          | Devraient marcher, pas encore essayés                |
+| **GBA** : Émeraude, Rouge Feu                                                                                                                           | Essayés                                              |
+| **GBA** : Rubis, Saphir, Vert Feuille                                                                                                                   | Devraient marcher, pas encore essayés                |
+| **ROM hacks** : Boundless Black 2, Renegade Platinum, Blaze Black 2 Redux, Emerald Legacy, Inclement Emerald, SoulGold, Wishes of Tomorrow, Radical Red | Essayés, avec randomizer, fiche et banque            |
+| **Autres ROM hacks et fangames** GBA, DS et 3DS                                                                                                         | Joués tels quels, sans randomizer (« jeu libre »)    |
+| Game Boy, Switch                                                                                                                                        | Reconnus et rangés dans le menu, pas encore jouables |
 
 ## En savoir plus
 

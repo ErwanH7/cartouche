@@ -17,6 +17,7 @@ import com.uprfvx.romio.gamedata.BattleStyle;
 import com.uprfvx.romio.gamedata.ExpCurve;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.romhandlers.AbstractDSRomHandler.DSPokemonImageGetter;
+import com.uprfvx.romio.romhandlers.Gen3RomHandler;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import com.uprfvx.romio.romio.RomOpener;
 import java.awt.image.BufferedImage;
@@ -87,6 +88,11 @@ public class OutilCartouche {
         if (!demande.equals(reglagesFvx.toString())) System.out.println(
             "AJUSTE=" + demande + " -> " + reglagesFvx
         );
+        if (
+            ouverture.getRomHandler() instanceof Gen3RomHandler gba &&
+            reglagesFvx.getStartersTypeMod() != Settings.StartersTypeMod.NONE &&
+            reglagesFvx.getStartersTypeMod() != Settings.StartersTypeMod.UNIQUE
+        ) gba.memesStartersPartout();
         if (monde.containsKey("starters")) {
             Starters.regler(reglagesFvx, ouverture.getRomHandler(), monde.get("starters"), seed);
         }

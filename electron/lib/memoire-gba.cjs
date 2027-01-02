@@ -5,6 +5,7 @@
 const { BOSS } = require("./boss.cjs");
 const compact = require("./compact.cjs");
 const serre = require("./serre.cjs");
+const reduit = require("./reduit.cjs");
 const { ORDRES } = require("./memoire.cjs");
 const { enReserve, plausible, monter } = require("./memoire-ds.cjs");
 const { bits } = require("./badges.cjs");
@@ -193,6 +194,33 @@ JEUX.wt = {
   },
 };
 
+// Radical Red est un Rouge Feu au moteur refait : mêmes places, mais des Pokémon en clair, des attaques et des
+// talents à ses propres numéros, et un sac à une place fixe.
+JEUX.rr = {
+  ...JEUX.frlg,
+  cle: 0,
+  // Morgane se bat avant Koga, mais son badge vient après.
+  ordre: [0, 1, 2, 3, 5, 4, 6, 7],
+  sacFixe: true,
+  soins: [0x203bb20, 450],
+  baies: [0x203c61c, 75],
+  especes: reduit.ESPECES,
+  derniere: 1026,
+  objets: 749,
+  recent: true,
+  talentCourt: true,
+  ouvrir(brut) {
+    const niveau = brut[84];
+    return niveau > 0 && niveau <= 100 && reduit.valable(reduit.reduire(brut)) ? Buffer.from(brut) : null;
+  },
+  decrire(bloc, donnees) {
+    const lu = reduit.lire(reduit.reduire(bloc));
+    const pp = reduit.ppDe(bloc);
+    const attaques = lu.attaques.map((a, i) => ({ ...a, pp: pp[i] }));
+    return decrireSerre({ ...lu, attaques }, bloc.subarray(80), donnees);
+  },
+};
+
 /** Déchiffre un Pokémon de la génération 3. Rend null si l'emplacement est vide ou en cours d'écriture. */
 function dechiffrer(brut, especes = 440, masque = 0xffff) {
   const pid = brut.readUInt32LE(0);
@@ -261,6 +289,9 @@ function decrire(bloc, donnees, recent = false) {
   };
 }
 
+/** Un jeu au moteur refait a ses propres numéros ; la fiche de la run donne ceux qu'elle emploie. */
+const traduire = (numeros, id) => (numeros ? (numeros[id] ?? 0) : id);
+
 /** « lu » : ses champs serrés. « suite » : ce que le jeu ajoute à un Pokémon de l'équipe. */
 function decrireSerre(lu, suite, donnees) {
   const u16 = (i) => suite.readUInt16LE(i);
@@ -280,7 +311,9 @@ function decrireSerre(lu, suite, donnees) {
     nature: lu.nature,
     zone: lu.zone,
     oeuf: lu.oeuf,
-    attaques: lu.attaques.filter((a) => a.id),
+    attaques: lu.attaques
+      .map((a) => ({ ...a, id: traduire(donnees?.attaquesDuJeu, a.id) }))
+      .filter((a) => a.id),
     etat: suite.readUInt32LE(0),
     niveau: suite[4],
     pv: u16(6),
@@ -399,13 +432,16 @@ function creer(famille, titre, lire) {
       pv: u16(place.pv),
       pvMax: u16(place.pvMax),
       objet: u16(place.objet),
-      talent: adresses.recent ? u16(0x20) : octets[0x20],
+      talent: traduire(
+        donnees?.talentsDuJeu,
+        adresses.recent && !adresses.talentCourt ? u16(0x20) : octets[0x20],
+      ),
       niveau: octets[place.niveau],
       // Ordre du jeu : PV, attaque, défense, vitesse, att. spé., déf. spé., précision, esquive.
       boosts: [crans[1], crans[2], crans[4], crans[5], crans[3], crans[6], crans[7]],
       attaques: [0, 1, 2, 3]
         .map((i) => ({
-          id: u16(0xc + i * 2),
+          id: traduire(donnees?.attaquesDuJeu, u16(0xc + i * 2)),
           pp: octets[place.pp + i],
           plus: (octets[place.plus] >> (i * 2)) & 3,
         }))
@@ -461,7 +497,7 @@ function creer(famille, titre, lire) {
         : 0;
       const objets = [];
       for (const [o, nombre] of [adresses.soins, adresses.baies]) {
-        const b = await lire(pointeurs + o, nombre * 4);
+        const b = await lire(adresses.sacFixe ? o : pointeurs + o, nombre * 4);
         for (let i = 0; i < nombre; i++)
           objets.push({ id: b.readUInt16LE(i * 4), n: b.readUInt16LE(i * 4 + 2) ^ cle });
       }
@@ -477,6 +513,7 @@ function creer(famille, titre, lire) {
       }
       const huit = async (a, premier) => bits(await lire(pointeurs + a, 2)).slice(premier, premier + 8);
       const pris = await huit(adresses.badges, adresses.premierBadge ?? 7);
+      if (adresses.ordre) return adresses.ordre.map((i) => pris[i]);
       return adresses.badgesDeKanto
         ? [...pris, ...(await huit(adresses.badgesDeKanto, adresses.premierDeKanto))]
         : pris;

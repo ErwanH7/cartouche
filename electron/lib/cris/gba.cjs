@@ -72,8 +72,22 @@ function crisParEspece(rom, { debut, taille, nombre, cri, national, auteur = [] 
   return places;
 }
 
+/**
+ * Radical Red range un cri par numéro du jeu, et laisse 25 places vides au milieu. « nationaux » : le numéro
+ * national de chaque espèce. « auteur » : celle de l'auteur, et son numéro ici.
+ */
+const RADICAL = { cris: 0x17c2f6c, nationaux: 0x18218f0, nombre: 1376, auteur: [1375, 1026] };
+
+function crisDeRadical(rom) {
+  const { cris, nationaux, nombre, auteur } = RADICAL;
+  const places = new Map([auteur.toReversed()]);
+  for (let i = nombre - 1; i; i--) places.set(rom.readUInt16LE(nationaux + 2 * (i - 1)), i);
+  return (espece) => (places.has(espece) ? criDe(rom, cris, places.get(espece)) : null);
+}
+
 function ouvrir(chemin, famille) {
   const rom = fs.readFileSync(chemin);
+  if (famille === "rr") return crisDeRadical(rom);
   const cris = tableDesCris(rom);
   if (cris >= 0 && FICHES[famille]) {
     const places = crisParEspece(rom, FICHES[famille]);

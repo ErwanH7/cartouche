@@ -562,7 +562,7 @@ final class Gen3Recent extends Gen3RomHandler {
         }
     }
 
-    private static boolean memes(List<Evolution> a, List<Evolution> b) {
+    static boolean memes(List<Evolution> a, List<Evolution> b) {
         if (a.size() != b.size()) return false;
         for (int i = 0; i < a.size(); i++) {
             Evolution x = a.get(i), y = b.get(i);

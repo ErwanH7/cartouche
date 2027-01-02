@@ -21,6 +21,8 @@ const ARENES = {
   rp: SINNOH,
   hgss: JOHTO,
   sg: JOHTO,
+  // Dans l'ordre des niveaux : Morgane se bat avant Koga.
+  rr: "ROCK WATER ELECTRIC GRASS PSYCHIC POISON FIRE DRAGON",
   // Pas des badges : les boss de l'histoire, chacun avec le type de son équipe.
   wt: "FIRE DARK DRAGON GHOST GHOST DRAGON FIGHTING DARK FIRE DRAGON",
   nb: "GRASS NORMAL BUG ELECTRIC GROUND FLYING ICE DRAGON",

@@ -314,7 +314,8 @@
       "usum",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ]
     },
     {
@@ -361,7 +362,8 @@
       "usum",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ]
     },
     {
@@ -388,7 +390,8 @@
       "usum",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ]
     }
    ]
@@ -532,7 +535,8 @@
       "el",
       "frlg",
       "ie",
-      "sg"
+      "sg",
+      "rr"
      ],
      "choix": [
       [
@@ -562,7 +566,8 @@
       "el",
       "frlg",
       "ie",
-      "sg"
+      "sg",
+      "rr"
      ],
      "defaut": true,
      "si": "MoveTutorMovesMod"
@@ -584,7 +589,8 @@
       "el",
       "frlg",
       "ie",
-      "sg"
+      "sg",
+      "rr"
      ],
      "choix": [
       [
@@ -918,7 +924,8 @@
       "bz",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ],
      "aide": "Une Méga attrapée reste en Méga.",
      "defaut": false,
@@ -1045,7 +1052,8 @@
       "bz",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ],
      "defaut": false,
      "si": "TrainersMod"
@@ -1062,7 +1070,8 @@
       "usum",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ],
      "defaut": false,
      "si": "TrainersMod=RANDOM",
@@ -1574,7 +1583,8 @@
       "frlg",
       "ie",
       "sg",
-      "wt"
+      "wt",
+      "rr"
      ],
      "aide": "Moins de 256 pas.",
      "defaut": false,

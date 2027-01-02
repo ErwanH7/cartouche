@@ -56,6 +56,18 @@ const BOSS = {
     arene(8, "Giovanni", 0x15e),
     ligue("Blue", 0x19a, 0x19b, 0x19c, 0x19d, 0x1b6, 0x1b7, 0x1b8),
   ],
+  // Deux équipes possibles pour chaque membre du Conseil 4, et une par starter pour le rival.
+  rr: [
+    arene(1, "Pierre", 414),
+    arene(2, "Ondine", 415),
+    arene(3, "Major Bob", 416),
+    arene(4, "Erika", 417),
+    arene(5, "Morgane", 420),
+    arene(6, "Koga", 418),
+    arene(7, "Auguste", 419),
+    arene(8, "Sandra", 74),
+    ligue("Blue", 77, 78, 80, 81, 83, 84, 86, 87, 438, 439, 440),
+  ],
   dp: [
     arene(1, "Pierrick", 0xf6),
     arene(2, "Flo", 0x13b),
@@ -211,6 +223,7 @@ const FINALES = {
   e: [[0x14f], [804]],
   el: [[804], [862]],
   frlg: [[0x1b6, 0x1b7, 0x1b8]],
+  rr: [[438, 439, 440]],
   dp: [[0x10b]],
   pt: [[0x10b]],
   hgss: [[0xf4], [0x104]],

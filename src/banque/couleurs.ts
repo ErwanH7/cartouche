@@ -19,6 +19,7 @@ const COULEURS: Record<string, string> = {
   "inclement-emerald": "#4f5f8f",
   soulgold: "#a8842c",
   wishes: "#4a7f9c",
+  "radical-red": "#b8323f",
   "renegade-platinum": "#8a5a2b",
   "blaze-black-2-redux": "#b3402a",
   x: "#3c6fb5",

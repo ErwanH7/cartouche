@@ -62,7 +62,9 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         @Override
         public Gen3RomHandler create() {
             // Un hack connu est en tête : certains ont un moteur assez différent pour avoir leur propre lecture.
-            return roms.getFirst().getIntValue("Recent") == 1 ? new Gen3Recent() : new Gen3RomHandler();
+            Gen3RomEntry premier = roms.getFirst();
+            return premier.getIntValue("Recent") == 1 ? new Gen3Recent()
+                    : premier.getIntValue("Cfru") == 1 ? new Gen3Cfru() : new Gen3RomHandler();
         }
 
         public boolean isLoadable(String filename) {
@@ -159,6 +161,11 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
                 : new int[] { pokes[i].getBaseNumber(), pokes[i].getFormeNumber() }).toArray(int[][]::new);
     }
 
+    /** Le numéro qu'un hack donne à chaque attaque et à chaque talent : sa place ici, puis celui de FVX. Ou null. */
+    public int[][] numerosDuJeu() {
+        return null;
+    }
+
     /** Toutes les espèces à lire et à écrire ; un hack y ajoute ses formes. */
     List<Species> especes() {
         return hack == null ? speciesList.subList(1, speciesList.size())
@@ -206,7 +213,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         super.midLoadingSetUp();
         isRomHack = false;
         jamboMovesetHack = false;
-        if (romEntry.getRomCode().equals("BPRE") && romEntry.getVersion() == 0) {
+        if (hack == null && romEntry.getRomCode().equals("BPRE") && romEntry.getVersion() == 0) {
             basicBPRE10HackSupport();
         }
 
@@ -3985,6 +3992,9 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
     public String abilityName(int number) {
         return abilityNames[number];
     }
+
+    /** Un hack qui offre les starters de chaque région n'en a pas assez du type demandé : les trois mêmes partout. */
+    public void memesStartersPartout() { }
 
     @Override
     public Map<Integer, List<Integer>> getAbilityVariations() {

@@ -1,8 +1,9 @@
-// Les Pokémon dans la sauvegarde d'un hack d'Émeraude que PKHeX ne sait pas lire : les secteurs sont ceux
-// d'Émeraude, mais les Pokémon, les objets et les attaques ont d'autres numéros. Relevé sur
-// Inclement Emerald 1.13, SoulGold 1.2.1 et Wishes of Tomorrow 1.3.3. Mêmes fonctions que sauvegarde-hack.cjs.
+// Les Pokémon dans la sauvegarde d'un hack GBA que PKHeX ne sait pas lire : les secteurs sont ceux du jeu
+// d'origine, mais les Pokémon, les objets et les attaques ont d'autres numéros. Relevé sur Inclement Emerald 1.13,
+// SoulGold 1.2.1, Wishes of Tomorrow 1.3.3 et Radical Red 4.1. Mêmes fonctions que sauvegarde-hack.cjs.
 const compact = require("./compact.cjs");
 const serre = require("./serre.cjs");
+const reduit = require("./reduit.cjs");
 const { NATURES } = require("./objets.cjs");
 const { ORDRES, niveauDe } = require("./sauvegarde-hack.cjs");
 
@@ -207,13 +208,59 @@ const SOULGOLD = {
   scellerFin: (octets, [, fin]) => signer(octets, fin, suiteDe(octets, fin)),
 };
 
+/* ---- Radical Red : 25 boîtes de Pokémon réduits, dont les six dernières logent là où il restait de la place ---- */
+
+const SECTEUR_ROUGE = 0xff0;
+const DEBORDE = { premiere: 19, debut: 0x83d0 };
+const BOITE_ROUGE = PLACES * reduit.TAILLE;
+
+const RADICAL = {
+  magie: 0x08012025,
+  remplis: [0xf24, ...Array(3).fill(SECTEUR_ROUGE), 0xd98, ...Array(8).fill(SECTEUR_ROUGE), 0x450],
+  equipe: { nombre: 0x34, debut: 0x38 },
+  boites: 25,
+  premier: 4,
+  pokemon: reduit.TAILLE,
+  equipier: { taille: 100, pv: 0x56, lettre: 0x55 },
+  surnom: reduit.SURNOM,
+  dresseur: reduit.DRESSEUR,
+  ouvrir(brut) {
+    const octets = Buffer.from(brut.subarray(0, reduit.TAILLE));
+    return reduit.valable(octets) ? octets : null;
+  },
+  ouvrirEquipier(brut) {
+    const octets = reduit.reduire(brut);
+    return reduit.valable(octets) ? octets : null;
+  },
+  fermer: (clair) => Buffer.from(clair),
+  lireChamps: reduit.lire,
+  valable: reduit.valable,
+  avecExperience: reduit.avecExperience,
+  debutDeBoite: (n) =>
+    n < DEBORDE.premiere ? 4 + n * BOITE_ROUGE : DEBORDE.debut + (n - DEBORDE.premiere) * BOITE_ROUGE,
+  // Les noms et les fonds des boîtes 15 et suivantes sont devant ceux des 14 premières.
+  nomDeBoite: (n) => (n < 14 ? 0x8344 + n * NOM_DE_BOITE : 0x8344 - (n - 13) * NOM_DE_BOITE),
+  fondDeBoite: (n) => (n < 14 ? 0x83c2 + n : 0x8128 + n - 14),
+  /** Les boîtes 20 à 22 dans les deux derniers secteurs, 23 et 24 avec la partie, 25 avec le joueur. */
+  suite: (ou) => [
+    [30 * SECTEUR + 0xb0c, 0x4e4],
+    [31 * SECTEUR, 0xf80],
+    [ou[2] + 0xf18, 0xd8],
+    [ou[3], 0xcc0],
+    [ou[0] + 0xb0, BOITE_ROUGE],
+  ],
+};
+
 /* ---- La sauvegarde ---- */
 
 /** De quoi lire et écrire les sauvegardes de ce format. */
 function pour(format) {
   const { boites: BOITES, pokemon: POKEMON, equipier: EQUIPIER, ouvrir, fermer } = format;
-  const NOMS = format.premier + BOITES * PLACES * POKEMON;
-  const FONDS = NOMS + BOITES * NOM_DE_BOITE;
+  const equipe = format.equipe ?? EQUIPE;
+  const ouvrirEquipier = format.ouvrirEquipier ?? ouvrir;
+  const debutDeBoite = format.debutDeBoite ?? ((n) => format.premier + n * PLACES * POKEMON);
+  const nomDeBoite = format.nomDeBoite ?? ((n) => debutDeBoite(BOITES) + n * NOM_DE_BOITE);
+  const fondDeBoite = format.fondDeBoite ?? ((n) => nomDeBoite(BOITES) + n);
 
   /** Une place libre n'a que des zéros. Une place abîmée n'est pas libre : on n'écrit pas dessus. */
   const estLibre = (brut) => brut.subarray(0, POKEMON).every((x) => !x);
@@ -283,12 +330,13 @@ function pour(format) {
       ici += longueur;
     }
     format.scellerFin?.(octets, ou.slice(MORCEAUX));
-    for (let numero = PC - 1; numero < ou.length; numero++) resommer(octets, ou, numero);
+    for (let numero = 0; numero < ou.length; numero++) resommer(octets, ou, numero);
   }
 
-  const placeDans = (boite, place) => format.premier + (boite * PLACES + place) * POKEMON;
-  const placeEquipe = (ou, i) => ou[PARTIE] + EQUIPE.debut + i * EQUIPIER.taille;
-  const nombreEquipe = (octets, ou) => Math.min(6, octets[ou[PARTIE] + EQUIPE.nombre]);
+  const placeDans = (boite, place) => debutDeBoite(boite) + place * POKEMON;
+  const placeEquipe = (ou, i) => ou[PARTIE] + equipe.debut + i * EQUIPIER.taille;
+  const nombreEquipe = (octets, ou) => Math.min(6, octets[ou[PARTIE] + equipe.nombre]);
+  const equipier = (octets, ici) => ouvrirEquipier(octets.subarray(ici, ici + EQUIPIER.taille));
 
   /** Les Pokémon en clair, ou l'état « vide » (jamais sauvegardé) ou « illisible ». */
   function lire(octets) {
@@ -302,11 +350,11 @@ function pour(format) {
       etat: "lue",
       dresseur: texte(octets, ou[0], 8),
       equipe: Array.from({ length: nombreEquipe(octets, ou) }, (_, i) =>
-        ouvrir(octets.subarray(placeEquipe(ou, i), placeEquipe(ou, i) + POKEMON)),
+        equipier(octets, placeEquipe(ou, i)),
       ).filter(Boolean),
       boites: Array.from({ length: BOITES }, (_boite, n) => ({
-        nom: texte(pc, NOMS + n * NOM_DE_BOITE, NOM_DE_BOITE),
-        fond: pc[FONDS + n],
+        nom: texte(pc, nomDeBoite(n), NOM_DE_BOITE),
+        fond: pc[fondDeBoite(n)],
         places: Array.from({ length: PLACES }, (_place, i) => ouvrir(pc.subarray(placeDans(n, i)))),
       })),
     };
@@ -351,11 +399,12 @@ function pour(format) {
       objet: objet ? (fiche.objets[objet] ?? "") : null,
       ball: fiche.objets[lu.ball] ?? "",
       attaques: lu.attaques
+        .map((a) => ({ ...a, id: fiche.attaquesDuJeu ? fiche.attaquesDuJeu[a.id] : a.id }))
         .filter(({ id }) => fiche.attaques[id])
         .map(({ id, pp, plus }) => {
           const attaque = fiche.attaques[id];
           const ppMax = attaque[6] + Math.floor((attaque[6] * plus) / 5);
-          return { id, nom: attaque[l], type: attaque[2], pp, ppMax, plus };
+          return { id, nom: attaque[l], type: attaque[2], pp: pp ?? ppMax, ppMax, plus };
         }),
       base: donnees.s,
       individuelles: lu.genes,
@@ -421,26 +470,26 @@ function pour(format) {
 
   /* ---- Enlever des Pokémon ---- */
 
-  const estLa = (octets, ici, voulu) =>
-    ouvrir(octets.subarray(ici, ici + POKEMON))?.toString("base64") === voulu;
+  const estLa = (clair, voulu) => clair?.toString("base64") === voulu;
 
   function retirerDeLaBoite(pc, { boite, place, octets: voulu }) {
     const existe = boite >= 0 && boite < BOITES && place >= 0 && place < PLACES;
     const ici = placeDans(boite, place);
-    if (!existe || !estLa(pc, ici, voulu)) return "change";
+    if (!existe || !estLa(ouvrir(pc.subarray(ici, ici + POKEMON)), voulu)) return "change";
     pc.fill(0, ici, ici + POKEMON);
     return null;
   }
 
   function peutSeBattre(octets, ici) {
-    const clair = ouvrir(octets.subarray(ici, ici + POKEMON));
+    const clair = equipier(octets, ici);
     return !!clair && !format.lireChamps(clair).oeuf && octets.readUInt16LE(ici + EQUIPIER.pv) > 0;
   }
 
   /** Ceux qui le suivent avancent d'une place. */
   function retirerDeLEquipe(octets, ou, { place, octets: voulu }) {
     const nombre = nombreEquipe(octets, ou);
-    if (!(place >= 0 && place < nombre) || !estLa(octets, placeEquipe(ou, place), voulu)) return "change";
+    if (!(place >= 0 && place < nombre) || !estLa(equipier(octets, placeEquipe(ou, place)), voulu))
+      return "change";
     // Sa lettre est rangée ailleurs dans la partie : elle ne le suivrait pas.
     if (octets[placeEquipe(ou, place) + EQUIPIER.lettre] !== SANS_LETTRE) return "lettre";
     // Comme au PC du jeu : il faut garder un Pokémon capable de se battre.
@@ -448,7 +497,7 @@ function pour(format) {
     if (!autres.some((i) => peutSeBattre(octets, placeEquipe(ou, i)))) return "dernier";
     octets.copyWithin(placeEquipe(ou, place), placeEquipe(ou, place + 1), placeEquipe(ou, nombre));
     octets.fill(0, placeEquipe(ou, nombre - 1), placeEquipe(ou, nombre));
-    octets[ou[PARTIE] + EQUIPE.nombre] = nombre - 1;
+    octets[ou[PARTIE] + equipe.nombre] = nombre - 1;
     resommer(octets, ou, PARTIE);
     return null;
   }
@@ -493,7 +542,7 @@ function pour(format) {
       restants.forEach((i, rang) =>
         avant.copy(attendue, placeEquipe(ou, rang), placeEquipe(ou, i), placeEquipe(ou, i + 1)),
       );
-      attendue[ou[PARTIE] + EQUIPE.nombre] = restants.length;
+      attendue[ou[PARTIE] + equipe.nombre] = restants.length;
       resommer(attendue, ou, PARTIE);
     }
     ecrirePc(attendue, ou, pc);
@@ -503,4 +552,9 @@ function pour(format) {
   return { ouvrir, fermer, lire, decrire, poser, estIntacte, retirer, estBienRetire };
 }
 
-module.exports = { inclement: pour(INCLEMENT), soulgold: pour(SOULGOLD), wishes: pour(WISHES) };
+module.exports = {
+  inclement: pour(INCLEMENT),
+  soulgold: pour(SOULGOLD),
+  wishes: pour(WISHES),
+  radical: pour(RADICAL),
+};

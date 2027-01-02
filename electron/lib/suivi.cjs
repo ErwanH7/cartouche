@@ -65,10 +65,10 @@ const efficacite = (attaque, defense) =>
 const total = (s) => s.reduce((a, b) => a + b, 0);
 /**
  * Avant la génération 6, l'Acier résistait aussi au Spectre et aux Ténèbres. Les réglages d'IronMon
- * mettent la table à jour, et Inclement Emerald, SoulGold et Wishes of Tomorrow ont déjà celle des jeux récents.
+ * mettent la table à jour, et plusieurs hacks GBA ont déjà celle des jeux récents.
  */
 const ancienne = (famille, ironmon) =>
-  generation(famille) < 6 && !["ie", "sg", "wt"].includes(famille) && (!ironmon || ironmon === "non");
+  generation(famille) < 6 && !["ie", "rr", "sg", "wt"].includes(famille) && (!ironmon || ironmon === "non");
 
 /** Les jeux d'avant Noir et Blanc ne rangent pas ces formes parmi leurs espèces. */
 const TYPES_DE_MORPHEO = { "351-1": ["FIRE"], "351-2": ["WATER"], "351-3": ["ICE"] };

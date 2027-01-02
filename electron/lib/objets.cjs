@@ -201,6 +201,10 @@ const ETATS_RECENTS = [
   32, 41, 43, 44, 45, 46, 47, 48, 57, 58, 59, 60, 61, 62, 63, 64, 109, 514, 515, 516, 517, 518, 522,
 ];
 
+/** Radical Red garde les numéros d'origine ; la Baie Sitrus y rend un quart des PV. */
+const PV_RR = { ...PV_GBA, 142: 253 };
+const ETATS_RR = [...ETATS_GBA, 52, 53, 54, 56, 82];
+
 const table = (soin, etats) =>
   Object.fromEntries(
     [...new Set([...Object.keys(soin).map(Number), ...etats])].map((i) => [
@@ -213,6 +217,7 @@ const SOINS = { 3: table(PV_GBA, ETATS_GBA), 4: table(PV_DS, ETATS_DS), 5: table
 const SOINS_HACKS = {
   ie: table(PV_IE, ETATS_IE),
   sg: table(PV_SG, [...ETATS_RECENTS, 818]),
+  rr: table(PV_RR, ETATS_RR),
   wt: table(PV_WT, [...ETATS_RECENTS, 816]),
 };
 const deListe = (noms, famille) => ({

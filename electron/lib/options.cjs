@@ -5,7 +5,7 @@ const catalogue = require("./catalogue.cjs");
 const ironmon = require("./ironmon.json");
 const { consoleDe, reglesDe } = require("./familles.cjs");
 
-const HACKS = ["bb2", "bz", "el", "ie", "rp", "sg", "wt"];
+const HACKS = ["bb2", "bz", "el", "ie", "rp", "rr", "sg", "wt"];
 const { TOUTES, active, conflits, completer, permis, remplie, startersChoisis } = catalogue;
 
 function valider(choisies) {
@@ -55,7 +55,7 @@ function traduire(choisies, famille) {
   // Bien des boss de ces hacks ont un Méga : hors du mode « Au hasard », où c'est un réglage, leur pierre suit
   // toujours le nouveau Pokémon.
   if (
-    ["bb2", "ie", "sg", "wt"].includes(famille) &&
+    ["bb2", "ie", "rr", "sg", "wt"].includes(famille) &&
     !["UNCHANGED", "RANDOM"].includes(choisies.TrainersMod) &&
     !remplie("TrainersUseLocalPokemon", choisies, famille)
   )

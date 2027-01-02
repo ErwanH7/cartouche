@@ -29,7 +29,9 @@ final class Chromatiques {
         }
         if (handler.generationOfPokemon() == 3) {
             // Un hack au moteur refait (Modern) a sa propre limite : 64 au lieu de 8.
-            boolean refait = Integer.valueOf(1).equals(Monde.fiche(handler, "getIntValue", "Modern"));
+            boolean refait =
+                Integer.valueOf(1).equals(Monde.fiche(handler, "getIntValue", "Modern")) &&
+                !Integer.valueOf(1).equals(Monde.fiche(handler, "getIntValue", "Cfru"));
             gba(code(handler, "rom"), refait ? 63 : 7, bits);
             return resume(taux);
         }
@@ -110,12 +112,21 @@ final class Chromatiques {
         if (vus < 3 || faits != vus) throw new IllegalStateException("CHROMATIQUES_INTROUVABLE");
     }
 
-    /** Les deux calculs d'un Pokémon qui naît, tels que pokeemerald-expansion les compile, puis leur remplaçant. */
+    /**
+     * Les deux calculs d'un Pokémon qui naît, tels que pokeemerald-expansion les compile, puis les trois du moteur
+     * de Radical Red. Chacun est suivi de son remplaçant.
+     */
     private static final int[][] NAISSANCES = {
         { 0x1C10, 0x464B, 0x4018, 0x0C00, 0x4041, 0x4640, 0x4002, 0x4051, 0x293F },
         { 0x1C10, 0x464B, 0x0C00, 0x4041, 0x4051, 0x0409, 0, 0x4640, 0x2900 },
         { 0x1C20, 0x4010, 0x0C00, 0x4041, 0x401C, 0x4061, 0x2001, 0x4480, 0x293F },
         { 0x46C0, 0x0C20, 0x4041, 0x4061, 0x0409, 0, 0x2001, 0x4480, 0x2900 },
+        { 0x0C1A, 0x041B, 0x4050, 0x0C1B, 0x4058, 0x2807 },
+        { 0x0C1A, 0x4050, 0x4058, 0x0400, 0, 0x2800 },
+        { 0x0424, 0x405A, 0x0C24, 0x4062, 0x00C0, 0x4B02, 0x2A07 },
+        { 0x405A, 0x4062, 0x0412, 0, 0x00C0, 0x4B02, 0x2A00 },
+        { 0x0424, 0x405A, 0x0C24, 0x4062, 0x00C0, 0x4B04, 0x2A07 },
+        { 0x405A, 0x4062, 0x0412, 0, 0x00C0, 0x4B04, 0x2A00 },
     };
 
     /** Les formes du calcul propres au moteur refait. « a » : le registre comparé, à la place p. */
